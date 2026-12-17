@@ -5,7 +5,8 @@
 .piste{list-style:none;gap:0}
 .piste>li{display:grid;place-items:center;flex:1;min-width:0}
 .piste button.theme-ic{position:relative;transition:background var(--vite),color var(--vite),transform var(--pose) var(--courbe)}
-.piste button.theme-ic::before{content:"";position:absolute;inset:-7px -3px}
+/* Zone de toucher de 44 px de large (9 thèmes sur 390 px : la colonne ne suffit plus à couvrir le doigt). */
+.piste button.theme-ic::before{content:"";position:absolute;inset:-7px -6px}
 .piste button.theme-ic:active{transform:scale(.9)}
 
 /* ---------- La question ---------- */
