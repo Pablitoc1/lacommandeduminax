@@ -2,6 +2,8 @@
  * Import des fichiers d'édition dans la base, rejouable sans doublon (repère : le code des questions).
  * Une édition déjà ouverte est protégée : on peut corriger un titre ou une aide, pas la forme d'une
  * question (type, choix, secret…), ni en ajouter ou en retirer. Ces refus deviennent des avertissements.
+ * Sauf en préproduction (`recommencerSiOuverte`) : si la forme change, l'édition repart en préparation,
+ * ses réponses de test effacées, pour que la préproduction montre toujours le contenu du fichier (choix du PO, 17/12).
  */
 import { and, eq, inArray, notInArray } from "drizzle-orm";
 import type { Base } from "./communaute";
@@ -40,7 +42,12 @@ function structureDifferente(enBase: typeof schema.question.$inferSelect, q: Que
   return STRUCTURE.filter((champ) => JSON.stringify(enBase[champ] ?? null) !== JSON.stringify(q[champ] ?? null));
 }
 
-export async function importerEdition(base: Base, fichier: FichierEdition, groupeId: string): Promise<RapportImport> {
+export async function importerEdition(
+  base: Base,
+  fichier: FichierEdition,
+  groupeId: string,
+  options: { recommencerSiOuverte?: boolean } = {},
+): Promise<RapportImport> {
   const avertissements: string[] = [];
   const nomEdition = `${fichier.nom} ${fichier.annee}`;
   return base.transaction(async (tx) => {
@@ -63,6 +70,20 @@ export async function importerEdition(base: Base, fichier: FichierEdition, group
         .returning();
     } else {
       await tx.update(schema.edition).set({ nom: fichier.nom, annee: fichier.annee }).where(eq(schema.edition.id, ed.id));
+    }
+    if (options.recommencerSiOuverte && ed.origine === "site" && ed.phase !== "preparation") {
+      const enBase = await tx.select().from(schema.question).where(eq(schema.question.editionId, ed.id));
+      const duFichier = new Map(fichier.themes.flatMap((t) => t.questions).map((q) => [q.code, q]));
+      const change =
+        enBase.length !== duFichier.size || enBase.some((q) => !duFichier.has(q.code) || structureDifferente(q, duFichier.get(q.code)!).length > 0);
+      if (change) {
+        // Les questions emportent avec elles propositions, nommés, votes, réponses et résultats.
+        await tx.delete(schema.recapPrive).where(eq(schema.recapPrive.editionId, ed.id));
+        await tx.delete(schema.question).where(eq(schema.question.editionId, ed.id));
+        await tx.delete(schema.theme).where(eq(schema.theme.editionId, ed.id));
+        [ed] = await tx.update(schema.edition).set({ phase: "preparation" }).where(eq(schema.edition.id, ed.id)).returning();
+        avertissements.push("forme des questions changée : édition remise en préparation, réponses de test effacées");
+      }
     }
     const verrouillee = ed.origine === "site" && ed.phase !== "preparation";
 
