@@ -212,7 +212,7 @@ export function Profil({ moi, noms }: { moi: MoiDTO; noms: Record<string, string
 
       <Feuille refFeuille={feuilleNom} titre="Nom affiché">
         <form action={enregistrerNom} className="pile">
-          <Champ id="nomAffiche" name="nomAffiche" etiquette="Le nom que voit la bande" defaultValue={moi.nomAffiche} maxLength={40} required />
+          <Champ id="nomAffiche" name="nomAffiche" etiquette="Le nom que voient les autres" defaultValue={moi.nomAffiche} maxLength={40} required />
           <button type="submit" className="bouton large" disabled={enCours} aria-busy={enCours}>
             Enregistrer
           </button>

@@ -30,7 +30,7 @@ type Vue = { t: "couverture" } | { t: "sommaire" } | { t: "cartes" } | { t: "sto
 
 const imageCarte = (r: Recit, id: string) =>
   `/api/editions/${encodeURIComponent(r.editionId)}/${r.images === "recap" ? "recap/image" : "palmares/carte"}${id === GLOBAL ? "" : `?carte=${encodeURIComponent(id)}`}`;
-const fichierCarte = (r: Recit, id: string) => `${id === GLOBAL ? (r.membre ? "mon-annee" : "la-bande") : id}-${r.annee}.png`;
+const fichierCarte = (r: Recit, id: string) => `${id === GLOBAL ? (r.membre ? "mon-annee" : "tout-le-monde") : id}-${r.annee}.png`;
 const TETES_BANDE = ["gobelin", "nain", "gorille"];
 
 function Affiche({ c, forme = "portrait", rang }: { c: CandidatDTO; forme?: Forme; rang?: number }) {
@@ -147,7 +147,7 @@ function EcranVue({ e }: { e: Ecran }) {
             <span>
               <i /> {e.legende?.[0] ?? "tes choix"}
             </span>
-            <span>{e.legende?.[1] ?? "réponses de la bande"}</span>
+            <span>{e.legende?.[1] ?? "réponses de tout le monde"}</span>
           </span>
         </span>
       );

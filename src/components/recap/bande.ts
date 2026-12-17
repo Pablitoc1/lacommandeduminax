@@ -47,7 +47,7 @@ function ecransQuestion(r: ResultatQuestionDTO, premier: boolean): Ecran | null 
     if (rangs) {
       totaux.sort((a, b) => b.nb - a.nb);
       const max = Math.max(...totaux.map((t) => t.nb), 1);
-      return { m: "barres", etiq: q.titre, items: totaux.slice(0, 4).map((t, i) => ({ lib: t.libelle, pct: Math.round((t.nb / max) * 100), nb: t.nb, moi: i === 0 })), titre: `${totaux[0].libelle}.`, legende: ["en tête", "réponses de la bande"] };
+      return { m: "barres", etiq: q.titre, items: totaux.slice(0, 4).map((t, i) => ({ lib: t.libelle, pct: Math.round((t.nb / max) * 100), nb: t.nb, moi: i === 0 })), titre: `${totaux[0].libelle}.`, legende: ["en tête", "réponses de tout le monde"] };
     }
     return totaux.length > 1
       ? { m: "mur", etiq: q.titre, items: totaux.map((t) => carton(t.libelle)), forme: "carre", titre: `${totaux.length} réponses` }
@@ -76,8 +76,8 @@ export function recitBande(p: PalmaresDTO): Recit {
   const noteR = parCode.get("note");
   const note = noteR?.moyenne !== undefined && noteR.moyenne > 0 ? noteR.moyenne.toLocaleString("fr-FR") : (noteR?.totaux?.[0]?.libelle.match(/^[\d,.]+/)?.[0] ?? null);
   const mots = texteDe(parCode.get("mot"));
-  ajouter("annee", "L'année de la bande", "L'année", "jaune", [
-    note ? { m: "chiffre", etiq: `La bande a noté ${e.annee}`, n: note, sur: "/10", titre: Number(note.replace(",", ".")) >= 7 ? "Une belle année." : "Une année correcte." } : null,
+  ajouter("annee", "Notre année", "L'année", "jaune", [
+    note ? { m: "chiffre", etiq: `Tout le monde a noté ${e.annee}`, n: note, sur: "/10", titre: Number(note.replace(",", ".")) >= 7 ? "Une belle année." : "Une année correcte." } : null,
     archive && mots.length > 1
       ? { m: "mur", etiq: "Vos mots de l'année", items: mots.map(carton), forme: "carre", titre: `${mots.length} mots` }
       : mots.length
@@ -123,7 +123,7 @@ export function recitBande(p: PalmaresDTO): Recit {
     archive && predictions.length > 1
       ? { m: "mur", etiq: "Vos prédictions", items: predictions.map(carton), forme: "carre", titre: "Rendez-vous l'an prochain." }
       : predictions.length
-        ? { m: "mot", etiq: "La prédiction de la bande", mot: `« ${predictions[0]} »`, sous: "Rendez-vous l'an prochain." }
+        ? { m: "mot", etiq: "La prédiction", mot: `« ${predictions[0]} »`, sous: "Rendez-vous l'an prochain." }
         : null,
   ]);
 
@@ -133,11 +133,11 @@ export function recitBande(p: PalmaresDTO): Recit {
     annee: e.annee,
     nomEdition: e.nom,
     titre: `${e.nom} ${e.annee}`,
-    auteur: "La bande",
+    auteur: "Tout le monde",
     membre: null,
     couverture: {
       surtitre: `${e.nom} · ${e.numero === 1 ? "1re" : `${e.numero}e`} édition`,
-      titre: `La bande\nen ${e.annee}.`,
+      titre: `Tout le monde\nen ${e.annee}.`,
       accroche: archive ? "Toutes vos propositions, thème par thème" : "Les gagnants, thème par thème",
       lancer: `Revoir ${e.annee}`,
     },

@@ -90,7 +90,7 @@ export function FormulaireInscription() {
         maxLength={30}
         required
         erreur={erreurPseudo}
-        aide="Le nom que verra la bande."
+        aide="Le nom que verront les autres."
       />
 
       <div className="pile-serree">

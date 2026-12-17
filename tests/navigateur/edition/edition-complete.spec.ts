@@ -251,7 +251,7 @@ test("5. palmarès publié : tout le monde le voit, l'image se télécharge, le 
   // Le récap de la bande : la story s'ouvre, sa carte globale se télécharge.
   const edition = ami.url().split("/").pop()!;
   await ami.getByRole("link", { name: "Voir le récap" }).click();
-  await expect(ami.getByRole("heading", { name: /La bande\s*en 2026/ })).toBeVisible();
+  await expect(ami.getByRole("heading", { name: /Tout le monde\s*en 2026/ })).toBeVisible();
   const carteBande = await ami.request.get(`/api/editions/${edition}/palmares/carte`);
   expect(carteBande.status()).toBe(200);
   expect(carteBande.headers()["content-type"]).toBe("image/png");
@@ -265,7 +265,7 @@ test("5. palmarès publié : tout le monde le voit, l'image se télécharge, le 
   await ami.getByRole("link", { name: /Mon année 2026/ }).click();
   await expect(ami.getByRole("heading", { name: new RegExp(`Ton année,\\s*${amis[0].pseudo}`) })).toBeVisible();
   // Après la cérémonie, le récap ajoute la bande et les gagnants ; les cartes se téléchargent depuis « Toutes mes cartes ».
-  await expect(ami.getByText("Tes choix, la bande, les gagnants")).toBeVisible();
+  await expect(ami.getByText("Tes choix, les autres, les gagnants")).toBeVisible();
   await ami.getByRole("button", { name: "Choisir un thème" }).click();
   await ami.getByRole("button", { name: "Toutes mes cartes" }).click();
   for (const nom of ["Télécharger la carte Mon année 2026", /^Télécharger la carte (?!Mon année)/]) {

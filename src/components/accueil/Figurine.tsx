@@ -145,7 +145,7 @@ export function Figurine() {
 
   return (
     <div className={`perso${prete || sans3d ? " prete" : ""}`}>
-      <button type="button" className="perso-bouton" onClick={suivante} aria-label="Une autre phrase de la bande">
+      <button type="button" className="perso-bouton" onClick={suivante} aria-label="Une autre phrase">
         {sans3d && replique ? (
           // eslint-disable-next-line @next/next/no-img-element -- photo de la figurine, quand l'appareil n'a pas la 3D
           <img src={imageBande(`/bande/figurines/${replique.membre}.webp`)} alt="" width={176} height={176} />

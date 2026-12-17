@@ -119,7 +119,7 @@ test("la figurine de la bande dit sa phrase, un toucher en fait parler une autre
   const textes = phrases.map((p) => p.phrase);
   const avant = await phrase.innerText();
   expect(textes).toContain(avant);
-  await page.getByRole("button", { name: "Une autre phrase de la bande" }).click();
+  await page.getByRole("button", { name: "Une autre phrase" }).click();
   await expect(perso).toHaveClass(/prete/);
   await expect.poll(() => phrase.innerText()).not.toBe(avant);
   expect(textes).toContain(await phrase.innerText());

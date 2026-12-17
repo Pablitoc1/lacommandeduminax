@@ -125,7 +125,7 @@ function options(r: RecapDTO, code: string, etiq: string): Ecran | null {
     etiq,
     items: garder.map((t) => ({ lib: t.option, pct: Math.round((t.nb / max) * 100), nb: t.nb, moi: miennes.includes(t.option) })),
     titre: `${miennes[0]}${miennes.length > 1 ? " avant tout" : ""}.`,
-    sous: miennes.includes(enTete) ? "Comme la bande." : `La bande, elle : ${enTete}.`,
+    sous: miennes.includes(enTete) ? "Comme tout le monde." : `Tout le monde : ${enTete}.`,
   };
 }
 
@@ -243,13 +243,13 @@ export function chapitres(r: RecapDTO): Chapitre[] {
     if (r.bande.enCommun !== null)
       b.push({
         m: "chiffre",
-        etiq: "Tes propositions partagées par la bande",
+        etiq: "Tes propositions reprises par les autres",
         n: String(r.bande.enCommun),
         sur: "%",
         titre: r.bande.enCommun >= 50 ? "Dans le mouv." : "Le défricheur.",
         sous: r.bande.rienQuaMoi ? `Rien qu'à toi : ${nomDe(r.bande.rienQuaMoi.candidat)}.` : undefined,
       });
-    chapitre("bande", "Toi et la bande", "La bande", "ocre", b);
+    chapitre("bande", "Toi et les autres", "Les autres", "ocre", b);
   }
 
   const note = noteDe(r);
@@ -261,7 +261,7 @@ export function chapitres(r: RecapDTO): Chapitre[] {
     "jaune",
     garder([
       note !== null
-        ? { m: "chiffre", etiq: `Ton année ${annee}, sur 10`, n: String(note), sur: "/10", titre: note >= 7 ? "Une belle année." : note >= 5 ? "Une année correcte." : "Une année à oublier.", bande: r.noteBande !== null ? `La bande : ${r.noteBande.toLocaleString("fr-FR")} en moyenne` : undefined }
+        ? { m: "chiffre", etiq: `Ton année ${annee}, sur 10`, n: String(note), sur: "/10", titre: note >= 7 ? "Une belle année." : note >= 5 ? "Une année correcte." : "Une année à oublier.", bande: r.noteBande !== null ? `Tout le monde : ${r.noteBande.toLocaleString("fr-FR")} en moyenne` : undefined }
         : null,
       mot ? { m: "mot", etiq: "En un mot", mot, sous: r.apres ? undefined : "Gardé pour toi seul." } : null,
       photo(r, "moment", "Ton moment de l'année"),
@@ -303,8 +303,8 @@ export function chapitres(r: RecapDTO): Chapitre[] {
   if (!r.apres) {
     chapitre("suite", "La suite", "La suite", "nuit", [
       r.nommes
-        ? { m: "chiffre", etiq: "Tes choix nommés", n: String(r.nommes.miens), sur: `/${r.nommes.propositions}`, titre: "La suite après la cérémonie.", sous: "Tes points communs avec la bande et les gagnants s'ajouteront ici." }
-        : { m: "mot", etiq: "Après la cérémonie", mot: "La bande arrive", sous: "Tes points communs avec la bande et les gagnants s'ajouteront ici." },
+        ? { m: "chiffre", etiq: "Tes choix nommés", n: String(r.nommes.miens), sur: `/${r.nommes.propositions}`, titre: "La suite après la cérémonie.", sous: "Tes points communs avec les autres et les gagnants s'ajouteront ici." }
+        : { m: "mot", etiq: "Après la cérémonie", mot: "La suite arrive", sous: "Tes points communs avec les autres et les gagnants s'ajouteront ici." },
     ]);
   }
   return liste;
@@ -347,7 +347,7 @@ export function recitPerso(r: RecapDTO): Recit {
     couverture: {
       surtitre: r.apres ? "Après la cérémonie" : `${r.edition.nom} · ${r.edition.annee}`,
       titre: `Ton année,\n${prenom}.`,
-      accroche: r.apres ? "Tes choix, la bande, les gagnants" : "Tes choix, thème par thème",
+      accroche: r.apres ? "Tes choix, les autres, les gagnants" : "Tes choix, thème par thème",
       lancer: "Lancer mon année",
     },
     chapitres: chapitres(r),

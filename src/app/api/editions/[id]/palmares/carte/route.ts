@@ -15,7 +15,7 @@ export async function GET(requete: Request, contexte: { params: Promise<{ id: st
   }
   const carte = new URL(requete.url).searchParams.get("carte");
   const theme = carte && /^[a-z]{2,12}$/.test(carte) ? carte : null;
-  const nom = `${theme ?? "la-bande"}-${p.donnees.edition.annee}`;
+  const nom = `${theme ?? "tout-le-monde"}-${p.donnees.edition.annee}`;
   return imageRecap(recitBande(p.donnees), theme, {
     "Cache-Control": "private, no-cache",
     "Content-Disposition": `inline; filename="${nom}.png"`,

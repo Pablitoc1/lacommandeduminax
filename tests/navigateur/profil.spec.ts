@@ -59,7 +59,7 @@ test("nom affiché et mot de passe se changent ; l'ancien mot de passe ne marche
 
   await page.getByRole("button", { name: /^Nom affiché/ }).click();
   const feuilleNom = page.getByRole("dialog", { name: "Nom affiché" });
-  await feuilleNom.getByLabel("Le nom que voit la bande").fill(nom);
+  await feuilleNom.getByLabel("Le nom que voient les autres").fill(nom);
   await feuilleNom.getByRole("button", { name: "Enregistrer" }).click();
   await expect(feuilleNom).toBeHidden();
   await expect(page.getByRole("button", { name: /^Nom affiché/ })).toContainText(nom);
@@ -68,7 +68,7 @@ test("nom affiché et mot de passe se changent ; l'ancien mot de passe ne marche
   await expect(page.getByText(`Pseudo de connexion : ${pseudo}`)).toBeVisible();
   // Deux membres ne peuvent pas avoir le même nom affiché.
   await page.getByRole("button", { name: /^Nom affiché/ }).click();
-  await feuilleNom.getByLabel("Le nom que voit la bande").fill(pseudoAdmin());
+  await feuilleNom.getByLabel("Le nom que voient les autres").fill(pseudoAdmin());
   await feuilleNom.getByRole("button", { name: "Enregistrer" }).click();
   await expect(feuilleNom.getByText("Ce nom est déjà utilisé.")).toBeVisible();
   await feuilleNom.getByRole("button", { name: "Fermer" }).click();
