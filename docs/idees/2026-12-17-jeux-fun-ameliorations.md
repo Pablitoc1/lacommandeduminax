@@ -1,5 +1,7 @@
 # Lot du 17/12 au soir · nouveaux jeux, site plus vivant, améliorations
 
+**Réponse du PO le 17/12** : « Le contrat » est gardé et s'étend à la vraie vie (`2026-12-17-contrat-et-vraie-vie.md`) ; les onze autres idées sont écartées. Ne pas les reproposer.
+
 *R&D, à la demande du PO (17/12, 20 h). Trois familles, quatre idées chacune : plus que les 7 habituelles, parce que le PO en a demandé trois sortes. Rien ne se construit sans son choix. Aucune idée ne demande de service externe. Aucune ne reprend une idée déjà proposée dans `docs/idees/` (premier lot écarté, lot « idées neuves », Tierlist).*
 
 Maquette des trois idées recommandées : `docs/idees/maquettes/2026-12-17-top-3.html`.
