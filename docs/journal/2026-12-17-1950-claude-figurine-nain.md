@@ -9,3 +9,7 @@
 - En session cloud, SwiftShader n'utilise qu'un cœur : `figurine.mjs calculer` prend environ 2 h. Le découper en 4 Chromium en parallèle (image principale, puis 3 × 8 vues du tour) le ramène à environ 50 min. `cuire.mjs nain` : 9 min.
 - Le portrait de la Tierlist n'est pas refait ici : `node portraits.mjs nain` une fois le fil des portraits fusionné.
 - Le nain n'a pas de phrase à l'accueil, donc pas de `.corps`.
+
+## Correction après fusion (PR 17)
+- **Logo noir** : `cuire.mjs` lancé en rendu logiciel (SwiftShader) a donné une lumière NaN sur 228 points des oreilles du nain ; `emballer` prend le maximum de toutes les lumières, donc toute la tête est devenue noire. `emballer` (repris aussi par `cuire-corps.mjs`) remplace désormais toute valeur invalide par la moyenne des points voisins. Vérifier après chaque cuisson que l'en-tête du fichier n'a pas de NaN (octets 12 à 16).
+- **Ancienne tête dans l'avatar, le profil, la Tierlist** : depuis les PR 11 à 13, ils montrent les portraits (`public/bande/portraits/`), à refaire avec `portraits.mjs nain`. Et `/bande/*` est servi « immutable » pour un an : une image refaite gardait la même adresse, donc restait l'ancienne dans les téléphones. `next.config.ts` calcule maintenant à la construction une empreinte des portraits, figurines, têtes et danses (`process.env.BANDE_VERSION`), ajoutée en `?v=` par `imageBande()` et `portraitFigurine()` (`src/lib/figurines.ts`). Les lectures sur le disque enlèvent ce `?v=` (`sansVersion`).

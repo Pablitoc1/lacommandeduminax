@@ -3,6 +3,7 @@
  * Brief : docs/briefs/tierlist.md. Maquette : docs/design/tierlists/.
  */
 import bande from "../components/site/bande.json";
+import { imageBande } from "./figurines";
 
 export type GenreCarte = "bande" | "oeuvre" | "mot";
 
@@ -72,8 +73,8 @@ export const LONGUEUR_TITRE = 80;
 
 export const FIGURINES_BANDE: readonly string[] = bande.ids;
 export const nomFigurine = (id: string) => id.charAt(0).toUpperCase() + id.slice(1);
-export const teteFigurine = (id: string) => `/bande/tetes/${id}.webp`;
-export const grandeFigurine = (id: string) => `/bande/figurines/${id}.webp`;
+export const teteFigurine = (id: string) => imageBande(`/bande/tetes/${id}.webp`);
+export const grandeFigurine = (id: string) => imageBande(`/bande/figurines/${id}.webp`);
 
 /** Couleurs des mots : fond et texte, assez contrastés. */
 export const TEINTES_MOTS: readonly [string, string][] = [

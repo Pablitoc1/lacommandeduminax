@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import bande from "@/components/site/bande.json";
+import { imageBande } from "@/lib/figurines";
 
 /**
  * Pendant un chargement : une figurine de la bande qui danse, une au hasard à chaque fois.
@@ -19,7 +20,7 @@ export function Danse({ petite = false, delai = 200, libelle = "Chargement" }: {
       {id && (
         <span className="danse-scene" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element -- petite image fixe servie par notre serveur */}
-          <img src={`/bande/danse/${id}.webp`} alt="" className="danseur" />
+          <img src={imageBande(`/bande/danse/${id}.webp`)} alt="" className="danseur" />
           <i className="danse-ombre" />
         </span>
       )}

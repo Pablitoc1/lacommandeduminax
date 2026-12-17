@@ -7,7 +7,7 @@ import sharp from "sharp";
 import type { CandidatDTO } from "@/lib/types";
 import { themesAnnee, type Couleur, type LigneCarte, type Recit } from "@/components/recap/chapitres";
 import { nomDe } from "@/components/recap/contenu";
-import { portraitFigurine } from "@/lib/figurines";
+import { portraitFigurine, sansVersion } from "@/lib/figurines";
 import { imageAServir } from "@/server/catalogue/images";
 import { texteSur } from "@/server/palmares/texte";
 
@@ -93,7 +93,8 @@ export async function imageRecap(r: Recit, carte: string | null = null, entetes:
   const theme = carte ? chs.find((c) => c.id === carte && c.carte?.length) : undefined;
   const couleur = COULEURS[theme?.couleur ?? "jaune"];
   const portrait = r.membre ? portraitFigurine(r.membre.figurine, 256) : null;
-  const imageTete = portrait && /^\/bande\/portraits\/[a-z]+-256\.webp$/.test(portrait) ? await pngDePublic(portrait.slice(1), 140) : null;
+  const fichierTete = portrait ? sansVersion(portrait) : null;
+  const imageTete = fichierTete && /^\/bande\/portraits\/[a-z]+-256\.webp$/.test(fichierTete) ? await pngDePublic(fichierTete.slice(1), 140) : null;
   const tetesBande = r.membre ? [] : (await Promise.all(["gobelin", "nain", "gorille"].map((t) => pngDePublic(`bande/tetes/${t}.webp`, 120)))).filter((x): x is string => x !== null);
   const initiale = texteSur((r.membre?.nomAffiche.trim()[0] ?? "?").toUpperCase(), 1) || "?";
 
