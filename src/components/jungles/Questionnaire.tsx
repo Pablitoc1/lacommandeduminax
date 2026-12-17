@@ -12,7 +12,7 @@ import { ChoixCandidats } from "./champs/ChoixCandidats";
 import { Podium } from "./champs/Podium";
 import { Piste } from "./Piste";
 import { Recap } from "./Recap";
-import { Spectateurs } from "./Spectateurs";
+import { Animateur, animateurDuTheme, imageAnimateur } from "./Animateur";
 
 type Element = { question: QuestionDTO; theme: string; numeroTheme: number };
 
@@ -238,13 +238,17 @@ export function Questionnaire({ edition, moiId, depart }: { edition: EditionDTO;
   }
 
   const rang = themeActuel.indices.indexOf(position);
-  const nombreChoix =
+  const choixPoses: CandidatDTO[] =
     question.type === "oeuvre"
-      ? reponses[question.id]?.type === "oeuvre" ? (reponses[question.id] as Extract<Valeur, { type: "oeuvre" }>).candidats.length : 0
-      : question.type === "categorie" ? (vote ? votes[question.id] : propositions[question.id])?.length ?? 0 : 0;
+      ? reponses[question.id]?.type === "oeuvre" ? (reponses[question.id] as Extract<Valeur, { type: "oeuvre" }>).candidats : []
+      : question.type === "categorie" ? (vote ? votes[question.id] : propositions[question.id]) ?? [] : [];
+  const dernierPose = choixPoses.at(-1);
+  const dernierTitre = dernierPose ? (dernierPose.genre === "oeuvre" ? dernierPose.oeuvre.titre : dernierPose.membre.nomAffiche) : null;
+  const rangTheme = themes.indexOf(themeActuel);
+  const animateur = { rang: rangTheme, cle: question.id, choix: choixPoses.length, dernier: dernierTitre };
   return (
     <div className={`questionnaire${sousCloche ? " avec-mur" : ""}`} onTouchStart={debutGlisse} onTouchEnd={finGlisse}>
-      <Spectateurs scene={numeroTheme} choix={nombreChoix} />
+      <Animateur {...animateur} variante="scene" />
       <div ref={haut} tabIndex={-1} className="pile-serree">
         <div className="flex items-center">
           <Piste
@@ -286,6 +290,7 @@ export function Questionnaire({ edition, moiId, depart }: { edition: EditionDTO;
             <h1 id={`q-${question.id}`} className="titre-question">
               {question.titre}
             </h1>
+            <Animateur {...animateur} variante="titre" />
           </div>
           {question.aide && !(vote && question.type === "categorie") && <p className="doux">{question.aide}</p>}
           {(question.type === "categorie" || question.secrete || vote || (question.lAnDernier && question.lAnDernier.length > 0)) && (
@@ -386,6 +391,7 @@ export function Questionnaire({ edition, moiId, depart }: { edition: EditionDTO;
           rang={themes.findIndex((t) => t.numero === entree) + 1}
           total={themes.length}
           questions={themes.find((t) => t.numero === entree)?.indices.length ?? 0}
+          figurine={animateurDuTheme(themes.findIndex((t) => t.numero === entree))}
           onFermer={() => setEntree(null)}
         />
       )}
@@ -394,9 +400,29 @@ export function Questionnaire({ edition, moiId, depart }: { edition: EditionDTO;
 }
 
 /** La carte d'un thème, le temps d'y entrer : la cloche se lève sur son icône. Un toucher la ferme. */
-function EntreeTheme({ nom, rang, total, questions, onFermer }: { nom: string; rang: number; total: number; questions: number; onFermer: () => void }) {
+function EntreeTheme({
+  nom,
+  rang,
+  total,
+  questions,
+  figurine,
+  onFermer,
+}: {
+  nom: string;
+  rang: number;
+  total: number;
+  questions: number;
+  figurine: string;
+  onFermer: () => void;
+}) {
   return (
     <div className="entree-theme" role="presentation" onClick={onFermer}>
+      {/* L'animateur du thème arrive en grand avec son nom. */}
+      <picture className="entree-animateur" aria-hidden="true">
+        <source media="(min-width: 48rem)" srcSet={imageAnimateur(figurine, "l")} />
+        {/* eslint-disable-next-line @next/next/no-img-element -- image fixe servie par notre serveur */}
+        <img src={imageAnimateur(figurine, "s")} alt="" width={330} height={440} />
+      </picture>
       <div className="entree-contenu" aria-hidden="true">
         <span className="entree-ic">
           <IconeTheme nom={nom} />
