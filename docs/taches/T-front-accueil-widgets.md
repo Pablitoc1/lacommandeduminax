@@ -3,7 +3,7 @@ responsable: claude (dev-front, testeur)
 statut: fini
 dépend de: —
 branche: claude/project-thread-vo56sx
-pr: à venir
+pr: 4
 ---
 # Accueil en widgets et navigation
 
