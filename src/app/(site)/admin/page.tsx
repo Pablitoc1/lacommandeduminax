@@ -6,7 +6,6 @@ import { Participation } from "@/components/admin/Participation";
 import { EtapeSuivante, Phases } from "@/components/admin/Phases";
 import { Chargement } from "@/components/ui/Chargement";
 import { Erreur } from "@/components/ui/Erreur";
-import { nomsBande } from "@/server/lecture/bande";
 import { comptes, moi } from "@/server/lecture/comptes";
 import { editionEnCours } from "@/server/lecture/edition";
 import { participation, propositionsAModerer } from "@/server/lecture/organisation";
@@ -29,7 +28,7 @@ async function Contenu() {
   if (!m) return <Erreur erreur="NON_CONNECTE" message="Connecte-toi pour continuer." />;
   if (!m.adminSite && m.role === "membre") return <Erreur erreur="INTERDIT" message="Réservé à l'organisation." />;
 
-  const [e, listeComptes, noms] = await Promise.all([editionEnCours(), comptes(), nomsBande()]);
+  const [e, listeComptes] = await Promise.all([editionEnCours(), comptes()]);
   const edition = e.ok ? e.donnees : null;
   const [part, aModerer] = edition
     ? await Promise.all([participation(edition.id), m.adminSite ? propositionsAModerer(edition.id) : null])
@@ -52,7 +51,7 @@ async function Contenu() {
       {edition && aModerer?.ok && <Moderation categories={aModerer.donnees} phase={edition.phase} />}
       {m.adminSite && resume && <EtapeSuivante edition={resume} />}
       {listeComptes.ok ? (
-        <Comptes comptes={listeComptes.donnees} moiId={m.compteId} adminSite={m.adminSite} noms={noms} />
+        <Comptes comptes={listeComptes.donnees} moiId={m.compteId} adminSite={m.adminSite} />
       ) : (
         <Erreur erreur={listeComptes.erreur} message={listeComptes.message} />
       )}

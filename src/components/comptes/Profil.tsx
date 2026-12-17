@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type ReactNode, type RefObject } from "react";
 import type { MoiDTO } from "@/lib/types";
-import { changerMotDePasse, modifierProfil, seDeconnecter, supprimerPasskey } from "@/server/actions/comptes";
+import { changerMotDePasse, choisirFigurine, modifierProfil, seDeconnecter, supprimerPasskey } from "@/server/actions/comptes";
+import { ChoixFigurine } from "./ChoixFigurine";
 import { rechargerVers } from "@/components/rechargerVers";
 import { Avatar } from "@/components/ui/Avatar";
 import { Champ } from "@/components/ui/Champ";
@@ -26,23 +27,34 @@ function Retour({ message }: { message: Message }) {
   );
 }
 
-export function Profil({ moi }: { moi: MoiDTO }) {
+/** `noms` : rôle de chaque figurine → prénom affiché (variable du serveur). */
+export function Profil({ moi, noms }: { moi: MoiDTO; noms: Record<string, string> }) {
   const router = useRouter();
   const [enCours, demarrer] = useTransition();
   const avecPasskeys = usePasskeysDisponibles();
   const passkeyIci = usePasskeyDeCetAppareil();
   const dejaIci = passkeyIci !== null && moi.passkeys.some((p) => p.id === passkeyIci);
   const [msgNom, setMsgNom] = useState<Message>(null);
+  const [msgFigurine, setMsgFigurine] = useState<Message>(null);
   const [msgPasskey, setMsgPasskey] = useState<Message>(null);
   const [msgMdp, setMsgMdp] = useState<Message>(null);
   const feuilleNom = useRef<HTMLDialogElement>(null);
   const feuilleMdp = useRef<HTMLDialogElement>(null);
+  const feuilleFigurine = useRef<HTMLDialogElement>(null);
 
   function enregistrerNom(f: FormData) {
     demarrer(async () => {
       const r = await modifierProfil({ nomAffiche: String(f.get("nomAffiche") ?? "") });
       setMsgNom(r.ok ? null : { texte: r.message, ok: false });
       if (r.ok) feuilleNom.current?.close();
+    });
+  }
+
+  function changerFigurine(figurine: string) {
+    demarrer(async () => {
+      const r = await choisirFigurine(figurine);
+      setMsgFigurine(r.ok ? null : { texte: r.message, ok: false });
+      if (r.ok) feuilleFigurine.current?.close();
     });
   }
 
@@ -87,7 +99,12 @@ export function Profil({ moi }: { moi: MoiDTO }) {
   return (
     <div className="pile">
       <div className="flex items-center gap-4">
-        <Avatar membre={moi} taille="xl" />
+        <button type="button" className="relative rounded-full" aria-label="Changer de figurine" onClick={() => feuilleFigurine.current?.showModal()}>
+          <Avatar membre={moi} taille="xl" />
+          <span className="pastille-figurine" aria-hidden="true">
+            <Icone nom="crayon" className="ic h-4 w-4" />
+          </span>
+        </button>
         <div className="grid min-w-0">
           <span className="section truncate">{moi.nomAffiche}</span>
           <span className="petit doux truncate">Pseudo de connexion : {moi.identifiant}</span>
@@ -177,6 +194,13 @@ export function Profil({ moi }: { moi: MoiDTO }) {
           </button>
         </li>
       </ul>
+
+      <Feuille refFeuille={feuilleFigurine} titre="Ta figurine">
+        <div className="pile">
+          <ChoixFigurine choisie={moi.figurine} onChoisir={changerFigurine} noms={noms} desactive={enCours} />
+          <Retour message={msgFigurine} />
+        </div>
+      </Feuille>
 
       <Feuille refFeuille={feuilleNom} titre="Nom affiché">
         <form action={enregistrerNom} className="pile">

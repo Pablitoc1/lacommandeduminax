@@ -1,31 +1,55 @@
 import { expect, test, type Page } from "@playwright/test";
-import { adresseAuHasard, connecteEnTantQue, creerCompte, MOT_DE_PASSE, nouvelAppareil, pageAdmin, pseudoAdmin, seConnecter } from "./aide";
+import { adresseAuHasard, connecteEnTantQue, creerCompte, MOT_DE_PASSE, nouvelAppareil, pseudoAdmin, pseudoNeuf, seConnecter } from "./aide";
 
-// Le profil : l'avatar est une figurine (jamais une photo envoyée), nom affiché, mot de passe.
+// Le profil : l'avatar est une figurine choisie par chacun (jamais une photo envoyée), nom affiché, mot de passe.
 // Chaque changement reste après un rechargement.
 
 test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
 
-const avatarProfil = (page: Page) => page.locator("main .tete.avatar.xl img");
+const avatarProfil = (page: Page) => page.getByRole("button", { name: "Changer de figurine" }).locator("img");
 
-test("avatar : la figurine de base, rien à envoyer ; l'admin attribue une figurine de la bande", async ({ page, browser }) => {
-  const pseudo = await creerCompte(page, "figurine");
+test("figurine : choisie à l'inscription, changée dans le profil ; deux comptes peuvent avoir la même", async ({ page, browser }) => {
+  // À l'inscription : la base est prise d'office, on en choisit une autre.
+  const pseudo = pseudoNeuf("figurine");
+  await page.goto("/inscription");
+  await page.getByRole("textbox", { name: "Ton pseudo" }).fill(pseudo);
+  const choix = page.getByRole("list", { name: "Les figurines" });
+  await expect(choix.getByRole("button")).toHaveCount(10);
+  await expect(choix.getByRole("button", { name: "Base" })).toHaveAttribute("aria-pressed", "true");
+  await choix.getByRole("button", { name: "Chat" }).click();
+  await expect(choix.getByRole("button", { name: "Chat" })).toHaveAttribute("aria-pressed", "true");
+  const motDePasse = page.getByLabel("Mot de passe").filter({ visible: true });
+  await expect(async () => {
+    const bouton = page.getByRole("button", { name: "Plutôt un mot de passe" });
+    if (await bouton.isVisible()) await bouton.click({ timeout: 1000 });
+    await expect(motDePasse).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await motDePasse.fill(MOT_DE_PASSE);
+  await page.getByRole("button", { name: "Créer mon compte", exact: true }).click();
+  await expect(connecteEnTantQue(page, pseudo)).toBeVisible();
   await page.goto("/profil");
-  await expect(avatarProfil(page)).toHaveAttribute("src", "/bande/portraits/base-128.webp");
-  await expect(page.locator("input[type=file]")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Changer la photo" })).toHaveCount(0);
-
-  const { contexte, page: admin } = await pageAdmin(browser);
-  await admin.goto("/admin");
-  await admin.getByRole("region", { name: "Comptes" }).getByRole("button", { name: new RegExp(`^${pseudo} `) }).click();
-  const feuille = admin.getByRole("dialog", { name: pseudo });
-  await expect(feuille.getByRole("button", { name: "Base" })).toHaveAttribute("aria-pressed", "true");
-  await feuille.getByRole("button", { name: "Chat" }).click();
-  await expect(feuille.getByRole("button", { name: "Chat" })).toHaveAttribute("aria-pressed", "true");
-  await contexte.close();
-
-  await page.reload();
   await expect(avatarProfil(page)).toHaveAttribute("src", "/bande/portraits/chat-128.webp");
+  await expect(page.locator("input[type=file]")).toHaveCount(0);
+
+  // Dans le profil : une autre, qui reste après un rechargement.
+  await page.getByRole("button", { name: "Changer de figurine" }).click();
+  const feuille = page.getByRole("dialog", { name: "Ta figurine" });
+  await expect(feuille.getByRole("button", { name: "Chat" })).toHaveAttribute("aria-pressed", "true");
+  await feuille.getByRole("button", { name: "Gobelin" }).click();
+  await expect(feuille).toBeHidden();
+  await expect(avatarProfil(page)).toHaveAttribute("src", "/bande/portraits/gobelin-128.webp");
+  await page.reload();
+  await expect(avatarProfil(page)).toHaveAttribute("src", "/bande/portraits/gobelin-128.webp");
+
+  // Un autre compte : la base par défaut, puis la même figurine que le premier.
+  const { contexte, page: autre } = await nouvelAppareil(browser);
+  await creerCompte(autre, "pareil");
+  await autre.goto("/profil");
+  await expect(avatarProfil(autre)).toHaveAttribute("src", "/bande/portraits/base-128.webp");
+  await autre.getByRole("button", { name: "Changer de figurine" }).click();
+  await autre.getByRole("dialog", { name: "Ta figurine" }).getByRole("button", { name: "Gobelin" }).click();
+  await expect(avatarProfil(autre)).toHaveAttribute("src", "/bande/portraits/gobelin-128.webp");
+  await contexte.close();
 });
 
 test("nom affiché et mot de passe se changent ; l'ancien mot de passe ne marche plus", async ({ page, browser }) => {

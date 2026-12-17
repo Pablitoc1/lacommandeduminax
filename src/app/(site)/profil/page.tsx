@@ -4,6 +4,7 @@ import { Profil } from "@/components/comptes/Profil";
 import { MesRecaps } from "@/components/recap/MesRecaps";
 import { Chargement } from "@/components/ui/Chargement";
 import { Erreur } from "@/components/ui/Erreur";
+import { nomsBande } from "@/server/lecture/bande";
 import { moi } from "@/server/lecture/comptes";
 
 export const metadata: Metadata = { title: "Mon profil" };
@@ -20,12 +21,12 @@ export default function PageProfil() {
 }
 
 async function Contenu() {
-  const m = await moi();
+  const [m, noms] = await Promise.all([moi(), nomsBande()]);
   if (!m) return <Erreur erreur="NON_CONNECTE" message="Connecte-toi pour voir ton profil." />;
   return (
     <>
       <MesRecaps />
-      <Profil moi={m} />
+      <Profil moi={m} noms={noms} />
     </>
   );
 }
