@@ -58,13 +58,19 @@ describe.skipIf(!avecBase)("contrat (base réelle)", async () => {
     expect(service.schemaMission.safeParse({ texte: "Fais-lui dire bonjour.", cibleId: null }).success).toBe(true);
   });
 
-  it("remplit la pile avec la liste de départ et garde les auteurs secrets", async () => {
+  it("la pile ne contient que les contrats des membres, et garde leurs auteurs secrets", async () => {
     const avant = await service.nbMissions();
-    expect(avant).toBeGreaterThanOrEqual(20);
     const { nbMissions } = await service.ecrire(ana, { texte: `Fais-lui dire « bonjour ${s} » en arrivant.`, cibleId: null });
     expect(nbMissions).toBe(avant + 1);
+    // Ce qu'ana peut tirer : jamais ce qu'elle a écrit.
+    const pourAna = await service.nbMissions(ana);
+    for (const [auteur, i] of [[ben, 1], [cleo, 2], [dan, 3], [eve, 4], [ben, 5], [cleo, 6]] as const) {
+      await service.ecrire(auteur, { texte: `Fais-lui raconter l'histoire numéro ${i} ${s}.`, cibleId: null });
+    }
+    expect(await service.nbMissions(ana)).toBe(pourAna + 6);
     const p = await service.pile();
-    const mienne = p.find((m) => m.texte.includes(s))!;
+    expect(p.every((m) => !m.depart)).toBe(true);
+    const mienne = p.find((m) => m.texte.includes(`bonjour ${s}`))!;
     expect(mienne).toMatchObject({ depart: false, sorte: "vraie_vie", tirages: 0 });
     expect(Object.keys(mienne)).not.toContain("auteurId");
   });
