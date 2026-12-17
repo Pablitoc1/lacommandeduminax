@@ -28,5 +28,5 @@
 
 /* Au téléphone, le rebord du comptoir sous la question (« ta commande ») : bois de nuit au lieu du jaune. */
 @media (max-width:63.99rem){
-  [data-theme=sombre] .commande{border-image:linear-gradient(var(--trait) 0 3px,var(--jaune-creux) 3px,var(--jaune-surface)) fill 0 / 0 / 0 100vw}
+  [data-theme=sombre] .ta-commande{border-image:linear-gradient(var(--trait) 0 3px,var(--jaune-creux) 3px,var(--jaune-surface)) fill 0 / 0 / 0 100vw}
 }
