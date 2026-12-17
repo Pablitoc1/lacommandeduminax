@@ -20,12 +20,14 @@
    et l'édition d'avant en petit à côté. */
 @font-face{font-family:Bungee;src:url(/polices/bungee.woff2) format("woff2");font-display:swap}
 .affiche-nom{font-weight:400;text-wrap:balance;overflow-wrap:anywhere;font-family:Bungee,var(--police);font-size:clamp(2.6rem,2rem + 3.4vw,4.25rem);line-height:.92}
-.affiche-annees{display:flex;align-items:center;flex-wrap:wrap;gap:var(--e3);margin-top:var(--e1)}
+.affiche-annees{display:flex;align-items:center;flex-wrap:wrap;gap:var(--e2) var(--e3);margin-top:var(--e1)}
+.affiche-numero{font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte-doux);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
 .affiche-annee{padding:.12em .5em .02em;border-radius:var(--r-bouton);background:var(--texte);color:var(--fond);font-family:Bungee,var(--police);font-size:clamp(1.3rem,1rem + 1.7vw,2.1rem);line-height:.92;rotate:-3deg}
-.affiche-passee-lien{display:inline-flex;align-items:center;gap:6px;min-height:2.75rem;padding:0 var(--e3);border-radius:var(--r-bouton);box-shadow:inset 0 0 0 var(--filet) var(--trait);color:var(--texte-doux);font-weight:var(--fort);font-size:var(--t-petit);font-variant-numeric:tabular-nums;transition:background var(--vite),color var(--vite)}
+/* L'édition d'avant : un vrai bouton, posé dans le coin haut de l'affiche (le PO, 17/12). */
+.affiche-passee-lien{position:absolute;z-index:3;top:var(--e4);right:var(--e4);display:inline-flex;align-items:center;gap:var(--e1);min-height:2.75rem;padding:0 var(--e3) 0 var(--e4);border-radius:var(--r-bouton);background:var(--surface);color:var(--texte);box-shadow:0 6px 14px -8px rgb(29 23 8 / .45),inset 0 0 0 var(--filet) var(--trait);font-weight:var(--fort);font-size:var(--t-petit);font-variant-numeric:tabular-nums;transition:transform var(--vite),background var(--vite)}
 .affiche-passee-lien .ic{width:16px;height:16px}
-.affiche-passee-lien:active{background:var(--creux);color:var(--texte)}
-@media (hover:hover){.affiche-passee-lien:hover{background:var(--creux);color:var(--texte)}}
+.affiche-passee-lien:active{transform:scale(.97);background:var(--creux)}
+@media (hover:hover){.affiche-passee-lien:hover{background:#fff}}
 .affiche-sur{font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte-doux);text-transform:uppercase;letter-spacing:.06em}
 .affiche-titre{font-size:clamp(3rem,2.2rem + 4vw,5rem);font-weight:var(--fort);line-height:.88;letter-spacing:-.055em;text-wrap:balance}
 .affiche-titre span{display:block;color:transparent;-webkit-text-stroke:2px var(--texte)}
@@ -65,10 +67,11 @@
 .affiche[data-perso]{grid-template-columns:minmax(0,1fr) 40%;column-gap:var(--e2);row-gap:var(--e3);padding:var(--e4) var(--e4) var(--e4) var(--e5)}
 .affiche[data-perso] .affiche-actions{gap:var(--e2)}
 .affiche[data-perso] .affiche-texte{display:contents}
-.affiche[data-perso] .affiche-sur{grid-column:1/-1;grid-row:1}
-.affiche[data-perso] .affiche-nom{grid-column:1;grid-row:2;align-self:end}
-.affiche[data-perso] .affiche-annees{grid-column:1;grid-row:3;align-self:start;gap:var(--e2)}
-.affiche[data-perso] .perso{grid-column:2;grid-row:2/span 2;align-self:end}
+.affiche[data-perso] .affiche-nom{grid-column:1;grid-row:1;align-self:end}
+.affiche[data-perso] .affiche-annees{grid-column:1;grid-row:2;align-self:start}
+.affiche[data-perso] .perso{grid-column:2;grid-row:1/span 2;align-self:end}
+/* Avec le bouton de l'édition d'avant dans le coin, la bulle de la figurine passe dessous. */
+.affiche[data-perso]:has(.affiche-passee-lien) .perso{padding-top:2.5rem}
 .affiche[data-perso] .temps,.affiche[data-perso] .affiche-actions{grid-column:1/-1}
 .affiche[data-perso] .affiche-nom{font-size:clamp(2rem,1.2rem + 3vw,2.6rem)}
 
@@ -111,15 +114,15 @@
   .widgets{gap:var(--e5)}
 
   .affiche{grid-template-columns:minmax(0,1fr);column-gap:var(--e6);padding:var(--e7)}
-  .affiche[data-perso]{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;row-gap:var(--e3);padding:var(--e6) var(--e6) var(--e6) var(--e7)}
+  .affiche[data-perso]{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;row-gap:var(--e3);padding:var(--e7) var(--e6) var(--e6) var(--e7)}
   .affiche[data-perso] .affiche-nom{align-self:start}
   .affiche[data-perso] .affiche-annees{margin-bottom:var(--e4)}
   .affiche::before{right:-4rem;top:50%;transform:translateY(-50%);width:26rem}
   .affiche[data-perso]{container-type:inline-size}
   .affiche[data-perso] .affiche-nom{font-size:clamp(2.4rem,9.5cqi,4.25rem)}
   .affiche[data-perso] .perso{grid-column:2;grid-row:1/-1;align-self:end;justify-self:center;max-width:24rem;margin:0}
-  .affiche[data-perso] .temps{grid-column:1;grid-row:4;align-self:center}
-  .affiche[data-perso] .affiche-actions{grid-column:1;grid-row:5}
+  .affiche[data-perso] .temps{grid-column:1;grid-row:3;align-self:center}
+  .affiche[data-perso] .affiche-actions{grid-column:1;grid-row:4}
   .affiche[data-perso] .affiche-actions{align-self:end}
   .phrase{max-width:14rem}
   .phrase>span{font-size:var(--t-texte)}

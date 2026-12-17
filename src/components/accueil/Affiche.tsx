@@ -31,16 +31,6 @@ function etatDesTemps(phase: Phase): ("fait" | "ici" | "apres")[] {
   }
 }
 
-/** Une ligne sous le titre : ce qui se passe maintenant. */
-const MAINTENANT: Record<Phase, string> = {
-  preparation: "Bientôt les propositions",
-  propositions: "Propositions ouvertes",
-  nominations: "Les nommés sont connus",
-  vote: "Le vote est ouvert",
-  ceremonie: "Votes clos, place au show",
-  publiee: "Le palmarès est tombé",
-};
-
 /** Le bouton rouge d'un membre, et où il mène. */
 function actionMembre(e: EditionDTO, admin: boolean): { texte: string; lien: string } | null {
   const { phase, progression } = e;
@@ -98,25 +88,22 @@ export function Affiche({
   return (
     <section className="affiche" data-perso={figurine || undefined} aria-labelledby="affiche-titre">
       <div className="affiche-texte">
-        <p className="affiche-sur">
-          {numero ? `${numero}e édition · ` : ""}
-          {edition || perso ? MAINTENANT[phase] : "Bientôt"}
-        </p>
         <h2 id="affiche-titre" className="affiche-nom">
           {nom} <span className="cache">{annee}</span>
         </h2>
-        <div className="affiche-annees">
-          <span className="affiche-annee" aria-hidden="true">
-            {annee}
-          </span>
-          {passee && (
-            <Link href={passee.lien} prefetch={false} className="affiche-passee-lien" aria-label={`Revoir l'édition ${passee.annee}`}>
-              <Icone nom="horloge" />
-              {passee.annee}
-            </Link>
-          )}
-        </div>
+        {/* L'année sur son étiquette, le numéro de l'édition en petit à côté : il ne prend pas la place du titre. */}
+        <p className="affiche-annees" aria-hidden="true">
+          <span className="affiche-annee">{annee}</span>
+          {numero ? <span className="affiche-numero">{numero === 1 ? "1re" : `${numero}e`} édition</span> : null}
+        </p>
       </div>
+
+      {passee && (
+        <Link href={passee.lien} prefetch={false} className="affiche-passee-lien">
+          Revoir {passee.annee}
+          <Icone nom="droite" />
+        </Link>
+      )}
 
       {figurine && <Figurine />}
 
