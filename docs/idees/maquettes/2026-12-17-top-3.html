@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R&amp;D · top 3 du 17/12</title>
+<meta name="claude:search" content="Propositions de la R&amp;D pour un site entre amis : douze idées de jeux, d'animations et d'améliorations, et trois maquettes de téléphone pour les idées recommandées. Écrans de cérémonie, de mission secrète et d'accueil avec des figurines sur un comptoir.">
+<style>
+@font-face{font-family:Geologica;src:url(../../../public/polices/geologica-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Geologica;src:url(../../../public/polices/geologica-600.woff2) format("woff2");font-weight:600}
+@font-face{font-family:Bungee;src:url(../../../public/polices/bungee.woff2) format("woff2")}
+:root{--fond:#e4e8ea;--surface:#f6f8f8;--creux:#d3dadd;--texte:#16191b;--doux:#525c61;--trait:#78858d;--action:#c62a1b;
+  --j-fond:#f1d68c;--j-surface:#fcf3d8;--j-creux:#e2c36c;--j-texte:#1d1708;--j-doux:#594817;
+  --ombre:26px 26px 44px -18px rgb(26 38 44 / .35),0 2px 3px rgb(26 38 44 / .2)}
+*{box-sizing:border-box;margin:0}
+body{font-family:Geologica,system-ui,sans-serif;background:#cfd5d8;color:var(--texte);padding:40px 24px 56px}
+h1{font-family:Bungee;font-weight:400;font-size:28px;letter-spacing:.01em;text-align:center}
+.sous{text-align:center;color:var(--doux);margin:8px 0 36px;font-size:15px}
+.rangee{display:flex;flex-wrap:wrap;gap:40px;justify-content:center;align-items:flex-start}
+.colonne{width:360px}
+.etiquette{display:flex;gap:10px;align-items:baseline;margin-bottom:6px}
+.etiquette b{font-family:Bungee;font-weight:400;font-size:26px;color:var(--action)}
+.etiquette span{font-weight:600;font-size:19px}
+.phrase{color:var(--doux);font-size:14px;line-height:1.35;min-height:58px;margin-bottom:14px}
+.tel{width:360px;height:740px;border-radius:44px;background:#111;padding:10px;box-shadow:0 30px 60px -20px rgb(0 0 0/.45)}
+.ecran{width:100%;height:100%;border-radius:36px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.bouton{height:52px;border-radius:999px;background:var(--action);color:#fff;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #a32014}
+.tampon{font-family:Bungee;font-size:13px;color:var(--action);border:3px solid var(--action);border-radius:8px;padding:4px 8px;transform:rotate(-8deg);display:inline-block;background:rgb(255 255 255/.6)}
+
+/* 1. Discours */
+.c{background:var(--j-fond);color:var(--j-texte);padding:28px 22px 22px}
+.c .cat{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--j-doux)}
+.c h2{font-family:Bungee;font-weight:400;font-size:30px;line-height:1;margin:6px 0 18px}
+.affiche{width:168px;height:236px;border-radius:6px;margin:0 auto;position:relative;box-shadow:var(--ombre);
+  background:linear-gradient(160deg,#2b3a55,#0e1422 70%);display:flex;align-items:flex-end;padding:12px;color:#f4e6c0;font-weight:600;font-size:15px}
+.affiche::before{content:"";position:absolute;inset:22px 30px 70px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f1b45a,#a8432a 60%,transparent 62%)}
+.cloche{position:absolute;top:-30px;right:-34px;width:66px}
+.discours{display:flex;gap:10px;align-items:flex-end;margin-top:26px}
+.discours img{width:92px;height:92px;flex:none}
+.bulle{background:var(--j-surface);border-radius:18px 18px 18px 4px;padding:12px 14px;font-size:16px;line-height:1.3;box-shadow:0 2px 0 var(--j-creux);position:relative}
+.bulle small{display:block;font-size:12px;color:var(--j-doux);margin-top:6px}
+.perdants{margin-top:auto;background:var(--j-surface);border-radius:16px;padding:12px 14px}
+.perdants .t{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--j-doux);margin-bottom:8px}
+.perdant{display:flex;gap:8px;align-items:center;font-size:14px;line-height:1.25;padding:6px 0;border-top:1px solid var(--j-creux)}
+.perdant:first-of-type{border-top:0}
+.perdant img{width:34px;height:34px;flex:none}
+.perdant s{color:var(--j-doux)}
+
+/* 2. Contrat */
+.k{background:#23292c;color:#eef1f1;padding:26px 20px 20px}
+.k .haut{display:flex;align-items:center;gap:12px}
+.k .haut img{width:64px;height:64px}
+.k .haut p{font-size:14px;color:#b9c3c6;line-height:1.3}
+.k h2{font-family:Bungee;font-weight:400;font-size:34px;margin:16px 0 14px;letter-spacing:.02em}
+.dossier{background:#e9dfc6;color:#2a2418;border-radius:6px;padding:18px 16px 16px;position:relative;box-shadow:0 18px 30px -12px rgb(0 0 0/.6);transform:rotate(-1.2deg)}
+.dossier .lab{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#7a6a45}
+.cible{display:flex;align-items:center;gap:12px;margin:8px 0 14px}
+.cible img{width:74px;height:74px;border-radius:50%;background:#d8cba7}
+.cible b{font-size:22px}
+.mission{font-size:19px;font-weight:600;line-height:1.3;border-top:2px dashed #b9a676;padding-top:12px}
+.mission em{font-style:normal;background:#f3d36b;padding:0 4px}
+.delai{display:flex;justify-content:space-between;font-size:13px;color:#7a6a45;margin-top:14px}
+.secret{position:absolute;top:12px;right:12px;font-family:Bungee;font-size:12px;color:#a32014;border:2px solid #a32014;padding:2px 6px;transform:rotate(6deg);border-radius:4px}
+.k .bas{margin-top:auto}
+.rempli{display:flex;align-items:center;gap:10px;background:#2f373a;border-radius:16px;padding:10px 12px;margin-bottom:14px;font-size:14px;color:#cfd7d9}
+.rempli .tetes{position:relative;width:62px;height:44px;flex:none}
+.rempli .tetes img{position:absolute;width:44px;height:44px}
+.rempli .tetes img+img{left:22px}
+.k .tampon{background:transparent;font-size:11px;margin-left:auto;border-width:2px}
+
+/* 3. Scène */
+.s{background:var(--fond)}
+.s .tete-ecran{padding:22px 20px 0;display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:Bungee;font-size:15px;line-height:1}
+.s .scene{position:relative;height:340px;margin-top:22px}
+.tags span{position:absolute;bottom:58px;z-index:2;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#f3e2cf}
+.mur{position:absolute;inset:0 0 70px;background:linear-gradient(#e4e8ea,#d9dfe2)}
+.comptoir{position:absolute;left:0;right:0;bottom:0;height:86px;background:linear-gradient(#7a4e2f,#5b371f);border-top:10px solid #9a6a45;box-shadow:inset 0 10px 18px -10px rgb(0 0 0/.5)}
+.fig{position:absolute;bottom:80px;width:104px;height:104px}
+.etagere{position:absolute;z-index:1;left:28px;right:28px;top:112px;height:18px;background:linear-gradient(#9a6a45,#6d4428);border-radius:2px;box-shadow:0 10px 14px -8px rgb(0 0 0/.35)}
+.tags-e span{position:absolute;z-index:2;top:115px;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#f3e2cf}
+.fig img{width:100%;height:100%;display:block}
+.dos img{transform:scaleX(-1);filter:brightness(.9)}
+.dort{transform:rotate(-78deg) translate(-26px,8px)}
+.z{position:absolute;font-weight:600;color:var(--doux);font-size:13px;letter-spacing:.1em}
+.ici{position:absolute;font-size:11px;color:var(--doux);background:var(--surface);border-radius:999px;padding:3px 8px;white-space:nowrap}
+.bulle-s{position:absolute;background:var(--surface);border-radius:16px 16px 4px 16px;padding:9px 12px;font-size:14px;font-weight:600;box-shadow:var(--ombre);white-space:nowrap;line-height:1.25}
+.cl{position:absolute;width:34px}
+.widgets{padding:16px 16px 0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.w{border-radius:20px;padding:14px;height:150px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--ombre)}
+.w.j{background:var(--j-fond)}
+.w.t{background:#243034;color:#f3f1e7}
+.w .n{font-family:Bungee;font-size:20px;line-height:1}
+.w p{font-size:13px;line-height:1.3}
+.menu{margin-top:auto;display:flex;justify-content:space-around;padding:12px 0 18px;font-size:13px;color:var(--doux);background:var(--surface)}
+.menu b{color:var(--texte)}
+
+.lot{max-width:1160px;margin:56px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px}
+.lot h3{font-family:Bungee;font-weight:400;font-size:20px;margin-bottom:12px}
+.idee{background:var(--surface);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.idee b{display:block;font-size:16px;margin-bottom:4px}
+.idee p{font-size:14px;line-height:1.4;color:var(--doux)}
+.idee .taille{font-size:12px;color:var(--trait);margin-top:6px}
+.idee.top{outline:3px solid var(--action)}
+.idee.top b::after{content:" · top 3";color:var(--action);font-size:13px}
+</style>
+</head>
+<body>
+<h1>Top 3 de la R&amp;D</h1>
+<p class="sous">Douze idées, trois familles. Maquettes d'intention des trois recommandées, téléphone 360 px.</p>
+
+<div class="rangee">
+
+<div class="colonne">
+  <div class="etiquette"><b>1</b><span>Les discours jamais prononcés</span></div>
+  <p class="phrase">Le gagnant voit son discours, écrit pendant le vote, dans la bulle de sa figurine. Les perdants sont révélés à la fin.</p>
+  <div class="tel"><div class="ecran c">
+    <div class="cat">Séries · Le gagnant</div>
+    <h2>Série de<br>l'année</h2>
+    <div class="affiche">Une série
+      <svg class="cloche" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c-2 0-3 1.3-3 3v2.4C19.8 13 14 20.8 14 30v11l-5 7v2h46v-2l-5-7V30c0-9.2-5.8-17-15-18.6V9c0-1.7-1-3-3-3z" fill="#c62a1b"/><circle cx="32" cy="55" r="5" fill="#8f1e13"/><path d="M22 28c0-5 3-9 8-10" stroke="#f08a7f" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+    </div>
+    <div class="discours">
+      <img src="../../../public/bande/portraits/gobelin-256.webp" alt="">
+      <div class="bulle">« Je remercie personne. Je l'avais dit en janvier. »<small>Le discours du gobelin</small></div>
+    </div>
+    <div class="perdants" style="margin-top:22px">
+      <div class="t">Ce qui n'a jamais été dit · fin du show</div>
+      <div class="perdant"><img src="../../../public/bande/portraits/ours-128.webp" alt=""><span>« Enfin la justice. »</span></div>
+      <div class="perdant"><img src="../../../public/bande/portraits/coureur-128.webp" alt=""><span>« Je l'ai recrutée avant tout le monde. »</span></div>
+    </div>
+  </div></div>
+</div>
+
+<div class="colonne">
+  <div class="etiquette"><b>2</b><span>Le contrat</span></div>
+  <p class="phrase">Le parrain te confie en secret une cible et une chose à lui faire faire sur le site. Le site vérifie tout seul.</p>
+  <div class="tel"><div class="ecran k">
+    <div class="haut"><img src="../../../public/bande/portraits/parrain-256.webp" alt=""><p>Le parrain a un travail pour toi.<br>Personne ne doit savoir.</p></div>
+    <h2>Le contrat</h2>
+    <div class="dossier">
+      <span class="secret">Secret</span>
+      <div class="lab">Cible</div>
+      <div class="cible"><img src="../../../public/bande/portraits/ours-256.webp" alt=""><b>L'ours</b></div>
+      <div class="lab">Mission</div>
+      <p class="mission">Lui faire mettre <em>le gorille en S</em> dans une tierlist.</p>
+      <div class="delai"><span>Il reste 4 jours</span><span>Vérifié par le site</span></div>
+    </div>
+    <div class="bas">
+      <div class="rempli"><div class="tetes"><img src="../../../public/bande/portraits/coureur-128.webp" alt=""><img src="../../../public/bande/portraits/nain-128.webp" alt=""></div><span>Le coureur a eu le nain</span><span class="tampon">Rempli</span></div>
+      <div class="bouton">Accepter le contrat</div>
+    </div>
+  </div></div>
+</div>
+
+<div class="colonne">
+  <div class="etiquette"><b>3</b><span>La scène du comptoir</span></div>
+  <p class="phrase">À l'accueil, la place des figurines raconte ce que fait la bande. Toucher une figurine : elle dit pourquoi.</p>
+  <div class="tel"><div class="ecran s">
+    <div class="tete-ecran"><div class="logo">La Commande<br>du Minax</div></div>
+    <div class="scene">
+      <div class="mur"></div>
+      <div class="etagere"></div>
+      <div class="bulle-s" style="left:150px;top:-4px">«&nbsp;L'ours m'a mis en&nbsp;D.&nbsp;»</div>
+      <svg class="cl" style="left:84px;top:14px" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c-2 0-3 1.3-3 3v2.4C19.8 13 14 20.8 14 30v11l-5 7v2h46v-2l-5-7V30c0-9.2-5.8-17-15-18.6V9c0-1.7-1-3-3-3z" fill="#e3b53c"/><circle cx="32" cy="55" r="5" fill="#9a7420"/></svg>
+      <div class="fig" style="left:60px;bottom:214px;width:82px;height:82px"><img src="../../../public/bande/figurines/gobelin.webp" alt=""></div>
+      <div class="fig" style="left:214px;bottom:214px;width:82px;height:82px;transform:rotate(-8deg)"><img src="../../../public/bande/figurines/durag.webp" alt="" style="filter:grayscale(1) brightness(1.05);opacity:.75"></div>
+      <span class="z" style="left:290px;top:44px">z z z</span>
+      <div class="tags-e"><span style="left:66px">Gagnant</span><span style="left:204px">Pas voté</span></div>
+      <div class="fig" style="left:0"><img src="../../../public/bande/figurines/chat.webp" alt=""></div>
+      <div class="fig" style="left:58px"><img src="../../../public/bande/figurines/randonneur.webp" alt=""></div>
+      <div class="fig" style="left:158px;transform:rotate(-11deg) scaleX(-1)"><img src="../../../public/bande/figurines/nain.webp" alt=""></div>
+      <div class="fig" style="left:240px;transform:rotate(11deg)"><img src="../../../public/bande/figurines/ours.webp" alt=""></div>
+      <div class="comptoir"></div>
+      <div class="tags"><span style="left:46px">Jumeaux</span><span style="left:214px">Fâchés</span></div>
+    </div>
+    <div class="widgets">
+      <div class="w j"><div class="n">Jungles</div><p>Vote ouvert<br>6 sur 9 ont voté</p></div>
+      <div class="w t"><div class="n">Tierlist</div><p>Qui survit à une apocalypse</p></div>
+    </div>
+    <div class="menu"><b>Accueil</b><span>Jungles</span><span>Tierlist</span></div>
+  </div></div>
+</div>
+
+</div>
+<div class="lot"><section><h3>Nouveaux jeux</h3><div class="idee top"><b>Le contrat</b><p>Le parrain te confie en secret une cible et une chose à lui faire faire sur le site&nbsp;; le site vérifie tout seul.</p><div class="taille">Taille&nbsp;: Moyenne</div></div><div class="idee"><b>La tour</b><p>Une seule tour pour toute la bande, un objet posé par jour&nbsp;; celui qui la fait tomber porte le bonnet d'âne.</p><div class="taille">Taille&nbsp;: Moyenne</div></div><div class="idee"><b>L'imitateur</b><p>Une question par semaine, chacun répond comme un membre tiré au sort&nbsp;; on devine qui imitait qui.</p><div class="taille">Taille&nbsp;: Moyenne</div></div><div class="idee"><b>La planque</b><p>Chacun cache sa tête quelque part sur le site, les autres la cherchent.</p><div class="taille">Taille&nbsp;: Petite à moyenne</div></div></section><section><h3>Un site plus vivant</h3><div class="idee top"><b>La scène du comptoir</b><p>À l'accueil, la place des figurines raconte la bande&nbsp;: jumeaux, fâchés, gagnant, endormis.</p><div class="taille">Taille&nbsp;: Moyenne à grosse</div></div><div class="idee"><b>L'étagère</b><p>Le profil devient une étagère d'objets&nbsp;: vinyles, cartouches, cassettes, tomes, avec leurs vraies pochettes.</p><div class="taille">Taille&nbsp;: Moyenne</div></div><div class="idee"><b>La sonnette partagée</b><p>Quand un ami appuie sur une sonnette rouge, ceux qui sont là entendent le ding et voient passer sa tête.</p><div class="taille">Taille&nbsp;: Moyenne</div></div><div class="idee"><b>Les phrases et la voix de la bande</b><p>On ajoute les phrases cultes à la figurine de l'accueil, avec sa vraie voix&nbsp;; parfois elle dit celle d'un autre.</p><div class="taille">Taille&nbsp;: Petite à moyenne</div></div></section><section><h3>Améliorer l'existant</h3><div class="idee top"><b>Les discours jamais prononcés</b><p>Le gagnant voit son discours dans la bulle de sa figurine&nbsp;; ceux des perdants sont révélés à la fin du show.</p><div class="taille">Taille&nbsp;: Petite</div></div><div class="idee"><b>L'œuvre qui divise</b><p>Une œuvre proposée en «&nbsp;de l'année&nbsp;» et en «&nbsp;Pire&nbsp;» a sa diapo coupée en deux&nbsp;; les «&nbsp;Pire&nbsp;» se déchirent.</p><div class="taille">Taille&nbsp;: Petite</div></div><div class="idee"><b>Les nommés en tierlist</b><p>Chaque catégorie devient une tierlist prête avec ses 8 nommés, à reclasser après la cérémonie.</p><div class="taille">Taille&nbsp;: Petite</div></div><div class="idee"><b>Le relooking par la bande</b><p>Une fois par an, la bande vote un accessoire pour la figurine de chaque membre.</p><div class="taille">Taille&nbsp;: Moyenne</div></div></section></div>
+</body>
+</html>
