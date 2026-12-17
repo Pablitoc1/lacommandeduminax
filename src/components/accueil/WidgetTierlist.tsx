@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- têtes de la bande, 96 px */
 import Link from "next/link";
+import { Icone } from "@/components/ui/Icone";
 import { FIGURINES_BANDE, teteFigurine, type ResumeTierlistDTO } from "@/lib/tierlist";
 
 const RANGS = ["S", "A", "B", "C", "D"] as const;
@@ -36,8 +37,9 @@ export function WidgetTierlist({ tierlists }: { tierlists: ResumeTierlistDTO[] |
         <Link href={bande ? `/tierlist/${bande.id}` : "/tierlist/creer"} prefetch={false} className="bouton craie">
           {bande ? "Classer" : "Créer"}
         </Link>
-        <Link href="/tierlist" prefetch={false} className="bouton texte">
-          Toutes les tierlists
+        <Link href="/tierlist" prefetch={false} className="bouton texte widget-tl-toutes">
+          <Icone nom="liste" />
+          <span className="widget-mot">Toutes les tierlists</span>
         </Link>
       </div>
     </section>

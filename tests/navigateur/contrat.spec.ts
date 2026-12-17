@@ -31,8 +31,13 @@ test("demander un contrat, le lire, l'accepter, envoyer la preuve", async ({ pag
   const auteur = await autre.newPage();
   await creerCompte(auteur, "auteur");
   await auteur.goto("/contrat/ecrire");
-  await auteur.getByLabel("La mission").fill(`Fais-lui dire « au revoir ${Date.now().toString(36)} » en arrivant.`);
-  await auteur.getByRole("button", { name: "Glisser dans la pile" }).click();
+  // Safari peut afficher la page avant qu'elle réponde : on ressaisit jusqu'à ce que le bouton s'allume.
+  const glisser = auteur.getByRole("button", { name: "Glisser dans la pile" });
+  await expect(async () => {
+    await auteur.getByLabel("La mission").fill(`Fais-lui dire « au revoir ${Date.now().toString(36)} » en arrivant.`);
+    await expect(glisser).toBeEnabled({ timeout: 1000 });
+  }).toPass();
+  await glisser.click();
   await expect(auteur.getByRole("heading", { name: "Glissé dans la pile." })).toBeVisible();
   await autre.close();
 
@@ -70,7 +75,10 @@ test("écrire un contrat en secret, puis l'admin le retire de la pile", async ({
   await page.goto("/contrat/ecrire");
   const texte = `Fais-lui dire « bonjour ${Date.now().toString(36)} » en arrivant.`;
   await expect(page.getByRole("button", { name: "Glisser dans la pile" })).toBeDisabled();
-  await page.getByLabel("La mission").fill(texte);
+  await expect(async () => {
+    await page.getByLabel("La mission").fill(texte);
+    await expect(page.getByRole("button", { name: "Glisser dans la pile" })).toBeEnabled({ timeout: 1000 });
+  }).toPass();
   await page.getByRole("button", { name: "Glisser dans la pile" }).click();
   await expect(page.getByRole("heading", { name: "Glissé dans la pile." })).toBeVisible();
 

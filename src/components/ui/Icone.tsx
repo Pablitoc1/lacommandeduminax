@@ -24,6 +24,7 @@ const TRACES = {
   sortie: "M10 4H5v16h5M14 8l4 4-4 4M18 12H9",
   contrat: "M6 3.500h9l3 3v14H6ZM9 9h6M9 12.500h6M9 16h2.500M15.500 17.500a1.800 1.800 0 1 0 .01 0Z",
   lune: "M19.500 14.500A7.500 7.500 0 1 1 9.500 4.500a6 6 0 0 0 10 10Z",
+  enveloppe: "M3.500 6h17v12h-17ZM3.500 6.500l8.500 6.500 8.500-6.500",
 } as const;
 
 export type NomIcone = keyof typeof TRACES;
