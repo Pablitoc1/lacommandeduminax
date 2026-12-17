@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type TouchEvent } from "react";
 import type { CandidatDTO, CandidatEntree, EditionDTO, Id, QuestionDTO, Valeur, ValeurEntree } from "@/lib/types";
 import { proposer, repondre, voter } from "@/server/actions/edition";
 import { BarreLecture } from "@/components/ui/Extrait";
-import { Icone, IconeTheme } from "@/components/ui/Icone";
+import { Icone } from "@/components/ui/Icone";
 import { arreter } from "@/components/ui/lecteur";
 import { useEnregistrement } from "./enregistrement";
 import { ChampQuestion } from "./champs/ChampsSimples";
@@ -12,7 +12,7 @@ import { ChoixCandidats } from "./champs/ChoixCandidats";
 import { Podium } from "./champs/Podium";
 import { Piste } from "./Piste";
 import { Recap } from "./Recap";
-import { Spectateurs } from "./Spectateurs";
+import { Animateur } from "./Animateur";
 
 type Element = { question: QuestionDTO; theme: string; numeroTheme: number };
 
@@ -77,19 +77,13 @@ export function Questionnaire({ edition, moiId, depart }: { edition: EditionDTO;
   const [ferme, setFerme] = useState(false);
   // Le sens du dernier changement de question : la nouvelle arrive de la droite (suivante) ou de la gauche.
   const [sens, setSens] = useState<"avant" | "arriere">("avant");
-  // En entrant dans un nouveau thème, sa carte s'affiche un instant (une fois par thème).
-  const [entree, setEntree] = useState<number | null>(null);
-  const themesVus = useRef(new Set<number>());
+  // L'assiette se pose dans la colonne « ta commande » (ordinateur) ou la barre du bas (téléphone), hors de la question qui glisse.
+  const [cibleAssiette, setCibleAssiette] = useState<HTMLDivElement | null>(null);
   const toucher = useRef<{ x: number; y: number; t: number } | null>(null);
   const ecranActuel = useRef(ecran);
   useEffect(() => {
     ecranActuel.current = ecran;
   }, [ecran]);
-  useEffect(() => {
-    if (entree === null) return;
-    const t = window.setTimeout(() => setEntree(null), 1300);
-    return () => window.clearTimeout(t);
-  }, [entree]);
   const haut = useRef<HTMLDivElement>(null);
   const ecranPrecedent = useRef(ecran);
   // Le bouton retour du téléphone revient à la question d'avant : chaque question a sa place dans l'historique.
@@ -129,12 +123,6 @@ export function Questionnaire({ edition, moiId, depart }: { edition: EditionDTO;
     const depuis = ecranActuel.current;
     setFin(cible === "recap" && typeof depuis === "number");
     setSens(typeof cible === "number" && typeof depuis === "number" && cible < depuis ? "arriere" : "avant");
-    if (typeof cible === "number") {
-      const theme = elements[cible].numeroTheme;
-      const nouveauTheme = typeof depuis !== "number" || elements[depuis]?.numeroTheme !== theme;
-      if (nouveauTheme && (typeof depuis !== "number" || cible > depuis) && !themesVus.current.has(theme)) setEntree(theme);
-      themesVus.current.add(theme);
-    }
     setEcran(cible);
   }
 
@@ -238,54 +226,59 @@ export function Questionnaire({ edition, moiId, depart }: { edition: EditionDTO;
   }
 
   const rang = themeActuel.indices.indexOf(position);
-  const nombreChoix =
+  const choixPoses: CandidatDTO[] =
     question.type === "oeuvre"
-      ? reponses[question.id]?.type === "oeuvre" ? (reponses[question.id] as Extract<Valeur, { type: "oeuvre" }>).candidats.length : 0
-      : question.type === "categorie" ? (vote ? votes[question.id] : propositions[question.id])?.length ?? 0 : 0;
+      ? reponses[question.id]?.type === "oeuvre" ? (reponses[question.id] as Extract<Valeur, { type: "oeuvre" }>).candidats : []
+      : question.type === "categorie" ? (vote ? votes[question.id] : propositions[question.id]) ?? [] : [];
+  const dernierPose = choixPoses.at(-1);
+  const dernierTitre = dernierPose ? (dernierPose.genre === "oeuvre" ? dernierPose.oeuvre.titre : dernierPose.membre.nomAffiche) : null;
+  const rangTheme = themes.indexOf(themeActuel);
+  const animateur = { rang: rangTheme, theme, cle: question.id, choix: choixPoses.length, dernier: dernierTitre };
+  // L'assiette ne sert qu'aux questions où l'on choisit des affiches ou des membres.
+  const assietteDans = sousCloche ? cibleAssiette : undefined;
   return (
     <div className={`questionnaire${sousCloche ? " avec-mur" : ""}`} onTouchStart={debutGlisse} onTouchEnd={finGlisse}>
-      <Spectateurs scene={numeroTheme} choix={nombreChoix} />
-      <div ref={haut} tabIndex={-1} className="pile-serree">
-        <div className="flex items-center">
-          <Piste
-            themes={themes}
-            actuel={numeroTheme}
-            faitesDuTheme={faitesDuTheme}
-            onOuvrir={(t) => aller(t.indices.find((j) => !estFaite(elements[j].question)) ?? t.indices[0])}
-          />
-        </div>
+      {/* L'avancement : la piste des thèmes, puis le thème en cours et ses questions, centrés ensemble. */}
+      <div ref={haut} tabIndex={-1} className="avancement">
+        <Piste
+          themes={themes}
+          actuel={numeroTheme}
+          faitesDuTheme={faitesDuTheme}
+          onOuvrir={(t) => aller(t.indices.find((j) => !estFaite(elements[j].question)) ?? t.indices[0])}
+        />
         <div className="theme-en-cours">
           <p className="fort">{theme}</p>
           {themeActuel.indices.length > 1 && (
-            <span className="petit doux" aria-hidden="true">
-              {rang + 1} / {themeActuel.indices.length}
-            </span>
+            <>
+              <span className="segments" aria-label={`Question ${rang + 1} sur ${themeActuel.indices.length}`} role="group">
+                {themeActuel.indices.map((j, k) => (
+                  <button
+                    key={j}
+                    type="button"
+                    onClick={() => aller(j)}
+                    aria-label={`Question ${k + 1}${estFaite(elements[j].question) ? ", faite" : ""}`}
+                    aria-current={j === position ? "step" : undefined}
+                    className={`${estFaite(elements[j].question) ? "faite" : ""}${j === position ? " ici" : ""}`}
+                  >
+                    <i />
+                  </button>
+                ))}
+              </span>
+              <span className="petit doux" aria-hidden="true">
+                {rang + 1} / {themeActuel.indices.length}
+              </span>
+            </>
           )}
         </div>
-        {themeActuel.indices.length > 1 && (
-          <span className="segments" aria-label={`Question ${rang + 1} sur ${themeActuel.indices.length}`} role="group">
-            {themeActuel.indices.map((j, k) => (
-              <button
-                key={j}
-                type="button"
-                onClick={() => aller(j)}
-                aria-label={`Question ${k + 1}${estFaite(elements[j].question) ? ", faite" : ""}`}
-                aria-current={j === position ? "step" : undefined}
-                className={`${estFaite(elements[j].question) ? "faite" : ""}${j === position ? " ici" : ""}`}
-              >
-                <i />
-              </button>
-            ))}
-          </span>
-        )}
       </div>
 
-      <section key={position} className={`pile glisse ${sens}`} aria-labelledby={`q-${question.id}`}>
+      <section key={position} className={`question-corps pile glisse ${sens}`} aria-labelledby={`q-${question.id}`}>
         <div className="pile-serree">
-          <div className="avec-cloche">
+          <div className="tete-question">
             <h1 id={`q-${question.id}`} className="titre-question">
               {question.titre}
             </h1>
+            <Animateur {...animateur} variante="titre" />
           </div>
           {question.aide && !(vote && question.type === "categorie") && <p className="doux">{question.aide}</p>}
           {(question.type === "categorie" || question.secrete || vote || (question.lAnDernier && question.lAnDernier.length > 0)) && (
@@ -324,6 +317,7 @@ export function Questionnaire({ edition, moiId, depart }: { edition: EditionDTO;
               nommes={edition.nommes[question.id] ?? []}
               vote={votes[question.id] ?? []}
               moiId={moiId}
+              assietteDans={assietteDans}
               onChange={envoyerVote}
             />
           ) : (
@@ -334,6 +328,7 @@ export function Questionnaire({ edition, moiId, depart }: { edition: EditionDTO;
               choisis={propositions[question.id] ?? []}
               participants={edition.participants}
               moiId={moiId}
+              assietteDans={assietteDans}
               onChange={envoyerPropositions}
             />
           )
@@ -345,6 +340,7 @@ export function Questionnaire({ edition, moiId, depart }: { edition: EditionDTO;
             choisis={reponses[question.id]?.type === "oeuvre" ? (reponses[question.id] as Extract<Valeur, { type: "oeuvre" }>).candidats : []}
             participants={edition.participants}
             moiId={moiId}
+            assietteDans={assietteDans}
             onChange={(entrees) => envoyerReponse(entrees.length ? { type: "oeuvre", candidats: entrees } : null)}
           />
         ) : (
@@ -359,56 +355,32 @@ export function Questionnaire({ edition, moiId, depart }: { edition: EditionDTO;
         )}
       </section>
 
-      <nav aria-label="Questions" className="bas-questions mt-auto">
-        {etat.etat === "erreur" && (
-          <p role="alert" className="erreur w-full">
-            <Icone nom="alerte" />
-            {etat.message}
-            {etat.recharger && (
-              <button type="button" className="bouton texte ml-auto" onClick={() => window.location.reload()}>
-                Recharger
-              </button>
-            )}
-          </p>
-        )}
-        <button type="button" className="rond" onClick={() => aller(position - 1)} disabled={position === 0} aria-label="Question précédente">
-          <Icone nom="gauche" />
-        </button>
-        <button type="button" className={faite ? "bouton" : "bouton second"} onClick={suivant}>
-          {derniere ? "Terminer" : faite ? "Suivant" : "Passer"}
-        </button>
-      </nav>
+      {/* Ta commande : la figurine, l'assiette et le bouton juste dessous (ordinateur) ; la barre du bas (téléphone). */}
+      <aside className="commande" aria-label="Ta commande">
+        <Animateur {...animateur} variante="scene" />
+        {sousCloche && <div ref={setCibleAssiette} className="commande-assiette" />}
+        <nav aria-label="Questions" className="bas-questions">
+          {etat.etat === "erreur" && (
+            <p role="alert" className="erreur w-full">
+              <Icone nom="alerte" />
+              {etat.message}
+              {etat.recharger && (
+                <button type="button" className="bouton texte ml-auto" onClick={() => window.location.reload()}>
+                  Recharger
+                </button>
+              )}
+            </p>
+          )}
+          <button type="button" className="rond" onClick={() => aller(position - 1)} disabled={position === 0} aria-label="Question précédente">
+            <Icone nom="gauche" />
+          </button>
+          <button type="button" className={faite ? "bouton" : "bouton second"} onClick={suivant}>
+            {derniere ? "Terminer" : faite ? "Suivant" : "Passer"}
+          </button>
+        </nav>
+      </aside>
       <Annonce numero={etat.etat === "ok" ? etat.numero : undefined} />
       <BarreLecture />
-      {entree !== null && (
-        <EntreeTheme
-          nom={edition.themes[entree]?.nom ?? ""}
-          rang={themes.findIndex((t) => t.numero === entree) + 1}
-          total={themes.length}
-          questions={themes.find((t) => t.numero === entree)?.indices.length ?? 0}
-          onFermer={() => setEntree(null)}
-        />
-      )}
-    </div>
-  );
-}
-
-/** La carte d'un thème, le temps d'y entrer : la cloche se lève sur son icône. Un toucher la ferme. */
-function EntreeTheme({ nom, rang, total, questions, onFermer }: { nom: string; rang: number; total: number; questions: number; onFermer: () => void }) {
-  return (
-    <div className="entree-theme" role="presentation" onClick={onFermer}>
-      <div className="entree-contenu" aria-hidden="true">
-        <span className="entree-ic">
-          <IconeTheme nom={nom} />
-        </span>
-        <span className="petit fort doux">
-          Thème {rang} sur {total}
-        </span>
-        <b className="titre">{nom}</b>
-        <span className="doux">
-          {questions} question{questions > 1 ? "s" : ""}
-        </span>
-      </div>
     </div>
   );
 }
