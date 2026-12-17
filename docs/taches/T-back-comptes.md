@@ -3,7 +3,7 @@ responsable: claude (dev-back)
 statut: fini
 dépend de: T-back-base-acces
 branche: claude/project-thread-a3jjch
-pr: https://github.com/Pablitoc1/lacommandeduminax/pull/11
+pr: https://github.com/kawnano/lacommandeduminax-archive/pull/11
 ---
 # Comptes : passkey, mot de passe, sessions, réinitialisation (B2)
 

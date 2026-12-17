@@ -3,7 +3,7 @@ statut: validée
 date: 2026-12-16
 obtenue par: claude
 validée par le PO: oui (réponse au point stratégique, 16/12 à 12 h 39, heure de Paris : « pour le reste ok »)
-remplace: l'approbation dans GitHub (ancien CLAUDE.md, README.md) et l'approbateur Pablitoc1
+remplace: l'approbation dans GitHub (ancien CLAUDE.md, README.md) et l'approbateur kawnano
 ---
 # Dépôt privé, production lancée depuis le Mac du PO
 

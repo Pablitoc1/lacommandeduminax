@@ -3,7 +3,7 @@ responsable: claude (dev-back)
 statut: fini
 dépend de: T-back-contrat
 branche: claude/project-thread-a3jjch
-pr: https://github.com/Pablitoc1/lacommandeduminax/pull/9
+pr: https://github.com/kawnano/lacommandeduminax-archive/pull/9
 ---
 # Base commune et règles d'accès (B1)
 

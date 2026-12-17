@@ -3,7 +3,7 @@ responsable: claude (dev-back)
 statut: fini
 dépend de: T-back-base-acces
 branche: claude/project-thread-a3jjch
-pr: https://github.com/Pablitoc1/lacommandeduminax/pull/12
+pr: https://github.com/kawnano/lacommandeduminax-archive/pull/12
 ---
 # Éditions, thèmes, questions, import 2025 et 2026 (B3)
 
