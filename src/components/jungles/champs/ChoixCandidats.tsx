@@ -193,7 +193,7 @@ function ListeMembres({
   onBasculer: (e: CandidatEntree) => void;
 }) {
   return (
-    <ul className="bande" aria-label="Membres de la bande">
+    <ul className="bande" aria-label="Membres">
       {participants.map((p) => {
         const cle = `membre:${p.compteId}`;
         const numero = marque(cle);

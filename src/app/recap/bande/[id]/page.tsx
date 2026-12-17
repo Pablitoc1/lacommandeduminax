@@ -6,7 +6,7 @@ import { Story } from "@/components/recap/Story";
 import { Erreur } from "@/components/ui/Erreur";
 import { palmares } from "@/server/lecture/palmares";
 
-export const metadata: Metadata = { title: "Le récap de la bande" };
+export const metadata: Metadata = { title: "Le récap de l'édition" };
 export const viewport: Viewport = { themeColor: "#f1d68c", viewportFit: "cover" };
 
 /** Le récap de la bande d'une édition publiée (archive comprise), en story comme « Mon année ». */
