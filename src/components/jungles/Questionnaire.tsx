@@ -79,6 +79,18 @@ export function Questionnaire({ edition, moiId, depart }: { edition: EditionDTO;
   const [sens, setSens] = useState<"avant" | "arriere">("avant");
   // L'assiette se pose dans la colonne « ta commande » (ordinateur) ou la barre du bas (téléphone), hors de la question qui glisse.
   const [cibleAssiette, setCibleAssiette] = useState<HTMLDivElement | null>(null);
+  // Au téléphone, la barre de lecture d'un extrait se pose juste au-dessus de « ta commande », sans la couvrir.
+  const [commande, setCommande] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!commande) return;
+    const racine = document.documentElement;
+    const mesure = new ResizeObserver(() => racine.style.setProperty("--haut-commande", `${commande.offsetHeight}px`));
+    mesure.observe(commande);
+    return () => {
+      mesure.disconnect();
+      racine.style.removeProperty("--haut-commande");
+    };
+  }, [commande]);
   const toucher = useRef<{ x: number; y: number; t: number } | null>(null);
   const ecranActuel = useRef(ecran);
   useEffect(() => {
@@ -356,7 +368,7 @@ export function Questionnaire({ edition, moiId, depart }: { edition: EditionDTO;
       </section>
 
       {/* Ta commande : la figurine, l'assiette et le bouton juste dessous (ordinateur) ; la barre du bas (téléphone). */}
-      <aside className="ta-commande" aria-label="Ta commande">
+      <aside ref={setCommande} className="ta-commande" aria-label="Ta commande">
         <Animateur {...animateur} variante="scene" />
         {sousCloche && <div ref={setCibleAssiette} className="commande-assiette" />}
         <nav aria-label="Questions" className="bas-questions">
