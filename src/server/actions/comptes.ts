@@ -71,21 +71,16 @@ export async function modifierProfil(entree: { nomAffiche: string }): Promise<Re
   return r.ok ? r.donnees : r;
 }
 
-/** Administrateur seul : la figurine d'un compte (id de `bande.json`, ou « base » ; null : celle de son pseudo). */
-export async function attribuerFigurine(compteId: Id, figurine: string | null): Promise<Resultat<null>> {
-  const e = verifier(z.object({ compteId: z.string().min(1).max(60), figurine: z.string().max(40).nullable() }), { compteId, figurine });
+/** Sa figurine (id de `bande.json`, ou « base ») : chacun choisit, à l'inscription puis dans son profil. */
+export async function choisirFigurine(figurine: string): Promise<Resultat<null>> {
+  const e = verifier(z.string().min(1).max(40), figurine);
   if (!e.ok) return e;
   let r: Resultat<null>;
   if (modeSimulation()) {
     exigerSimulationAutorisee();
-    r = simulation.attribuerFigurine(e.donnees.compteId, e.donnees.figurine);
+    r = simulation.choisirFigurine(e.donnees);
   } else {
-    const id = verifier(schemaId, e.donnees.compteId);
-    if (!id.ok) return id;
-    const c = await enResultat(async () => {
-      exigerAdminSite(await exigerSession());
-      return comptes.attribuerFigurine(id.donnees, e.donnees.figurine);
-    });
+    const c = await enResultat(async () => comptes.choisirFigurine((await exigerSession()).id, e.donnees));
     r = c.ok ? c.donnees : c;
   }
   if (r.ok) refresh();

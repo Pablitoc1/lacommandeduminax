@@ -173,20 +173,22 @@ describe.skipIf(!avecBase)("photos et vidéos (base réelle)", async () => {
     expect(fichiersDans("attente")).toEqual([]);
   });
 
-  it("avatar : jamais une photo envoyée ; la figurine attribuée par l'admin, sinon la base", async () => {
+  it("avatar : jamais une photo envoyée ; la figurine choisie (plusieurs comptes la même), sinon la base", async () => {
     const r = await envoyer(ana, flux(await grandePhoto()));
     if (!r.ok) throw new Error(r.message);
     // Une photo de profil importée avant le 17/12 n'est plus montrée.
     await db().update(schema.compte).set({ photoId: r.donnees.id }).where(eq(schema.compte.id, ana));
     expect((await comptes.moiDepuisId(ana))!.figurine).toBe("base");
-    expect((await comptes.attribuerFigurine(ana, "inconnue")).ok).toBe(false);
-    expect((await comptes.attribuerFigurine(ana, "parrain")).ok).toBe(true);
+    expect((await comptes.choisirFigurine(ana, "inconnue")).ok).toBe(false);
+    expect((await comptes.choisirFigurine(ana, "parrain")).ok).toBe(true);
     expect((await comptes.moiDepuisId(ana))!.figurine).toBe("parrain");
+    expect((await comptes.choisirFigurine(ben, "parrain")).ok).toBe(true);
+    expect((await comptes.moiDepuisId(ben))!.figurine).toBe("parrain");
     const [ligne] = await db().select({ photoId: schema.compte.photoId }).from(schema.compte).where(eq(schema.compte.id, ana));
     expect(ligne.photoId).toBeNull();
-    expect((await comptes.attribuerFigurine(ana, "base")).ok).toBe(true);
+    expect((await comptes.choisirFigurine(ana, "base")).ok).toBe(true);
     expect((await comptes.moiDepuisId(ana))!.figurine).toBe("base");
-    expect((await comptes.attribuerFigurine(ana, null)).ok).toBe(true);
+    expect((await comptes.choisirFigurine(ana, null)).ok).toBe(true);
     expect((await comptes.moiDepuisId(ana))!.figurine).toBe("base");
   });
 

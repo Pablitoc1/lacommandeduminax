@@ -168,7 +168,7 @@ export async function moiDepuisCompte(c: CompteConnecte): Promise<MoiDTO> {
   return {
     compteId: c.id,
     nomAffiche: c.nomAffiche,
-    figurine: avecFigurine(ligne ?? { figurineAttribuee: null, identifiantFigurine: c.identifiant }).figurine,
+    figurine: avecFigurine(ligne ?? { figurineChoisie: null, identifiantFigurine: c.identifiant }).figurine,
     derniereReinitialisation: await derniereReinitialisation(c.id),
     identifiant: c.identifiant,
     role: role ?? "membre",
@@ -223,11 +223,11 @@ export async function modifierNom(compteId: Id, nomAffiche: string): Promise<Res
 }
 
 /**
- * Administrateur seul : la figurine d'un compte (id de `bande.json`, ou « base »), lui compris.
- * null : on revient à la figurine devinée d'après le pseudo (`src/lib/figurines.ts`).
+ * La figurine que choisit un compte (id de `bande.json`, ou « base ») : chacun prend celle qu'il veut,
+ * plusieurs comptes peuvent avoir la même (le PO, 17/12). null : celle devinée d'après le pseudo.
  * Une ancienne photo de profil n'est plus jamais montrée (17/12) : on l'oublie au passage.
  */
-export async function attribuerFigurine(cibleId: Id, figurine: string | null): Promise<Resultat<null>> {
+export async function choisirFigurine(cibleId: Id, figurine: string | null): Promise<Resultat<null>> {
   if (figurine !== null && !estFigurine(figurine)) return echec("INVALIDE", "Figurine introuvable.");
   const [c] = await db().update(compte).set({ figurine, photoId: null }).where(eq(compte.id, cibleId)).returning({ id: compte.id });
   if (!c) return echec("INTROUVABLE", "Compte introuvable.");

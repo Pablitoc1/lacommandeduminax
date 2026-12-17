@@ -1,7 +1,9 @@
 "use client";
 
 import { useRef, useState, useTransition, type FormEvent } from "react";
-import { sInscrire } from "@/server/actions/comptes";
+import { choisirFigurine, sInscrire } from "@/server/actions/comptes";
+import { FIGURINE_BASE } from "@/lib/figurines";
+import { ChoixFigurine } from "./ChoixFigurine";
 import { rechargerVers } from "@/components/rechargerVers";
 import { LienEntree } from "./LienEntree";
 import { suiteDeLAdresse } from "./suite";
@@ -20,6 +22,7 @@ export function FormulaireInscription() {
   const [erreur, setErreur] = useState<string | null>(null);
   const [erreurPseudo, setErreurPseudo] = useState<string | null>(null);
   const [avecMdp, setAvecMdp] = useState(false);
+  const [figurine, setFigurine] = useState(FIGURINE_BASE);
   const [enCours, demarrer] = useTransition();
   // Sans passkey possible sur cet appareil, le mot de passe s'affiche d'emblée.
   const avecPasskeys = usePasskeysDisponibles();
@@ -35,6 +38,12 @@ export function FormulaireInscription() {
     return true;
   }
 
+  /** Le compte est créé et connecté : on enregistre sa figurine, puis on entre. Si elle échoue, il la changera dans son profil. */
+  async function entrer() {
+    await choisirFigurine(figurine);
+    rechargerVers(suiteDeLAdresse());
+  }
+
   /** Un pseudo déjà pris s'affiche sous le champ du pseudo, qui reprend la main. */
   function signalerPseudo(message: string) {
     setErreurPseudo(message);
@@ -47,7 +56,7 @@ export function FormulaireInscription() {
     if (!verifierPseudo()) return;
     demarrer(async () => {
       const r = await inscriptionPasskey(pseudo(), piege(), nomAppareil());
-      if (r.ok) rechargerVers(suiteDeLAdresse());
+      if (r.ok) await entrer();
       else if (r.erreur === "IDENTIFIANT_PRIS") signalerPseudo(r.message);
       else {
         setErreur(r.message);
@@ -64,7 +73,7 @@ export function FormulaireInscription() {
     if (!verifierPseudo()) return;
     demarrer(async () => {
       const r = await sInscrire({ pseudo: pseudo(), motDePasse, piege: piege() });
-      if (r.ok) rechargerVers(suiteDeLAdresse());
+      if (r.ok) await entrer();
       else if (r.erreur === "IDENTIFIANT_PRIS") signalerPseudo(r.message);
       else setErreur(r.champs?.motDePasse && r.erreur === "INVALIDE" ? "Mot de passe : 8 caractères au moins." : r.message);
     });
@@ -83,6 +92,11 @@ export function FormulaireInscription() {
         erreur={erreurPseudo}
         aide="Le nom que verra la bande."
       />
+
+      <div className="pile-serree">
+        <span className="fort">Ta figurine</span>
+        <ChoixFigurine choisie={figurine} onChoisir={setFigurine} desactive={enCours} />
+      </div>
 
       {/* Champ invisible contre les robots : un humain ne le voit pas et le laisse vide. */}
       <input

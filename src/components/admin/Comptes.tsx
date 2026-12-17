@@ -2,8 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import type { CompteAdminDTO, Id, LienReinitialisationDTO } from "@/lib/types";
-import { attribuerFigurine, changerRole, creerLienReinitialisation, desactiverCompte, reactiverCompte } from "@/server/actions/comptes";
-import { FIGURINE_BASE, FIGURINES } from "@/lib/figurines";
+import { changerRole, creerLienReinitialisation, desactiverCompte, reactiverCompte } from "@/server/actions/comptes";
 import { Avatar } from "@/components/ui/Avatar";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { Icone } from "@/components/ui/Icone";
@@ -11,8 +10,7 @@ import { Icone } from "@/components/ui/Icone";
 const NOM_ROLE = { proprietaire: "Propriétaire", organisateur: "Organisateur", membre: "Membre" } as const;
 
 /** Les comptes : lien de récupération, désactivation, organisateurs. */
-/** `noms` : rôle de chaque figurine → prénom affiché (variable du serveur). */
-export function Comptes({ comptes, moiId, adminSite, noms }: { comptes: CompteAdminDTO[]; moiId: Id; adminSite: boolean; noms: Record<string, string> }) {
+export function Comptes({ comptes, moiId, adminSite }: { comptes: CompteAdminDTO[]; moiId: Id; adminSite: boolean }) {
   const [lien, setLien] = useState<{ compteId: Id; lien: LienReinitialisationDTO } | null>(null);
   const [copie, setCopie] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -152,29 +150,6 @@ export function Comptes({ comptes, moiId, adminSite, noms }: { comptes: CompteAd
                   )}
                 </ul>
               ) : null}
-              {adminSite && (
-                <section className="pile-serree" aria-labelledby="titre-figurine">
-                  <h3 id="titre-figurine" className="fort">
-                    Figurine
-                  </h3>
-                  <ul className="figurines">
-                    {[...FIGURINES, FIGURINE_BASE].map((f) => (
-                      <li key={f}>
-                        <button
-                          type="button"
-                          className="figurine"
-                          aria-pressed={choisi.figurine === f}
-                          onClick={() => agir(() => attribuerFigurine(choisi.compteId, f))}
-                          disabled={enCours}
-                        >
-                          <Avatar membre={{ figurine: f }} taille="xl" />
-                          <span className="truncate">{f === FIGURINE_BASE ? "Base" : (noms[f] ?? f)}</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
               <MessageErreur texte={erreur} />
             </div>
           </>

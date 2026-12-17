@@ -1,6 +1,6 @@
 /**
  * L'avatar de chaque compte est une figurine 3D, jamais une photo (décision du PO du 17/12) :
- * la figurine de la bande attribuée au membre, sinon la figurine de base, neutre, encore à peindre.
+ * celle que chacun choisit (une de la bande, ou la base, neutre, encore à peindre ; plusieurs comptes peuvent avoir la même).
  * Partout (profil, en-tête, awards, récap), on montre le même portrait standard de sa tête
  * (public/bande/portraits/, fait par docs/design/comptoir/figurines/portraits.mjs).
  *
@@ -18,7 +18,7 @@ export const FIGURINES: readonly string[] = bande.ids;
 /** La figurine de base : celle de tous les inscrits qui ne sont pas dans la bande. */
 export const FIGURINE_BASE = "base";
 
-/** Une figurine qu'on peut attribuer à un compte : un membre de la bande, ou la base. */
+/** Une figurine qu'un compte peut prendre : un membre de la bande, ou la base. */
 export function estFigurine(id: string): boolean {
   return id === FIGURINE_BASE || FIGURINES.includes(id);
 }
@@ -42,10 +42,10 @@ export function imageFigurine(id: string): ImageRef {
 }
 
 /**
- * La figurine d'un compte : celle que l'admin lui a attribuée (`compte.figurine`, « base » compris),
+ * La figurine d'un compte : celle qu'il a choisie (`compte.figurine`, « base » compris),
  * sinon celle de la bande qui porte son pseudo (rôle ou prénom de BANDE_PRENOMS), sinon la base.
  */
-export function figurineDuCompte(prenoms: Prenoms, attribuee: string | null | undefined, identifiant: string | null | undefined): string {
-  if (attribuee === FIGURINE_BASE) return FIGURINE_BASE;
-  return figurineActuelle(prenoms, attribuee) ?? figurineDuNom(prenoms, identifiant) ?? FIGURINE_BASE;
+export function figurineDuCompte(prenoms: Prenoms, choisie: string | null | undefined, identifiant: string | null | undefined): string {
+  if (choisie === FIGURINE_BASE) return FIGURINE_BASE;
+  return figurineActuelle(prenoms, choisie) ?? figurineDuNom(prenoms, identifiant) ?? FIGURINE_BASE;
 }

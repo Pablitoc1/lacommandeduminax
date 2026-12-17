@@ -242,7 +242,7 @@ export function reinitialiser(): void {
 // --- Conversions ---------------------------------------------------------------
 
 // Photos de profil envoyées pendant la simulation (compte → fichier).
-// Figurines attribuées par l'admin pendant la simulation (compte → figurine).
+// Figurines choisies pendant la simulation (compte → figurine).
 const CLE_FIGURINES = Symbol.for("minax.simulation.figurines");
 function figurines(): Map<Id, string> {
   const g = globalThis as typeof globalThis & { [CLE_FIGURINES]?: Map<Id, string> };
@@ -261,15 +261,12 @@ function aJour(v: Valeur): Valeur {
   return fiche && !fiche.echoue ? { ...reste, media: mediaRef(fiche) } : reste;
 }
 
-/** Administrateur : la figurine d'un compte (null : celle de son pseudo). */
-export function attribuerFigurine(compteId: Id, figurine: string | null): Resultat<null> {
-  const moi = exigerCompte();
-  if (!moi.ok) return moi;
-  if (!moi.donnees.adminSite) return echec("INTERDIT", "Réservé à l'administrateur.");
-  if (figurine !== null && !estFigurine(figurine)) return echec("INVALIDE", "Figurine introuvable.");
-  if (!etat().comptes.some((c) => c.id === compteId)) return echec("INTROUVABLE", "Compte introuvable.");
-  if (figurine === null) figurines().delete(compteId);
-  else figurines().set(compteId, figurine);
+/** Sa figurine, choisie par le compte connecté. */
+export function choisirFigurine(figurine: string): Resultat<null> {
+  const c = exigerCompte();
+  if (!c.ok) return c;
+  if (!estFigurine(figurine)) return echec("INVALIDE", "Figurine introuvable.");
+  figurines().set(c.donnees.id, figurine);
   return ok(null);
 }
 
