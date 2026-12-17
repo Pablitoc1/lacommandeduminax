@@ -8,3 +8,7 @@
 - Menu : Accueil, Jungles, Tierlist (et Admin). Plus d'onglet Historique ; « Awards » devient « Jungles ». Les pages des éditions passées restent, rangées sous Jungles.
 - La figurine est entière, cadrée, avec sa bulle au-dessus, et ne bouge presque plus.
 - Lecture retenue de « Awards change ça » : renommer l'onglet en « Jungles ».
+
+**Retour du PO** (17/12, 15h50) : « le bouton 2025 n'est pas bien placer et n'apprait pas vraiment comme un bouton en lève les indication 2e edition... mets juste dans le titre 2 eme editions sans prendre trop de place dans la DA du titre »
+
+**Décision** : « Revoir 2025 » devient un vrai bouton, dans le coin haut de l'affiche. La ligne « 2e édition · Propositions ouvertes » disparaît ; « 2e édition » s'écrit en petit à côté de l'étiquette de l'année.

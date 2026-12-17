@@ -155,8 +155,8 @@ test("membre : l'accueil en widgets, l'édition d'avant en petit sur l'affiche d
   }
   await sansDefilementHorizontal(page);
 
-  // 2025 : un petit bouton à côté de l'année, qui mène au palmarès ; l'onglet Jungles reste allumé.
-  await page.getByRole("link", { name: "Revoir l'édition 2025" }).click();
+  // 2025 : un bouton dans le coin de l'affiche, qui mène au palmarès ; l'onglet Jungles reste allumé.
+  await page.getByRole("link", { name: "Revoir 2025" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "The Jungles 2025" })).toBeVisible();
   await expect(menu.getByRole("link", { name: "Jungles" })).toHaveAttribute("aria-current", "page");
   await sansDefilementHorizontal(page);
