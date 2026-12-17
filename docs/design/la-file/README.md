@@ -15,8 +15,8 @@ Ce qui est à nous : la file du comptoir, les tickets, la sonnette, les patience
 ## Une manche
 
 1. **La carte.** Une question et deux bouts : « Ce qui te ferait peur », de 1 « Même pas peur » à 100 « Je quitte le pays ».
-2. **Le ticket.** Chacun reçoit un numéro de 1 à 100, différent pour chaque joueur. Il est caché par défaut (on peut partager son écran sur Discord) : on le touche pour le voir. Un repère sur une échelle de 1 à 100 montre où il tombe.
-3. **La réponse.** Chacun écrit une réponse qui colle à son numéro (un mot, ou un membre du groupe). Les réponses restent cachées jusqu'à ce que tout le monde ait validé, ou jusqu'à la fin du minuteur.
+2. **Le ticket.** Chacun reçoit un numéro de 1 à 100 (ou de 1 à 10, réglage du salon), différent pour chaque joueur. Il est caché par défaut (on peut partager son écran sur Discord) : on le touche pour le voir. Un repère sur une échelle de 1 à 100 montre où il tombe.
+3. **La réponse.** Chacun donne une réponse qui colle à son numéro : un mot, un membre du groupe ou une œuvre (film, série, jeu, musique, avec son affiche, cherchée dans le catalogue comme aux Jungles). Une carte peut appeler des œuvres (« Le film qui te fait pleurer ») : la file devient un mur d'affiches. Les réponses restent cachées jusqu'à ce que tout le monde ait validé, ou jusqu'à la fin du minuteur.
 4. **La file.** Toutes les réponses apparaissent d'un coup, rangées au hasard dans la file. Le 1 est au comptoir, le 100 au bout. Chacun ne bouge que sa propre tête (avancer, reculer), et voit les autres bouger en direct. On en parle sur Discord. Dire son numéro est interdit ; dire « je suis plus petit que toi », c'est le jeu.
 5. **« Je suis bien placé ».** Une coche apparaît à côté de la tête. Quand tout le monde est bien placé, ou à la fin du minuteur, le comptoir appelle.
 6. **L'appel.** Les tickets se retournent un par un, du comptoir vers le bout de la file, au son de la sonnette.
@@ -24,6 +24,7 @@ Ce qui est à nous : la file du comptoir, les tickets, la sonnette, les patience
 
 ## Une partie
 
+- Score en équipe seulement : on gagne ou on perd ensemble, pas de classement entre joueurs (le PO, 17/12).
 - 3, 5 ou 8 manches. Le groupe commence avec 3 patiences (sonnettes en haut de l'écran).
 - Fin : « Service terminé » au bout des manches, « Comptoir fermé » si la patience tombe à zéro.
 - Écran de fin : services parfaits, nuls, manches jouées, le nul de la soirée, une pastille par manche.
@@ -33,8 +34,9 @@ Ce qui est à nous : la file du comptoir, les tickets, la sonnette, les patience
 
 | Réglage | Choix | Par défaut |
 |---|---|---|
-| Cartes | paquets Entre nous, Bouffe, Culture, Absurde, Perso (les cartes écrites par les joueurs) | tous sauf Culture |
+| Cartes | paquets Entre nous, Bouffe, Culture, Absurde, Perso (les cartes écrites par les joueurs) | tous |
 | Écrire une carte | une question, le bout 1, le bout 100, ajoutée à la pile perso | |
+| Tickets | de 1 à 10, de 1 à 100 | 1 à 100 |
 | Manches | 3, 5, 8 | 5 |
 | Patience | 1, 2, 3, 5 | 3 |
 | Minuteur pour écrire | 30, 45, 60 secondes, sans | 45 |
@@ -68,13 +70,13 @@ Le mélange vise des réponses où le groupe peut débattre. Premières cartes d
 | Bouffe | Le piquant | Rien du tout | Hôpital |
 | Absurde | Utile en randonnée | Inutile | Vital |
 | Culture | Ce que tu paierais pour un concert | Gratuit ou rien | Je vends un rein |
+| Culture (œuvres) | Le film qui te fait pleurer | Pas une larme | Je me noie |
 
 À écrire pour la construction : une banque d'au moins 60 cartes (15 par paquet), sans prénom.
 
 Aucun « la bande » dans l'interface (le PO, 17/12) : le paquet s'appelle « Entre nous ».
 
-## Questions ouvertes pour le PO
+## Choix du PO
 
-1. Le score : coopératif seul (proposé), ou aussi un classement de qui a le mieux deviné ?
-2. Réponse « une œuvre » (affiche du catalogue) en plus du mot et du membre ?
-3. Le tirage : 1 à 100 (proposé) ou 1 à 10 pour une version plus facile ?
+- 17/12 : tampon « Nul » (au lieu de « Resquille ») ; aucun « la bande » dans l'interface.
+- 17/12 : score en équipe seulement ; réponse « œuvre » acceptée, très visuelle ; plage des tickets (1 à 10 ou 1 à 100) en option de salon.
