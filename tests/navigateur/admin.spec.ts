@@ -25,14 +25,14 @@ test("étapes, dates affichées à tous, participation", async ({ browser }) => 
   await page.goto("/admin");
   await expect(page.getByRole("heading", { level: 1, name: "Admin" })).toBeVisible();
   await expect(page.getByRole("list", { name: "Étapes de l'édition" }).getByRole("listitem")).toHaveCount(6);
-  await expect(page.getByRole("listitem", { name: `${pseudo} : 0 sur 37` })).toBeVisible();
+  await expect(page.getByRole("listitem", { name: `${pseudo} : 0 sur 41` })).toBeVisible();
 
   // Le membre répond : la participation suit.
   await membre.page.goto("/jungles?q=note");
   await membre.page.getByRole("radio", { name: "7" }).click();
   await expect(membre.page.getByRole("status").filter({ hasText: "Enregistré" })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("listitem", { name: `${pseudo} : 1 sur 37` })).toBeVisible();
+  await expect(page.getByRole("listitem", { name: `${pseudo} : 1 sur 41` })).toBeVisible();
 
   // Dates : l'annonce des nommés, affichée sur l'accueil de tout le monde.
   await page.waitForLoadState("networkidle");

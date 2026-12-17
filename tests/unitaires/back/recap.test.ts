@@ -1,8 +1,7 @@
 /** Récap « Mon année » sur une vraie base : pour soi seul, copie privée des réponses secrètes à la fin du vote, jamais les votes. */
 import { randomBytes } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { afterAll, describe, expect, it, vi } from "vitest";
-import { formatEdition } from "../../../db/editions/format";
+import { edition2026DeTest } from "./edition-de-test";
 import { avecBase } from "./outils-base";
 
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Headers() }));
@@ -23,7 +22,7 @@ describe.skipIf(!avecBase)("récap personnel (base réelle)", async () => {
 
   const s = randomBytes(3).toString("hex");
   const [groupe] = await db().insert(schema.groupe).values({ nom: `Groupe de test (récap ${s})` }).returning();
-  const fichier = formatEdition.parse(JSON.parse(readFileSync("db/editions/2026-the-jungles.json", "utf8")));
+  const fichier = edition2026DeTest();
   const { editionId } = await importerEdition(db(), fichier, groupe.id);
 
   async function membreDeTest(nom: string) {
@@ -62,9 +61,9 @@ describe.skipIf(!avecBase)("récap personnel (base réelle)", async () => {
     await r.proposer(cam, groupe.id, artiste.id, [s1, s2]);
     for (const [c, n] of [[ana, 8], [ben, 6], [cam, 4]] as const) await r.repondre(c, groupe.id, q("note").id, { type: "note", note: n });
     await r.repondre(ana, groupe.id, q("mot").id, { type: "mot", texte: "Intense" });
-    await r.repondre(ana, groupe.id, q("mood").id, { type: "choix_multiple", options: ["Chill"] });
+    await r.repondre(ana, groupe.id, q("t-multiple").id, { type: "choix_multiple", options: ["Chill"] });
     const recap = await recapDe(ana);
-    expect(recap.reponses.map((x) => x.question.code)).toEqual(["note", "mot", "m-artiste", "mood"]);
+    expect(recap.reponses.map((x) => x.question.code)).toEqual(["note", "mot", "m-artiste", "t-multiple"]);
     expect(recap.apres).toBe(false);
     expect(recap.noteBande).toBeNull();
     expect(recap.bande).toEqual({ enCommun: null, plusPartage: null, rienQuaMoi: null, participants: 2 });
@@ -89,7 +88,7 @@ describe.skipIf(!avecBase)("récap personnel (base réelle)", async () => {
     expect(Buffer.from(lignes[0].contenuChiffre).toString("latin1")).not.toContain("Intense");
     const recap = await recapDe(ana);
     expect(recap.reponses.find((x) => x.question.code === "mot")?.valeur).toEqual({ type: "mot", texte: "Intense" });
-    expect(recap.reponses.find((x) => x.question.code === "mood")?.valeur).toEqual({ type: "choix_multiple", options: ["Chill"] });
+    expect(recap.reponses.find((x) => x.question.code === "t-multiple")?.valeur).toEqual({ type: "choix_multiple", options: ["Chill"] });
     expect(JSON.stringify(recap)).not.toMatch(/"vote"/);
     expect((await recapDe(ben)).reponses.find((x) => x.question.code === "mot")).toBeUndefined();
   });
@@ -105,6 +104,6 @@ describe.skipIf(!avecBase)("récap personnel (base réelle)", async () => {
     expect(mesArtistes.autres).toEqual([2, 1, 0]);
     expect(mesArtistes.palmares?.rang).toBe(1);
     expect(recap.jumeau).toMatchObject({ membre: { compteId: cam.id }, communs: 2 });
-    expect(recap.reponses.find((x) => x.question.code === "mood")?.totaux).toEqual([{ option: "Chill", nb: 1 }]);
+    expect(recap.reponses.find((x) => x.question.code === "t-multiple")?.totaux).toEqual([{ option: "Chill", nb: 1 }]);
   });
 });

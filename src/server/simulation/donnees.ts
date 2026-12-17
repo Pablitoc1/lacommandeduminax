@@ -18,6 +18,7 @@ export type DefinitionQuestion = {
   aide: string | null;
   type: TypeQuestion;
   source: SourceQuestion | null;
+  etape: "propositions" | "vote";
   maxChoix: number;
   maxVote: number;
   options: string[] | null;
@@ -46,9 +47,10 @@ export const QUESTIONS_2026: DefinitionQuestion[] = edition2026.themes.flatMap((
     aide: q.aide,
     type: q.type,
     source: q.source,
+    etape: q.etape,
     maxChoix: q.maxChoix,
     maxVote: q.maxVote,
-    options: q.options,
+    options: q.options?.map((o) => avecPrenoms({}, o)) ?? null,
     secrete: q.secrete,
   })),
 );

@@ -47,25 +47,39 @@ export const THEMES = [
   { id: "culture", theme: "Culture & internet", court: "Culture", carte: "Ma culture", couleur: "ocre" },
 ] as const satisfies readonly { id: string; theme: string; court: string; carte: string; couleur: Couleur }[];
 
+/** Les noms courts des cartes, par code de question (les anciens codes servent encore à l'archive 2025). */
 export const LIBELLES: Record<string, string> = {
   "m-son": "Son",
   "m-artiste": "Artiste",
   "m-album": "Album",
+  "m-pire": "Pire son",
+  "m-boucle": "En boucle",
   "m-decouverte": "Découverte",
   "m-saoule": "Saoulé",
   "s-top": "Série",
+  "s-pire": "Pire série",
+  "s-lachee": "Lâchée",
   "s-decouverte": "Découverte",
   "s-surcotee": "Surcotée",
   "s-souscotee": "Sous-cotée",
   "s-fin": "Meilleure fin",
   "a-top": "Anime",
-  "a-decouverte": "Coup de cœur",
+  "a-pire": "Pire anime",
+  "a-decouverte": "Découverte",
   "f-top": "Film",
+  "f-pire": "Pire film",
   "f-revu": "Le plus revu",
-  "f-classique": "Classique",
+  "f-classique": "Découverte",
+  "f-nombre": "Films vus",
   "j-top": "Jeu",
+  "j-pire": "Pire jeu",
   "j-temps": "Le plus poncé",
+  "j-decouverte": "Découverte",
+  "j-heures": "Heures de jeu",
   "l-top": "Lecture",
+  "c-meme": "Meme",
+  "c-createur": "Créateur",
+  "c-video": "Vidéo",
   "c-brainrot": "Brainrot",
   "c-decouverte": "Découverte",
   cine: "Cinéma ou streaming",
@@ -132,6 +146,12 @@ function verdict(r: RecapDTO, theme: string): Ecran | null {
   };
 }
 
+/** Une réponse à plusieurs œuvres sans classement (ex. mon mood) : les noms à la suite. */
+function enMots(r: RecapDTO, code: string, etiq: string): Ecran | null {
+  const noms = (reponseDe(r, code)?.candidats ?? []).flatMap((c) => nomDe(c) ?? []);
+  return noms.length ? { m: "mot", etiq, mot: noms.join(", ") } : null;
+}
+
 function photo(r: RecapDTO, code: string, etiq: string): Ecran | null {
   const v = reponseDe(r, code)?.valeur;
   if (v?.type !== "moment") return null;
@@ -154,41 +174,46 @@ function carteDe(r: RecapDTO, theme: string): LigneCarte[] {
 const garder = (e: (Ecran | null)[]): Ecran[] => e.filter((x): x is Ecran => x !== null);
 
 function ecransDuTheme(r: RecapDTO, id: (typeof THEMES)[number]["id"]): Ecran[] {
+  const a = (code: string) => (reponseDe(r, code)?.candidats.length ?? 0) > 0;
   switch (id) {
-    case "musique": {
-      const duo = reponseDe(r, "m-son")?.candidats.length ? null : vedette(r, "m-album", "Ton album de l'année", "carre");
+    case "musique":
       return garder([
         vedette(r, "m-son", "Ton son de l'année", "carre", sous(r, "m-decouverte", "Ta découverte")),
         vedette(r, "m-artiste", "Ton artiste de l'année", "cercle", sous(r, "m-album", "Et ton album")),
-        duo,
-        options(r, "mood", "Ton mood"),
+        a("m-son") ? null : vedette(r, "m-album", "Ton album de l'année", "carre"),
+        vedette(r, "m-boucle", "Ton son en boucle", "carre", sous(r, "m-pire", "Ton pire son")),
+        a("m-boucle") ? null : vedette(r, "m-pire", "Ton pire son", "carre"),
+        options(r, "mood", "Ton mood") ?? enMots(r, "mood", "Ton mood"),
+        photo(r, "m-concert", "Ton concert"),
       ]);
-    }
-    case "series": {
-      const sur = premierDe(r, "s-surcotee");
-      const souscote = premierDe(r, "s-souscotee");
+    case "series":
       return garder([
         vedette(r, "s-top", "Ta série de l'année", "portrait", sous(r, "s-decouverte", "Ta découverte")),
-        sur && souscote
-          ? { m: "duel", etiq: "Surcotée, sous-cotée", a: { lib: "Surcotée", c: sur }, b: { lib: "Sous-cotée", c: souscote }, titre: "Tu as tranché.", sous: sous(r, "s-fin", "La meilleure fin") }
-          : (vedette(r, "s-surcotee", "La plus surcotée", "portrait") ?? vedette(r, "s-souscotee", "La plus sous-cotée", "portrait")),
+        vedette(r, "s-pire", "Ta pire série", "portrait", sous(r, "s-lachee", "Lâchée en cours")),
+        a("s-pire") ? null : vedette(r, "s-lachee", "Série lâchée", "portrait"),
       ]);
-    }
     case "anime":
-      return garder([vedette(r, "a-top", "Ton anime de l'année", "portrait", sous(r, "a-decouverte", "Coup de cœur"))]);
+      return garder([vedette(r, "a-top", "Ton anime de l'année", "portrait", sous(r, "a-decouverte", "Ta découverte")), vedette(r, "a-pire", "Ton pire anime", "portrait")]);
     case "cinema":
       return garder([
         vedette(r, "f-top", "Ton film de l'année", "portrait", sous(r, "f-revu", "Le plus revu")),
-        reponseDe(r, "f-top") ? null : vedette(r, "f-classique", "Le classique découvert", "portrait"),
-        options(r, "cine", "Cinéma ou streaming ?"),
+        a("f-top") ? null : vedette(r, "f-classique", "Ta découverte", "portrait"),
+        vedette(r, "f-pire", "Ton pire film", "portrait"),
+        options(r, "f-nombre", "Films vus"),
       ]);
     case "jeux":
-      return garder([vedette(r, "j-top", "Ton jeu de l'année", "portrait", sous(r, "j-temps", "Le plus poncé")), options(r, "multisolo", "Multi ou solo ?")]);
+      return garder([
+        vedette(r, "j-top", "Ton jeu de l'année", "portrait", sous(r, "j-temps", "Le plus poncé")),
+        a("j-top") ? null : vedette(r, "j-decouverte", "Ta découverte", "portrait"),
+        vedette(r, "j-pire", "Ton pire jeu", "portrait"),
+        options(r, "j-heures", "Heures de jeu"),
+      ]);
     case "culture":
       return garder([
         vedette(r, "l-top", "Ta lecture de l'année", "portrait", sous(r, "c-decouverte", "Ta découverte")),
-        vedette(r, "c-brainrot", "Ton brainrot de l'année", "carre"),
-        photo(r, "c-meme", "Le meme qui t'a marqué"),
+        vedette(r, "c-meme", "Ton meme de l'année", "carre"),
+        vedette(r, "c-createur", "Ton créateur de l'année", "cercle"),
+        vedette(r, "c-video", "Ta vidéo de l'année", "carre"),
       ]);
   }
 }
@@ -239,6 +264,7 @@ export function chapitres(r: RecapDTO): Chapitre[] {
         ? { m: "chiffre", etiq: `Ton année ${annee}, sur 10`, n: String(note), sur: "/10", titre: note >= 7 ? "Une belle année." : note >= 5 ? "Une année correcte." : "Une année à oublier.", bande: r.noteBande !== null ? `La bande : ${r.noteBande.toLocaleString("fr-FR")} en moyenne` : undefined }
         : null,
       mot ? { m: "mot", etiq: "En un mot", mot, sous: r.apres ? undefined : "Gardé pour toi seul." } : null,
+      photo(r, "moment", "Ton moment de l'année"),
     ]),
   );
 
@@ -247,7 +273,7 @@ export function chapitres(r: RecapDTO): Chapitre[] {
     if (!ecrans.length) continue;
     const v = r.apres ? verdict(r, t.theme) : null;
     if (v) ecrans.push(v);
-    const musique = t.id === "musique" ? ["m-son", "m-artiste", "m-album", "m-decouverte"].flatMap((c) => premierDe(r, c) ?? []) : [];
+    const musique = t.id === "musique" ? ["m-son", "m-boucle", "m-artiste", "m-album", "m-decouverte"].flatMap((c) => premierDe(r, c) ?? []) : [];
     chapitre(t.id, t.theme, t.court, t.couleur, ecrans, { carte: carteDe(r, t.theme), titreCarte: `${t.carte} ${annee}`, musique });
   }
 
@@ -258,22 +284,19 @@ export function chapitres(r: RecapDTO): Chapitre[] {
     "jaune",
     garder([
       vedette(r, "b-oeuvre", "L'œuvre de ton année", "portrait", sous(r, "b-perso", "Personnage de l'année")),
-      vedette(r, "b-decu", "La plus grosse déception", "portrait"),
-      photo(r, "moment", "Le moment qui t'a marqué"),
     ]),
   );
 
   const paris = ["p-film", "p-jeu", "p-serie", "p-album", "p-flop"].flatMap((c) => premierDe(r, c) ?? []);
-  const surprise = premierDe(r, "p-surprise");
   const prediction = motDe(r, "pred");
   chapitre(
     "paris",
-    `Et ${annee + 1} ?`,
+    String(annee + 1),
     String(annee + 1),
     "creme",
     garder([
-      paris.length ? { m: paris.length >= 2 ? "trio" : "heros", etiq: "Tes paris pour l'an prochain", items: paris.slice(0, 3), c: paris[0], forme: "portrait", titre: nomDe(paris[0]) ?? "", sous: surprise?.genre === "membre" ? `Va le plus surprendre : ${surprise.membre.nomAffiche}` : undefined } as Ecran : null,
-      prediction ? { m: "mot", etiq: "Ta prédiction la plus folle", mot: `« ${prediction} »`, sous: "Rendez-vous l'an prochain." } : null,
+      paris.length ? { m: paris.length >= 2 ? "trio" : "heros", etiq: "Tes paris pour l'an prochain", items: paris.slice(0, 3), c: paris[0], forme: "portrait", titre: nomDe(paris[0]) ?? "" } as Ecran : null,
+      prediction ? { m: "mot", etiq: "Ta prédiction", mot: `« ${prediction} »`, sous: "Rendez-vous l'an prochain." } : null,
     ]),
   );
 

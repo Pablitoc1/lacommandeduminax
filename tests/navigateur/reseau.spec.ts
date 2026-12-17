@@ -51,7 +51,7 @@ test("deux envois ratés : « Le site vient d'être mis à jour » et Recharger,
   const rechargement = page.waitForEvent("load");
   await alerte.getByRole("button", { name: "Recharger" }).click();
   await rechargement;
-  await expect(page.getByRole("heading", { level: 1, name: "En un mot ?" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Ton année en un mot" })).toBeVisible();
   await expect(alerte).toHaveCount(0);
 });
 

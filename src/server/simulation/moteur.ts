@@ -128,7 +128,7 @@ const QUESTIONS: QuestionDTO[] = QUESTIONS_2026.map((d: DefinitionQuestion) => (
   aide: d.aide,
   type: d.type,
   source: d.source,
-  etape: "propositions",
+  etape: d.etape,
   maxChoix: d.maxChoix,
   maxVote: d.maxVote,
   options: d.options,
@@ -555,7 +555,7 @@ function resultatsCalcules(e: Etat): PalmaresDTO {
     }
     return { ...base, totaux: [...totaux.values()].sort((a, b) => b.nb - a.nb) };
   });
-  return { edition: resume(e), resultats, predictionsPrecedentes: PREDICTIONS_2025 };
+  return { edition: resume(e), resultats, predictionsPrecedentes: QUESTIONS.some((q) => q.code === "take") ? null : PREDICTIONS_2025 };
 }
 
 /** Résultats complets : l'administrateur dès la cérémonie, tout le monde une fois publiés. */

@@ -11,7 +11,7 @@ const copie = (f: FichierEdition): FichierEdition => structuredClone(f);
 
 describe("fichiers d'édition", () => {
   it("2025 et 2026 sont valides", () => {
-    expect(f2026.themes.flatMap((t) => t.questions)).toHaveLength(37);
+    expect(f2026.themes.flatMap((t) => t.questions)).toHaveLength(42);
     expect(f2025.origine).toBe("archive");
     expect(f2025.resultats?.["m-artiste"]?.[0]).toBe("La Rvfleuze");
   });
@@ -44,12 +44,12 @@ describe.skipIf(!avecBase)("import des éditions (base réelle)", async () => {
 
   it("importe 2026 en préparation, avec ses thèmes, questions et suggestions", async () => {
     const r = await importerEdition(db(), f2026, groupe.id);
-    expect(r.questions).toBe(37);
+    expect(r.questions).toBe(42);
     expect(r.avertissements).toEqual([]);
     const e = (await awards.lireEdition(r.editionId))!;
     expect(e.phase).toBe("preparation");
     const questions = await awards.questionsEdition(e);
-    expect(questions.map((q) => q.code).slice(0, 3)).toEqual(["note", "mot", "m-artiste"]);
+    expect(questions.map((q) => q.code).slice(0, 3)).toEqual(["note", "mot", "moment"]);
     expect(awards.enThemes(questions).map((t) => t.nom)[0]).toBe("Ton année");
     const artiste = questions.find((q) => q.code === "m-artiste")!;
     expect(artiste).toMatchObject({ type: "categorie", maxChoix: 3, maxVote: 3, secrete: true, source: "artiste" });
@@ -60,7 +60,7 @@ describe.skipIf(!avecBase)("import des éditions (base réelle)", async () => {
     const avant = await db().select().from(schema.question).where(eq(schema.question.code, "m-artiste"));
     const r = await importerEdition(db(), f2026, groupe.id);
     const apres = await db().select().from(schema.question).where(eq(schema.question.code, "m-artiste"));
-    expect(r.questions).toBe(37);
+    expect(r.questions).toBe(42);
     expect(apres.map((q) => q.id).sort()).toEqual(avant.map((q) => q.id).sort());
   });
 

@@ -80,7 +80,7 @@ test("1. propositions : l'admin ouvre, les amis proposent", async () => {
     await proposerTitres(ami.page, "f-top", titresParAmi[i]);
     // La vidéo, trouvée par la recherche YouTube (simulée).
     await simulerCatalogue(ami.page, [{ cle: VIDEO.cle, type: "video", titre: VIDEO.titre, sousTitre: VIDEO.chaine }]);
-    await ami.page.goto("/jungles?q=c-brainrot");
+    await ami.page.goto("/jungles?q=c-video");
     await ami.page.getByRole("textbox", { name: "Chercher ou écrire un titre" }).fill("vidéo");
     await ami.page.getByRole("button", { name: `${VIDEO.titre}, ${VIDEO.chaine}` }).click();
     await expect(ami.page.getByRole("button", { name: `Retirer ${VIDEO.titre}` })).toBeVisible();
@@ -101,7 +101,7 @@ test("1. propositions : l'admin ouvre, les amis proposent", async () => {
   await expect(amis[2].page.getByRole("button", { name: `${FILMS[1]}, proposé 2 fois` })).toBeVisible();
 
   await admin.page.goto("/admin");
-  await expect(admin.page.getByRole("listitem", { name: new RegExp(`^${amis[0].pseudo} : 4 sur 37$`) })).toBeVisible();
+  await expect(admin.page.getByRole("listitem", { name: new RegExp(`^${amis[0].pseudo} : 4 sur 41$`) })).toBeVisible();
 });
 
 test("2. nominations : les nommés s'affichent ; rouvrir les propositions puis réannoncer", async () => {
@@ -138,7 +138,7 @@ test("3. vote : chacun fait son podium, secret, modifiable ; le téléphone tien
   ];
   for (const [i, ami] of amis.entries()) {
     await voter(ami.page, "f-top", ordres[i]);
-    await voter(ami.page, "c-brainrot", [VIDEO.titre]);
+    await voter(ami.page, "c-video", [VIDEO.titre]);
     await expect(ami.page.getByText("Secret")).toBeVisible();
   }
   // Les extraits marchent aussi dans le vote.
@@ -169,7 +169,7 @@ test("3. vote : chacun fait son podium, secret, modifiable ; le téléphone tien
   await sansDefilementHorizontal(tel, "vote au téléphone");
 
   // Fin du vote : l'écran Merci.
-  await tel.goto("/jungles?q=b-decu");
+  await tel.goto("/jungles?q=b-perso");
   // On attend que l'écran soit là avant de regarder s'il propose « Terminer » (sinon on attend un « Suivant » qui ne viendra pas).
   const terminer = tel.getByRole("button", { name: "Terminer" });
   const suite = tel.getByRole("button", { name: /Passer|Suivant/ });

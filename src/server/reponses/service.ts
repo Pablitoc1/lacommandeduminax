@@ -155,6 +155,9 @@ export async function repondre(compte: CompteConnecte, groupeId: Id, questionId:
   });
 }
 
+/** Les options telles qu'on les montre (avec les prénoms de la bande) : c'est ce texte qui est enregistré. */
+const optionsAffichees = (q: LigneQuestion) => (q.options ?? []).map((o) => avecPrenoms(prenomsBande(), o));
+
 async function valider(q: LigneQuestion, entree: ValeurEntree, compte: CompteConnecte, groupeId: Id): Promise<Resultat<Stockee>> {
   if (entree.type !== q.type) return echec("INVALIDE", "Réponse d'un autre type.");
   switch (entree.type) {
@@ -166,10 +169,11 @@ async function valider(q: LigneQuestion, entree: ValeurEntree, compte: CompteCon
       return ok({ type: "oeuvre", cles: candidats.map((c) => c.cle) });
     }
     case "choix":
-      return q.options?.includes(entree.option) ? ok({ type: "choix", option: entree.option }) : echec("INVALIDE", "Option inconnue.");
+      return optionsAffichees(q).includes(entree.option) ? ok({ type: "choix", option: entree.option }) : echec("INVALIDE", "Option inconnue.");
     case "choix_multiple": {
       const options = [...new Set(entree.options)];
-      if (!options.length || options.length > q.maxChoix || options.some((o) => !q.options?.includes(o))) return echec("INVALIDE", "Option inconnue.");
+      const permises = optionsAffichees(q);
+      if (!options.length || options.length > q.maxChoix || options.some((o) => !permises.includes(o))) return echec("INVALIDE", "Option inconnue.");
       return ok({ type: "choix_multiple", options });
     }
     case "membre": {
@@ -531,7 +535,9 @@ export async function palmaresEdition(e: LigneEdition): Promise<PalmaresDTO> {
     }
     resultats.push(r);
   }
-  return { edition: awards.resumeEdition(e), resultats, predictionsPrecedentes: await predictionsPrecedentes(e) };
+  // « Pire take » : les prédictions de l'an dernier sont déjà votées, inutile de les relister à la fin.
+  const avecTake = questions.some((q) => q.code === "take");
+  return { edition: awards.resumeEdition(e), resultats, predictionsPrecedentes: avecTake ? null : await predictionsPrecedentes(e) };
 }
 
 /** Les prédictions de l'édition précédente : résultats de « pred » (archive) ou réponses signées. */

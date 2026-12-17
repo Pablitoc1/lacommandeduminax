@@ -422,7 +422,7 @@ function Contenu({ diapo, etape, ouvertes, decompte }: { diapo: Diapo; etape: Et
               <li key={i} style={{ "--i": i } as CSSProperties}>
                 <span className="libelle">
                   {l.candidat && aUneImage(l.candidat) && <Affiche c={l.candidat} className="mini" />}
-                  <span className="truncate">{l.libelle}</span>
+                  <span className="c-libelle-texte">{l.libelle}</span>
                 </span>
                 <span className="barre-diapo">
                   <span style={{ width: `${(l.nb / max) * 100}%` }} />

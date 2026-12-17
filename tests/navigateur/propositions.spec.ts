@@ -16,9 +16,9 @@ const mur = (page: Page, nom: string) => page.locator("section").filter({ has: p
 test("la piste mène à chaque thème, l'adresse suit la question, le retour du téléphone revient en arrière", async ({ page }) => {
   await creerCompte(page, "piste");
   await page.goto("/jungles");
-  await expect(titre(page)).toHaveText("Ton année 2026");
-  await expect(piste(page).getByRole("button")).toHaveCount(10);
-  await expect(piste(page).getByRole("button", { name: "Ton année : 0 sur 2" })).toHaveAttribute("aria-current", "step");
+  await expect(titre(page)).toHaveText("Note de ton année");
+  await expect(piste(page).getByRole("button")).toHaveCount(9);
+  await expect(piste(page).getByRole("button", { name: "Ton année : 0 sur 3" })).toHaveAttribute("aria-current", "step");
 
   await piste(page).getByRole("button", { name: /^Musique/ }).click();
   await expect(titre(page)).toHaveText("Artiste de l'année");
@@ -40,25 +40,26 @@ test("questions simples : la note passe toute seule à la suite, le mot et les c
   await page.getByRole("radio", { name: "8" }).click();
   await expect(enregistre(page)).toBeVisible();
   // Après une note, la question suivante arrive seule.
-  await expect(titre(page)).toHaveText("En un mot ?");
-  await expect(piste(page).getByRole("button", { name: "Ton année : 1 sur 2" })).toBeVisible();
+  await expect(titre(page)).toHaveText("Ton année en un mot");
+  await expect(piste(page).getByRole("button", { name: "Ton année : 1 sur 3" })).toBeVisible();
 
   await page.locator("input[id^='mot-']").fill("Inoubliable");
   await page.locator("input[id^='mot-']").blur();
   await expect(enregistre(page)).toBeVisible();
-  await expect(piste(page).getByRole("button", { name: "Ton année : fini" })).toBeVisible();
+  await expect(piste(page).getByRole("button", { name: "Ton année : 2 sur 3" })).toBeVisible();
 
+  // Le mood est libre, avec des idées à toucher (17/12) : deux idées posées restent après rechargement.
   await page.goto("/jungles?q=mood");
-  const options = page.getByRole("group", { name: "Ton mood musical" }).getByRole("button");
-  await options.nth(0).click();
-  await expect(options.nth(0)).toHaveAttribute("aria-pressed", "true");
-  await options.nth(1).click();
-  await expect(page.getByText("2 choisis")).toBeVisible();
+  await expect(titre(page)).toHaveText("Ton mood");
+  const humeurs = mur(page, "Idées").locator("button.tuile");
+  await humeurs.nth(0).click();
+  await expect(humeurs.nth(0)).toHaveAttribute("aria-pressed", "true");
+  await humeurs.nth(1).click();
+  await expect(page.getByRole("button", { name: /^Retirer / })).toHaveCount(2);
   await expect(enregistre(page)).toBeVisible();
 
   await page.reload();
-  await expect(options.nth(0)).toHaveAttribute("aria-pressed", "true");
-  await expect(options.nth(1)).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: /^Retirer / })).toHaveCount(2);
   await page.goto("/jungles?q=note");
   await expect(page.getByRole("radio", { name: "8" })).toBeChecked();
 });
@@ -89,7 +90,7 @@ test("catégorie : les idées de l'équipe se choisissent, trois au plus, et res
   await expect(enregistre(page)).toBeVisible();
   await page.reload();
   await expect(page.getByRole("button", { name: /^Retirer / })).toHaveCount(2);
-  await expect(piste(page).getByRole("button", { name: "Musique : 1 sur 6" })).toBeVisible();
+  await expect(piste(page).getByRole("button", { name: "Musique : 1 sur 8" })).toBeVisible();
 });
 
 test("les idées de musique ont un bouton lecture : l'extrait joue, la barre s'affiche, on coupe", async ({ page }) => {
@@ -150,8 +151,8 @@ test("Culture & internet : la recherche propose vidéos et chaînes YouTube", as
     { nom: "YouTube", site: "https://www.youtube.com", mention: null },
   );
   await creerCompte(page, "youtube");
-  await page.goto("/jungles?q=c-brainrot");
-  await expect(titre(page)).toHaveText("Brainrot de l'année");
+  await page.goto("/jungles?q=c-video");
+  await expect(titre(page)).toHaveText("Vidéo, podcast ou documentaire de l'année");
   await page.getByRole("textbox", { name: "Chercher ou écrire un titre" }).fill("vidéo");
   const resultats = mur(page, "Résultats");
   await expect(resultats.getByRole("button", { name: "La vidéo de l'année, Une chaîne" })).toBeVisible();
@@ -185,7 +186,7 @@ test("mouvements réduits : pas de cloche, on passe tout de suite", async ({ pag
 test("Terminer : l'écran Merci, ce qui reste à faire, Mes réponses et retour à une question", async ({ page }) => {
   const pseudo = await creerCompte(page, "merci");
   await page.goto("/jungles?q=pred");
-  await expect(titre(page)).toHaveText("Ta prédiction la plus folle");
+  await expect(titre(page)).toHaveText("Ta prédiction");
   const champ = page.locator("input[id^='mot-']");
   await champ.fill("La bande au complet en 2027");
   await champ.blur();
@@ -194,23 +195,23 @@ test("Terminer : l'écran Merci, ce qui reste à faire, Mes réponses et retour 
 
   await expect(page.getByRole("heading", { level: 1, name: `Merci ${pseudo}.` })).toBeVisible();
   await expect(page.getByText("Tes propositions sont enregistrées.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "36 questions sans réponse" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "40 questions sans réponse" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Voir mon année 2026" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Retour à l'accueil" })).toBeVisible();
 
   // Mes réponses : chaque ligne rouvre sa question.
-  const ligne = page.getByRole("button", { name: /Ta prédiction la plus folle/ });
+  const ligne = page.getByRole("button", { name: /Ta prédiction/ });
   await expect(ligne).toContainText("La bande au complet en 2027");
   await expect(page.getByRole("button", { name: /Artiste de l'année/ })).toContainText("Pas de réponse");
   await ligne.click();
-  await expect(titre(page)).toHaveText("Ta prédiction la plus folle");
+  await expect(titre(page)).toHaveText("Ta prédiction");
 
   // « questions sans réponse » mène à la première question à faire.
   await page.getByRole("button", { name: "Terminer" }).click();
-  await page.getByRole("button", { name: "36 questions sans réponse" }).click();
-  await expect(titre(page)).toHaveText("Ton année 2026");
+  await page.getByRole("button", { name: "40 questions sans réponse" }).click();
+  await expect(titre(page)).toHaveText("Note de ton année");
 
   // L'accueil montre l'avancement.
   await page.goto("/");
-  await expect(page.getByText("1 / 37")).toBeVisible();
+  await expect(page.getByText("1 / 41")).toBeVisible();
 });

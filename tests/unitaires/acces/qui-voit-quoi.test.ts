@@ -12,9 +12,8 @@
  * Sans DATABASE_URL, ces tests sont sautés en local ; en vérification automatique (CI), ils sont obligatoires.
  */
 import { randomBytes, randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { formatEdition } from "../../../db/editions/format";
+import { edition2026DeTest } from "../back/edition-de-test";
 import { avecBase } from "../back/outils-base";
 
 // Le cookie de session envoyé par le « navigateur » du test.
@@ -136,7 +135,7 @@ describe.skipIf(!avecBase)("qui voit quoi (base réelle, portes d'entrée du sit
   beforeAll(async () => {
     communaute = await idCommunaute();
     // Une édition 2026 complète dans la communauté, avec un numéro plus grand que tout : c'est « l'édition en cours ».
-    const fichier = formatEdition.parse(JSON.parse(readFileSync("db/editions/2026-the-jungles.json", "utf8")));
+    const fichier = edition2026DeTest();
     fichier.numero = 900_000 + Math.floor(Math.random() * 90_000);
     fichier.nom = `Test accès ${s}`;
     ({ editionId } = await importerEdition(db(), fichier, communaute));
@@ -309,7 +308,7 @@ describe.skipIf(!avecBase)("qui voit quoi (base réelle, portes d'entrée du sit
   it("réponses secrètes : chiffrées en base, sans lien visible avec le compte, lisibles par leur auteur seul", async () => {
     en("ana");
     expect(code(await actionsEdition.repondre(q("mot").id, { type: "mot", texte: MOT_SECRET_ANA }))).toBe("OK");
-    expect(code(await actionsEdition.repondre(q("p-surprise").id, { type: "membre", compteId: ids.ben }))).toBe("OK");
+    expect(code(await actionsEdition.repondre(q("t-membre").id, { type: "membre", compteId: ids.ben }))).toBe("OK");
     expect(code(await actionsEdition.repondre(q("note").id, { type: "note", note: 9 }))).toBe("OK"); // question signée
     en("ben");
     expect(code(await actionsEdition.repondre(q("mot").id, { type: "mot", texte: MOT_SECRET_BEN }))).toBe("OK");
@@ -333,7 +332,7 @@ describe.skipIf(!avecBase)("qui voit quoi (base réelle, portes d'entrée du sit
       expect([p, vu.includes(MOT_SECRET_ANA)]).toEqual([p, false]);
     }
     en("ben");
-    expect((await edition()).mesReponses[q("p-surprise").id]).toBeUndefined();
+    expect((await edition()).mesReponses[q("t-membre").id]).toBeUndefined();
     expect((await edition()).mesReponses[q("note").id]).toBeUndefined();
   });
 
