@@ -1,7 +1,7 @@
 /**
- * Le portrait rond d'une figurine (public/bande/portraits/, fait par docs/design/comptoir/figurines/portraits.mjs).
+ * Le portrait d'une figurine : sa tête seule (public/bande/portraits/, fait par docs/design/comptoir/figurines/portraits.mjs).
  * Trois tailles : le navigateur prend la plus petite qui reste nette sur l'écran (Retina compris).
- * Le rond derrière est dessiné par le CSS (img.tl-tete, tierlist.css) ; la tête peut en dépasser par le haut.
+ * Le rond derrière est dessiné par le CSS (img.tl-tete, tierlist.css) ; la tête peut en dépasser.
  */
 const TAILLES = [128, 256, 512] as const;
 

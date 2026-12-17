@@ -24,10 +24,9 @@ button.tl-vignette[aria-pressed=true]{outline:3px solid var(--craie);outline-off
 /* Une carte sans image : son titre en gros au milieu (règle du PO pour tout le site). --t vient de la longueur du titre. */
 .tl-mot>span{font-size:max(7px,var(--t,18cqmin));letter-spacing:var(--ajuste)}
 
-/* Le portrait d'un membre : un rond, dont la tête, la couronne ou les oreilles dépassent par le haut.
-   Le rond touche le bas de l'image, centre à 57 %, rayon 43 % (mêmes mesures que docs/design/comptoir/figurines/portraits.mjs).
-   Sur l'ardoise, le rond est d'ardoise plus claire. Choisi : un contour qui suit le rond et la tête. */
-img.tl-tete{--disque:var(--surface);object-fit:contain;border-radius:0;background:radial-gradient(43% 43% at 50% 57%,var(--disque) calc(100% - 1px),#0000 100%)}
+/* Le portrait d'un membre : sa tête seule, entière (docs/design/comptoir/figurines/portraits.mjs), posée sur un rond
+   centré de rayon 40 % ; oreilles, couronne ou barbe peuvent en dépasser. Sur l'ardoise, le rond est d'ardoise plus claire. */
+img.tl-tete{--disque:var(--surface);object-fit:contain;border-radius:0;background:radial-gradient(40% 40% at 50% 50%,var(--disque) calc(100% - 1px),#0000 100%)}
 .tl-ardoise img.tl-tete,.tl-mosaique img.tl-tete,.tl-mini img.tl-tete{--disque:#3a4a51}
 
 /* La liste */
