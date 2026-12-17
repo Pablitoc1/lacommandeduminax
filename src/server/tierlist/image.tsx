@@ -20,10 +20,10 @@ const PAR_LIGNE = Math.floor((LARGEUR - 2 * 48 - LETTRE - 24 + ECART) / (CARTE +
 const COULEURS_LIGNES = ["#f5d67a", "#f2b9a6", "#bfe0c2", "#b8d1ea", "#a9b2af", "#e6d3f2"];
 const S = { fond: "#243034", bois: "#5b4a36", craie: "#f3f1e7", douce: "#b7c0bd", trait: "rgba(243,241,231,0.18)" };
 
-async function enPng(octets: Uint8Array | Buffer, contenir: boolean): Promise<string | null> {
+async function enPng(octets: Uint8Array | Buffer): Promise<string | null> {
   try {
     const png = await sharp(octets, { limitInputPixels: 40_000_000 })
-      .resize({ width: CARTE * 2, height: CARTE * 2, fit: contenir ? "contain" : "cover", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+      .resize({ width: CARTE * 2, height: CARTE * 2, fit: "cover" })
       .png()
       .toBuffer();
     return `data:image/png;base64,${png.toString("base64")}`;
@@ -32,15 +32,28 @@ async function enPng(octets: Uint8Array | Buffer, contenir: boolean): Promise<st
   }
 }
 
+/** Le portrait d'un membre posé sur son rond d'ardoise claire, comme sur le site (rond centré à 57 %, rayon 43 %). */
+async function portraitSurRond(octets: Buffer): Promise<string | null> {
+  const c = CARTE * 2;
+  const rond = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${c}" height="${c}"><circle cx="${c * 0.5}" cy="${c * 0.57}" r="${c * 0.43}" fill="#3a4a51"/></svg>`);
+  try {
+    const tete = await sharp(octets).resize(c, c).png().toBuffer();
+    const png = await sharp(rond).composite([{ input: tete }]).png().toBuffer();
+    return `data:image/png;base64,${png.toString("base64")}`;
+  } catch {
+    return null;
+  }
+}
+
 async function visuel(c: CarteDTO): Promise<string | null> {
   if (c.genre === "bande" && c.figurine && /^[a-z]+$/.test(c.figurine)) {
-    const brut = await readFile(path.join(process.cwd(), "public", "bande", "figurines", `${c.figurine}.webp`)).catch(() => null);
-    return brut ? enPng(brut, true) : null;
+    const brut = await readFile(path.join(process.cwd(), "public", "bande", "portraits", `${c.figurine}-256.webp`)).catch(() => null);
+    return brut ? portraitSurRond(brut) : null;
   }
   if (c.genre === "oeuvre" && c.image) {
     const u = new URL(c.image, "http://x").searchParams.get("u");
     const image = await imageAServir(u).catch(() => null);
-    return image ? enPng(image.octets, false) : null;
+    return image ? enPng(image.octets) : null;
   }
   return null;
 }

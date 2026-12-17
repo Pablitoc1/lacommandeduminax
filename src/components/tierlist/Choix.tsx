@@ -92,7 +92,7 @@ export function Choix({
             const on = estChoisie(c.cle);
             return (
               <button key={f} type="button" className="oeuvre" aria-pressed={on} aria-disabled={!on && pleine} onClick={() => basculer(c)}>
-                <Visuel carte={c.apercu} className="pochette" />
+                <Visuel carte={c.apercu} affiche="(min-width: 60rem) 12rem, 5rem" tot className="pochette" />
                 <span className="coche">{on ? <Icone nom="coche" /> : <Icone nom="plus" />}</span>
                 <b>{c.apercu.titre}</b>
               </button>

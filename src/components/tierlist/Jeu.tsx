@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { coder, comparer, listeNoms, teteFigurine, type ClassementDTO, type PageTierlistDTO, type Places } from "@/lib/tierlist";
+import { coder, comparer, listeNoms, type ClassementDTO, type PageTierlistDTO, type Places } from "@/lib/tierlist";
 import { classerTierlist, retirerTierlist } from "@/server/tierlist/actions";
 import { LienEntree } from "@/components/comptes/LienEntree";
 import { Icone } from "@/components/ui/Icone";
@@ -14,6 +14,7 @@ import { lireCle } from "./cle";
 import { Modifier } from "./Modifier";
 import { Partage } from "./Partage";
 import { Visuel } from "./Visuel";
+import { portrait } from "./portrait";
 import "@/styles/tierlist-jeu.css";
 
 type Etape = "depart" | "classer" | "fini" | "bande";
@@ -276,7 +277,7 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
           <p className="tl-titre-jeu doux petit text-center">{t.titre}</p>
           <div className="tl-carte tl-entree" key={carte.id} aria-live="polite">
             <span ref={visuelCarte} className={`tl-visuel${carte.genre === "bande" ? " est-tete" : ""}`}>
-              <Visuel carte={carte} grand />
+              <Visuel carte={carte} grand affiche="(min-width: 60rem) 17rem, 10rem" tot />
             </span>
             {/* Sans image, le titre est déjà écrit en gros sur la carte. */}
             <b className={carte.genre === "bande" || carte.image ? undefined : "sr-only"}>{carte.titre}</b>
@@ -378,8 +379,8 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
         .slice(0, 3)
     : [];
   const tete = (f: string | null, nom: string) =>
-    // eslint-disable-next-line @next/next/no-img-element -- tête de 96 px
-    f ? <img className="tl-tete" src={teteFigurine(f)} alt="" width={44} height={44} /> : <span className="tl-moy">{nom.trim().charAt(0).toUpperCase()}</span>;
+    // eslint-disable-next-line @next/next/no-img-element -- portrait déjà à la bonne taille
+    f ? <img className="tl-tete" {...portrait(f)} sizes="44px" alt="" width={44} height={44} /> : <span className="tl-moy">{nom.trim().charAt(0).toUpperCase()}</span>;
 
   return (
     <div className="pile tl-large tl-deux">

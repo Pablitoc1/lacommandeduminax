@@ -31,6 +31,9 @@ Sur l'affiche de l'accueil, un membre de la bande en entier, en vrai modèle 3D,
 - Le script met aussi à jour `src/components/accueil/corps.json` : les navigateurs rechargent alors le nouveau modèle au lieu de garder l'ancien.
 - Le poids compte : l'accueil a droit à 400 Ko en tout, logo et modèle compris (`docs/qualite/budgets.md`). Si un modèle dépasse 80 Ko, monter `TOLERANCE` dans le script.
 
+## Les portraits de la Tierlist
+Dans la Tierlist, chaque membre est un portrait rond, net sur écran Retina, dont la tête, la couronne, le chat ou les oreilles dépassent par le haut (choix du PO, 17/12). `node portraits.mjs` les fabrique depuis `images/<id>.webp` en trois tailles (`public/bande/portraits/<id>-128|256|512.webp`), en quelques secondes. Si un portrait est mal cadré, changer sa ligne dans `CADRES` en haut du script : centre et largeur de la tête seule, et ce qui peut dépasser par le haut. Un nouveau membre a besoin de sa ligne. Le rond derrière est dessiné par le site (`img.tl-tete`, `src/styles/tierlist.css`), aux mêmes mesures.
+
 ## Dans le site
 Le prénom affiché n'est jamais dans le dépôt : sur le serveur, la variable `BANDE_PRENOMS` relie chaque rôle à son prénom (`src/lib/bande.ts`). Après un nouveau personnage, le PO ajoute `pirate=Prénom` à cette variable (`sudo minax-secret preprod BANDE_PRENOMS`, puis `production`).
 
