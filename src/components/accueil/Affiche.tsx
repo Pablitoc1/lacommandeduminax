@@ -54,9 +54,19 @@ function actionMembre(e: EditionDTO, admin: boolean): { texte: string; lien: str
   return null;
 }
 
+/** L'édition précédente, en petit sur l'affiche : son année et où la revoir (palmarès et récap de la bande). */
+export type EditionPassee = { annee: number; lien: string };
+
+/** L'édition d'avant la plus récente. Une seule : directement son palmarès ; plusieurs : la liste des éditions. */
+export function editionPassee(passees: EditionResumeDTO[], enCours: EditionResumeDTO | null): EditionPassee | null {
+  const autres = passees.filter((e) => e.id !== enCours?.id).sort((a, b) => b.annee - a.annee);
+  if (autres.length === 0) return null;
+  return { annee: autres[0].annee, lien: autres.length === 1 ? `/historique/${autres[0].id}` : "/historique" };
+}
+
 /**
- * L'affiche des awards en tête de l'accueil : le titre en grand, la bande sous la cloche, les trois temps,
- * et l'action du moment. Visiteur : créer son compte. Posée sur le comptoir comme un objet, en jaune.
+ * L'affiche des awards, le widget des Jungles sur l'accueil : le titre en grand, les trois temps,
+ * et l'action du moment. Visiteur : créer son compte. En jaune, posée sur le comptoir comme un objet.
  */
 export function Affiche({
   edition,
@@ -64,6 +74,7 @@ export function Affiche({
   connecte,
   admin = false,
   figurine = false,
+  passee = null,
 }: {
   edition: EditionResumeDTO | null;
   perso: EditionDTO | null;
@@ -71,6 +82,8 @@ export function Affiche({
   admin?: boolean;
   /** Le membre de la bande en 3D qui lâche sa phrase : sur l'accueil seulement. */
   figurine?: boolean;
+  /** L'édition d'avant, à revoir : un petit bouton à côté de l'année. */
+  passee?: EditionPassee | null;
 }) {
   const phase: Phase = perso?.phase ?? edition?.phase ?? "preparation";
   const nom = edition?.nom ?? perso?.nom ?? "The Jungles";
@@ -90,8 +103,19 @@ export function Affiche({
           {edition || perso ? MAINTENANT[phase] : "Bientôt"}
         </p>
         <h2 id="affiche-titre" className="affiche-nom">
-          {nom} <span>{annee}</span>
+          {nom} <span className="cache">{annee}</span>
         </h2>
+        <div className="affiche-annees">
+          <span className="affiche-annee" aria-hidden="true">
+            {annee}
+          </span>
+          {passee && (
+            <Link href={passee.lien} prefetch={false} className="affiche-passee-lien" aria-label={`Revoir l'édition ${passee.annee}`}>
+              <Icone nom="horloge" />
+              {passee.annee}
+            </Link>
+          )}
+        </div>
       </div>
 
       {figurine && <Figurine />}

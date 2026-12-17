@@ -11,13 +11,14 @@ const REPLIQUES = phrases as Replique[];
 
 /** Cadrage d'une figurine entière, debout, dans une toile en portrait (3 de large pour 4 de haut). */
 const CADRE = { hauteur: 0.02, zoom: 4.85 };
-const BALANCE = 0.38; // rad : la figurine se tourne un peu à gauche et à droite
-const PERIODE = 5200; // ms pour un aller-retour
+const FACE = 0.3; // rad : de trois quarts, tournée vers le texte de l'affiche
+const BALANCE = 0.09; // rad : elle bouge à peine, comme si elle respirait (le PO, 17/12 : « bougent trop »)
+const PERIODE = 9000; // ms pour un aller-retour
 
 /**
  * Sur le côté de l'affiche, un membre de la bande en vrai modèle 3D, dessiné en direct, qui lâche sa phrase.
  * Un toucher passe à la réplique suivante. Le modèle ne se charge qu'une fois la page affichée.
- * Sans 3D sur l'appareil : la photo de la figurine. Mouvements réduits : elle reste immobile.
+ * Elle bouge à peine. Sans 3D sur l'appareil : la photo de la figurine. Mouvements réduits : immobile.
  */
 export function Figurine() {
   const toile = useRef<HTMLCanvasElement>(null);
@@ -52,12 +53,18 @@ export function Figurine() {
     let boucle = 0;
     let debut = 0;
 
+    // La taille de la toile vient de sa boîte à l'écran, relue à chaque dessin : si la page bouge encore (police qui arrive,
+    // fenêtre redimensionnée), le modèle reste entier et net. Une boîte pas encore posée ne se dessine pas.
+    let derniere = 0;
     function dessiner(t: number) {
       if (!scene || !modele || !c) return;
-      const largeur = Math.round(c.clientWidth * Math.min(devicePixelRatio || 1, 2));
+      const boite = c.getBoundingClientRect();
+      if (boite.width < 40) return;
+      const largeur = Math.round(boite.width * Math.min(devicePixelRatio || 1, 2));
       const hauteur = Math.round((largeur * 4) / 3);
       debut ||= t;
-      const angle = calme.matches ? 0.3 : 0.3 + BALANCE * Math.sin(((t - debut) / PERIODE) * 2 * Math.PI);
+      derniere = t;
+      const angle = calme.matches ? FACE : FACE + BALANCE * Math.sin(((t - debut) / PERIODE) * 2 * Math.PI);
       scene.effacer(largeur, hauteur);
       scene.dessiner(modele, -angle, 1);
     }
@@ -69,6 +76,11 @@ export function Figurine() {
       cancelAnimationFrame(boucle);
       boucle = requestAnimationFrame(image);
     }
+    // Mouvements réduits : une seule image, redessinée seulement quand la boîte change de taille.
+    const taille = new ResizeObserver(() => {
+      if (calme.matches) dessiner(derniere || performance.now());
+    });
+    taille.observe(c);
 
     setPrete(false);
     void import("@/components/site/tetes3d").then(async ({ creerScene }) => {
@@ -91,6 +103,7 @@ export function Figurine() {
       arret.abort();
       cancelAnimationFrame(boucle);
       calme.removeEventListener("change", lancer);
+      taille.disconnect();
       scene?.fermer();
     };
   }, [replique, sans3d]);

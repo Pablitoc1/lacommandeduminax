@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { redirect } from "next/navigation";
 import { Suspense, type ComponentProps } from "react";
-import { Affiche } from "@/components/accueil/Affiche";
+import { Affiche, editionPassee } from "@/components/accueil/Affiche";
 import { Nommes } from "@/components/jungles/Nommes";
 import { Questionnaire } from "@/components/jungles/Questionnaire";
 import { Chargement } from "@/components/ui/Chargement";
 import { Erreur } from "@/components/ui/Erreur";
 import { moi } from "@/server/lecture/comptes";
-import { editionEnCours, vitrine } from "@/server/lecture/edition";
+import { editionEnCours, historique, vitrine } from "@/server/lecture/edition";
 
 export const metadata: Metadata = { title: "The Jungles" };
 export const viewport: Viewport = { themeColor: "#f1d68c" };
@@ -40,7 +40,8 @@ async function Contenu({ searchParams }: { searchParams: PageProps<"/jungles">["
   // Le palmarès est tombé : on y va directement, sans page intermédiaire.
   if (edition?.phase === "publiee") redirect(`/historique/${edition.id}`);
 
-  return <AfficheSeule edition={await vitrine()} perso={edition} connecte admin={m.adminSite} />;
+  const [vue, h] = await Promise.all([vitrine(), historique()]);
+  return <AfficheSeule edition={vue} perso={edition} connecte admin={m.adminSite} passee={h.ok ? editionPassee(h.donnees, vue) : null} />;
 }
 
 function AfficheSeule(props: ComponentProps<typeof Affiche>) {
