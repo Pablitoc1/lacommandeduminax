@@ -3,7 +3,7 @@ responsable: claude (designer)
 statut: en cours
 dépend de: —
 branche: claude/project-thread-fho9rk
-pr: —
+pr: 10
 ---
 # Figurine du nain plus riche
 
