@@ -370,7 +370,8 @@ export function Questionnaire({ edition, moiId, depart }: { edition: EditionDTO;
       {/* Ta commande : la figurine, l'assiette et le bouton juste dessous (ordinateur) ; la barre du bas (téléphone). */}
       <aside ref={setCommande} className="ta-commande" aria-label="Ta commande">
         <Animateur {...animateur} variante="scene" />
-        {sousCloche && <div ref={setCibleAssiette} className="commande-assiette" />}
+        {/* Toujours là, même vide : les boutons restent à la même place d'une question à l'autre. */}
+        <div ref={setCibleAssiette} className="commande-assiette" />
         <nav aria-label="Questions" className="bas-questions">
           {etat.etat === "erreur" && (
             <p role="alert" className="erreur w-full">
