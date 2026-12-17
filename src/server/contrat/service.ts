@@ -27,7 +27,6 @@ import { prenomsBande } from "../bande";
 import { db } from "../db";
 import { fichierDe, medias } from "../fichiers/service";
 import { supprimer } from "../fichiers/stockage";
-import { MISSIONS_DEPART } from "./depart";
 
 /**
  * Le contrat (brief docs/briefs/contrat.md) : demander, accepter, prouver, avouer ou nier, voter, et la pile du parrain.
@@ -61,24 +60,6 @@ export const schemaPreuve = z.object({ texte: texteLibre(LONGUEUR_PREUVE), fichi
 
 // --- Pile du parrain ----------------------------------------------------------------------
 
-const CLE_DEPART = Symbol.for("minax.contrat.depart");
-type AvecDepart = typeof globalThis & { [CLE_DEPART]?: Promise<void> };
-
-/** Ajoute la liste de départ à la pile, une fois par démarrage du serveur (les missions déjà là ne bougent pas). */
-export function assurerDepart(): Promise<void> {
-  const g = globalThis as AvecDepart;
-  g[CLE_DEPART] ??= db()
-    .insert(missionContrat)
-    .values(MISSIONS_DEPART.map((m) => ({ code: m.code, texte: m.texte, sorte: m.sorte, regle: m.regle ?? null })))
-    .onConflictDoNothing({ target: missionContrat.code })
-    .then(() => undefined)
-    .catch((e) => {
-      g[CLE_DEPART] = undefined;
-      throw e;
-    });
-  return g[CLE_DEPART];
-}
-
 /** Glisse une mission dans la pile. Son auteur reste secret. */
 export async function ecrire(moiId: Id, m: z.infer<typeof schemaMission>, maintenant = new Date()): Promise<{ nbMissions: number }> {
   if (m.cibleId && !(await ciblesPossibles(moiId, maintenant)).some((c) => c.id === m.cibleId)) {
@@ -95,15 +76,23 @@ export async function membresAViser(moiId: Id, maintenant = new Date()): Promise
   return ids.flatMap((id) => p.get(id) ?? []).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
 }
 
-export async function nbMissions(): Promise<number> {
-  await assurerDepart();
-  const [l] = await db().select({ n: count() }).from(missionContrat).where(isNull(missionContrat.retireeLe));
+/** Les contrats de la pile ; pour un membre, seulement ceux qu'il peut tirer (ni écrits par lui, ni visant lui). */
+export async function nbMissions(pour?: Id): Promise<number> {
+  const [l] = await db()
+    .select({ n: count() })
+    .from(missionContrat)
+    .where(
+      and(
+        isNull(missionContrat.retireeLe),
+        pour ? or(isNull(missionContrat.auteurId), ne(missionContrat.auteurId, pour)) : undefined,
+        pour ? or(isNull(missionContrat.cibleId), ne(missionContrat.cibleId, pour)) : undefined,
+      ),
+    );
   return l.n;
 }
 
 /** La pile, pour l'admin : les textes seulement, jamais les auteurs ni les contrats en cours. */
 export async function pile(): Promise<MissionPileDTO[]> {
-  await assurerDepart();
   const lignes = await db()
     .select({ id: missionContrat.id, texte: missionContrat.texte, sorte: missionContrat.sorte, code: missionContrat.code, cibleId: missionContrat.cibleId, tirages: count(contrat.id) })
     .from(missionContrat)
@@ -215,7 +204,7 @@ export async function avancer(maintenant = new Date()): Promise<void> {
 
 /** Le parrain tire une mission dans sa pile (une visée d'abord, sinon la moins servie, jamais une des siennes) et sa cible : celle visée, sinon au hasard (jamais soi). */
 export async function demander(moiId: Id, maintenant = new Date(), hasard: Hasard = Math.random, remplaceId: Id | null = null): Promise<void> {
-  await Promise.all([assurerDepart(), avancer(maintenant)]);
+  await avancer(maintenant);
   const [ouvert] = await db()
     .select({ id: contrat.id })
     .from(contrat)
@@ -514,7 +503,7 @@ export async function page(moiId: Id, admin: boolean, maintenant = new Date()): 
     fil(),
     tableau(),
     tamponnes(maintenant),
-    nbMissions(),
+    nbMissions(moiId),
   ]);
   const gens = await personnes(c ? [moiId, c.cibleId] : [moiId]);
   return {
@@ -534,12 +523,19 @@ export async function page(moiId: Id, admin: boolean, maintenant = new Date()): 
 /** Le widget de l'accueil : ce qui presse (répondre, voter), mon contrat, ou ce qui m'est arrivé. */
 export async function widget(moiId: Id, maintenant = new Date()): Promise<WidgetContratDTO> {
   await avancer(maintenant);
-  const [c, aReconnaitre, aTrancher, surMoi] = await Promise.all([lireMonContrat(moiId, maintenant), surMoiOuverts(moiId), votesOuverts(moiId), surMoiFinis(moiId, maintenant)]);
+  const [c, aReconnaitre, aTrancher, surMoi, n] = await Promise.all([
+    lireMonContrat(moiId, maintenant),
+    surMoiOuverts(moiId),
+    votesOuverts(moiId),
+    surMoiFinis(moiId, maintenant),
+    nbMissions(moiId),
+  ]);
   const cible = c ? await personnes([c.cibleId]) : new Map();
   return {
     contrat: c ? monContrat(c, cible) : null,
     aReconnaitre: aReconnaitre.find((a) => a.voteFinLe === null) ?? null,
     aTrancher: aTrancher.find((a) => a.monVote === null) ?? null,
     eu: surMoi.find((s) => s.etat === "rempli" && Date.parse(s.le) > maintenant.getTime() - 2 * J) ?? null,
+    nbMissions: n,
   };
 }

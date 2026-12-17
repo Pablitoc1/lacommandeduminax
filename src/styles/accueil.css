@@ -114,27 +114,37 @@
 .widget-tl .bouton.texte{color:var(--craie-douce);padding-inline:var(--e2);font-size:var(--t-petit)}
 
 
-/* Le widget du contrat (membres seulement) : le papier du parrain, avec son tampon (docs/briefs/contrat.md).
-   Ce qui presse (répondre, voter) se fait ici d'un toucher ; le cadre rouge le signale.
+/* Le widget du contrat (membres seulement) : une petite affiche sombre, le parrain dans la lumière (docs/briefs/contrat.md).
+   Ce qui presse (répondre, voter) se fait ici d'un toucher, sur le papier du contrat ; le cadre rouge le signale.
    Au téléphone, l'accueil tient toujours sans défiler : le contrat et la Tierlist se partagent la ligne sous l'affiche, en deux tuiles. */
 .widget-ct{
-  --fond:#ece2c6;--surface:#f6efda;--creux:#d9cba6;--texte:#2a2214;--texte-doux:#6f6146;--trait:#6f6146;
-  position:relative;display:flex;flex-direction:column;gap:var(--e2);align-items:stretch;padding:var(--e4);
-  border-radius:var(--r-feuille);background:var(--fond);color:var(--texte);box-shadow:var(--ombre-objet);min-width:0
+  --fond:#1f2427;--texte:#f1ebdb;--texte-doux:#b4b9b3;--trait:#6c7476;--papier:#ece2c6;--encre:#2a2214;
+  position:relative;display:flex;flex-direction:column;gap:var(--e2);align-items:stretch;padding:var(--e4);isolation:isolate;overflow:hidden;
+  border-radius:var(--r-feuille);background:var(--fond);color:var(--texte);box-shadow:var(--ombre-objet);min-width:0;
+  background-image:radial-gradient(ellipse 80% 60% at 80% -10%,rgb(255 226 160/.2),transparent 70%)
 }
+.widget-ct :focus-visible{outline-color:var(--texte)}
 .widget-ct[data-urgence=repondre],.widget-ct[data-urgence=trancher]{box-shadow:var(--ombre-objet),inset 0 0 0 3px var(--action)}
-.widget-ct-sur{font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte-doux);text-transform:uppercase;letter-spacing:.06em}
+.widget-ct-sur{font-family:Bungee,var(--police);font-weight:400;font-size:var(--t-petit);letter-spacing:.02em;color:#f5ecd6}
+/* Le parrain, en grand dans le coin, qui sort de l'ombre. */
+.widget-ct-parrain{position:absolute;z-index:-1;right:-1.25rem;top:-.5rem;width:7.5rem;height:7.5rem;object-fit:contain;opacity:.35;-webkit-mask-image:linear-gradient(#000 45%,transparent 95%);mask-image:linear-gradient(#000 45%,transparent 95%)}
+.widget-ct[data-libre] .widget-ct-parrain{position:static;z-index:auto;align-self:center;width:min(100%,8.5rem);height:auto;aspect-ratio:1;margin:-.25rem 0 -2rem;opacity:1;filter:drop-shadow(0 12px 14px rgb(0 0 0/.55))}
+.widget-ct[data-libre] .widget-ct-sur{position:relative;text-align:center;font-size:clamp(1.25rem,1rem + 1.5vw,1.75rem);line-height:1;text-shadow:0 .08em 0 #8f1d14,0 .2em .4em rgb(0 0 0/.6)}
 .widget-ct h2{font-size:var(--t-texte);font-weight:var(--fort);letter-spacing:var(--ajuste);line-height:1.2;text-wrap:balance;overflow-wrap:anywhere}
 .widget-ct-ligne{display:flex;flex-direction:column;align-items:flex-start;gap:var(--e2)}
 .widget-ct-ligne img{width:56px;height:56px;flex:none;object-fit:contain}
-.widget-ct-tampon{position:absolute;top:var(--e4);right:var(--e4);padding:.05rem .45rem;border:2px solid var(--action);border-radius:6px;color:var(--action);font-family:Bungee,var(--police);font-size:var(--t-mini);rotate:8deg}
-.widget-ct-mission{font-weight:var(--fort);font-size:var(--t-petit);line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.widget-ct-tampon{position:absolute;top:var(--e4);right:var(--e4);padding:.05rem .45rem;border:2px solid #ff6a55;border-radius:6px;color:#ff6a55;font-family:Bungee,var(--police);font-size:var(--t-mini);rotate:8deg;background:rgb(31 36 39/.6)}
+/* Mon contrat : la photo de la cible, cerclée de rouge, et le temps qui reste. */
+.widget-ct-dossier{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--e1) var(--e3)}
+.widget-ct-dossier img{grid-row:span 2;width:64px;height:64px;padding:3px;background:#fbf8f0;object-fit:contain;rotate:-4deg;box-shadow:0 0 0 3px rgb(225 59 44/.0),0 6px 10px -4px rgb(0 0 0/.6);outline:3px solid var(--action);outline-offset:2px;border-radius:2px}
+.widget-ct-delai{justify-self:start;white-space:nowrap;padding:.1rem .5rem;border-radius:var(--r-bouton);background:rgb(241 235 219/.12);font-size:var(--t-petit);font-weight:var(--fort)}
+.widget-ct-mission{padding:0 var(--e3);border-block:var(--e2) solid var(--papier);border-radius:4px;background:var(--papier);color:var(--encre);font-weight:var(--fort);font-size:var(--t-petit);line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;rotate:-.6deg}
 .widget-ct-mission mark{background:#f5d67a;color:inherit;padding:0 .12em}
 .widget-ct-detail{font-size:var(--t-petit);color:var(--texte-doux)}
 .widget-ct-deux{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e2)}
 .widget-ct .bouton{padding:0 var(--e3);min-height:48px}
-.widget-ct .bouton.second{box-shadow:inset 0 0 0 var(--filet) var(--texte)}
-.widget-ct .bouton.texte{padding-inline:var(--e1);font-size:var(--t-petit);min-height:var(--cible);align-self:flex-start}
+.widget-ct .bouton.second{box-shadow:inset 0 0 0 var(--filet) var(--texte);color:var(--texte)}
+.widget-ct .bouton.texte{padding-inline:var(--e1);font-size:var(--t-petit);min-height:var(--cible);align-self:flex-start;color:var(--texte-doux)}
 /* L'action reste en bas de la tuile. */
 .widget-ct>.bouton:not(.texte),.widget-ct-deux{margin-top:auto}
 .widget-ct-long{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -143,10 +153,14 @@
 @media (max-width:47.99rem){
   .widgets:has(.widget-ct){grid-template-columns:repeat(2,minmax(0,1fr))}
   .widgets:has(.widget-ct) .affiche{grid-column:1/-1}
+  /* Dans la tuile : la photo de la cible au milieu, le nom et le délai dessous ; le tampon sur la photo. */
+  .widgets:has(.widget-ct) .widget-ct-dossier{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding-top:var(--e2)}
+  .widgets:has(.widget-ct) .widget-ct-dossier img{grid-row:auto;width:84px;height:84px}
+  .widgets:has(.widget-ct) .widget-ct-delai{justify-self:center}
+  .widgets:has(.widget-ct) .widget-ct:not([data-urgence]) .widget-ct-tampon{top:3.5rem;right:var(--e2)}
   /* Dans la tuile, la mission elle-même mène à la preuve. */
   .widgets:has(.widget-ct) .widget-ct-preuve{display:none}
   .widgets:has(.widget-ct) .widget-ct .bouton{min-height:var(--cible)}
-  .widgets:has(.widget-ct) .widget-ct-tampon{top:4.25rem}
   .widgets:has(.widget-ct) .widget-tl{grid-template-columns:minmax(0,1fr);grid-template-areas:"tete" "ardoise" "actions";align-content:space-between;padding:var(--e4)}
   .widgets:has(.widget-ct) .widget-tl h2{font-size:var(--t-texte)}
   .widgets:has(.widget-ct) .widget-tl-foule img:nth-child(n+6){display:none}
@@ -155,7 +169,7 @@
   .widgets:has(.widget-ct) .widget-tl-actions .bouton.texte{padding-inline:0;min-height:var(--cible)}
   .widgets:has(.widget-ct) .widget-tl-foule{padding-top:0}
 }
-/* Tablette et ordinateur : le contrat en largeur, la tête à gauche du titre. */
+/* Tablette et ordinateur : le contrat en largeur ; libre, le parrain à droite, le titre et l'action à gauche. */
 @media (min-width:48rem){
   .widget-ct{align-items:flex-start;padding:var(--e5) var(--e6)}
   .widget-ct-ligne{flex-direction:row;align-items:center;gap:var(--e3);width:100%}
@@ -164,6 +178,12 @@
   .widget-ct-deux{grid-template-columns:1fr 1fr;width:100%}
   .widget-ct .bouton{padding:0 var(--e5);min-height:var(--h-bouton)}
   .widget-ct-long{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
+  .widget-ct-parrain{width:10rem;height:10rem;right:-1rem}
+  .widget-ct[data-libre]{justify-content:center;min-height:13rem;padding-right:9rem}
+  .widget-ct[data-libre] .widget-ct-parrain{position:absolute;right:-.5rem;bottom:-.75rem;top:auto;width:10rem;margin:0}
+  .widget-ct[data-libre] .widget-ct-sur{text-align:left;font-size:2.25rem;margin-bottom:var(--e3);white-space:nowrap}
+  .widget-ct[data-libre]>.bouton{margin-top:0;padding:0 var(--e4);white-space:nowrap}
+  .widget-ct-dossier img{width:80px;height:80px}
 }
 
 /* Tablette et ordinateur : l'affiche en deux colonnes, le texte à gauche, la figurine à droite. */

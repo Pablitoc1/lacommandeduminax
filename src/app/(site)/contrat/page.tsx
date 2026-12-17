@@ -43,20 +43,25 @@ function Registre({ d }: { d: PageContratDTO }) {
           <ul className="ct-liste">
             {d.surMoi.map((s) => (
               <li key={s.id} data-etat={s.etat}>
-                {s.tueur ? <Qui p={s.tueur} tampons={tampons} /> : <span className="ct-qui doux">Quelqu&apos;un</span>}
+                {s.tueur ? (
+                  <Qui p={s.tueur} tampons={tampons} />
+                ) : (
+                  <span className="ct-qui doux">Quelqu&apos;un</span>
+                )}
                 <span className="ct-liste-texte">
-                  {s.etat === "rempli" ? "t'a eu" : "t'a raté"} · <Mission texte={s.mission} />
+                  {s.etat === "rempli" ? "t'a eu" : "t'a raté"} ·{" "}
+                  <Mission texte={s.mission} />
                 </span>
               </li>
             ))}
           </ul>
         </section>
       )}
-      <section className="ct-section" aria-labelledby="ct-tableau">
-        <h2 id="ct-tableau" className="ct-sous-titre">
-          Le tableau
-        </h2>
-        {tableau ? (
+      {tableau && (
+        <section className="ct-section" aria-labelledby="ct-tableau">
+          <h2 id="ct-tableau" className="ct-sous-titre">
+            Le tableau
+          </h2>
           <div className="ct-tableau">
             <ol>
               <li className="ct-tableau-titre">Contrats remplis</li>
@@ -77,10 +82,8 @@ function Registre({ d }: { d: PageContratDTO }) {
               ))}
             </ol>
           </div>
-        ) : (
-          <p className="petit doux">Personne n&apos;a encore rempli de contrat.</p>
-        )}
-      </section>
+        </section>
+      )}
       {d.fil.length > 0 && (
         <section className="ct-section" aria-labelledby="ct-fil">
           <h2 id="ct-fil" className="ct-sous-titre">
@@ -95,7 +98,8 @@ function Registre({ d }: { d: PageContratDTO }) {
                 </span>
                 <span className="ct-liste-texte">
                   <b>{f.tueur.nom}</b> a eu <b>{f.cible.nom}</b>
-                  {f.aveu ? ", qui a avoué" : ""} · <Mission texte={f.mission} />
+                  {f.aveu ? ", qui a avoué" : ""} ·{" "}
+                  <Mission texte={f.mission} />
                 </span>
               </li>
             ))}
@@ -121,7 +125,9 @@ async function Contenu() {
       {urgent && (
         <section className="ct-urgent" aria-labelledby="ct-urgent-titre">
           <h2 id="ct-urgent-titre" className="ct-sous-titre">
-            {d.aReconnaitre.some((a) => !a.voteFinLe) ? "À toi de répondre" : "À trancher"}
+            {d.aReconnaitre.some((a) => !a.voteFinLe)
+              ? "À toi de répondre"
+              : "À trancher"}
           </h2>
           {d.aReconnaitre.map((a) => (
             <AReconnaitre key={a.id} affaire={a} />

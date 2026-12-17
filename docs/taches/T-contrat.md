@@ -6,7 +6,7 @@ branche: claude/project-thread-7kxj69
 ---
 # Le contrat
 
-Fichiers : `db/schema/contrat.ts`, `db/migrations/0012_contrat.sql`, `0013_contrat_vise.sql`, `src/lib/contrat.ts`, `src/server/contrat/`, `src/app/(site)/contrat/`, `src/components/contrat/`, `src/components/accueil/WidgetContrat.tsx`, `src/styles/contrat.css`, `tests/unitaires/back/contrat.test.ts`, `tests/navigateur/contrat.spec.ts`. Touchés : l'accueil (widget), le menu (onglet « Contrat »), l'avatar de l'en-tête (tampon « Eu »), la Tierlist (détection des contrats du site), le ménage des fichiers (les preuves sont gardées).
+Fichiers : `db/schema/contrat.ts`, `db/migrations/0012_contrat.sql`, `0013_contrat_vise.sql`, `0014_contrat_sans_depart.sql`, `src/lib/contrat.ts`, `src/server/contrat/`, `src/app/(site)/contrat/`, `src/components/contrat/`, `src/components/accueil/WidgetContrat.tsx`, `src/styles/contrat.css`, `tests/unitaires/back/contrat.test.ts`, `tests/navigateur/contrat.spec.ts`. Touchés : l'accueil (widget), le menu (onglet « Contrat »), l'avatar de l'en-tête (tampon « Eu »), la Tierlist (détection des contrats du site), le ménage des fichiers (les preuves sont gardées).
 
 Fini quand : les critères de `docs/briefs/contrat.md` sont couverts (écrire en secret dans la pile, demander quand on veut, accepter, preuve, aveu ou vote, refus d'une mission gênante, retrait par l'admin, tampon, tableau), tests verts, rendu vérifié à 390 px et sans défilement pour jouer.
 
@@ -16,7 +16,7 @@ Fini quand : les critères de `docs/briefs/contrat.md` sont couverts (écrire en
 - Le vote se ferme plus tôt si tout le monde a voté.
 - Cibles possibles : les comptes venus sur le site dans les 30 derniers jours.
 - Refuser une mission gênante : le contrat est annulé et le tueur en reçoit un autre aussitôt.
-- Contrats du site (Tierlist) : remplis tout seuls, sans preuve ni vote. Seule la liste de départ en contient : un membre écrit seulement des missions de la vraie vie (`validees/2026-12-17-contrat-ecrire-vise.md`).
+- Plus de liste de départ (`validees/2026-12-17-contrat-sans-depart-et-affiche.md`) : la pile ne contient que les contrats des membres, tous de la vraie vie. La détection des contrats du site (Tierlist) reste dans le code, sans mission pour l'utiliser.
 - Un contrat visé (« Pour qui ? ») qui n'est jamais parti passe avant les autres.
 - Tampon « Eu » sur l'avatar pendant 7 jours, dans l'en-tête et sur les pages du contrat.
 - Les preuves (photo, vidéo) sont effacées dès que le contrat est tranché.

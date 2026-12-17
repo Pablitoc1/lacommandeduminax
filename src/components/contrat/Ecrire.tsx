@@ -29,9 +29,10 @@ export function Ecrire({ membres }: { membres: PersonneContrat[] }) {
   if (glissee !== null) {
     return (
       <div className="ct-glissee">
-        <p className="ct-glissee-papier" aria-hidden="true" />
+        <p className="ct-glissee-papier" role="img" aria-label={`${glissee} contrats dans la pile`}>
+          <b>{glissee}</b>
+        </p>
         <h1 className="section">Glissé dans la pile.</h1>
-        <p className="doux">Personne ne saura que c&apos;est toi. {glissee} contrats dans la pile.</p>
         <button type="button" className="bouton" onClick={() => setGlissee(null)}>
           En écrire un autre
         </button>
@@ -44,10 +45,7 @@ export function Ecrire({ membres }: { membres: PersonneContrat[] }) {
 
   return (
     <div className="ct-ecrire-page">
-      <div>
-        <h1 className="section">Écrire un contrat</h1>
-        <p className="petit doux">En secret. Le parrain le donnera à quelqu&apos;un.</p>
-      </div>
+      <h1 className="section">Écrire un contrat</h1>
       <div className="champ">
         <label htmlFor="ct-mission">La mission</label>
         <div className="saisie">

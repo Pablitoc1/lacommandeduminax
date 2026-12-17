@@ -82,9 +82,10 @@ export type WidgetContratDTO = {
   aReconnaitre: AffaireDTO | null;
   aTrancher: AffaireDTO | null;
   eu: SurMoiDTO | null;
+  /** Les contrats que je peux tirer : à zéro, l'action devient « Écrire un contrat ». */
+  nbMissions: number;
 };
 
-/** Écrire une mission pour la pile. */
 /** Un contrat écrit par un membre : une mission de la vraie vie, visée ou pour n'importe qui. */
 export type NouvelleMission = { texte: string; cibleId: Id | null };
 

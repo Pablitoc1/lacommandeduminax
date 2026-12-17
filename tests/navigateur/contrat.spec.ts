@@ -25,11 +25,21 @@ test("sans compte : rien à voir", async ({ page }) => {
   await expect(page.locator(".widget-ct")).toHaveCount(0);
 });
 
-test("demander un contrat, le lire, l'accepter, envoyer la preuve", async ({ page }) => {
+test("demander un contrat, le lire, l'accepter, envoyer la preuve", async ({ page, browser }) => {
+  // La pile ne contient que les contrats écrits par les membres : un autre en écrit un d'abord.
+  const autre = await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
+  const auteur = await autre.newPage();
+  await creerCompte(auteur, "auteur");
+  await auteur.goto("/contrat/ecrire");
+  await auteur.getByLabel("La mission").fill(`Fais-lui dire « au revoir ${Date.now().toString(36)} » en arrivant.`);
+  await auteur.getByRole("button", { name: "Glisser dans la pile" }).click();
+  await expect(auteur.getByRole("heading", { name: "Glissé dans la pile." })).toBeVisible();
+  await autre.close();
+
   await creerCompte(page, "tueur");
   await page.goto("/");
   const widget = page.locator(".widget-ct");
-  await expect(widget.getByRole("heading", { name: "Une cible, une mission, 7 jours" })).toBeVisible();
+  await expect(widget.getByRole("heading", { name: "Le contrat" })).toBeVisible();
   // L'accueil tient toujours sans défiler au téléphone, avec le contrat.
   expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
 
@@ -43,17 +53,12 @@ test("demander un contrat, le lire, l'accepter, envoyer la preuve", async ({ pag
   await expect(page.getByRole("button", { name: "Demander un contrat" })).toHaveCount(0);
 
   await page.getByRole("button", { name: "Accepter le contrat" }).click();
-  await expect(carte).toContainText("Il reste 7 jours");
-  if ((await carte.locator(".ct-sorte").textContent()) === "Vraie vie") {
-    await toutTientSansDefiler(page, "Envoyer la preuve");
-    await page.getByRole("button", { name: "Envoyer la preuve" }).click();
-    await page.getByLabel("Une phrase").fill("Samedi, 23 h");
-    await page.getByRole("button", { name: "Envoyer", exact: true }).click();
-    await expect(carte.locator(".ct-tampon")).toHaveText("En attente");
-    await expect(page.getByText("doit avouer ou nier")).toBeVisible();
-  } else {
-    await expect(page.getByText("Le site verra tout seul quand c'est fait.")).toBeVisible();
-  }
+  await expect(carte.locator(".ct-delai")).toHaveText(/7 jours\s*reste/);
+  await toutTientSansDefiler(page, "Envoyer la preuve");
+  await page.getByRole("button", { name: "Envoyer la preuve" }).click();
+  await page.getByLabel("Une phrase").fill("Samedi, 23 h");
+  await page.getByRole("button", { name: "Envoyer", exact: true }).click();
+  await expect(carte.locator(".ct-tampon")).toHaveText("En attente");
   // Le widget de l'accueil montre la cible, à soi seul.
   await page.goto("/");
   await expect(widget.getByRole("link", { name: "Mon contrat" })).toBeVisible();

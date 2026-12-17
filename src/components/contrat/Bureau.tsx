@@ -9,37 +9,17 @@ import { accepterContrat, demanderContrat, envoyerPreuve } from "@/server/contra
 import { envoyerFichier } from "@/components/envoiFichier";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { Icone } from "@/components/ui/Icone";
-import { Carte, type Tampon } from "./Carte";
+import { Carte, type Delai, type Tampon } from "./Carte";
 import { useAgir } from "./agir";
 
-/** Ce que dit le parrain, selon où en est le contrat. */
-function parole(c: MonContratDTO | null): string {
-  if (!c) return "Tu veux du travail ? Personne ne doit savoir.";
-  switch (c.etat) {
-    case "propose":
-      return c.remplace ? "Ta cible a refusé l'autre. Voilà autre chose." : "J'ai un travail pour toi. Personne ne doit savoir.";
-    case "en_cours":
-      return c.sorte === "site" ? "Le site verra tout seul quand c'est fait." : "Quand c'est fait, montre-moi.";
-    case "preuve":
-      return `${c.cible.nom} doit avouer ou nier.`;
-    case "vote":
-      return "Ta cible nie. La bande tranche.";
-    case "rempli":
-      return "Du beau travail.";
-    default:
-      return "Raté. Ça arrive aux meilleurs.";
-  }
-}
+const TAMPONS: Partial<Record<MonContratDTO["etat"], Tampon>> = { rempli: "rempli", rate: "rate", preuve: "attente", vote: "vote" };
 
-const TAMPONS: Partial<Record<MonContratDTO["etat"], Tampon>> = { rempli: "rempli", rate: "rate", preuve: "attente", vote: "attente" };
-
-function pied(c: MonContratDTO): [string, string] {
-  const qui = c.sorte === "site" ? "Vérifié par le site" : "Validé par la bande";
-  if (c.etat === "propose") return ["7 jours pour le faire", qui];
-  if (c.etat === "en_cours") return [`Il reste ${dans(c.echeance)}`, qui];
-  if (c.etat === "preuve") return [`Réponse dans ${dans(c.reponseAvant)}`, "Preuve envoyée"];
-  if (c.etat === "vote") return [`Fin du vote dans ${dans(c.voteFinLe)}`, "La bande vote"];
-  return [c.etat === "rempli" ? "Contrat rempli" : "Contrat raté", qui];
+function delai(c: MonContratDTO): Delai | undefined {
+  if (c.etat === "propose") return { mot: "délai", valeur: "7 jours" };
+  if (c.etat === "en_cours") return { mot: "reste", valeur: dans(c.echeance) };
+  if (c.etat === "preuve") return { mot: "réponse", valeur: dans(c.reponseAvant) };
+  if (c.etat === "vote") return { mot: "vote", valeur: dans(c.voteFinLe) };
+  return undefined;
 }
 
 /** La preuve : une phrase, une photo ou une vidéo, toutes facultatives. Dans une feuille, sans défiler. */
@@ -83,7 +63,6 @@ function FeuillePreuve({ contrat, feuille }: { contrat: MonContratDTO; feuille: 
             <input id="ct-phrase" value={texte} maxLength={LONGUEUR_PREUVE} onChange={(e) => setTexte(e.target.value)} placeholder="Samedi, 23 h, devant tout le monde" />
           </div>
         </div>
-        <p className="petit doux">Facultatif. Ta cible pourra avouer ou nier.</p>
         <MessageErreur texte={envoi ?? erreur} />
         <button type="button" className="bouton large" onClick={envoyer} aria-busy={occupe("envoyer")}>
           Envoyer
@@ -93,39 +72,39 @@ function FeuillePreuve({ contrat, feuille }: { contrat: MonContratDTO; feuille: 
   );
 }
 
-/** Le bureau du parrain : son contrat (lu par soi seul) et l'unique action rouge du moment. */
+/** Le bureau du parrain : l'affiche quand on n'a rien, sinon son contrat (lu par soi seul), et l'unique action rouge du moment. */
 export function Bureau({ contrat, nbMissions }: { contrat: MonContratDTO | null; nbMissions: number }) {
   const { agir, erreur, occupe } = useAgir();
   const feuille = useRef<HTMLDialogElement>(null);
   const fini = !contrat || contrat.etat === "rempli" || contrat.etat === "rate";
-  const demander = () => agir("demander", demanderContrat);
+  const vide = fini && nbMissions === 0;
+  const affiche = !contrat;
 
   return (
-    <section className="ct-bureau" aria-labelledby="ct-titre">
-      <p className="ct-parrain">
-        <img src={portraitFigurine("parrain", 128)} alt="" width={56} height={56} />
-        <span>{parole(contrat)}</span>
-      </p>
-      <h1 id="ct-titre" className="ct-titre">
-        Le contrat
-      </h1>
+    <section className={`ct-bureau${affiche ? " affiche-ct" : ""}`} aria-labelledby="ct-titre">
+      <div className="ct-entete">
+        <img className="ct-parrain" src={portraitFigurine("parrain", affiche ? 512 : 128)} alt="" width={affiche ? 512 : 128} height={affiche ? 512 : 128} />
+        <h1 id="ct-titre" className="ct-titre">
+          Le contrat
+        </h1>
+      </div>
       <div className="ct-table">
         {contrat ? (
-          <Carte sorte={contrat.sorte} cible={contrat.cible} mission={contrat.mission} tampon={TAMPONS[contrat.etat] ?? "secret"} pied={pied(contrat)} />
+          <Carte cible={contrat.cible} mission={contrat.mission} tampon={TAMPONS[contrat.etat] ?? "secret"} delai={delai(contrat)} />
         ) : (
-          <div className="ct-pile" aria-label={`${nbMissions} contrats dans la pile`}>
+          <div className="ct-pile" data-vide={vide || undefined} role="img" aria-label={`${nbMissions} contrats dans la pile`}>
             <span />
             <span />
             <span>
-              <b>{nbMissions}</b> contrats dans la pile
+              <b>{nbMissions}</b>
             </span>
           </div>
         )}
       </div>
       <div className="ct-actions">
         <MessageErreur texte={erreur} />
-        {fini && (
-          <button type="button" className="bouton large" onClick={demander} aria-busy={occupe("demander")}>
+        {fini && !vide && (
+          <button type="button" className="bouton large" onClick={() => agir("demander", demanderContrat)} aria-busy={occupe("demander")}>
             Demander un contrat
           </button>
         )}
@@ -139,7 +118,7 @@ export function Bureau({ contrat, nbMissions }: { contrat: MonContratDTO | null;
             Envoyer la preuve
           </button>
         )}
-        <Link href="/contrat/ecrire" className="bouton texte ct-ecrire">
+        <Link href="/contrat/ecrire" className={vide ? "bouton large" : "bouton texte ct-ecrire"}>
           <Icone nom="crayon" /> Écrire un contrat
         </Link>
       </div>
