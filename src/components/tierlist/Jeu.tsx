@@ -8,11 +8,11 @@ import { classerTierlist, retirerTierlist } from "@/server/tierlist/actions";
 import { LienEntree } from "@/components/comptes/LienEntree";
 import { Icone } from "@/components/ui/Icone";
 import { MessageErreur } from "@/components/ui/Erreur";
-import { Spectateurs } from "@/components/jungles/Spectateurs";
 import { Ardoise } from "./Ardoise";
 import { lireCle } from "./cle";
 import { Modifier } from "./Modifier";
 import { Partage } from "./Partage";
+import { aSaFigurine, hoteDe, Presentateur, type Pose } from "./Presentateur";
 import { Visuel } from "./Visuel";
 import { portrait } from "./portrait";
 import "@/styles/tierlist-jeu.css";
@@ -55,6 +55,8 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
   const [modif, setModif] = useState(false);
   const [cle, setCle] = useState<string | null>(null);
   const visuelCarte = useRef<HTMLSpanElement>(null);
+  // La dernière carte posée : la figurine la commente.
+  const [pose, setPose] = useState<Pose | null>(null);
   const avant = useRef<Places | null>(null);
 
   // Créée sans compte sur cet appareil : sa clé permet d'en changer les cartes.
@@ -101,7 +103,12 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
   function poser(n: number) {
     const id = file[0];
     if (!id) return;
-    const depart = visuelCarte.current?.getBoundingClientRect();
+    const cadre = visuelCarte.current?.getBoundingClientRect();
+    // Une figurine en pied : la vignette part de sa tête.
+    const tete = Number(visuelCarte.current?.dataset.tete);
+    const depart = cadre && tete ? { left: cadre.left + cadre.width * 0.28, top: cadre.top + cadre.height * tete, width: cadre.width * 0.44 } : cadre;
+    const carte = t.cartes.find((c) => c.id === id);
+    if (carte) setPose({ n: (pose?.n ?? 0) + 1, titre: carte.titre, ligne: t.lignes[n] ?? "", rang: n, nbLignes: t.lignes.length });
     const p = { ...places, [id]: n };
     const reste = file.slice(1);
     setPlaces(p);
@@ -247,9 +254,10 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
     const carte = t.cartes.find((c) => c.id === file[0]);
     if (!carte) return null;
     const fait = t.cartes.length - file.length;
+    // Un membre de la bande arrive en pied ; les autres cartes ont un hôte de la bande à côté d'elles.
+    const membre = carte.genre === "bande" && aSaFigurine(carte.figurine) ? carte.figurine : null;
     return (
       <div className="tl-plein">
-        <Spectateurs scene={0} choix={fait} />
         <div className="tl-jeu">
           <div className="tl-haut-jeu">
             <button type="button" className="rond" aria-label="Quitter" onClick={quitter}>
@@ -275,13 +283,20 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
             </div>
           </div>
           <p className="tl-titre-jeu doux petit text-center">{t.titre}</p>
-          <div className="tl-carte tl-entree" key={carte.id} aria-live="polite">
-            <span ref={visuelCarte} className={`tl-visuel${carte.genre === "bande" ? " est-tete" : ""}`}>
-              <Visuel carte={carte} grand affiche="(min-width: 60rem) 17rem, 10rem" tot />
-            </span>
-            {/* Sans image, le titre est déjà écrit en gros sur la carte. */}
-            <b className={carte.genre === "bande" || carte.image ? undefined : "sr-only"}>{carte.titre}</b>
-            {carte.sousTitre && <span className="doux">{carte.sousTitre}</span>}
+          <div className={`tl-scene${membre ? " en-pied" : " avec-hote"}`}>
+            <div className="tl-carte tl-entree" key={carte.id} aria-live="polite">
+              {membre ? (
+                <Presentateur ref={visuelCarte} membre={membre} derniere={pose} variante="carte" />
+              ) : (
+                <span ref={visuelCarte} className={`tl-visuel${carte.genre === "bande" ? " est-tete" : ""}`}>
+                  <Visuel carte={carte} grand affiche="(min-width: 60rem) 17rem, 10rem" tot />
+                </span>
+              )}
+              {/* Sans image, le titre est déjà écrit en gros sur la carte. */}
+              <b className={carte.genre === "bande" || carte.image ? undefined : "sr-only"}>{carte.titre}</b>
+              {carte.sousTitre && <span className="doux">{carte.sousTitre}</span>}
+            </div>
+            {!membre && <Presentateur membre={hoteDe(t.id)} derniere={pose} variante="hote" />}
           </div>
           <div className="tl-file" aria-hidden="true">
             {aveugle ? (
