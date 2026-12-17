@@ -171,9 +171,9 @@ test("membre : l'accueil en widgets, l'édition d'avant en petit sur l'affiche d
   await expect(menu.getByRole("link", { name: "Jungles" })).toBeVisible();
   await expect(menu.getByRole("link", { name: /Historique|Awards/ })).toHaveCount(0);
 
-  // L'essentiel tient sans défiler : les widgets sont dans l'écran, le contrat compris (membres).
+  // L'essentiel tient sans défiler : les widgets sont dans l'écran, La balance et le contrat compris (membres).
   await expect(page.locator(".widget-ct")).toBeVisible();
-  for (const w of [page.locator(".affiche"), page.locator(".widget-ct"), tierlist]) {
+  for (const w of [page.locator(".affiche"), page.locator(".widget-bl"), page.locator(".widget-ct"), tierlist]) {
     const boite = (await w.boundingBox())!;
     const bas = await page.evaluate(() => window.innerHeight - (document.querySelector<HTMLElement>("nav.barre.fixe")?.getBoundingClientRect().height ?? 0));
     expect(boite.y + boite.height).toBeLessThanOrEqual(bas + 1);
