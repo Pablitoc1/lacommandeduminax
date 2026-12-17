@@ -1,15 +1,13 @@
 /** Le contrat (docs/briefs/contrat.md) : règles sur une vraie base. Le secret, les délais, l'aveu, le vote, la détection sur le site. */
 import { randomBytes } from "node:crypto";
 import { afterAll, describe, expect, it, vi } from "vitest";
-import { dans, texteMissionSite } from "@/lib/contrat";
+import { dans } from "@/lib/contrat";
 import { avecBase } from "./outils-base";
 
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Headers() }));
 
 describe("textes du contrat", () => {
-  it("rédige les missions du site et le temps restant", () => {
-    expect(texteMissionSite({ sorte: "site", regle: "creer", mot: "kebab" })).toBe("Fais-lui créer une tierlist sur « kebab ».");
-    expect(texteMissionSite({ sorte: "site", regle: "haut", figurine: "ours" })).toContain("{membre}");
+  it("écrit le temps restant", () => {
     const t0 = Date.parse("2026-12-17T12:00:00Z");
     expect(dans("2026-12-24T12:00:00Z", t0)).toBe("7 jours");
     expect(dans("2026-12-17T17:30:00Z", t0)).toBe("5 h");
@@ -55,16 +53,15 @@ describe.skipIf(!avecBase)("contrat (base réelle)", async () => {
   });
 
   it("refuse une mission invalide", () => {
-    expect(service.schemaMission.safeParse({ sorte: "vraie_vie", texte: "court" }).success).toBe(false);
-    expect(service.schemaMission.safeParse({ sorte: "site", regle: "haut", figurine: "inconnu" }).success).toBe(false);
-    expect(service.schemaMission.safeParse({ sorte: "site", regle: "creer", mot: "ab" }).success).toBe(false);
-    expect(service.schemaMission.safeParse({ sorte: "site", regle: "bas", figurine: "ours" }).success).toBe(true);
+    expect(service.schemaMission.safeParse({ texte: "court", cibleId: null }).success).toBe(false);
+    expect(service.schemaMission.safeParse({ texte: "Fais-lui dire bonjour.", cibleId: "pas-un-id" }).success).toBe(false);
+    expect(service.schemaMission.safeParse({ texte: "Fais-lui dire bonjour.", cibleId: null }).success).toBe(true);
   });
 
   it("remplit la pile avec la liste de départ et garde les auteurs secrets", async () => {
     const avant = await service.nbMissions();
     expect(avant).toBeGreaterThanOrEqual(20);
-    const { nbMissions } = await service.ecrire(ana, { sorte: "vraie_vie", texte: `Fais-lui dire « bonjour ${s} » en arrivant.` });
+    const { nbMissions } = await service.ecrire(ana, { texte: `Fais-lui dire « bonjour ${s} » en arrivant.`, cibleId: null });
     expect(nbMissions).toBe(avant + 1);
     const p = await service.pile();
     const mienne = p.find((m) => m.texte.includes(s))!;
@@ -205,5 +202,17 @@ describe.skipIf(!avecBase)("contrat (base réelle)", async () => {
     expect((await service.pile()).some((x) => x.id === c.missionId)).toBe(false);
     // Remet la mission dans la pile pour les autres tests de la base partagée.
     await db().update(schema.missionContrat).set({ retireeLe: null }).where(eq(schema.missionContrat.id, c.missionId!));
+  });
+
+  it("un contrat visé : sa cible est celle choisie, il part en premier, jamais vers son auteur ni pour soi", async () => {
+    await expect(service.ecrire(ben, { texte: "Fais-lui dire bonjour à tout le monde.", cibleId: ben })).rejects.toMatchObject({ code: "INVALIDE" });
+    await service.ecrire(ben, { texte: `Fais-lui chanter le refrain ${s}.`, cibleId: cleo });
+    expect((await service.membresAViser(ben)).map((m) => m.id)).not.toContain(ben);
+    const visee = (await service.pile()).find((m) => m.texte.includes(`refrain ${s}`))!;
+    expect(visee.pour).toBe(`cleo${s}`);
+    await service.demander(dan, plus(600));
+    const c = await sien(dan);
+    expect(c.missionId).toBe(visee.id);
+    expect(c.cibleId).toBe(cleo);
   });
 });

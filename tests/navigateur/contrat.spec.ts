@@ -68,11 +68,18 @@ test("écrire un contrat en secret, puis l'admin le retire de la pile", async ({
   await page.getByRole("button", { name: "Glisser dans la pile" }).click();
   await expect(page.getByRole("heading", { name: "Glissé dans la pile." })).toBeVisible();
 
-  // Sur le site : un membre tout en haut d'une tierlist, avec l'aperçu de la mission.
+  // Un contrat visé : on choisit sa cible parmi les membres.
   await page.getByRole("button", { name: "En écrire un autre" }).click();
-  await page.getByRole("radio", { name: "En haut d'une tierlist" }).click();
-  await page.getByRole("button", { name: "Gorille" }).click();
-  await expect(page.locator(".ct-apercu")).toHaveText("Fais-lui mettre Gorille tout en haut d'une tierlist.");
+  const pourQui = page.getByRole("group", { name: "Pour qui ?" });
+  await expect(pourQui.getByRole("button", { name: "Au hasard" })).toHaveAttribute("aria-pressed", "true");
+  const membre = pourQui.getByRole("button").nth(1);
+  const nom = (await membre.innerText()).trim();
+  await membre.click();
+  await expect(membre).toHaveAttribute("aria-pressed", "true");
+  const vise = `Fais-lui chanter un refrain ${Date.now().toString(36)}.`;
+  await page.getByLabel("La mission").fill(vise);
+  await page.getByRole("button", { name: "Glisser dans la pile" }).click();
+  await expect(page.getByRole("heading", { name: "Glissé dans la pile." })).toBeVisible();
 
   // La pile est réservée à l'admin.
   await page.goto("/contrat/pile");
@@ -82,6 +89,7 @@ test("écrire un contrat en secret, puis l'admin le retire de la pile", async ({
   await admin.goto("/contrat/pile");
   const retirer = admin.getByRole("button", { name: `Retirer : ${texte}` });
   await expect(retirer).toBeVisible();
+  await expect(admin.getByRole("listitem").filter({ hasText: vise })).toContainText(`pour ${nom}`);
   await retirer.click();
   await expect(retirer).toHaveCount(0);
   await contexte.close();

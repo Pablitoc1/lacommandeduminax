@@ -1,6 +1,6 @@
 import "server-only";
 import { connection } from "next/server";
-import type { PageContratDTO, WidgetContratDTO, MissionPileDTO } from "@/lib/contrat";
+import type { PageContratDTO, PersonneContrat, WidgetContratDTO, MissionPileDTO } from "@/lib/contrat";
 import type { Resultat } from "@/lib/types";
 import { enResultat, ErreurAcces, exigerAdminSite, exigerMembre, exigerSession } from "@/server/acces";
 import { jetonDuCookie } from "@/server/auth/sessions";
@@ -49,4 +49,10 @@ export async function pileContrat(): Promise<Resultat<MissionPileDTO[]>> {
     exigerAdminSite(await joueur());
     return service.pile();
   });
+}
+
+/** Écrire un contrat : les membres qu'on peut viser. */
+export async function aViser(): Promise<Resultat<PersonneContrat[]>> {
+  await connection();
+  return enResultat(async () => service.membresAViser((await joueur()).id));
 }

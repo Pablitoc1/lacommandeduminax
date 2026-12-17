@@ -103,11 +103,15 @@
 
 /* Écrire un contrat : un écran, sans défiler. */
 .ct-ecrire-page{display:grid;gap:var(--e4);max-width:34rem;width:100%;margin-inline:auto;align-content:start}
-.ct-membres{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.5rem,1fr));gap:var(--e2)}
+.ct-legende{padding:0;margin-bottom:var(--e2);font-weight:var(--fort)}
+.ct-membres{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.75rem,1fr));gap:var(--e1)}
 .ct-membre{display:grid;justify-items:center;gap:2px;padding:var(--e1);border-radius:var(--r-champ);font-size:var(--t-mini);min-height:var(--cible)}
-.ct-membre img{width:48px;height:48px;object-fit:contain}
+.ct-membre img{width:44px;height:44px;object-fit:contain}
 .ct-membre[aria-pressed=true]{background:var(--texte);color:var(--fond)}
-.ct-apercu{padding:var(--e3) var(--e4);border-radius:6px;background:#ece2c6;color:#2a2214;font-weight:var(--fort);rotate:-.8deg}
+.ct-membre span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct-membre-tous span:last-child{white-space:normal;line-height:1.1;text-align:center}
+@media (max-height:42rem){.ct-ecrire-page{gap:var(--e2)}.ct-ecrire-page .saisie textarea{min-height:0;height:4.5rem}}
+.ct-membre-tous-rond{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px dashed currentColor;font-family:Bungee,var(--police);font-size:1.25rem;opacity:.7}
 .ct-glissee{display:grid;justify-items:center;gap:var(--e3);text-align:center;padding-top:var(--e6);max-width:30rem;margin-inline:auto}
 .ct-glissee-papier{width:7rem;aspect-ratio:4/3;border-radius:6px;background:#ece2c6;box-shadow:0 14px 24px -12px rgb(0 0 0/.5);rotate:-4deg;animation:ct-glisse .5s var(--courbe) both}
 @keyframes ct-glisse{from{translate:0 -2rem;rotate:8deg;opacity:0}}

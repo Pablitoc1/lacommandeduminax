@@ -7,9 +7,7 @@ import {
   JOURS_DE_TAMPON,
   JOURS_POUR_REMPLIR,
   LONGUEUR_MISSION,
-  LONGUEUR_MOT,
   LONGUEUR_PREUVE,
-  texteMissionSite,
   type AffaireDTO,
   type FilDTO,
   type MissionPileDTO,
@@ -54,11 +52,10 @@ const texteLibre = (max: number) =>
     .transform((t) => t.normalize("NFC").replace(/[\p{Cc}\p{Cf}]/gu, "").replace(/\s+/g, " ").trim())
     .pipe(z.string().max(max));
 
-export const schemaMission = z.union([
-  z.object({ sorte: z.literal("vraie_vie"), texte: texteLibre(LONGUEUR_MISSION.max).pipe(z.string().min(LONGUEUR_MISSION.min)) }),
-  z.object({ sorte: z.literal("site"), regle: z.enum(["haut", "bas"]), figurine: z.string().refine((f) => FIGURINES.includes(f)) }),
-  z.object({ sorte: z.literal("site"), regle: z.literal("creer"), mot: texteLibre(LONGUEUR_MOT.max).pipe(z.string().min(LONGUEUR_MOT.min)) }),
-]);
+export const schemaMission = z.object({
+  texte: texteLibre(LONGUEUR_MISSION.max).pipe(z.string().min(LONGUEUR_MISSION.min)),
+  cibleId: z.uuid().nullable(),
+});
 
 export const schemaPreuve = z.object({ texte: texteLibre(LONGUEUR_PREUVE), fichierId: z.uuid().nullable() });
 
@@ -83,15 +80,19 @@ export function assurerDepart(): Promise<void> {
 }
 
 /** Glisse une mission dans la pile. Son auteur reste secret. */
-export async function ecrire(moiId: Id, m: z.infer<typeof schemaMission>): Promise<{ nbMissions: number }> {
-  const valeurs =
-    m.sorte === "vraie_vie"
-      ? { texte: m.texte, sorte: "vraie_vie" as const, regle: null }
-      : m.regle === "creer"
-        ? { texte: texteMissionSite(m), sorte: "site" as const, regle: { type: "tierlist_creer", mot: m.mot } satisfies RegleContrat }
-        : { texte: texteMissionSite(m), sorte: "site" as const, regle: { type: "tierlist_place", figurine: m.figurine, ligne: m.regle } satisfies RegleContrat };
-  await db().insert(missionContrat).values({ ...valeurs, auteurId: moiId });
+export async function ecrire(moiId: Id, m: z.infer<typeof schemaMission>, maintenant = new Date()): Promise<{ nbMissions: number }> {
+  if (m.cibleId && !(await ciblesPossibles(moiId, maintenant)).some((c) => c.id === m.cibleId)) {
+    throw new ErreurAcces("INVALIDE", "Ce membre ne peut pas être visé.");
+  }
+  await db().insert(missionContrat).values({ texte: m.texte, sorte: "vraie_vie", regle: null, cibleId: m.cibleId, auteurId: moiId });
   return { nbMissions: await nbMissions() };
+}
+
+/** Les membres qu'on peut viser en écrivant un contrat. */
+export async function membresAViser(moiId: Id, maintenant = new Date()): Promise<PersonneContrat[]> {
+  const ids = (await ciblesPossibles(moiId, maintenant)).map((c) => c.id);
+  const p = await personnes(ids);
+  return ids.flatMap((id) => p.get(id) ?? []).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
 }
 
 export async function nbMissions(): Promise<number> {
@@ -104,13 +105,21 @@ export async function nbMissions(): Promise<number> {
 export async function pile(): Promise<MissionPileDTO[]> {
   await assurerDepart();
   const lignes = await db()
-    .select({ id: missionContrat.id, texte: missionContrat.texte, sorte: missionContrat.sorte, code: missionContrat.code, tirages: count(contrat.id) })
+    .select({ id: missionContrat.id, texte: missionContrat.texte, sorte: missionContrat.sorte, code: missionContrat.code, cibleId: missionContrat.cibleId, tirages: count(contrat.id) })
     .from(missionContrat)
     .leftJoin(contrat, eq(contrat.missionId, missionContrat.id))
     .where(isNull(missionContrat.retireeLe))
     .groupBy(missionContrat.id)
     .orderBy(desc(missionContrat.creeLe), missionContrat.code);
-  return lignes.map((l) => ({ id: l.id, texte: l.texte.replace("{membre}", "un membre"), sorte: l.sorte, depart: l.code !== null, tirages: l.tirages }));
+  const visees = await personnes(lignes.flatMap((l) => l.cibleId ?? []));
+  return lignes.map((l) => ({
+    id: l.id,
+    texte: l.texte.replace("{membre}", "un membre"),
+    sorte: l.sorte,
+    depart: l.code !== null,
+    tirages: l.tirages,
+    pour: l.cibleId ? (visees.get(l.cibleId)?.nom ?? null) : null,
+  }));
 }
 
 /** L'admin retire une mission : plus jamais tirée ; les contrats pas encore remplis qui l'utilisent sont annulés. */
@@ -204,7 +213,7 @@ export async function avancer(maintenant = new Date()): Promise<void> {
 
 // --- Le tueur -----------------------------------------------------------------------------
 
-/** Le parrain tire une mission dans sa pile (la moins servie, jamais une des siennes) et une cible au hasard (jamais soi). */
+/** Le parrain tire une mission dans sa pile (une visée d'abord, sinon la moins servie, jamais une des siennes) et sa cible : celle visée, sinon au hasard (jamais soi). */
 export async function demander(moiId: Id, maintenant = new Date(), hasard: Hasard = Math.random, remplaceId: Id | null = null): Promise<void> {
   await Promise.all([assurerDepart(), avancer(maintenant)]);
   const [ouvert] = await db()
@@ -216,16 +225,17 @@ export async function demander(moiId: Id, maintenant = new Date(), hasard: Hasar
   if (!cibles.length) throw new ErreurAcces("INVALIDE", "Personne à viser pour l'instant.");
   const tirages = db().select({ n: count() }).from(contrat).where(eq(contrat.missionId, missionContrat.id));
   const missions = await db()
-    .select({ id: missionContrat.id, texte: missionContrat.texte, sorte: missionContrat.sorte, regle: missionContrat.regle, tirages: sql<number>`(${tirages})`.mapWith(Number) })
+    .select({ id: missionContrat.id, texte: missionContrat.texte, sorte: missionContrat.sorte, regle: missionContrat.regle, cibleId: missionContrat.cibleId, tirages: sql<number>`(${tirages})`.mapWith(Number) })
     .from(missionContrat)
-    .where(and(isNull(missionContrat.retireeLe), or(isNull(missionContrat.auteurId), ne(missionContrat.auteurId, moiId))));
+    .where(and(isNull(missionContrat.retireeLe), or(isNull(missionContrat.auteurId), ne(missionContrat.auteurId, moiId))))
+    // Une mission visée ne part que si sa cible peut l'être (jamais soi-même).
+    .then((ms) => ms.filter((m) => m.cibleId === null || cibles.some((c) => c.id === m.cibleId)));
   if (!missions.length) throw new ErreurAcces("INVALIDE", "La pile est vide. Écris un contrat.");
+  // Une mission visée qui n'est jamais partie passe en premier ; sinon, la moins servie.
+  const visees = missions.filter((m) => m.cibleId !== null && m.tirages === 0);
   const moins = Math.min(...missions.map((m) => m.tirages));
-  const mission = auHasard(
-    missions.filter((m) => m.tirages === moins),
-    hasard,
-  );
-  const cible = auHasard(cibles, hasard);
+  const mission = auHasard(visees.length ? visees : missions.filter((m) => m.tirages === moins), hasard);
+  const cible = cibles.find((c) => c.id === mission.cibleId) ?? auHasard(cibles, hasard);
   let regle = mission.regle;
   if (regle?.type === "tierlist_place" && regle.figurine === "*") {
     regle = { ...regle, figurine: auHasard(FIGURINES.filter((f) => f !== cible.figurine), hasard) };

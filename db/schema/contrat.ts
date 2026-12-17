@@ -32,6 +32,8 @@ export const missionContrat = pgTable(
     regle: jsonb("regle").$type<RegleContrat>(),
     /** Jamais montré à personne. Sert seulement à ne pas tirer sa propre mission. */
     auteurId: uuid("auteur_id").references(() => compte.id, { onDelete: "set null" }),
+    /** Visée par son auteur : ce membre sera la cible. Vide : n'importe qui. */
+    cibleId: uuid("cible_id").references(() => compte.id, { onDelete: "set null" }),
     /** Retirée par l'admin : plus jamais tirée. */
     retireeLe: horodatage("retiree_le"),
     creeLe: horodatage("cree_le").notNull().defaultNow(),

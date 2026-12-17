@@ -23,7 +23,7 @@ export function Pile({ missions }: { missions: MissionPileDTO[] }) {
             <span>
               <Mission texte={m.texte} />
               <span className="petit doux block">
-                {m.sorte === "site" ? "Sur le site" : "Vraie vie"} · {m.depart ? "Liste de départ" : "Écrit par un membre"} · tiré {m.tirages} fois
+                {m.sorte === "site" ? "Sur le site" : "Vraie vie"}{m.pour ? ` · pour ${m.pour}` : ""} · {m.depart ? "Liste de départ" : "Écrit par un membre"} · tiré {m.tirages} fois
               </span>
             </span>
             <button type="button" className="rond" aria-label={`Retirer : ${m.texte}`} aria-busy={occupe(m.id)} onClick={() => agir(m.id, () => retirerMission(m.id))}>

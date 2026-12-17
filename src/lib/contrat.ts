@@ -15,7 +15,6 @@ export const JOURS_DE_TAMPON = 7;
 
 export const LONGUEUR_MISSION = { min: 10, max: 160 } as const;
 export const LONGUEUR_PREUVE = 200;
-export const LONGUEUR_MOT = { min: 3, max: 30 } as const;
 
 export type PersonneContrat = { id: Id; nom: string; figurine: string };
 
@@ -86,16 +85,11 @@ export type WidgetContratDTO = {
 };
 
 /** Écrire une mission pour la pile. */
-export type NouvelleMission =
-  | { sorte: "vraie_vie"; texte: string }
-  | { sorte: "site"; regle: "haut" | "bas"; figurine: string }
-  | { sorte: "site"; regle: "creer"; mot: string };
+/** Un contrat écrit par un membre : une mission de la vraie vie, visée ou pour n'importe qui. */
+export type NouvelleMission = { texte: string; cibleId: Id | null };
 
-export type MissionPileDTO = { id: Id; texte: string; sorte: SorteContrat; depart: boolean; tirages: number };
 
-/** Les missions de « Sur le site », rédigées pour le tueur. « {membre} » : le nom du membre. */
-export const texteMissionSite = (m: Exclude<NouvelleMission, { sorte: "vraie_vie" }>) =>
-  m.regle === "creer" ? `Fais-lui créer une tierlist sur « ${m.mot} ».` : m.regle === "haut" ? "Fais-lui mettre {membre} tout en haut d'une tierlist." : "Fais-lui mettre {membre} tout en bas d'une tierlist.";
+export type MissionPileDTO = { id: Id; texte: string; sorte: SorteContrat; depart: boolean; tirages: number; pour: string | null };
 
 /** « dans 3 jours », « dans 5 h », « dans 20 min ». */
 export function dans(iso: string | null, maintenant = Date.now()): string {
