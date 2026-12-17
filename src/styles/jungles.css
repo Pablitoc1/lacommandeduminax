@@ -233,6 +233,9 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
   .animateur.scene{display:none}
   /* Ce qu'on fait venir à l'écran (clavier, lien, doigt) s'arrête au-dessus de la barre du bas. */
   html:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)){scroll-padding-bottom:13rem}
+  /* La barre de lecture d'un extrait se pose au-dessus de la barre du bas (hauteur mesurée par Questionnaire). */
+  .barre-lecture{bottom:calc(var(--haut-commande,5.25rem) + var(--e2))}
+  html:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)):has(.barre-lecture){scroll-padding-bottom:calc(var(--haut-commande,13rem) + 5rem)}
   .animateur.titre{--h:8.75rem;width:6.5rem;height:var(--h);margin-bottom:calc(var(--e2)*-1)}
   /* La bulle ne vient que quand la figurine réagit, au-dessus de sa tête, vers la gauche. */
   .animateur.titre .animateur-bulle{right:.5rem;bottom:calc(var(--h)*(1 - var(--tete)) + 6px);--queue:80%;white-space:nowrap;font-size:var(--t-petit)}
