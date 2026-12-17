@@ -1,8 +1,10 @@
 # État du projet
 
-*Tenu par Claude (chef de projet), mis à jour à chaque fusion. Dernière mise à jour : 17/12/2026, 9 h (heure de Paris).*
+*Tenu par Claude (chef de projet), mis à jour à chaque fusion. Dernière mise à jour : 17/12/2026, 14 h 30 (heure de Paris).*
 
 ## En bref
+**17/12 : nouveau dépôt public, sans aucun nom réel** (`docs/decisions/validees/2026-12-17-aucun-nom-dans-le-depot.md`). L'ancien, avec tout l'historique et les anciennes PR, est `Pablitoc1/lacommandeduminax-archive` (privé). Ne jamais pousser depuis une copie de l'ancien : recloner, puis reprendre son travail en patch. Les prénoms affichés viennent du réglage `BANDE_PRENOMS` du serveur. La PR « vitesse ressentie sur téléphone » (fil tests) est à refaire ici.
+
 Backend V1 fini, serveur et préproduction en service, tous les écrans habillés avec « Le comptoir », les awards avec le jaune et la cloche. Sécurité : feu vert pour la production. Dossier de livraison prêt : le PO peut lancer la première mise en production depuis son Mac quand il le souhaite. Le logo animé est revenu, allégé (#39).
 
 Préproduction : https://preprod.lacommandeduminax.com (mise à jour à chaque fusion dans `main`).
