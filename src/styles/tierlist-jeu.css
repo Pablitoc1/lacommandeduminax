@@ -54,7 +54,6 @@
 .tl-plein{position:fixed;inset:0;z-index:40;display:flex;justify-content:center;padding:calc(env(safe-area-inset-top) + var(--e3)) var(--marge) calc(env(safe-area-inset-bottom) + var(--e2));background:var(--fond);overflow-y:auto;overscroll-behavior:contain}
 .tl-plein .tl-jeu{position:relative;z-index:1;display:flex;flex-direction:column;gap:var(--e3);width:100%;max-width:30rem;height:100%;min-height:30rem}
 .tl-plein .tl-carte{flex:none;gap:var(--e1)}
-.tl-plein .tl-carte .tl-visuel{width:clamp(5.5rem,19dvh,10rem);height:clamp(5.5rem,19dvh,10rem)}
 .tl-plein .tl-carte b{font-size:var(--t-sous-titre)}
 .tl-plein .tl-file{flex:none;min-height:28px}
 .tl-plein .tl-ardoise{flex:1;min-height:0;display:flex;flex-direction:column;padding-block:var(--e2)}
@@ -63,30 +62,24 @@
 .tl-plein .tl-vignette{width:40px;height:40px}
 .tl-passer{flex:none;align-self:center;min-height:var(--cible)}
 
-/* La figurine en entier (même principe que les Jungles) : le membre classé arrive en pied ; sinon un hôte à côté de la carte. */
-.tl-scene{display:grid;justify-items:center;align-items:end;flex:none}
-.tl-scene.avec-hote{grid-template-columns:auto auto;justify-content:center;column-gap:var(--e2)}
-.tl-presentateur{--h:clamp(7rem,21dvh,11rem);display:block;height:var(--h);width:calc(var(--h)*.75)}
-.tl-presentateur.hote{--h:clamp(6rem,15dvh,8.5rem)}
-/* Sa bulle : à droite de la tête au téléphone, pour ne pas couvrir le titre. */
-.tl-presentateur .animateur-bulle{left:52%;max-width:11rem;white-space:normal;text-align:left;bottom:calc(var(--h)*(1 - var(--tete)) - 1.75rem);--queue:12%;font-size:var(--t-petit)}
-.tl-presentateur.hote .animateur-bulle{left:auto;right:0;--queue:80%;bottom:calc(var(--h)*(1 - var(--tete)) + 8px)}
+/* La petite figurine (même principe que les Jungles, mais en bonus) : debout contre le coin bas droit de la carte,
+   bien plus petite qu'elle. --carte : la taille de la carte. */
+.tl-scene{--carte:clamp(5.5rem,19dvh,10rem);position:relative;display:grid;justify-items:center;flex:none}
+.tl-plein .tl-scene .tl-carte .tl-visuel{width:var(--carte);height:var(--carte)}
+.tl-presentateur{--h:calc(var(--carte)*.62);position:absolute;top:calc(var(--carte) - var(--h) + .25rem);left:calc(50% + var(--carte)/2 - var(--h)*.18);display:block;height:var(--h);width:calc(var(--h)*.75)}
+.tl-presentateur .animateur-bulle{left:auto;right:-15%;--queue:70%;bottom:calc(var(--h)*(1 - var(--tete)) + 6px);white-space:nowrap;font-size:var(--t-petit)}
 
 /* Ordinateur : la carte à gauche, l'ardoise à droite sur toute la hauteur. */
 @media (min-width:60rem){
   .tl-plein{padding:var(--e6) var(--marge)}
   /* La scène prend la hauteur qui reste et se pose en bas : « Passer » reste toujours au même endroit, sous la figurine. */
   .tl-plein .tl-jeu{display:grid;max-width:64rem;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"haut ardoise" "titre ardoise" "carte ardoise" "file ardoise" "passer ardoise";column-gap:var(--e7);row-gap:var(--e4)}
-  .tl-plein .tl-scene{grid-area:carte;align-self:center}
-  .tl-plein .tl-scene.avec-hote .tl-carte .tl-visuel{width:clamp(9rem,28dvh,14rem);height:clamp(9rem,28dvh,14rem)}
-  .tl-presentateur{--h:clamp(14rem,46dvh - 2rem,24rem)}
-  .tl-presentateur.hote{--h:clamp(9rem,26dvh,12rem)}
-  .tl-presentateur .animateur-bulle{left:50%;translate:-50% 0;--queue:50%;max-width:16rem;white-space:nowrap;text-align:center;bottom:calc(var(--h)*(1 - var(--tete)) + 12px);font-size:.9375rem}
-  .tl-presentateur.hote .animateur-bulle{left:auto;right:0;translate:none;--queue:75%}
+  .tl-plein .tl-scene{--carte:clamp(9rem,34dvh,17rem);grid-area:carte;align-self:center}
+  .tl-presentateur{--h:calc(var(--carte)*.55)}
+  .tl-presentateur .animateur-bulle{font-size:.9375rem}
   .tl-plein .tl-haut-jeu{grid-area:haut}
   .tl-plein .tl-titre-jeu{grid-area:titre;font-size:var(--t-texte)}
   .tl-plein .tl-carte{gap:var(--e3)}
-  .tl-plein .tl-carte .tl-visuel{width:clamp(9rem,34dvh,17rem);height:clamp(9rem,34dvh,17rem)}
   .tl-plein .tl-carte b{font-size:var(--t-section)}
   .tl-plein .tl-file{grid-area:file}
   .tl-plein .tl-passer{grid-area:passer}

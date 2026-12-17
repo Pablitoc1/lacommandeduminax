@@ -313,17 +313,3 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
   .questionnaire .mur{grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr))}
 }
 
-/* Grands écrans : deux figurines de la bande dans les marges (choix du PO, 17/12). La page se resserre un peu pour leur laisser la place. */
-@media (min-width:88rem){
-  .spectateurs{position:fixed;inset:0;pointer-events:none;z-index:0}
-  .spectateur{position:absolute;bottom:16vh;display:grid;justify-items:center;width:9rem;translate:-50% 0;animation:spectateur-arrive .5s var(--courbe) both}
-  .spectateur.gauche{left:calc((100vw - 72rem)/4)}
-  .spectateur.droite{left:calc(100vw - (100vw - 72rem)/4);animation-delay:.15s}
-  .spectateur img{height:9rem;width:auto;max-width:calc((100vw - 72rem)/2 - 1.5rem);object-fit:contain;transform-origin:50% 100%;animation:regarde 3.2s ease-in-out infinite alternate}
-  .spectateur.droite img{scale:-1 1;animation-delay:-1.6s}
-  .spectateur i{display:block;width:4.5rem;height:.6rem;margin-top:-.3rem;border-radius:50%;background:rgb(29 23 8 / .16)}
-  .spectateurs.joie img{animation:danse .5s ease-in-out 2}
-  .spectateurs.joie .droite img{animation-delay:.08s}
-}
-@keyframes regarde{from{transform:rotate(-3deg)}to{transform:rotate(3deg) translateY(-3%)}}
-@keyframes spectateur-arrive{from{opacity:0;transform:translateY(30%)}to{opacity:1;transform:none}}

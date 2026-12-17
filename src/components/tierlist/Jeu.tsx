@@ -12,7 +12,7 @@ import { Ardoise } from "./Ardoise";
 import { lireCle } from "./cle";
 import { Modifier } from "./Modifier";
 import { Partage } from "./Partage";
-import { aSaFigurine, hoteDe, Presentateur, type Pose } from "./Presentateur";
+import { hoteDe, Presentateur, type Pose } from "./Presentateur";
 import { Visuel } from "./Visuel";
 import { portrait } from "./portrait";
 import "@/styles/tierlist-jeu.css";
@@ -103,12 +103,8 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
   function poser(n: number) {
     const id = file[0];
     if (!id) return;
-    const cadre = visuelCarte.current?.getBoundingClientRect();
-    // Une figurine en pied : la vignette part de sa tête.
-    const tete = Number(visuelCarte.current?.dataset.tete);
-    const depart = cadre && tete ? { left: cadre.left + cadre.width * 0.28, top: cadre.top + cadre.height * tete, width: cadre.width * 0.44 } : cadre;
-    const carte = t.cartes.find((c) => c.id === id);
-    if (carte) setPose({ n: (pose?.n ?? 0) + 1, titre: carte.titre, ligne: t.lignes[n] ?? "", rang: n, nbLignes: t.lignes.length });
+    const depart = visuelCarte.current?.getBoundingClientRect();
+    setPose({ n: (pose?.n ?? 0) + 1, ligne: t.lignes[n] ?? "", rang: n, nbLignes: t.lignes.length });
     const p = { ...places, [id]: n };
     const reste = file.slice(1);
     setPlaces(p);
@@ -254,8 +250,6 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
     const carte = t.cartes.find((c) => c.id === file[0]);
     if (!carte) return null;
     const fait = t.cartes.length - file.length;
-    // Un membre de la bande arrive en pied ; les autres cartes ont un hôte de la bande à côté d'elles.
-    const membre = carte.genre === "bande" && aSaFigurine(carte.figurine) ? carte.figurine : null;
     return (
       <div className="tl-plein">
         <div className="tl-jeu">
@@ -283,20 +277,17 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
             </div>
           </div>
           <p className="tl-titre-jeu doux petit text-center">{t.titre}</p>
-          <div className={`tl-scene${membre ? " en-pied" : " avec-hote"}`}>
+          {/* La carte reste la chose principale ; la petite figurine à côté n'est qu'un bonus qui commente. */}
+          <div className="tl-scene">
             <div className="tl-carte tl-entree" key={carte.id} aria-live="polite">
-              {membre ? (
-                <Presentateur ref={visuelCarte} membre={membre} derniere={pose} variante="carte" />
-              ) : (
-                <span ref={visuelCarte} className={`tl-visuel${carte.genre === "bande" ? " est-tete" : ""}`}>
-                  <Visuel carte={carte} grand affiche="(min-width: 60rem) 17rem, 10rem" tot />
-                </span>
-              )}
+              <span ref={visuelCarte} className={`tl-visuel${carte.genre === "bande" ? " est-tete" : ""}`}>
+                <Visuel carte={carte} grand affiche="(min-width: 60rem) 17rem, 10rem" tot />
+              </span>
               {/* Sans image, le titre est déjà écrit en gros sur la carte. */}
               <b className={carte.genre === "bande" || carte.image ? undefined : "sr-only"}>{carte.titre}</b>
               {carte.sousTitre && <span className="doux">{carte.sousTitre}</span>}
             </div>
-            {!membre && <Presentateur membre={hoteDe(t.id)} derniere={pose} variante="hote" />}
+            <Presentateur membre={hoteDe(t.id)} derniere={pose} />
           </div>
           <div className="tl-file" aria-hidden="true">
             {aveugle ? (
