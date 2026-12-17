@@ -1,91 +1,155 @@
-/* L'accueil : l'affiche des awards posée sur le comptoir, puis les tickets des rubriques.
+/* L'accueil : les widgets des jeux et événements en cours (le PO, 17/12). Les Jungles en jaune, la Tierlist sur son ardoise.
+   Tout tient sans défiler : côte à côte sur ordinateur, l'un sous l'autre au téléphone.
    L'affiche prend les couleurs des awards sur son propre conteneur (README du comptoir, « Les sections »). */
 
-.accueil{display:grid;gap:var(--e6);grid-template-columns:minmax(0,1fr)}
+.accueil{display:grid;gap:var(--e4);grid-template-columns:minmax(0,1fr)}
 
-/* L'affiche */
+/* L'affiche des Jungles */
 .affiche{
   --fond:#f1d68c;--surface:#fcf3d8;--creux:#e2c36c;--texte:#1d1708;--texte-doux:#594817;--trait:#8d7430;
-  position:relative;display:grid;gap:var(--e4);grid-template-columns:minmax(0,1fr) 50%;
+  position:relative;display:grid;gap:var(--e4);grid-template-columns:minmax(0,1fr);align-content:start;
   padding:var(--e5);border-radius:var(--r-feuille);
   background:var(--fond);color:var(--texte);box-shadow:var(--ombre-objet);
   overflow:hidden;isolation:isolate
 }
-/* Un rond plus clair derrière la cloche, comme un projecteur. */
-.affiche::before{content:"";position:absolute;z-index:-1;right:-5rem;top:1rem;width:20rem;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgb(255 248 222 / .9),rgb(255 248 222 / 0))}
-.affiche-texte{grid-column:1/-1;grid-row:1;display:grid;gap:var(--e2);justify-items:start;text-align:left;z-index:1}
-.affiche-actions{grid-column:1/-1}
+/* Un rond plus clair derrière la figurine, comme un projecteur. */
+.affiche::before{content:"";position:absolute;z-index:-1;right:-6rem;top:0;width:20rem;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgb(255 248 222 / .9),rgb(255 248 222 / 0))}
+.affiche-texte{display:grid;gap:var(--e2);justify-items:start;align-content:start;text-align:left;z-index:1}
 
-/* Le nom de l'édition, en lettres d'enseigne (Bungee, choisie par le PO le 17/12), l'année sur une étiquette. */
+/* Le nom de l'édition, en lettres d'enseigne (Bungee, choisie par le PO le 17/12), l'année sur une étiquette,
+   et l'édition d'avant en petit à côté. */
 @font-face{font-family:Bungee;src:url(/polices/bungee.woff2) format("woff2");font-display:swap}
 .affiche-nom{font-weight:400;text-wrap:balance;overflow-wrap:anywhere;font-family:Bungee,var(--police);font-size:clamp(2.6rem,2rem + 3.4vw,4.25rem);line-height:.92}
-.affiche-nom span{display:table;margin:var(--e2) 0 0;padding:.12em .5em .02em;border-radius:var(--r-bouton);background:var(--texte);color:var(--fond);font-size:.5em;rotate:-3deg}
+.affiche-annees{display:flex;align-items:center;flex-wrap:wrap;gap:var(--e3);margin-top:var(--e1)}
+.affiche-annee{padding:.12em .5em .02em;border-radius:var(--r-bouton);background:var(--texte);color:var(--fond);font-family:Bungee,var(--police);font-size:clamp(1.3rem,1rem + 1.7vw,2.1rem);line-height:.92;rotate:-3deg}
+.affiche-passee-lien{display:inline-flex;align-items:center;gap:6px;min-height:2.75rem;padding:0 var(--e3);border-radius:var(--r-bouton);box-shadow:inset 0 0 0 var(--filet) var(--trait);color:var(--texte-doux);font-weight:var(--fort);font-size:var(--t-petit);font-variant-numeric:tabular-nums;transition:background var(--vite),color var(--vite)}
+.affiche-passee-lien .ic{width:16px;height:16px}
+.affiche-passee-lien:active{background:var(--creux);color:var(--texte)}
+@media (hover:hover){.affiche-passee-lien:hover{background:var(--creux);color:var(--texte)}}
 .affiche-sur{font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte-doux);text-transform:uppercase;letter-spacing:.06em}
 .affiche-titre{font-size:clamp(3rem,2.2rem + 4vw,5rem);font-weight:var(--fort);line-height:.88;letter-spacing:-.055em;text-wrap:balance}
 .affiche-titre span{display:block;color:transparent;-webkit-text-stroke:2px var(--texte)}
 
-/* La figurine : sur le côté de l'affiche, un membre de la bande en 3D qui lâche sa phrase. */
-.affiche:not([data-perso]){grid-template-columns:minmax(0,1fr)}
-.perso{position:relative;grid-column:2;grid-row:2;align-self:end;width:100%;aspect-ratio:3/4;margin:calc(var(--e4)*-1) calc(var(--e3)*-1) 0 0}
-.perso-bouton{position:absolute;inset:0;display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:var(--r-champ)}
+/* La figurine : un membre de la bande en 3D, entier, posé debout, qui lâche sa phrase dans une bulle au-dessus de lui.
+   La bulle a sa place réservée : elle ne cache jamais la tête, la figurine n'est jamais coupée. */
+.perso{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:end;width:100%}
+.perso-bouton{grid-row:2;position:relative;display:block;width:100%;aspect-ratio:3/4;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:var(--r-champ)}
 .perso-bouton:focus-visible{outline:3px solid var(--texte);outline-offset:2px}
-.perso canvas,.perso img{position:absolute;inset:0;width:100%;height:100%;max-width:none;opacity:0;transform:translateY(8%) scale(.92);transform-origin:50% 100%;transition:opacity var(--pose),transform calc(var(--pose)*2) var(--courbe)}
+.perso canvas,.perso img{position:absolute;inset:0;width:100%;height:100%;max-width:none;opacity:0;transition:opacity var(--pose)}
 .perso img{object-fit:contain;object-position:50% 100%}
-.perso.prete canvas,.perso.prete img{opacity:1;transform:none}
-.perso-bouton:active canvas{scale:.97}
+.perso.prete canvas,.perso.prete img{opacity:1}
 
-/* La phrase : une bulle qui sort de la figurine. */
-.phrase{position:absolute;z-index:4;right:2%;bottom:calc(100% - .75rem);width:max-content;max-width:min(12rem,58vw);pointer-events:none}
-.phrase>span{position:relative;display:block;padding:var(--e2) var(--e3);border-radius:18px;background:var(--surface);box-shadow:0 8px 18px -8px rgb(29 23 8 / .35);font-weight:var(--fort);font-size:var(--t-texte);line-height:1.2;text-wrap:balance;transform-origin:60% 100%;animation:bulle .45s var(--courbe) .25s both}
-.phrase>span::after{content:"";position:absolute;left:40%;bottom:-.6rem;width:1.1rem;height:.75rem;background:inherit;clip-path:polygon(0 0,100% 0,30% 100%)}
-@keyframes bulle{from{opacity:0;transform:scale(.5) translateY(.5rem)}to{opacity:1;transform:none}}
+/* La phrase : une bulle au-dessus de la figurine, qui peut déborder vers la gauche. */
+.phrase{grid-row:1;justify-self:end;min-height:2.5rem;width:max-content;max-width:min(15rem,70vw);display:flex;align-items:flex-end;margin-bottom:-.25rem;pointer-events:none}
+.phrase>span{position:relative;display:block;padding:var(--e2) var(--e3);border-radius:18px;background:var(--surface);box-shadow:0 8px 18px -8px rgb(29 23 8 / .35);font-weight:var(--fort);font-size:var(--t-petit);line-height:1.2;text-wrap:balance;transform-origin:70% 100%;animation:bulle .4s var(--courbe) .2s both}
+.phrase>span::after{content:"";position:absolute;right:30%;bottom:-.6rem;width:1.1rem;height:.75rem;background:inherit;clip-path:polygon(0 0,100% 0,70% 100%)}
+@keyframes bulle{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 
-/* Les trois temps : proposer, voter, cérémonie, l'un sous l'autre, à côté de la figurine. */
-.temps{position:relative;grid-column:1;grid-row:2;align-self:center;display:grid;gap:var(--e4)}
-.temps::before{content:"";position:absolute;left:1.0625rem;top:1.125rem;bottom:1.125rem;width:var(--filet);background:var(--creux)}
-.temps li{position:relative;display:grid;grid-template-columns:2.25rem minmax(0,1fr);column-gap:var(--e3);align-items:center}
-.temps i{grid-row:1/span 2;display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:50%;background:var(--fond);box-shadow:inset 0 0 0 var(--filet) var(--trait);font-style:normal;font-weight:var(--fort);font-size:var(--t-petit);color:var(--texte-doux)}
-.temps i .ic{width:18px;height:18px;stroke-width:2.6}
-.temps b{font-size:var(--t-texte);line-height:1.15;align-self:end}
-.temps span{font-size:var(--t-petit);color:var(--texte-doux);line-height:1.2;align-self:start}
+/* Les trois temps : proposer, voter, cérémonie. Au téléphone, en ligne ; sur ordinateur, l'un sous l'autre avec leur détail. */
+.temps{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e2)}
+.temps::before{content:"";position:absolute;left:1rem;right:16%;top:1rem;height:var(--filet);background:var(--creux)}
+.temps li{position:relative;display:grid;justify-items:start;gap:var(--e1)}
+.temps i{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--fond);box-shadow:inset 0 0 0 var(--filet) var(--trait);font-style:normal;font-weight:var(--fort);font-size:var(--t-petit);color:var(--texte-doux)}
+.temps i .ic{width:16px;height:16px;stroke-width:2.6}
+.temps b{font-size:var(--t-petit);line-height:1.15}
+.temps span{display:none;font-size:var(--t-petit);color:var(--texte-doux);line-height:1.2}
 .temps [data-etat=fait] i{background:var(--creux);box-shadow:none;color:var(--texte)}
-.temps [data-etat=ici] i{background:var(--texte);color:var(--fond);box-shadow:0 0 0 5px rgb(29 23 8 / .12)}
+.temps [data-etat=ici] i{background:var(--texte);color:var(--fond);box-shadow:0 0 0 4px rgb(29 23 8 / .12)}
 .temps [data-etat=apres] b{color:var(--texte-doux)}
 
 .affiche-actions{display:grid;gap:var(--e3);justify-items:center}
 .affiche-actions .avance{width:100%}
 .affiche-quand{font-size:var(--t-petit);color:var(--texte-doux);text-align:center;text-wrap:balance}
 
-/* Les tickets des rubriques */
-.tickets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e3)}
-.ticket{position:relative;display:grid;align-content:end;gap:2px;min-height:9.5rem;height:100%;padding:var(--e4);border-radius:var(--r-champ);background:var(--surface);overflow:hidden;transition:transform var(--vite)}
-.ticket[data-teinte=jaune]{background:#f1d68c;color:#1d1708}.ticket[data-teinte=jaune] .doux{color:#594817}
-.ticket b{font-size:var(--t-sous-titre);letter-spacing:var(--ajuste);line-height:1.2}
-.ticket .doux{font-size:var(--t-petit)}
-.ticket:active{transform:scale(.98)}
-.ticket-image{display:grid;place-items:start;margin-bottom:auto;height:3.5rem}
-.ticket-image img{width:5.5rem;margin:-.75rem 0 0 -.75rem;max-width:none;rotate:-8deg}
-.ticket-image .ic{width:30px;height:30px;color:var(--texte-doux)}
-/* Le dernier ticket seul sur sa ligne prend toute la largeur. */
-.tickets>li:only-child{grid-column:1/-1}
-.tickets>li:only-child .ticket{min-height:6rem}
-@media (hover:hover){.ticket:hover{transform:translateY(-2px)}}
+/* L'affiche avec sa figurine (accueil) : au téléphone, le titre à gauche, la figurine à droite, puis les temps et l'action. */
+.affiche[data-perso]{grid-template-columns:minmax(0,1fr) 40%;column-gap:var(--e2);row-gap:var(--e3);padding:var(--e4) var(--e4) var(--e4) var(--e5)}
+.affiche[data-perso] .affiche-actions{gap:var(--e2)}
+.affiche[data-perso] .affiche-texte{display:contents}
+.affiche[data-perso] .affiche-sur{grid-column:1/-1;grid-row:1}
+.affiche[data-perso] .affiche-nom{grid-column:1;grid-row:2;align-self:end}
+.affiche[data-perso] .affiche-annees{grid-column:1;grid-row:3;align-self:start;gap:var(--e2)}
+.affiche[data-perso] .perso{grid-column:2;grid-row:2/span 2;align-self:end}
+.affiche[data-perso] .temps,.affiche[data-perso] .affiche-actions{grid-column:1/-1}
+.affiche[data-perso] .affiche-nom{font-size:clamp(2rem,1.2rem + 3vw,2.6rem)}
 
-/* Ordinateur : le texte à gauche, la scène à droite. */
+/* Le widget Tierlist : l'ardoise de comptoir (look validé par le PO le 17/12), en petit. */
+.widget-tl{
+  --ardoise:#243034;--craie:#f3f1e7;--craie-douce:#b7c0bd;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"tete actions" "ardoise ardoise";gap:var(--e2) var(--e4);
+  padding:var(--e4) var(--e4) var(--e4) var(--e5);border-radius:var(--r-feuille);color:var(--craie);
+  background:var(--ardoise);background-image:radial-gradient(ellipse at 20% 15%,rgb(255 255 255/.07),transparent 55%),radial-gradient(ellipse at 85% 90%,rgb(255 255 255/.04),transparent 50%);
+  box-shadow:var(--ombre-objet),inset 0 0 0 6px #5b4a36,inset 0 0 0 8px #3e3224
+}
+.widget-tl :focus-visible{outline-color:var(--craie)}
+.widget-sur{font-size:var(--t-petit);font-weight:var(--fort);color:var(--craie-douce);text-transform:uppercase;letter-spacing:.06em}
+.widget-tl-tete{grid-area:tete;display:grid;gap:var(--e1);align-content:start;padding-top:var(--e1)}
+.widget-tl h2{font-size:var(--t-sous-titre);font-weight:var(--fort);letter-spacing:var(--ajuste);line-height:1.15;overflow-wrap:anywhere}
+.widget-tl-compte{font-size:var(--t-petit);color:var(--craie-douce)}
+
+/* L'ardoise vide : les cinq rangs, et la bande en bas qui attend d'être classée. */
+.widget-tl-ardoise{grid-area:ardoise;position:relative;display:grid;align-self:stretch}
+/* Au téléphone, seulement la bande qui attend ; les rangs apparaissent sur ordinateur. */
+.widget-tl-rang{display:none;align-items:center;border-top:2px dashed rgb(243 241 231/.16)}
+.widget-tl-rang:first-child{border-top:0}
+.widget-tl-rang b{width:1.5rem;text-align:center;font-weight:var(--fort);font-size:var(--t-petit);line-height:1}
+.widget-tl-rang[data-n="0"] b{color:#f5d67a}.widget-tl-rang[data-n="1"] b{color:#f2b9a6}.widget-tl-rang[data-n="2"] b{color:#bfe0c2}.widget-tl-rang[data-n="3"] b{color:#b8d1ea}.widget-tl-rang[data-n="4"] b{color:#a9b2af}
+.widget-tl-foule{display:flex;justify-content:flex-start;padding-top:var(--e2);margin-left:8px}
+.widget-tl-foule img{width:34px;height:34px;margin-left:-8px;object-fit:contain;filter:drop-shadow(0 3px 3px rgb(0 0 0/.3))}
+/* La première tête de la file part vers le rang S. */
+.widget-tl-foule img:first-child{translate:0 -.35rem;rotate:-10deg}
+
+.widget-tl-actions{grid-area:actions;display:flex;flex-direction:column;align-items:center;align-self:center;gap:0}
+.bouton.craie{background:var(--craie);color:var(--ardoise);min-width:7rem}
+.bouton.craie:active{background:#dcd9cc}
+@media (hover:hover){.widget-tl .bouton.craie:hover{background:#fff}}
+.widget-tl .bouton.texte{color:var(--craie-douce);padding-inline:var(--e2);font-size:var(--t-petit)}
+
+/* Tablette et ordinateur : l'affiche en deux colonnes, le texte à gauche, la figurine à droite. */
 @media (min-width:48rem){
-  .affiche{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--e7);padding:var(--e7)}
-  .affiche::before{right:-4rem;top:50%;transform:translateY(-50%)}
-  .affiche-texte{grid-column:1;grid-row:1;align-self:end;justify-items:start;text-align:left}
-  .affiche-nom span{margin-left:0}
-  .page:has(.accueil:not([style*="display: none"]):not([style*="display: none"] *)){max-width:64rem}
-  .affiche-texte{grid-column:1}
-  .affiche:not([data-perso]){grid-template-columns:minmax(0,1fr)}
-  .perso{grid-row:1/span 3;align-self:end;justify-self:center;max-width:22rem;margin:0 0 calc(var(--e7)*-1)}
-  .temps{grid-column:1;grid-row:2}
-  .affiche-actions{grid-column:1;justify-items:start}
+  .page:has(.widgets:not([style*="display: none"]):not([style*="display: none"] *)){max-width:78rem}
+  .page:has(.accueil:not(.widgets):not([style*="display: none"]):not([style*="display: none"] *)){max-width:64rem}
+  .widgets{gap:var(--e5)}
+
+  .affiche{grid-template-columns:minmax(0,1fr);column-gap:var(--e6);padding:var(--e7)}
+  .affiche[data-perso]{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;row-gap:var(--e3);padding:var(--e6) var(--e6) var(--e6) var(--e7)}
+  .affiche[data-perso] .affiche-nom{align-self:start}
+  .affiche[data-perso] .affiche-annees{margin-bottom:var(--e4)}
+  .affiche::before{right:-4rem;top:50%;transform:translateY(-50%);width:26rem}
+  .affiche[data-perso]{container-type:inline-size}
+  .affiche[data-perso] .affiche-nom{font-size:clamp(2.4rem,9.5cqi,4.25rem)}
+  .affiche[data-perso] .perso{grid-column:2;grid-row:1/-1;align-self:end;justify-self:center;max-width:24rem;margin:0}
+  .affiche[data-perso] .temps{grid-column:1;grid-row:4;align-self:center}
+  .affiche[data-perso] .affiche-actions{grid-column:1;grid-row:5}
+  .affiche[data-perso] .affiche-actions{align-self:end}
+  .phrase{max-width:14rem}
+  .phrase>span{font-size:var(--t-texte)}
+
+  .temps{grid-template-columns:minmax(0,1fr);gap:var(--e3)}
+  .temps::before{left:1.0625rem;right:auto;top:1.125rem;bottom:1.125rem;width:var(--filet);height:auto}
+  .temps li{grid-template-columns:2.25rem minmax(0,1fr);column-gap:var(--e3);align-items:center;justify-items:stretch;gap:0 var(--e3)}
+  .temps i{grid-row:1/span 2;width:2.25rem;height:2.25rem;font-size:var(--t-petit)}
+  .temps b{font-size:var(--t-texte);align-self:end}
+  .temps span{display:block;align-self:start}
+
+  .affiche-actions{justify-items:start}
   .affiche-quand{text-align:left}
   .affiche-actions .bouton.large{width:auto;min-width:16rem}
-  .tickets{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+}
+
+/* Grand écran : les widgets côte à côte, à la hauteur de l'écran ; l'ardoise de la Tierlist montre ses rangs. */
+@media (min-width:64rem){
+  .widgets{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);min-height:min(calc(100dvh - 8.5rem),46rem)}
+  .widget-tl{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"tete" "ardoise" "actions";gap:var(--e5);padding:var(--e6)}
+  .widget-tl h2{font-size:var(--t-section)}
+  .widget-tl-ardoise{grid-template-rows:repeat(5,minmax(1.35rem,1fr)) auto;padding:var(--e2) var(--e3)}
+  .widget-tl-rang{display:flex}
+  .widget-tl-foule{justify-content:center}
+  .widget-tl-actions{flex-direction:row;flex-wrap:wrap;align-self:end;gap:var(--e1) var(--e2)}
+  .widget-tl-rang b{width:2.25rem;font-size:var(--t-sous-titre)}
+  .widget-tl-foule img{width:40px;height:40px;margin-left:-10px}
+  .widget-tl-foule{margin-left:10px}
+  .widget-tl-foule img:first-child{translate:0 -1rem}
 }
 
 @media (prefers-reduced-motion:reduce){

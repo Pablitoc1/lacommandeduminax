@@ -107,6 +107,15 @@ test("la figurine de la bande dit sa phrase, un toucher en fait parler une autre
   const phrase = perso.locator(".phrase span");
   // Le modèle 3D (ou sa photo, sans 3D sur l'appareil) apparaît une fois chargé, avec une phrase de phrases.json.
   await expect(perso).toHaveClass(/prete/);
+  // Entière et cadrée : la figurine et sa bulle tiennent dans l'affiche (rien de coupé par ses bords).
+  const affiche = (await page.locator(".affiche").boundingBox())!;
+  for (const morceau of [perso.locator(".perso-bouton"), phrase]) {
+    const b = (await morceau.boundingBox())!;
+    expect(b.x).toBeGreaterThanOrEqual(affiche.x);
+    expect(b.y).toBeGreaterThanOrEqual(affiche.y);
+    expect(b.x + b.width).toBeLessThanOrEqual(affiche.x + affiche.width);
+    expect(b.y + b.height).toBeLessThanOrEqual(affiche.y + affiche.height);
+  }
   const textes = phrases.map((p) => p.phrase);
   const avant = await phrase.innerText();
   expect(textes).toContain(avant);
@@ -117,23 +126,38 @@ test("la figurine de la bande dit sa phrase, un toucher en fait parler une autre
   await sansDefilementHorizontal(page);
 });
 
-test("membre : l'accueil salue, montre l'édition ou son absence, et mène aux éditions passées", async ({ page, isMobile }) => {
+test("membre : l'accueil en widgets, l'édition d'avant en petit sur l'affiche des Jungles", async ({ page, isMobile }) => {
   const pseudo = await creerCompte(page, "accueil");
   await page.goto("/");
   // Pas de « Salut » : le pseudo est sur le rond du profil, l'affiche prend toute la place.
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("La Commande du Minax");
   await expect(page.getByRole("link", { name: `Mon profil (${pseudo})` })).toBeVisible();
-  // L'affiche des awards est toujours là : édition en cours, ou annoncée quand la base des tests n'en a pas encore.
+  // Les widgets des jeux en cours : les Jungles (édition en cours, ou annoncée) et la Tierlist. Plus de « Au comptoir ».
   await expect(page.getByRole("heading", { level: 2, name: /The Jungles/ })).toBeVisible();
+  const tierlist = page.locator("main .widget-tl");
+  await expect(tierlist).toBeVisible();
+  await expect(tierlist.getByRole("link", { name: "Toutes les tierlists" })).toBeVisible();
+  await expect(page.getByText("Au comptoir")).toHaveCount(0);
 
-  // Le menu : en icônes en bas au téléphone, en texte dans le haut sur ordinateur.
+  // Le menu : en icônes en bas au téléphone, en texte dans le haut sur ordinateur. Jungles, plus d'onglet Historique.
   const menu = page.getByRole("navigation", { name: "Navigation principale" }).filter({ visible: true });
   await expect(menu).toHaveCount(1);
   await expect(menu).toHaveClass(isMobile ? /barre/ : /menu/);
   await expect(menu.getByRole("link", { name: "Accueil" })).toHaveAttribute("aria-current", "page");
+  await expect(menu.getByRole("link", { name: "Jungles" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: /Historique|Awards/ })).toHaveCount(0);
 
-  await page.getByRole("link", { name: /Les éditions passées/ }).click();
-  await expect(page).toHaveURL(/\/historique$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Les éditions");
+  // L'essentiel tient sans défiler : les deux widgets sont dans l'écran.
+  for (const w of [page.locator(".affiche"), tierlist]) {
+    const boite = (await w.boundingBox())!;
+    const bas = await page.evaluate(() => window.innerHeight - (document.querySelector<HTMLElement>("nav.barre.fixe")?.getBoundingClientRect().height ?? 0));
+    expect(boite.y + boite.height).toBeLessThanOrEqual(bas + 1);
+  }
+  await sansDefilementHorizontal(page);
+
+  // 2025 : un petit bouton à côté de l'année, qui mène au palmarès ; l'onglet Jungles reste allumé.
+  await page.getByRole("link", { name: "Revoir l'édition 2025" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "The Jungles 2025" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Jungles" })).toHaveAttribute("aria-current", "page");
   await sansDefilementHorizontal(page);
 });
