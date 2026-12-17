@@ -3,7 +3,7 @@ responsable: claude (dev-front)
 statut: fini
 dépend de: —
 branche: claude/project-thread-69n1ip
-pr: à venir
+pr: 7
 ---
 # Portraits nets dans la Tierlist
 
