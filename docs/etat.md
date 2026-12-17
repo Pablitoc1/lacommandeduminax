@@ -1,6 +1,6 @@
 # État du projet
 
-*Tenu par Claude (chef de projet), mis à jour à chaque fusion. Dernière mise à jour : 17/12/2026, 22 h (heure de Paris).*
+*Tenu par Claude (chef de projet), mis à jour à chaque fusion. Dernière mise à jour : 18/12/2026, 0 h 45 (heure de Paris).*
 
 ## En bref
 **17/12 : nouveau dépôt public, sans aucun nom réel** : `kawnano/lacommandeduminax` (`docs/decisions/validees/2026-12-17-aucun-nom-dans-le-depot.md`). Le compte GitHub du PO s'appelle désormais `kawnano`. L'ancien dépôt, avec tout l'historique et les anciennes PR, est `kawnano/lacommandeduminax-archive` (privé). Ne jamais pousser depuis une copie de l'ancien : recloner, puis reprendre son travail en patch. Les prénoms affichés viennent du réglage `BANDE_PRENOMS` du serveur. La vitesse ressentie sur téléphone est refaite ici (#2). Fusion dans `main` : garder des commits signés `Claude`, car une fusion « squash » par l'API prend le nom affiché du compte du PO.
@@ -36,6 +36,7 @@ Préproduction : https://preprod.lacommandeduminax.com (mise à jour à chaque f
 | Récap v2 (#81) : sommaire, un chapitre et une carte par thème, carte de l'année, musique par chapitre ; avant la cérémonie seulement ses choix, après la bande, les gagnants et le jumeau de goûts | `src/components/recap/`, `src/server/recap/image.tsx`, `docs/design/recap/v2/` |
 | Récap de la bande (2025 et chaque édition publiée) : story par thème avec les affiches, cartes à télécharger, depuis l'historique | `src/components/recap/bande.ts`, `src/app/recap/bande/`, `db/importer.ts` |
 | Le contrat (17/12, PR 21) : pile du parrain écrite en secret, une cible et une mission quand on veut, preuve, aveu ou vote de la bande, contrats remplis tout seuls sur la Tierlist, widget d'accueil, onglet « Contrat », tampon « Eu » ; choix par défaut à confirmer par le PO | `src/server/contrat/`, `src/app/(site)/contrat/`, `docs/taches/T-contrat.md` |
+| La balance (18/12, PR 31) : salons en temps réel sur notre serveur (flux SSE, sans service externe), jeu de cadran à deux bouts, 219 cartes, cartes perso, réglages et minuteurs dans le salon, sans compte ; widget d'accueil | `src/server/salons/`, `src/components/balance/`, `src/app/(site)/jouer/`, `docs/taches/T-la-balance.md` |
 
 **Backend V1 : fini** (B0 à B8).
 

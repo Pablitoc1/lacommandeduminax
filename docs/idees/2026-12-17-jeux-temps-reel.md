@@ -31,16 +31,16 @@ Par défaut (à confirmer par le PO) : on joue **sans compte**, avec un pseudo e
 Le nom : la balance à aiguille du comptoir, et « balancer » un indice (celui qui sait balance). Jeu original sur le principe du spectre : ni le nom, ni les cartes, ni le visuel d'un jeu existant.
 
 Une manche :
-1. **Une carte, deux bouts**, sur la bande et son monde : « Arrive à l'heure / Arrive demain », « Repas de pauvre / Repas de roi », « Aucune autorité / Le patron ».
-2. **La balance** (un joueur, chacun son tour) voit seule où penche la cible sur le cadran, et balance un indice. Trois sortes d'indices : **un mot** (« Je suis en bas »), **un membre de la bande** (sa figurine) ou **une œuvre** (une affiche du catalogue).
+1. **Une carte, deux bouts**, sur nous et notre monde : « Arrive à l'heure / Arrive demain », « Repas de pauvre / Repas de roi », « Aucune autorité / Le patron ».
+2. **La balance** (un joueur, chacun son tour) voit seule où penche la cible sur le cadran, et balance un indice. Trois sortes d'indices : **un mot** (« Je suis en bas »), **un membre** (sa figurine) ou **une œuvre** (une affiche du catalogue).
 3. **Tous les autres glissent leur tête** sur le cadran, en même temps, et voient les têtes des autres bouger. Sonnette « Je pose » quand on est sûr ; minuteur de 45 secondes.
 4. **Révélation** : la cible apparaît. 4, 3 ou 2 points selon la distance, 0 hors cible. La balance gagne la moyenne des autres : elle a intérêt à être claire.
 
 Une partie = chacun est la balance une fois (20 minutes à 6). Le plus proche de chaque manche porte le tampon « Dans le mille ». À la fin : podium et les indices de la partie, gardés dans l'historique.
 
 Ce qui est à nous :
-- Les cartes parlent de la bande, et les membres peuvent en écrire (pile de cartes, comme la pile du parrain).
-- L'indice peut être un membre ou une œuvre : le contenu de la bande au centre, pas seulement des mots.
+- Les cartes parlent de nous, et les membres peuvent en écrire (pile de cartes, comme la pile du parrain).
+- L'indice peut être un membre ou une œuvre : notre contenu au centre, pas seulement des mots.
 - Le cadran, les têtes de figurines, la sonnette rouge et le jaune des points viennent du comptoir.
 
 Écrans (maquette) : salon, indice de la balance, deviner (téléphone et ordinateur), révélation. Règles du PO respectées : jamais de défilement, barre des joueurs en haut, cadran au centre, action en bas au centre sur téléphone comme sur ordinateur ; sur ordinateur, les manches passées à gauche et la figurine de la balance à droite.
@@ -58,16 +58,16 @@ Aucune de ces idées n'est déjà dans `docs/idees/`.
 
 ### La file
 - **Ce que voient les amis** : chacun reçoit en secret un numéro de 1 à 100 et un thème (« À quel point tu aurais peur »). Chacun dit une réponse sur Discord ; ensemble, il faut ranger les figurines dans la file d'attente du comptoir, du plus petit au plus grand, sans jamais dire son numéro.
-- **Ce qui est neuf** : un jeu coopératif où la bande gagne ou perd ensemble ; la file du comptoir se réordonne en direct sous les doigts de tous.
+- **Ce qui est neuf** : un jeu coopératif où tout le monde gagne ou perd ensemble ; la file du comptoir se réordonne en direct sous les doigts de tous.
 - **Taille** : petite une fois le socle fait.
 
 ### Le mercato
-- **Ce que voient les amis** : une mission absurde (« Braquer une banque », « Survivre à une randonnée »). Chacun a un budget et des enchères en direct, sonnette pour surenchérir, pour recruter les figurines de la bande (et des œuvres comme renforts). À la fin, tout le monde vote pour la meilleure équipe.
-- **Ce qui est neuf** : les enchères portent sur la bande elle-même ; « qui t'achètes le plus cher » devient le vrai sujet.
+- **Ce que voient les amis** : une mission absurde (« Braquer une banque », « Survivre à une randonnée »). Chacun a un budget et des enchères en direct, sonnette pour surenchérir, pour recruter les figurines des membres (et des œuvres comme renforts). À la fin, tout le monde vote pour la meilleure équipe.
+- **Ce qui est neuf** : les enchères portent sur les membres eux-mêmes ; « qui t'achètes le plus cher » devient le vrai sujet.
 - **Taille** : moyenne.
 
 ### Le pire take en direct
-- **Ce que voient les amis** : un sujet, 30 secondes pour écrire son avis le plus indéfendable, anonyme. La bande vote en direct, l'auteur du gagnant est révélé, et ce take rejoint les candidats du trophée « Pire take » des prochaines Jungles.
+- **Ce que voient les amis** : un sujet, 30 secondes pour écrire son avis le plus indéfendable, anonyme. Tout le monde vote en direct, l'auteur du gagnant est révélé, et ce take rejoint les candidats du trophée « Pire take » des prochaines Jungles.
 - **Ce qui est neuf** : les soirées de jeu alimentent les awards de l'année suivante.
 - **Taille** : petite une fois le socle fait.
 

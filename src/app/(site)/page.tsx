@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Affiche, editionPassee } from "@/components/accueil/Affiche";
+import { WidgetBalance } from "@/components/accueil/WidgetBalance";
 import { WidgetContrat } from "@/components/accueil/WidgetContrat";
 import { WidgetTierlist } from "@/components/accueil/WidgetTierlist";
 import { Chargement } from "@/components/ui/Chargement";
@@ -18,7 +19,7 @@ export default function Accueil() {
 
 /**
  * L'accueil : les widgets des jeux et événements en cours, côte à côte sur ordinateur, l'un sous l'autre au téléphone.
- * Aujourd'hui les Jungles (l'affiche, l'action du moment, l'édition d'avant en petit), le contrat (membres) et la Tierlist.
+ * Aujourd'hui les Jungles (l'affiche, l'action du moment, l'édition d'avant en petit), le contrat (membres), La balance et la Tierlist.
  * Un nouveau jeu ou événement s'ajoute ici, un widget de plus.
  */
 async function Contenu() {
@@ -29,6 +30,7 @@ async function Contenu() {
       <div className="accueil widgets">
         <h1 className="cache">La Commande du Minax</h1>
         <Affiche edition={edition} perso={null} connecte={false} figurine />
+        <WidgetBalance />
         <WidgetTierlist tierlists={tierlists} />
       </div>
     );
@@ -39,6 +41,7 @@ async function Contenu() {
     <div className="accueil widgets">
       <h1 className="cache">La Commande du Minax</h1>
       <Affiche edition={edition} perso={perso} connecte admin={m.adminSite} figurine passee={h.ok ? editionPassee(h.donnees, edition) : null} />
+      <WidgetBalance />
       <Suspense fallback={null}>
         <Contrat />
       </Suspense>

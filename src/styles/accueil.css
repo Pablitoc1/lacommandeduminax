@@ -114,6 +114,26 @@
 .widget-tl .bouton.texte{color:var(--craie-douce);padding-inline:var(--e2);font-size:var(--t-petit)}
 
 
+/* Le widget de La balance : la balance de comptoir dont l'aiguille hésite (docs/briefs/la-balance.md).
+   Trois formes : une bande (sous l'affiche, ou en haut à droite sur ordinateur), une tuile debout à côté de la Tierlist,
+   ou une bande toute touchable sous la Tierlist (téléphone, avec le contrat). */
+.widget-bl{
+  position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"cadran titre actions";align-items:center;gap:var(--e2) var(--e3);
+  padding:var(--e2) var(--e3) var(--e2) var(--e4);border-radius:var(--r-feuille);background:var(--surface);color:var(--texte);box-shadow:var(--ombre-objet);min-width:0
+}
+.widget-bl-cadran{grid-area:cadran;width:3.5rem;overflow:visible}
+.widget-bl-face{fill:var(--fond);stroke:var(--texte);stroke-width:6;stroke-linejoin:round}
+.widget-bl-pied{fill:var(--trait)}
+.widget-bl-z2{fill:var(--jaune-creux)}.widget-bl-z4{fill:var(--jaune-trait)}
+.widget-bl-aiguille{stroke:var(--texte);stroke-width:5;stroke-linecap:round;transform-origin:60px 64px;rotate:-38deg;animation:widget-bl-hesite 5s var(--courbe) .6s infinite}
+.widget-bl-pivot{fill:var(--texte)}
+@keyframes widget-bl-hesite{0%,100%{rotate:-38deg}22%{rotate:30deg}34%{rotate:14deg}48%{rotate:44deg}62%{rotate:34deg}}
+.widget-bl h2{grid-area:titre;font-family:Bungee,var(--police);font-weight:400;font-size:var(--t-texte);line-height:1.05;letter-spacing:.02em}
+.widget-bl-actions{grid-area:actions;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 var(--e1)}
+.widget-bl-creer{min-height:var(--cible);padding:0 var(--e4);white-space:nowrap}
+.widget-bl-creer .ic{display:none}
+.widget-bl-actions .bouton.texte{display:none;padding-inline:var(--e2);font-size:var(--t-petit);color:var(--texte-doux);white-space:nowrap}
+
 /* Le widget du contrat (membres seulement) : une petite affiche sombre, le parrain dans la lumière (docs/briefs/contrat.md).
    Ce qui presse (répondre, voter) se fait ici d'un toucher, sur le papier du contrat ; le cadre rouge le signale.
    Au téléphone, l'accueil tient toujours sans défiler : le contrat et la Tierlist se partagent la ligne sous l'affiche, en deux tuiles. */
@@ -152,71 +172,94 @@
 /* Demander et la liste des tierlists ont une icône, montrée seulement dans les tuiles compactes du téléphone. */
 :is(.widget-ct-demander,.widget-tl-toutes) .ic{display:none}
 .widget-ct .erreur:empty{display:none}
-/* Deux tuiles côte à côte au téléphone : la Tierlist passe en colonne, cinq têtes dans la file. */
+/* Au téléphone : La balance en bande sous l'affiche, puis le contrat et la Tierlist en deux tuiles (la Tierlist seule en largeur sans contrat). */
 @media (max-width:47.99rem){
-  .widgets:has(.widget-ct){grid-template-columns:repeat(2,minmax(0,1fr))}
-  .widgets:has(.widget-ct) .affiche{grid-column:1/-1}
+  .widgets:has(.widget-bl){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .widgets:has(.widget-bl) .affiche{grid-column:1/-1}
+  /* Sans le contrat : la Tierlist et La balance debout, côte à côte. Avec : le contrat à gauche, la Tierlist et La balance l'une sur l'autre. */
+  .widgets:has(.widget-bl):not(:has(.widget-ct)) .widget-tl{grid-column:1;grid-row:2}
+  .widgets:has(.widget-bl):not(:has(.widget-ct)) .widget-bl{grid-column:2;grid-row:2}
+  .widgets:has(.widget-ct) .widget-ct{grid-column:1;grid-row:2/span 2}
+  .widgets:has(.widget-ct) .widget-tl{grid-column:2;grid-row:2}
+  .widgets:has(.widget-ct) .widget-bl{grid-column:2;grid-row:3}
+  /* La balance debout (sans le contrat) ou toute touchable (avec). */
+  .widgets:has(.widget-bl):not(:has(.widget-ct)) .widget-bl{grid-template-columns:minmax(0,1fr);grid-template-areas:"cadran" "titre" "actions";justify-items:center;align-content:space-between;text-align:center;padding:var(--e3)}
+  .widgets:has(.widget-bl):not(:has(.widget-ct)) .widget-bl .widget-bl-cadran{width:min(100%,4rem)}
+  .widgets:has(.widget-bl):not(:has(.widget-ct)) .widget-bl .widget-bl-actions{width:100%}
+  .widgets:has(.widget-bl):not(:has(.widget-ct)) .widget-bl .widget-bl-creer{width:100%;padding:0 var(--e2)}
+  .widgets:has(.widget-ct) .widget-bl{grid-template-columns:auto minmax(0,1fr) auto;padding:0 var(--e3);gap:var(--e2)}
+  .widgets:has(.widget-ct) .widget-bl h2{font-size:.8125rem;padding-right:var(--e1)}
+  .widgets:has(.widget-ct) .widget-bl .widget-bl-cadran{width:2.25rem}
+  .widgets:has(.widget-ct) .widget-bl .widget-bl-creer{position:absolute;inset:0;justify-content:flex-end;padding:0 var(--e3);border-radius:inherit;background:none;box-shadow:none;color:var(--texte)}
+  .widgets:has(.widget-ct) .widget-bl .widget-bl-creer .ic{display:block;width:26px;height:26px;padding:4px;border-radius:50%;box-shadow:inset 0 0 0 var(--filet) var(--texte)}
+  .widgets:has(.widget-ct) .widget-bl .widget-bl-mot{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .widgets:has(.widget-ct) .widget-bl .widget-bl-actions{width:26px;height:var(--cible)}
   /* Dans la tuile : la photo de la cible au milieu, le nom et le délai dessous ; le tampon sur la photo. */
-  .widgets:has(.widget-ct) .widget-ct-dossier{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding-top:var(--e2)}
-  .widgets:has(.widget-ct) .widget-ct-dossier img{grid-row:auto;width:84px;height:84px}
-  .widgets:has(.widget-ct) .widget-ct-delai{justify-self:center}
-  .widgets:has(.widget-ct) .widget-ct:not([data-urgence]) .widget-ct-tampon{top:3.5rem;right:var(--e2)}
+  .widgets:has(.widget-bl) .widget-ct-dossier{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding-top:var(--e2)}
+  .widgets:has(.widget-bl) .widget-ct-dossier img{grid-row:auto;width:84px;height:84px}
+  .widgets:has(.widget-bl) .widget-ct-delai{justify-self:center}
+  .widgets:has(.widget-bl) .widget-ct:not([data-urgence]) .widget-ct-tampon{top:3.5rem;right:var(--e2)}
   /* Dans la tuile, la mission elle-même mène à la preuve. */
-  .widgets:has(.widget-ct) .widget-ct-preuve{display:none}
-  .widgets:has(.widget-ct) .widget-ct .bouton{min-height:var(--cible)}
-  .widgets:has(.widget-ct) .widget-tl{grid-template-columns:minmax(0,1fr);grid-template-areas:"tete" "ardoise" "actions";align-content:space-between;padding:var(--e4)}
-  .widgets:has(.widget-ct) .widget-tl h2{font-size:var(--t-texte)}
-  .widgets:has(.widget-ct) .widget-tl-foule img:nth-child(n+6){display:none}
-  .widgets:has(.widget-ct) .widget-tl-actions{align-items:stretch}
-  .widgets:has(.widget-ct) .widget-tl-actions .bouton.craie{min-width:0;min-height:var(--cible)}
-  .widgets:has(.widget-ct) .widget-tl-actions .bouton.texte{padding-inline:0;min-height:var(--cible)}
-  .widgets:has(.widget-ct) .widget-tl-foule{padding-top:0}
+  .widgets:has(.widget-bl) .widget-ct-preuve{display:none}
+  .widgets:has(.widget-bl) .widget-ct .bouton{min-height:var(--cible)}
+  .widgets:has(.widget-bl) .widget-tl{grid-template-columns:minmax(0,1fr);grid-template-areas:"tete" "ardoise" "actions";align-content:space-between;padding:var(--e4)}
+  .widgets:has(.widget-bl) .widget-tl h2{font-size:var(--t-texte)}
+  .widgets:has(.widget-bl) .widget-tl-foule img:nth-child(n+6){display:none}
+  .widgets:has(.widget-bl) .widget-tl-actions{align-items:stretch}
+  .widgets:has(.widget-bl) .widget-tl-actions .bouton.craie{min-width:0;min-height:var(--cible)}
+  .widgets:has(.widget-bl) .widget-tl-actions .bouton.texte{padding-inline:0;min-height:var(--cible)}
+  .widgets:has(.widget-bl) .widget-tl-foule{padding-top:0}
 }
-/* Téléphone de hauteur courante (iPhone 14 : 390 x 664 utiles) avec le contrat : l'affiche et les deux tuiles tiennent
+/* Téléphone de hauteur courante (iPhone 14 : 390 x 664 utiles) : l'affiche, La balance et les tuiles tiennent
    au-dessus du menu du bas. La figurine rapetisse, les trois temps passent sur une ligne, les tuiles se resserrent. */
 @media (max-width:47.99rem) and (max-height:56rem){
-  .widgets:has(.widget-ct){gap:var(--e3)}
-  .widgets:has(.widget-ct) .affiche[data-perso]{grid-template-columns:minmax(0,1fr) 29%;row-gap:var(--e2);padding-block:var(--e3)}
+  .widgets:has(.widget-bl){gap:var(--e3)}
+  .widgets:has(.widget-bl) .affiche[data-perso]{grid-template-columns:minmax(0,1fr) 29%;row-gap:var(--e2);padding-block:var(--e3)}
   /* L'édition d'avant passe dans le coin gauche, au-dessus du titre : la bulle prend le coin droit. */
-  .widgets:has(.widget-ct) .affiche[data-perso]:has(.affiche-passee-lien) .perso{padding-top:0}
-  .widgets:has(.widget-ct) .affiche-passee-lien{top:var(--e3);right:auto;left:var(--e4)}
-  .widgets:has(.widget-ct) .affiche[data-perso] .affiche-nom{padding-top:3.25rem}
+  .widgets:has(.widget-bl) .affiche[data-perso]:has(.affiche-passee-lien) .perso{padding-top:0}
+  .widgets:has(.widget-bl) .affiche-passee-lien{top:var(--e3);right:auto;left:var(--e4)}
+  .widgets:has(.widget-bl) .affiche[data-perso] .affiche-nom{padding-top:3.25rem}
   /* La bulle tient sur une ligne entre le bouton de 2025 et le bord. */
-  .widgets:has(.widget-ct) .phrase{max-width:calc(100vw - 12.75rem)}
-  .widgets:has(.widget-ct) .phrase>span{padding:var(--e2);font-size:.8125rem}
-  .widgets:has(.widget-ct) .affiche-actions .bouton.large{min-height:var(--cible)}
-  .widgets:has(.widget-ct) .affiche-quand{font-size:var(--t-mini);line-height:1.2}
-  .widgets:has(.widget-ct) .temps::before{display:none}
-  .widgets:has(.widget-ct) .temps li{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--e1)}
-  .widgets:has(.widget-ct) .temps i{width:1.5rem;height:1.5rem;font-size:var(--t-mini)}
+  .widgets:has(.widget-bl) .phrase{max-width:calc(100vw - 12.75rem)}
+  .widgets:has(.widget-bl) .phrase>span{padding:var(--e2);font-size:.8125rem}
+  .widgets:has(.widget-bl) .affiche-actions .bouton.large{min-height:var(--cible)}
+  .widgets:has(.widget-bl) .affiche-quand{font-size:var(--t-mini);line-height:1.2}
+  .widgets:has(.widget-bl) .temps::before{display:none}
+  .widgets:has(.widget-bl) .temps li{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--e1)}
+  .widgets:has(.widget-bl) .temps i{width:1.5rem;height:1.5rem;font-size:var(--t-mini)}
   /* Le contrat libre : la tête du parrain à côté du titre ; Écrire en grand, Demander en enveloppe à côté. */
-  .widgets:has(.widget-ct) .widget-ct{gap:var(--e2);padding:var(--e3)}
-  .widgets:has(.widget-ct) .widget-ct[data-libre]{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:end;column-gap:var(--e2)}
-  .widgets:has(.widget-ct) .widget-ct[data-libre] .widget-ct-parrain{width:2.75rem;margin:0}
-  .widgets:has(.widget-ct) .widget-ct[data-libre] .widget-ct-sur{text-align:left;font-size:1.1rem;line-height:1.05;align-self:center}
-  .widgets:has(.widget-ct) .widget-ct[data-libre] .widget-ct-actions{grid-column:1/-1;grid-template-columns:minmax(0,1fr) auto;gap:var(--e2)}
-  .widgets:has(.widget-ct) :is(.widget-ct-demander,.widget-tl-toutes){width:var(--cible);min-width:0;min-height:var(--cible);padding:0}
-  .widgets:has(.widget-ct) :is(.widget-ct-demander,.widget-tl-toutes) .ic{display:block;width:22px;height:22px}
-  .widgets:has(.widget-ct) .widget-mot{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  .widgets:has(.widget-ct) .widget-ct-mission{-webkit-line-clamp:2;line-clamp:2}
-  .widgets:has(.widget-ct) .widget-ct-dossier img{width:64px;height:64px}
-  .widgets:has(.widget-ct) .widget-ct:not([data-urgence]) .widget-ct-tampon{top:2.75rem}
+  .widgets:has(.widget-bl) .widget-ct{gap:var(--e2);padding:var(--e3)}
+  .widgets:has(.widget-bl) .widget-ct[data-libre]{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:end;column-gap:var(--e2)}
+  .widgets:has(.widget-bl) .widget-ct[data-libre] .widget-ct-parrain{width:2.75rem;margin:0}
+  .widgets:has(.widget-bl) .widget-ct[data-libre] .widget-ct-sur{text-align:left;font-size:1.1rem;line-height:1.05;align-self:center}
+  .widgets:has(.widget-bl) .widget-ct[data-libre] .widget-ct-actions{grid-column:1/-1;grid-template-columns:minmax(0,1fr) auto;gap:var(--e2)}
+  .widgets:has(.widget-bl) :is(.widget-ct-demander,.widget-tl-toutes){width:var(--cible);min-width:0;min-height:var(--cible);padding:0}
+  .widgets:has(.widget-bl) :is(.widget-ct-demander,.widget-tl-toutes) .ic{display:block;width:22px;height:22px}
+  .widgets:has(.widget-bl) .widget-mot{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .widgets:has(.widget-bl) .widget-ct-mission{-webkit-line-clamp:2;line-clamp:2}
+  .widgets:has(.widget-bl) .widget-ct-dossier img{width:64px;height:64px}
+  .widgets:has(.widget-bl) .widget-ct:not([data-urgence]) .widget-ct-tampon{top:2.75rem}
   /* Eu : le bouton dit déjà « Le contrat » ; la tête de celui qui t'a eu et son nom prennent la place du titre. */
-  .widgets:has(.widget-ct) .widget-ct[data-urgence=eu] .widget-ct-sur{display:none}
-  .widgets:has(.widget-ct) .widget-ct[data-urgence=eu] .widget-ct-ligne{flex-direction:row;align-items:center;padding-top:var(--e4)}
-  .widgets:has(.widget-ct) .widget-ct[data-urgence=eu] .widget-ct-tampon{top:var(--e2);right:var(--e2)}
-  .widgets:has(.widget-ct) .widget-ct[data-libre] .widget-ct-tampon{top:var(--e3)}
-  .widgets:has(.widget-ct) .widget-ct-ligne img{width:40px;height:40px}
+  .widgets:has(.widget-bl) .widget-ct[data-urgence=eu] .widget-ct-sur{display:none}
+  .widgets:has(.widget-bl) .widget-ct[data-urgence=eu] .widget-ct-ligne{flex-direction:row;align-items:center;padding-top:var(--e4)}
+  .widgets:has(.widget-bl) .widget-ct[data-urgence=eu] .widget-ct-tampon{top:var(--e2);right:var(--e2)}
+  .widgets:has(.widget-bl) .widget-ct[data-libre] .widget-ct-tampon{top:var(--e3)}
+  .widgets:has(.widget-bl) .widget-ct-ligne img{width:40px;height:40px}
   /* La Tierlist : son nom, la file des têtes, Créer et la liste à côté. Le titre reste pour les lecteurs d'écran. */
-  .widgets:has(.widget-ct) .widget-tl{gap:var(--e1);padding:var(--e3) var(--e3) var(--e2) var(--e4)}
-  .widgets:has(.widget-ct) .widget-tl-tete{gap:0;padding-top:0}
-  .widgets:has(.widget-ct) .widget-tl-compte{display:none}
-  .widgets:has(.widget-ct) .widget-tl h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  .widgets:has(.widget-ct) .widget-tl .widget-sur{color:var(--craie);font-size:var(--t-texte)}
-  .widgets:has(.widget-ct) .widget-tl-foule img{width:30px;height:30px}
-  .widgets:has(.widget-ct) .widget-tl-actions{flex-direction:row;gap:var(--e2)}
-  .widgets:has(.widget-ct) .widget-tl-actions .bouton.craie{flex:1}
-  .widgets:has(.widget-ct) .widget-tl-toutes{border-radius:var(--r-bouton);box-shadow:inset 0 0 0 var(--filet) var(--craie-douce);color:var(--craie)}
+  .widgets:has(.widget-bl) .widget-tl{gap:var(--e1);padding:var(--e3) var(--e3) var(--e2) var(--e4)}
+  .widgets:has(.widget-bl) .widget-tl-tete{gap:0;padding-top:0}
+  .widgets:has(.widget-bl) .widget-tl-compte{display:none}
+  .widgets:has(.widget-bl) .widget-tl h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .widgets:has(.widget-bl) .widget-tl .widget-sur{color:var(--craie);font-size:var(--t-texte)}
+  .widgets:has(.widget-bl) .widget-tl-foule img{width:30px;height:30px}
+  .widgets:has(.widget-bl) .widget-tl-actions{flex-direction:row;gap:var(--e2)}
+  .widgets:has(.widget-bl) .widget-tl-actions .bouton.craie{flex:1}
+  .widgets:has(.widget-bl) .widget-tl-toutes{border-radius:var(--r-bouton);box-shadow:inset 0 0 0 var(--filet) var(--craie-douce);color:var(--craie)}
+  /* Avec le contrat, la Tierlist laisse la place à La balance dessous : son nom et trois têtes sur une ligne. */
+  .widgets:has(.widget-ct) .widget-tl{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"tete ardoise" "actions actions";align-items:center}
+  .widgets:has(.widget-ct) .widget-tl-foule{justify-content:flex-end;margin-left:0}
+  .widgets:has(.widget-ct) .widget-tl-foule img{width:26px;height:26px}
+  .widgets:has(.widget-ct) .widget-tl-foule img:nth-child(n+4){display:none}
 }
 /* Tablette et ordinateur : le contrat en largeur ; libre, le parrain à droite, le titre et l'action à gauche. */
 @media (min-width:48rem){
@@ -273,9 +316,29 @@
 /* Grand écran : les widgets côte à côte, à la hauteur de l'écran ; l'ardoise de la Tierlist montre ses rangs. */
 @media (min-width:64rem){
   .widgets{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);min-height:min(calc(100dvh - 8.5rem),46rem)}
-  /* Avec le contrat : il passe en haut à droite, la Tierlist dessous ; l'affiche prend toute la hauteur. */
-  .widgets:has(.widget-ct){grid-template-rows:auto minmax(0,1fr)}
-  .widgets:has(.widget-ct) .affiche{grid-row:span 2}
+  /* À droite, La balance en haut, puis le contrat (membres), la Tierlist dessous ; l'affiche prend toute la hauteur. */
+  .widgets:has(.widget-bl){grid-template-rows:auto minmax(0,1fr)}
+  .widgets:has(.widget-bl) .affiche{grid-row:span 2}
+  /* Avec le contrat : il prend le haut à droite ; La balance debout et la Tierlist se partagent le bas. */
+  .widgets:has(.widget-ct){grid-template-columns:minmax(0,1.65fr) minmax(0,.42fr) minmax(0,.58fr)}
+  .widgets:has(.widget-ct) .widget-ct{grid-column:2/-1;grid-row:1}
+  .widgets:has(.widget-ct) .widget-bl{grid-column:2;grid-row:2}
+  .widgets:has(.widget-ct) .widget-tl{grid-column:3;grid-row:2}
+  .widgets:has(.widget-ct) .widget-tl-actions{flex-wrap:nowrap}
+  .widgets:has(.widget-ct) .widget-tl-foule img:nth-child(n+6){display:none}
+  .widgets:has(.widget-ct) .widget-tl-actions .bouton.craie{flex:1;min-width:0}
+  .widgets:has(.widget-ct) .widget-tl-toutes{flex:none;width:var(--cible);min-height:var(--cible);padding:0;border-radius:var(--r-bouton);box-shadow:inset 0 0 0 var(--filet) var(--craie-douce);color:var(--craie)}
+  .widgets:has(.widget-ct) .widget-tl-toutes .ic{display:block;width:22px;height:22px}
+  .widgets:has(.widget-ct) .widget-tl-toutes .widget-mot{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .widget-bl{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"cadran titre" "cadran actions";row-gap:var(--e1);padding:var(--e4) var(--e5)}
+  .widget-bl-cadran{width:5.5rem}
+  .widget-bl h2{font-size:var(--t-sous-titre)}
+  .widget-bl-actions .bouton.texte{display:inline-flex}
+  .widgets:has(.widget-ct) .widget-bl{grid-template-columns:minmax(0,1fr);grid-template-areas:"cadran" "titre" "actions";justify-items:center;align-content:center;row-gap:var(--e4);text-align:center;padding:var(--e3)}
+  .widgets:has(.widget-ct) .widget-bl .widget-bl-cadran{width:min(100%,8rem)}
+  .widgets:has(.widget-ct) .widget-bl .widget-bl-actions{width:100%}
+  .widgets:has(.widget-ct) .widget-bl .widget-bl-creer{width:100%;padding:0 var(--e2)}
+  .widgets:has(.widget-ct) .widget-bl .widget-bl-actions .bouton.texte{display:inline-flex;min-height:var(--cible)}
   /* La Tierlist montre ses rangs ; avec le contrat au-dessus, elle se resserre. */
   .widget-tl{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"tete" "ardoise" "actions";gap:var(--e5);padding:var(--e6)}
   .widget-tl h2{font-size:var(--t-section)}
@@ -294,7 +357,7 @@
 }
 
 @media (prefers-reduced-motion:reduce){
-  .perso canvas,.perso img,.phrase>span{animation:none;transition:none}
+  .perso canvas,.perso img,.phrase>span,.widget-bl-aiguille{animation:none;transition:none}
 }
 
 /* Les éditions passées : des affiches jaunes comme celle de l'édition en cours, la plus récente en premier. */
