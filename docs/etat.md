@@ -22,7 +22,7 @@ Préproduction : https://preprod.lacommandeduminax.com (mise à jour à chaque f
 | Catalogue d'œuvres (B5) : recherche avec affiches par notre serveur (Deezer, AniList, Steam, Open Library ; TMDB prêt, éteint) | `src/server/catalogue/`, `src/app/api/catalogue/` |
 | Ambiance des awards : le jaune et la cloche, dans les questions, le vote et la cérémonie (#38) | `src/components/awards/`, `src/styles/awards.css`, `src/styles/ceremonie.css` |
 | Tests d'accès et de secret, limites des envois, IPv6 réglé (#31) | `tests/unitaires/acces/`, `src/server/fichiers/limites.ts`, `deploy/`, `docs/securite/2026-12-16-avant-production.md` |
-| Budgets de poids (300 Ko par page) et de vitesse, tests de confort iPhone (#37) | `tests/navigateur/budgets.spec.ts`, `tests/navigateur/iphone.spec.ts`, `docs/qualite/` |
+| Vitesse ressentie sur téléphone moyen en 4G lente, vérifiée sur toutes les pages (le poids est seulement affiché depuis le 17/12), tests de confort iPhone (#37) | `tests/navigateur/budgets.spec.ts`, `tests/navigateur/iphone.spec.ts`, `docs/qualite/` |
 | Dossier de la première mise en production (#35) | `docs/livraison/2026-12-16-premiere-production.md`, `deploy/MISE-EN-PRODUCTION.md` |
 | Premier lot d'idées de la R&D (#34) | `docs/idees/` |
 | Image du palmarès à télécharger (B8), encore en style neutre | `src/server/palmares/`, `src/app/api/editions/[id]/palmares/image/` |

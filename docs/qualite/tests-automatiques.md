@@ -21,7 +21,7 @@ Chaque pull request rejoue tous les parcours ci-dessous dans un vrai navigateur,
 | Admin : réservé, étapes, dates affichées sur l'accueil, lien de cérémonie, participation, retrait d'une proposition hors sujet, lien de récupération (utilisé une seule fois), organisateur, désactiver et réactiver | `admin.spec.ts` |
 | Édition complète, 1 admin et 3 amis : propositions, nommés, rouvrir les propositions, vote (podium, modifiable, secret, extraits, 390 px), Merci du vote, cérémonie (résultats cachés aux amis, diaporama, « Voir la vidéo » YouTube sans contacter YouTube avant le clic), palmarès publié, image, 2026 dans l'historique, récap après le vote | `edition/edition-complete.spec.ts` |
 | Confort iPhone : cibles de 44 px, pas de zoom forcé, pas d'emoji, pas de défilement de côté, menu du bas, mouvements réduits | `iphone.spec.ts` |
-| Poids et vitesse des pages | `budgets.spec.ts` (voir `budgets.md`) |
+| Vitesse ressentie sur téléphone (bloquante) et poids (information) de chaque page | `budgets.spec.ts` (voir `budgets.md`) |
 
 Vérifié le 17/12 : ces tests échouent bien si l'on remet les bugs des PR 68, 70/71 et 72.
 
