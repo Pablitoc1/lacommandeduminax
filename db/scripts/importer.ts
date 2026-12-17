@@ -11,6 +11,9 @@ import { formatEdition } from "../editions/format";
 import { importerEdition } from "../importer";
 import * as schema from "../schema";
 
+/** Noms de la préproduction : « preprod » au déploiement (deploy/serveur/minax-deployer), « preproduction » dans le site (deploy/compose.yml). */
+const PREPRODUCTION = ["preprod", "preproduction"];
+
 async function principal() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL manquante : voir .env.exemple");
@@ -28,7 +31,7 @@ async function principal() {
     const groupeId = await assurerCommunaute(base);
     for (const e of editions) {
       // En préproduction seulement, l'édition suit toujours le fichier, quitte à effacer les réponses de test.
-      const r = await importerEdition(base, e, groupeId, { recommencerSiOuverte: process.env.NOM_ENVIRONNEMENT === "preproduction" });
+      const r = await importerEdition(base, e, groupeId, { recommencerSiOuverte: PREPRODUCTION.includes(process.env.NOM_ENVIRONNEMENT ?? "") });
       console.log(`${r.edition} : ${r.questions} questions.`);
       r.avertissements.forEach((a) => console.log(`  attention : ${a}`));
     }
