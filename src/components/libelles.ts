@@ -1,4 +1,5 @@
-import type { CalendrierDTO, CandidatDTO, MembreDTO, Phase, QuestionDTO, Valeur } from "@/lib/types";
+import type { CalendrierDTO, CandidatDTO, ImageRef, MembreDTO, Phase, QuestionDTO, Valeur } from "@/lib/types";
+import { imageFigurine } from "@/lib/figurines";
 import { dateLisible } from "@/components/dates";
 
 /** Textes courts partagés par les écrans. */
@@ -88,3 +89,11 @@ export function texteReponse(v: Valeur): string {
 export function estCategorie(q: QuestionDTO): boolean {
   return q.type === "categorie";
 }
+
+/** L'image d'un candidat : le portrait de la figurine d'un membre, l'affiche d'une œuvre (ou null). */
+export function imageCandidat(c: CandidatDTO): ImageRef | null {
+  return c.genre === "membre" ? imageFigurine(c.membre.figurine) : c.oeuvre.affiche;
+}
+
+/** La classe à ajouter à l'image d'un candidat : un portrait de figurine se pose sur son disque. */
+export const classeImage = (c: CandidatDTO) => (c.genre === "membre" ? " portrait-figurine" : "");

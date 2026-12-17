@@ -1,57 +1,31 @@
-import sharp from "sharp";
-import { expect, test } from "@playwright/test";
-import { adresseAuHasard, connecteEnTantQue, creerCompte, MOT_DE_PASSE, nouvelAppareil, pseudoAdmin, seConnecter } from "./aide";
+import { expect, test, type Page } from "@playwright/test";
+import { adresseAuHasard, connecteEnTantQue, creerCompte, MOT_DE_PASSE, nouvelAppareil, pageAdmin, pseudoAdmin, seConnecter } from "./aide";
 
-// Le profil : photo (une vraie photo envoyée, réduite par notre serveur, ou une figurine de la bande),
-// nom affiché, mot de passe. Chaque changement reste après un rechargement.
+// Le profil : l'avatar est une figurine (jamais une photo envoyée), nom affiché, mot de passe.
+// Chaque changement reste après un rechargement.
 
 test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
 
-const photoProfil = (page: import("@playwright/test").Page) => page.getByRole("button", { name: "Changer la photo" }).locator("img");
+const avatarProfil = (page: Page) => page.locator("main .tete.avatar.xl img");
 
-test("photo de profil : une figurine, puis une vraie photo, puis retirer", async ({ page }) => {
-  await creerCompte(page, "photo");
+test("avatar : la figurine de base, rien à envoyer ; l'admin attribue une figurine de la bande", async ({ page, browser }) => {
+  const pseudo = await creerCompte(page, "figurine");
   await page.goto("/profil");
-  await expect(photoProfil(page)).toHaveCount(0);
+  await expect(avatarProfil(page)).toHaveAttribute("src", "/bande/portraits/base-128.webp");
+  await expect(page.locator("input[type=file]")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Changer la photo" })).toHaveCount(0);
 
-  // Une figurine de la bande.
-  await page.getByRole("button", { name: "Changer la photo" }).click();
-  const feuille = page.getByRole("dialog", { name: "Ta photo" });
-  await expect(feuille.getByRole("list", { name: "Les figurines de la bande" }).getByRole("button")).toHaveCount(9);
+  const { contexte, page: admin } = await pageAdmin(browser);
+  await admin.goto("/admin");
+  await admin.getByRole("region", { name: "Comptes" }).getByRole("button", { name: new RegExp(`^${pseudo} `) }).click();
+  const feuille = admin.getByRole("dialog", { name: pseudo });
+  await expect(feuille.getByRole("button", { name: "Base" })).toHaveAttribute("aria-pressed", "true");
   await feuille.getByRole("button", { name: "Chat" }).click();
-  await expect(feuille).toBeHidden();
-  await expect(photoProfil(page)).toHaveAttribute("src", "/bande/figurines/chat.webp");
-  await page.reload();
-  await expect(photoProfil(page)).toHaveAttribute("src", "/bande/figurines/chat.webp");
-  await page.getByRole("button", { name: "Changer la photo" }).click();
   await expect(feuille.getByRole("button", { name: "Chat" })).toHaveAttribute("aria-pressed", "true");
+  await contexte.close();
 
-  // Une vraie photo, trop grande : elle est réduite par notre serveur, pas refusée.
-  const grande = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: { r: 200, g: 60, b: 40 } } }).jpeg().toBuffer();
-  await feuille.locator("input[type=file]").setInputFiles({ name: "moi.jpg", mimeType: "image/jpeg", buffer: grande });
-  await expect(photoProfil(page)).toHaveAttribute("src", /^\/api\/fichiers\//, { timeout: 20_000 });
-  await expect(feuille).toBeHidden();
-  const src = await photoProfil(page).getAttribute("src");
-  const image = await page.request.get(src!);
-  expect(image.status()).toBe(200);
-  const { width } = await sharp(await image.body()).metadata();
-  expect(width).toBeLessThan(3000);
-
-  // Retirer : l'initiale revient.
-  await page.getByRole("button", { name: "Changer la photo" }).click();
-  await feuille.getByRole("button", { name: "Retirer" }).click();
-  await expect(feuille).toBeHidden();
-  await expect(photoProfil(page)).toHaveCount(0);
-});
-
-test("un fichier qui n'est pas une image est refusé avec un message", async ({ page }) => {
-  await creerCompte(page, "pasimage");
-  await page.goto("/profil");
-  await page.getByRole("button", { name: "Changer la photo" }).click();
-  const feuille = page.getByRole("dialog", { name: "Ta photo" });
-  await feuille.locator("input[type=file]").setInputFiles({ name: "texte.png", mimeType: "image/png", buffer: Buffer.from("ce n'est pas une image") });
-  await expect(feuille.getByText(/\S/).and(feuille.locator(".erreur, [role=alert]")).first()).toBeVisible({ timeout: 15_000 });
-  await expect(photoProfil(page)).toHaveCount(0);
+  await page.reload();
+  await expect(avatarProfil(page)).toHaveAttribute("src", "/bande/portraits/chat-128.webp");
 });
 
 test("nom affiché et mot de passe se changent ; l'ancien mot de passe ne marche plus", async ({ page, browser }) => {

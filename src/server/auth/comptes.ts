@@ -2,12 +2,11 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, gt, isNotNull, isNull, ne } from "drizzle-orm";
 import type { CompteAdminDTO, Id, LienReinitialisationDTO, MoiDTO, Resultat, Role } from "@/lib/types";
-import { compte, fichier, membre, passkey, reinitialisation } from "../../../db/schema";
+import { compte, membre, passkey, reinitialisation } from "../../../db/schema";
 import { idCommunaute } from "../communaute";
 import { db } from "../db";
-import { fichierDe } from "../fichiers/service";
 import { estFigurine } from "@/lib/figurines";
-import { avecPhoto, colonnesPhoto, jointurePhoto } from "../fichiers/photos";
+import { avecFigurine, colonnesFigurine } from "../figurine";
 import { echec, ok } from "../resultat";
 import { effacerReponsesCompte } from "../reponses/service";
 import { empreinteJeton, type CompteConnecte } from "../session";
@@ -162,14 +161,14 @@ function noterEchecIp(cle: string): boolean {
 export async function moiDepuisCompte(c: CompteConnecte): Promise<MoiDTO> {
   const base = db();
   const [[ligne], cles, role] = await Promise.all([
-    base.select({ motDePasseHash: compte.motDePasseHash, ...colonnesPhoto }).from(compte).leftJoin(fichier, jointurePhoto).where(eq(compte.id, c.id)),
+    base.select({ motDePasseHash: compte.motDePasseHash, ...colonnesFigurine }).from(compte).where(eq(compte.id, c.id)),
     base.select({ id: passkey.id, nom: passkey.nom, creeLe: passkey.creeLe }).from(passkey).where(eq(passkey.compteId, c.id)).orderBy(asc(passkey.creeLe)),
     roleCommunaute(c.id),
   ]);
   return {
     compteId: c.id,
     nomAffiche: c.nomAffiche,
-    photo: ligne ? avecPhoto(ligne).photo : null,
+    figurine: avecFigurine(ligne ?? { figurineAttribuee: null, identifiantFigurine: c.identifiant }).figurine,
     derniereReinitialisation: await derniereReinitialisation(c.id),
     identifiant: c.identifiant,
     role: role ?? "membre",
@@ -223,17 +222,15 @@ export async function modifierNom(compteId: Id, nomAffiche: string): Promise<Res
   return ok(null);
 }
 
-/** Photo de profil : une photo envoyée par ce compte (`POST /api/fichiers`), ou null pour l'enlever. */
-export async function modifierPhoto(compteId: Id, fichierId: Id | null): Promise<Resultat<null>> {
-  if (fichierId !== null && !(await fichierDe(fichierId, compteId, "image"))) return echec("INVALIDE", "Photo introuvable.");
-  await db().update(compte).set({ photoId: fichierId, figurine: null }).where(eq(compte.id, compteId));
-  return ok(null);
-}
-
-/** Photo de profil : une figurine de la bande (id de `bande.json`). La photo envoyée est retirée. */
-export async function modifierFigurine(compteId: Id, figurine: string): Promise<Resultat<null>> {
-  if (!estFigurine(figurine)) return echec("INVALIDE", "Figurine introuvable.");
-  await db().update(compte).set({ figurine, photoId: null }).where(eq(compte.id, compteId));
+/**
+ * Administrateur seul : la figurine d'un compte (id de `bande.json`, ou « base »), lui compris.
+ * null : on revient à la figurine devinée d'après le pseudo (`src/lib/figurines.ts`).
+ * Une ancienne photo de profil n'est plus jamais montrée (17/12) : on l'oublie au passage.
+ */
+export async function attribuerFigurine(cibleId: Id, figurine: string | null): Promise<Resultat<null>> {
+  if (figurine !== null && !estFigurine(figurine)) return echec("INVALIDE", "Figurine introuvable.");
+  const [c] = await db().update(compte).set({ figurine, photoId: null }).where(eq(compte.id, cibleId)).returning({ id: compte.id });
+  if (!c) return echec("INTROUVABLE", "Compte introuvable.");
   return ok(null);
 }
 
@@ -286,13 +283,12 @@ export async function listeComptes(): Promise<CompteAdminDTO[]> {
       adminSite: compte.adminSite,
       desactiveLe: compte.desactiveLe,
       role: membre.role,
-      ...colonnesPhoto,
+      ...colonnesFigurine,
     })
     .from(compte)
     .leftJoin(membre, and(eq(membre.compteId, compte.id), eq(membre.groupeId, await idCommunaute())))
-    .leftJoin(fichier, jointurePhoto)
     .orderBy(asc(compte.nomAffiche));
-  return lignes.map(avecPhoto).map(({ desactiveLe, role, ...l }) => ({ ...l, role: role ?? "membre", desactive: desactiveLe !== null }));
+  return lignes.map(avecFigurine).map(({ desactiveLe, role, ...l }) => ({ ...l, role: role ?? "membre", desactive: desactiveLe !== null }));
 }
 
 /** Un organisateur n'agit que sur de simples membres ; l'administrateur, sur tous sauf lui-même. */

@@ -51,7 +51,11 @@ export type MediaRef = {
   pret: boolean;
 };
 
-export type MembreDTO = { compteId: Id; nomAffiche: string; photo: ImageRef | null };
+/**
+ * Une personne. `figurine` : son avatar, une figurine 3D (id de `bande.json`, ou « base » hors bande), jamais une photo.
+ * Le portrait se trouve avec `imageFigurine` / `portraitFigurine` (`src/lib/figurines.ts`).
+ */
+export type MembreDTO = { compteId: Id; nomAffiche: string; figurine: string };
 
 export type MoiDTO = MembreDTO & {
   identifiant: string;

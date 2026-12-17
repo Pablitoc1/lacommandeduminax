@@ -1,13 +1,13 @@
 import "server-only";
 import { and, asc, desc, eq, inArray, isNull, lt } from "drizzle-orm";
 import { ETAPES_DATEES, type CalendrierDTO, type EditionResumeDTO, type Id, type MembreDTO, type OeuvreDTO, type Phase, type QuestionDTO, type ResultatQuestionDTO, type SourceQuestion, type ThemeDTO, type TypeOeuvre } from "@/lib/types";
-import { compte, edition, fichier, membre, oeuvre, question, resultat, suggestion, theme } from "../../../db/schema";
+import { compte, edition, membre, oeuvre, question, resultat, suggestion, theme } from "../../../db/schema";
 import { avecPrenoms } from "@/lib/bande";
 import { prenomsBande } from "../bande";
 import { db } from "../db";
 import { imageCatalogue } from "../catalogue/adresses";
 import { completerImages } from "../catalogue/service";
-import { avecPhoto, colonnesPhoto, jointurePhoto } from "../fichiers/photos";
+import { avecFigurine, colonnesFigurine } from "../figurine";
 
 /** Lecture des éditions, de leurs thèmes et questions (B3). */
 
@@ -136,13 +136,12 @@ export async function suggestionsQuestion(questionId: Id): Promise<OeuvreDTO[]> 
 /** Les comptes actifs du groupe, par nom. */
 export async function participantsGroupe(groupeId: Id): Promise<MembreDTO[]> {
   const lignes = await db()
-    .select({ compteId: compte.id, nomAffiche: compte.nomAffiche, ...colonnesPhoto })
+    .select({ compteId: compte.id, nomAffiche: compte.nomAffiche, ...colonnesFigurine })
     .from(membre)
     .innerJoin(compte, eq(compte.id, membre.compteId))
-    .leftJoin(fichier, jointurePhoto)
     .where(and(eq(membre.groupeId, groupeId), isNull(compte.desactiveLe)))
     .orderBy(asc(compte.nomAffiche));
-  return lignes.map(avecPhoto);
+  return lignes.map(avecFigurine);
 }
 
 /** Résultats enregistrés (archive ou édition close), en totaux texte : une ligne par résultat. */

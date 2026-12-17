@@ -100,7 +100,7 @@ describe.skipIf(!avecBase)("qui voit quoi (base réelle, portes d'entrée du sit
       creerLien: code(await actionsComptes.creerLienReinitialisation(ids.ana)),
       desactiver: code(await actionsComptes.desactiverCompte(ids.ana)),
       changerRole: code(await actionsComptes.changerRole(ids.ana, "organisateur")),
-      changerPhoto: code(await actionsComptes.changerPhoto(randomUUID())),
+      attribuerFigurine: code(await actionsComptes.attribuerFigurine(ids.ana, "chat")),
     };
   }
 
@@ -208,11 +208,7 @@ describe.skipIf(!avecBase)("qui voit quoi (base réelle, portes d'entrée du sit
   it("compte hors de la communauté : tout est refusé", async () => {
     en("dehors");
     const codes = await toutTenter();
-    for (const [porte, c] of Object.entries(codes)) {
-      // Changer sa propre photo de profil ne touche que son compte (et la photo doit être à lui).
-      if (porte === "changerPhoto") continue;
-      expect([porte, c]).toEqual([porte, "INTERDIT"]);
-    }
+    for (const [porte, c] of Object.entries(codes)) expect([porte, c]).toEqual([porte, "INTERDIT"]);
     expect((await routeFichier.GET(requete(`/api/fichiers/${randomUUID()}`), params(randomUUID()))).status).toBe(403);
   });
 
@@ -249,6 +245,7 @@ describe.skipIf(!avecBase)("qui voit quoi (base réelle, portes d'entrée du sit
     expect(code(await actionsComptes.creerLienReinitialisation(ids.ben))).toBe("INTERDIT");
     expect(code(await actionsComptes.desactiverCompte(ids.ben))).toBe("INTERDIT");
     expect(code(await actionsComptes.changerRole(ids.ana, "organisateur"))).toBe("INTERDIT");
+    expect(code(await actionsComptes.attribuerFigurine(ids.ana, "chat"))).toBe("INTERDIT");
   });
 
   it("organisateur : les coulisses et la liste des comptes, mais ni les étapes, ni la modération, ni les rôles", async () => {
@@ -259,6 +256,7 @@ describe.skipIf(!avecBase)("qui voit quoi (base réelle, portes d'entrée du sit
     expect(code(await actionsEdition.retirerProposition(q("m-artiste").id, suggestions[0].cle))).toBe("INTERDIT");
     expect(code(await lectureOrga.propositionsAModerer(editionId))).toBe("INTERDIT");
     expect(code(await actionsComptes.changerRole(ids.ana, "organisateur"))).toBe("INTERDIT");
+    expect(code(await actionsComptes.attribuerFigurine(ids.ana, "chat"))).toBe("INTERDIT");
     // Jamais sur l'administrateur ni sur un autre organisateur (prise de compte invisible).
     expect(code(await actionsComptes.creerLienReinitialisation(ids.admin))).toBe("INTERDIT");
     expect(code(await actionsComptes.creerLienReinitialisation(ids.orga2))).toBe("INTERDIT");

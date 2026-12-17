@@ -3,13 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type ReactNode, type RefObject } from "react";
 import type { MoiDTO } from "@/lib/types";
-import { changerFigurine, changerMotDePasse, changerPhoto, modifierProfil, seDeconnecter, supprimerPasskey } from "@/server/actions/comptes";
-import { FIGURINES, imageFigurine } from "@/lib/figurines";
+import { changerMotDePasse, modifierProfil, seDeconnecter, supprimerPasskey } from "@/server/actions/comptes";
 import { rechargerVers } from "@/components/rechargerVers";
-import { envoyerFichier } from "@/components/envoiFichier";
 import { Avatar } from "@/components/ui/Avatar";
 import { Champ } from "@/components/ui/Champ";
-import { Danse } from "@/components/ui/Danse";
 import { Icone } from "@/components/ui/Icone";
 import { ajoutPasskey, nomAppareil, usePasskeyDeCetAppareil, usePasskeysDisponibles } from "./passkey";
 
@@ -36,47 +33,16 @@ export function Profil({ moi }: { moi: MoiDTO }) {
   const passkeyIci = usePasskeyDeCetAppareil();
   const dejaIci = passkeyIci !== null && moi.passkeys.some((p) => p.id === passkeyIci);
   const [msgNom, setMsgNom] = useState<Message>(null);
-  const [msgPhoto, setMsgPhoto] = useState<Message>(null);
   const [msgPasskey, setMsgPasskey] = useState<Message>(null);
   const [msgMdp, setMsgMdp] = useState<Message>(null);
   const feuilleNom = useRef<HTMLDialogElement>(null);
   const feuilleMdp = useRef<HTMLDialogElement>(null);
-  const feuillePhoto = useRef<HTMLDialogElement>(null);
-  const figurineActuelle = FIGURINES.find((f) => moi.photo?.url === imageFigurine(f).url) ?? null;
 
   function enregistrerNom(f: FormData) {
     demarrer(async () => {
       const r = await modifierProfil({ nomAffiche: String(f.get("nomAffiche") ?? "") });
       setMsgNom(r.ok ? null : { texte: r.message, ok: false });
       if (r.ok) feuilleNom.current?.close();
-    });
-  }
-
-  function choisirPhoto(fichier: File | undefined) {
-    if (!fichier) return;
-    demarrer(async () => {
-      setMsgPhoto({ texte: "Envoi…", ok: true });
-      const envoi = await envoyerFichier(fichier);
-      if (!envoi.ok) return setMsgPhoto({ texte: envoi.message, ok: false });
-      const r = await changerPhoto(envoi.donnees.id);
-      setMsgPhoto(r.ok ? null : { texte: r.message, ok: false });
-      if (r.ok) feuillePhoto.current?.close();
-    });
-  }
-
-  function choisirFigurine(id: string) {
-    demarrer(async () => {
-      const r = await changerFigurine(id);
-      setMsgPhoto(r.ok ? null : { texte: r.message, ok: false });
-      if (r.ok) feuillePhoto.current?.close();
-    });
-  }
-
-  function retirerPhoto() {
-    demarrer(async () => {
-      const r = await changerPhoto(null);
-      setMsgPhoto(r.ok ? null : { texte: r.message, ok: false });
-      if (r.ok) feuillePhoto.current?.close();
     });
   }
 
@@ -121,12 +87,7 @@ export function Profil({ moi }: { moi: MoiDTO }) {
   return (
     <div className="pile">
       <div className="flex items-center gap-4">
-        <button type="button" className="relative rounded-full" aria-label="Changer la photo" onClick={() => feuillePhoto.current?.showModal()}>
-          <Avatar membre={moi} taille="xl" />
-          <span className="pastille-photo" aria-hidden="true">
-            <Icone nom="crayon" className="ic h-4 w-4" />
-          </span>
-        </button>
+        <Avatar membre={moi} taille="xl" />
         <div className="grid min-w-0">
           <span className="section truncate">{moi.nomAffiche}</span>
           <span className="petit doux truncate">Pseudo de connexion : {moi.identifiant}</span>
@@ -216,39 +177,6 @@ export function Profil({ moi }: { moi: MoiDTO }) {
           </button>
         </li>
       </ul>
-
-      <Feuille refFeuille={feuillePhoto} titre="Ta photo">
-        <div className="pile">
-          <ul className="figurines" aria-label="Les figurines de la bande">
-            {FIGURINES.map((f) => (
-              <li key={f}>
-                <button
-                  type="button"
-                  className="figurine"
-                  aria-pressed={figurineActuelle === f}
-                  aria-label={f.charAt(0).toUpperCase() + f.slice(1)}
-                  onClick={() => choisirFigurine(f)}
-                  disabled={enCours}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element -- petite image fixe servie par notre serveur */}
-                  <img src={imageFigurine(f).url} alt="" width={88} height={88} loading="lazy" />
-                </button>
-              </li>
-            ))}
-          </ul>
-          <label className="bouton second large cursor-pointer">
-            <Icone nom="photo" />
-            Envoyer une photo
-            <input type="file" accept="image/*" className="cache" onChange={(e) => choisirPhoto(e.target.files?.[0])} disabled={enCours} />
-          </label>
-          {moi.photo && (
-            <button type="button" className="bouton texte self-center" onClick={retirerPhoto} disabled={enCours}>
-              Retirer
-            </button>
-          )}
-          {msgPhoto?.texte === "Envoi…" ? <Danse petite delai={0} libelle="Envoi en cours" /> : <Retour message={msgPhoto} />}
-        </div>
-      </Feuille>
 
       <Feuille refFeuille={feuilleNom} titre="Nom affiché">
         <form action={enregistrerNom} className="pile">

@@ -2,7 +2,9 @@ import "server-only";
 import { and, eq, inArray } from "drizzle-orm";
 import type { Id, Phase, RecapDTO, RecapResumeDTO, Valeur } from "@/lib/types";
 import { edition, proposition, recapPrive, reponseSignee, resultat } from "../../../db/schema";
+import { figurineDuCompte } from "@/lib/figurines";
 import { ErreurAcces } from "../acces";
+import { prenomsBande } from "../bande";
 import * as awards from "../awards/editions";
 import { clesEdition } from "../chiffrement";
 import { db } from "../db";
@@ -65,7 +67,7 @@ export async function recapPourCompte(e: LigneEdition, compte: CompteConnecte, g
     ? notesSignees.flatMap((n) => ((n.valeur as { type: string; note?: number }).type === "note" ? [(n.valeur as { note: number }).note] : []))
     : notesTotaux.flatMap((t) => Array.from({ length: t.nb ?? 0 }, () => Number(t.libelle)));
 
-  const membre = participants.find((m) => m.compteId === compte.id) ?? { compteId: compte.id, nomAffiche: compte.nomAffiche, photo: null };
+  const membre = participants.find((m) => m.compteId === compte.id) ?? { compteId: compte.id, nomAffiche: compte.nomAffiche, figurine: figurineDuCompte(prenomsBande(), null, compte.identifiant) };
   const ensembles = (m: Map<Id, string[]>) => new Map([...m.entries()].map(([id, cles]) => [id, new Set(cles)]));
   const parGagnant = new Map<Id, string[]>();
   for (const g of gagnants ?? []) if (g.cle) parGagnant.set(g.q, [...(parGagnant.get(g.q) ?? []), g.cle]);

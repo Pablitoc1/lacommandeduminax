@@ -45,8 +45,9 @@ export const compte = pgTable(
     nomAffiche: text("nom_affiche").notNull(),
     /** argon2id ; vide si la personne n'utilise qu'une passkey. */
     motDePasseHash: text("mot_de_passe_hash"),
+    /** Ancienne photo de profil : plus jamais lue ni montrée depuis le 17/12 (l'avatar est une figurine). Vidée quand l'admin attribue une figurine. */
     photoId: uuid("photo_id").references((): AnyPgColumn => fichier.id, { onDelete: "set null" }),
-    /** Figurine de la bande choisie comme photo de profil (id de `bande.json`), à la place d'une photo. */
+    /** Figurine attribuée par l'admin (id de `bande.json`, ou « base ») ; vide : devinée d'après le pseudo (`src/lib/figurines.ts`). */
     figurine: text("figurine"),
     adminSite: boolean("admin_site").notNull().default(false),
     creeLe: creeLe(),

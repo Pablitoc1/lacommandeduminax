@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { CandidatDTO, CandidatEntree, Id, MembreDTO, PropositionsDTO, QuestionDTO, RechercheCatalogueDTO, Resultat } from "@/lib/types";
 import { chargerPropositions } from "@/app/(site)/jungles/aide";
-import { detailCandidat, nomCandidat } from "@/components/libelles";
+import { classeImage, detailCandidat, imageCandidat, nomCandidat } from "@/components/libelles";
 import { Cloche } from "@/components/awards/Cloche";
 import { Avatar } from "@/components/ui/Avatar";
 import { Icone } from "@/components/ui/Icone";
@@ -163,12 +163,12 @@ export function Assiette({
   );
 }
 
-/** L'image d'un candidat (affiche, photo), sinon son nom écrit dessus. */
+/** L'image d'un candidat (affiche, figurine), sinon son nom écrit dessus. */
 export function Visuel({ candidat }: { candidat: CandidatDTO }) {
-  const image = candidat.genre === "membre" ? candidat.membre.photo : candidat.oeuvre.affiche;
+  const image = imageCandidat(candidat);
   if (image) {
     // eslint-disable-next-line @next/next/no-img-element -- images servies par notre serveur, déjà réduites
-    return <img src={image.urlVignette} alt="" className="visuel" loading="lazy" decoding="async" />;
+    return <img src={image.urlVignette} alt="" className={`visuel${classeImage(candidat)}`} loading="lazy" decoding="async" />;
   }
   return (
     <span className="visuel sans-image couverture" style={teinteDe(nomCandidat(candidat))} aria-hidden="true">

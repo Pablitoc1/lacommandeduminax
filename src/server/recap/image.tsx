@@ -6,8 +6,8 @@ import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import type { CandidatDTO } from "@/lib/types";
 import { themesAnnee, type Couleur, type LigneCarte, type Recit } from "@/components/recap/chapitres";
-import { figurineDe, nomDe } from "@/components/recap/contenu";
-import { prenomsBande } from "@/server/bande";
+import { nomDe } from "@/components/recap/contenu";
+import { portraitFigurine } from "@/lib/figurines";
 import { imageAServir } from "@/server/catalogue/images";
 import { texteSur } from "@/server/palmares/texte";
 
@@ -92,8 +92,8 @@ export async function imageRecap(r: Recit, carte: string | null = null, entetes:
   const chs = r.chapitres;
   const theme = carte ? chs.find((c) => c.id === carte && c.carte?.length) : undefined;
   const couleur = COULEURS[theme?.couleur ?? "jaune"];
-  const figurine = r.membre ? figurineDe(r.membre, prenomsBande()) : null;
-  const imageTete = figurine && /^\/bande\/(figurines|tetes)\/[a-z]+\.webp$/.test(figurine) ? await pngDePublic(figurine.slice(1), 140) : null;
+  const portrait = r.membre ? portraitFigurine(r.membre.figurine, 256) : null;
+  const imageTete = portrait && /^\/bande\/portraits\/[a-z]+-256\.webp$/.test(portrait) ? await pngDePublic(portrait.slice(1), 140) : null;
   const tetesBande = r.membre ? [] : (await Promise.all(["gobelin", "nain", "gorille"].map((t) => pngDePublic(`bande/tetes/${t}.webp`, 120)))).filter((x): x is string => x !== null);
   const initiale = texteSur((r.membre?.nomAffiche.trim()[0] ?? "?").toUpperCase(), 1) || "?";
 
@@ -107,7 +107,10 @@ export async function imageRecap(r: Recit, carte: string | null = null, entetes:
           ))}
         </div>
       ) : imageTete ? (
-        <img alt="" src={imageTete} width={130} height={130} />
+        <div style={{ display: "flex", position: "relative", width: 130, height: 130 }}>
+          <div style={{ position: "absolute", left: 13, top: 13, width: 104, height: 104, borderRadius: 52, background: couleur.plat }} />
+          <img alt="" src={imageTete} width={130} height={130} style={{ position: "absolute", left: 0, top: 0 }} />
+        </div>
       ) : (
         <div style={{ width: 110, height: 110, borderRadius: 55, background: couleur.ink, color: couleur.bg, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 60 }}>{initiale}</div>
       )}

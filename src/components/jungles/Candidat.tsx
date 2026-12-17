@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { CandidatDTO } from "@/lib/types";
 import { Avatar } from "@/components/ui/Avatar";
-import { detailCandidat, nomCandidat } from "@/components/libelles";
+import { classeImage, detailCandidat, imageCandidat, nomCandidat } from "@/components/libelles";
 import { classeTitre, teinteDe } from "./couverture";
 
 /** Le contenu d'une ligne (`.ligne`) pour un candidat : vignette, nom, détail. */
@@ -27,12 +27,12 @@ export function LigneCandidat({ candidat }: { candidat: CandidatDTO }) {
   );
 }
 
-/** La pochette d'un candidat (œuvre : son affiche ; membre : sa photo ; sinon l'initiale, ou le nom entier). */
+/** La pochette d'un candidat (œuvre : son affiche, sinon son titre ; membre : le portrait de sa figurine). */
 export function Pochette({ candidat, nomEntier = false }: { candidat: CandidatDTO; nomEntier?: boolean }) {
-  const src = candidat.genre === "membre" ? candidat.membre.photo?.url : candidat.oeuvre.affiche?.url;
+  const src = imageCandidat(candidat)?.url;
   if (src) {
     // eslint-disable-next-line @next/next/no-img-element -- images servies par notre serveur, déjà réduites
-    return <img src={src} alt="" className="pochette" />;
+    return <img src={src} alt="" className={`pochette${classeImage(candidat)}`} />;
   }
   if (candidat.genre === "oeuvre") {
     // Sans affiche : le titre en gros au milieu de la couverture.

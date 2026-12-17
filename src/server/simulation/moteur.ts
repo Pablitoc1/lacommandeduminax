@@ -7,7 +7,7 @@
  * L'état est gardé sur `globalThis` pour être partagé entre les pages et les actions
  * du serveur de développement. Il repart de zéro au redémarrage.
  */
-import { estFigurine, imageFigurine } from "@/lib/figurines";
+import { estFigurine, figurineDuCompte } from "@/lib/figurines";
 import type {
   AnnonceEditionDTO,
   CalendrierDTO,
@@ -43,7 +43,7 @@ import { peutPasserA, peutRevenirA, phaseAtteinte } from "@/server/regles/phases
 import { calculerRecap } from "@/server/regles/recap";
 import { echec, ok } from "@/server/resultat";
 import { ficheSimulee } from "@/server/fichiers/registre";
-import { imageRef, mediaRef } from "@/server/fichiers/references";
+import { mediaRef } from "@/server/fichiers/references";
 import { afficheSimulee } from "./affiches";
 import {
   COMPTES,
@@ -242,13 +242,7 @@ export function reinitialiser(): void {
 // --- Conversions ---------------------------------------------------------------
 
 // Photos de profil envoyées pendant la simulation (compte → fichier).
-const CLE_PHOTOS = Symbol.for("minax.simulation.photos");
-function photos(): Map<Id, Id> {
-  const g = globalThis as typeof globalThis & { [CLE_PHOTOS]?: Map<Id, Id> };
-  return (g[CLE_PHOTOS] ??= new Map());
-}
-
-// Figurines choisies comme photo de profil pendant la simulation (compte → figurine).
+// Figurines attribuées par l'admin pendant la simulation (compte → figurine).
 const CLE_FIGURINES = Symbol.for("minax.simulation.figurines");
 function figurines(): Map<Id, string> {
   const g = globalThis as typeof globalThis & { [CLE_FIGURINES]?: Map<Id, string> };
@@ -256,10 +250,7 @@ function figurines(): Map<Id, string> {
 }
 
 function membreDTO(compte: CompteSimule): MembreDTO {
-  const figurine = figurines().get(compte.id);
-  if (figurine) return { compteId: compte.id, nomAffiche: compte.nomAffiche, photo: imageFigurine(figurine) };
-  const fiche = ficheSimulee(photos().get(compte.id) ?? "");
-  return { compteId: compte.id, nomAffiche: compte.nomAffiche, photo: fiche && !fiche.echoue ? imageRef(fiche) : null };
+  return { compteId: compte.id, nomAffiche: compte.nomAffiche, figurine: figurineDuCompte({}, figurines().get(compte.id), compte.identifiant) };
 }
 
 /** Un moment garde sa photo ou sa vidéo à jour (vidéo prête, ou disparue si sa réduction a échoué). */
@@ -270,29 +261,15 @@ function aJour(v: Valeur): Valeur {
   return fiche && !fiche.echoue ? { ...reste, media: mediaRef(fiche) } : reste;
 }
 
-/** Photo de profil (fichier envoyé par ce compte), ou null pour l'enlever. */
-export function changerPhoto(fichierId: Id | null): Resultat<null> {
-  const c = exigerCompte();
-  if (!c.ok) return c;
-  if (fichierId === null) {
-    photos().delete(c.donnees.id);
-    figurines().delete(c.donnees.id);
-    return ok(null);
-  }
-  const fiche = ficheSimulee(fichierId);
-  if (!fiche || fiche.echoue || fiche.type !== "image" || fiche.proprietaireId !== c.donnees.id) return echec("INVALIDE", "Photo introuvable.");
-  photos().set(c.donnees.id, fichierId);
-  figurines().delete(c.donnees.id);
-  return ok(null);
-}
-
-/** Photo de profil : une figurine de la bande, à la place d'une photo envoyée. */
-export function changerFigurine(figurine: string): Resultat<null> {
-  const c = exigerCompte();
-  if (!c.ok) return c;
-  if (!estFigurine(figurine)) return echec("INVALIDE", "Figurine introuvable.");
-  figurines().set(c.donnees.id, figurine);
-  photos().delete(c.donnees.id);
+/** Administrateur : la figurine d'un compte (null : celle de son pseudo). */
+export function attribuerFigurine(compteId: Id, figurine: string | null): Resultat<null> {
+  const moi = exigerCompte();
+  if (!moi.ok) return moi;
+  if (!moi.donnees.adminSite) return echec("INTERDIT", "Réservé à l'administrateur.");
+  if (figurine !== null && !estFigurine(figurine)) return echec("INVALIDE", "Figurine introuvable.");
+  if (!etat().comptes.some((c) => c.id === compteId)) return echec("INTROUVABLE", "Compte introuvable.");
+  if (figurine === null) figurines().delete(compteId);
+  else figurines().set(compteId, figurine);
   return ok(null);
 }
 
