@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { preload } from "react-dom";
 import type { CandidatDTO, PalmaresDTO } from "@/lib/types";
-import { detailCandidat, nomCandidat, texteReponse } from "@/components/libelles";
+import { detailCandidat, imageCandidat, nomCandidat, texteReponse } from "@/components/libelles";
 import { Cloche } from "@/components/awards/Cloche";
 import { Icone } from "@/components/ui/Icone";
 import { formatMoyenne, pluriel } from "@/components/palmares/resultats";
@@ -257,7 +257,7 @@ function LecteurYoutube({ id, onFermer }: { id: string; onFermer: () => void }) 
 }
 
 function aUneImage(c: CandidatDTO): boolean {
-  return Boolean(c.genre === "membre" ? c.membre.photo : c.oeuvre.affiche);
+  return Boolean(imageCandidat(c));
 }
 
 function urlsImages(d: Diapo | undefined): string[] {
@@ -265,7 +265,7 @@ function urlsImages(d: Diapo | undefined): string[] {
   const candidats: CandidatDTO[] =
     d.type === "categorie" ? d.nommes : d.type === "totaux" ? d.lignes.flatMap((l) => (l.candidat ? [l.candidat] : [])) : [];
   return candidats.flatMap((c) => {
-    const img = c.genre === "membre" ? c.membre.photo : c.oeuvre.affiche;
+    const img = imageCandidat(c);
     return img ? [img.url] : [];
   });
 }

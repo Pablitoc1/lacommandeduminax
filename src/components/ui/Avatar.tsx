@@ -1,27 +1,32 @@
 import type { MembreDTO } from "@/lib/types";
+import { portraitFigurine, srcSetFigurine } from "@/lib/figurines";
 
-function initiale(nom: string): string {
-  return (nom.trim()[0] ?? "?").toUpperCase();
+const LARGEUR = { petite: "32px", grande: "48px", xl: "4.5rem" } as const;
+
+/**
+ * Une personne : le portrait de sa figurine dans son rond (`.tete`), la tête peut dépasser par le haut.
+ * Le rond est un vrai cercle (anneau de sélection compris) ; l'image du portrait est calée sur lui.
+ */
+export function Avatar({ membre, grande = false, taille }: { membre: Pick<MembreDTO, "figurine">; grande?: boolean; taille?: "xl" }) {
+  const classe = `tete avatar${grande ? " grande" : ""}${taille ? ` ${taille}` : ""}`;
+  return (
+    <span className={classe} aria-hidden="true">
+      {/* eslint-disable-next-line @next/next/no-img-element -- petites images fixes servies par notre serveur */}
+      <img
+        src={portraitFigurine(membre.figurine, 128)}
+        srcSet={srcSetFigurine(membre.figurine)}
+        sizes={`calc(${LARGEUR[taille ?? (grande ? "grande" : "petite")]} * 1.25)`}
+        alt=""
+        draggable={false}
+      />
+    </span>
+  );
 }
 
-/** Une personne : sa photo, sinon son initiale (en attendant les figurines). */
-export function Avatar({
-  membre,
-  grande = false,
-  taille,
-}: {
-  membre: Pick<MembreDTO, "nomAffiche" | "photo">;
-  grande?: boolean;
-  taille?: "xl";
-}) {
-  const classe = `tete${grande ? " grande" : ""}${taille ? ` ${taille}` : ""}`;
-  if (membre.photo) {
-    // eslint-disable-next-line @next/next/no-img-element -- images déjà réduites par notre serveur
-    return <img src={membre.photo.urlVignette} alt="" className={classe} />;
-  }
+/** Le portrait d'une figurine en grand (affiche d'un nommé, pochette), sur son disque. */
+export function PortraitFigurine({ figurine, className = "", taille = 512 }: { figurine: string; className?: string; taille?: 256 | 512 }) {
   return (
-    <span aria-hidden="true" className={classe}>
-      {initiale(membre.nomAffiche)}
-    </span>
+    // eslint-disable-next-line @next/next/no-img-element -- images fixes servies par notre serveur
+    <img src={portraitFigurine(figurine, taille)} alt="" draggable={false} className={`${className} portrait-figurine`.trim()} />
   );
 }

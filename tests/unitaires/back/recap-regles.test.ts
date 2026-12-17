@@ -21,7 +21,7 @@ const PALMARES: PalmaresDTO = {
 };
 const base = (plus: Partial<EntreesRecap> = {}): EntreesRecap => ({
   edition,
-  membre: { compteId: "moi", nomAffiche: "Ana", photo: null },
+  membre: { compteId: "moi", nomAffiche: "Ana", figurine: "base" },
   questions: QUESTIONS,
   mesPropositions: { "q-m-artiste": [oeuvre("a1"), oeuvre("a2")], "q-f-top": [oeuvre("f1"), oeuvre("f2"), oeuvre("f3")] },
   mesReponses: { "q-note": { type: "note", note: 8 }, "q-mot": { type: "mot", texte: "Intense" }, "q-f-revu": { type: "oeuvre", candidats: [oeuvre("f9")] } },
@@ -68,8 +68,8 @@ describe("calculerRecap", () => {
 
   it("après la cérémonie : nomme le jumeau de goûts (au moins 2 propositions en commun)", () => {
     const membres = [
-      { compteId: "ben", nomAffiche: "Ben", photo: null },
-      { compteId: "cam", nomAffiche: "Cam", photo: null },
+      { compteId: "ben", nomAffiche: "Ben", figurine: "base" },
+      { compteId: "cam", nomAffiche: "Cam", figurine: "base" },
     ];
     const parCompte = new Map([
       ["ben", new Map([["q-m-artiste", new Set(["a1"])], ["q-f-top", new Set(["f1", "f2"])]])],

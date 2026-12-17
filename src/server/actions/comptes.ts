@@ -71,34 +71,21 @@ export async function modifierProfil(entree: { nomAffiche: string }): Promise<Re
   return r.ok ? r.donnees : r;
 }
 
-/** Photo de profil : l'`id` d'une photo envoyée par `POST /api/fichiers`, ou null pour l'enlever. */
-export async function changerPhoto(fichierId: Id | null): Promise<Resultat<null>> {
-  if (fichierId !== null) {
-    const id = verifier(schemaId, fichierId);
-    if (!id.ok) return id;
-  }
-  let r: Resultat<null>;
-  if (modeSimulation()) {
-    exigerSimulationAutorisee();
-    r = simulation.changerPhoto(fichierId);
-  } else {
-    const e = await enResultat(async () => comptes.modifierPhoto((await exigerSession()).id, fichierId));
-    r = e.ok ? e.donnees : e;
-  }
-  if (r.ok) refresh();
-  return r;
-}
-
-/** Photo de profil : une figurine de la bande (id de `bande.json`), à la place d'une photo envoyée. */
-export async function changerFigurine(figurine: string): Promise<Resultat<null>> {
-  const e = verifier(z.string().max(40), figurine);
+/** Administrateur seul : la figurine d'un compte (id de `bande.json`, ou « base » ; null : celle de son pseudo). */
+export async function attribuerFigurine(compteId: Id, figurine: string | null): Promise<Resultat<null>> {
+  const e = verifier(z.object({ compteId: z.string().min(1).max(60), figurine: z.string().max(40).nullable() }), { compteId, figurine });
   if (!e.ok) return e;
   let r: Resultat<null>;
   if (modeSimulation()) {
     exigerSimulationAutorisee();
-    r = simulation.changerFigurine(e.donnees);
+    r = simulation.attribuerFigurine(e.donnees.compteId, e.donnees.figurine);
   } else {
-    const c = await enResultat(async () => comptes.modifierFigurine((await exigerSession()).id, e.donnees));
+    const id = verifier(schemaId, e.donnees.compteId);
+    if (!id.ok) return id;
+    const c = await enResultat(async () => {
+      exigerAdminSite(await exigerSession());
+      return comptes.attribuerFigurine(id.donnees, e.donnees.figurine);
+    });
     r = c.ok ? c.donnees : c;
   }
   if (r.ok) refresh();

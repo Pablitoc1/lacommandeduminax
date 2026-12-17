@@ -4,7 +4,7 @@ import type { ResultatQuestionDTO } from "@/lib/types";
 import { regrouperReponses, totauxUtiles } from "@/components/palmares/resultats";
 
 const question = { id: "q", code: "c", theme: "T", titre: "Titre", aide: null, type: "oeuvre", source: null, etape: "propositions", maxChoix: 1, maxVote: 0, options: null, secrete: false, lAnDernier: null } as const;
-const membre = (n: string) => ({ compteId: n, nomAffiche: n, photo: null }) as never;
+const membre = (n: string) => ({ compteId: n, nomAffiche: n, figurine: "base" }) as never;
 
 describe("résultats", () => {
   it("cache les totaux quand chacun a répondu autre chose et que les réponses sont signées", () => {

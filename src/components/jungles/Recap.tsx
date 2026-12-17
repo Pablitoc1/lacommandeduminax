@@ -1,7 +1,7 @@
 "use client";
 
 import type { CandidatDTO, EditionDTO, Id, QuestionDTO, Valeur } from "@/lib/types";
-import { NOM_POINTS, nomCandidat, resumeValeur } from "@/components/libelles";
+import { classeImage, imageCandidat, NOM_POINTS, nomCandidat, resumeValeur } from "@/components/libelles";
 import Link from "next/link";
 import { Cloche } from "@/components/awards/Cloche";
 import { Icone, IconeTheme } from "@/components/ui/Icone";
@@ -128,10 +128,10 @@ function Vignettes({ candidats, carre }: { candidats: CandidatDTO[]; carre: bool
   return (
     <span className="recap-vignettes" aria-hidden="true">
       {candidats.slice(0, 3).map((c) => {
-        const image = c.genre === "membre" ? c.membre.photo : c.oeuvre.affiche;
+        const image = imageCandidat(c);
         return image ? (
           // eslint-disable-next-line @next/next/no-img-element -- images servies par notre serveur, déjà réduites
-          <img key={c.cle} src={image.urlVignette} alt="" loading="lazy" className={carre ? "carre" : undefined} />
+          <img key={c.cle} src={image.urlVignette} alt="" loading="lazy" className={`${carre ? "carre" : ""}${classeImage(c)}`.trim() || undefined} />
         ) : (
           <i key={c.cle} className={`couverture${carre ? " carre" : ""}`} style={teinteDe(nomCandidat(c))} />
         );

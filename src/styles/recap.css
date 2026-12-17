@@ -129,8 +129,9 @@
 .r-tete{display:block;width:56px;height:56px;object-fit:contain}
 .r-tetes{display:flex;align-items:end}
 .r-tetes .r-tete:not(:first-child){margin-left:-28%}
-.r-tete.photo{border-radius:50%;object-fit:cover}
-.r-tete.initiale{display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:var(--fort)}
+/* Le portrait de la figurine d'un membre, sur un disque teinté par le thème. */
+.r-tete.portrait-figurine{--disque:color-mix(in srgb,var(--ink) 12%,transparent)}
+.r-aff img.portrait-figurine{object-fit:contain;padding:8%;background:none}
 
 /* Les grandes choses (une seule par écran) */
 .r-h-affiche{width:min(66%,15rem)}

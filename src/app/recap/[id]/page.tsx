@@ -4,7 +4,6 @@ import { Suspense } from "react";
 import { recitPerso } from "@/components/recap/chapitres";
 import { Story } from "@/components/recap/Story";
 import { Erreur } from "@/components/ui/Erreur";
-import { prenomsBande } from "@/server/bande";
 import { recap } from "@/server/lecture/recap";
 
 export const metadata: Metadata = { title: "Mon année" };
@@ -34,5 +33,5 @@ async function Contenu({ params, searchParams }: Pick<PageProps<"/recap/[id]">, 
       </main>
     );
   }
-  return <Story recit={recitPerso(r.donnees)} retour={retour} prenoms={prenomsBande()} />;
+  return <Story recit={recitPerso(r.donnees)} retour={retour} />;
 }

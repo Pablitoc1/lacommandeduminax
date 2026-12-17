@@ -1,9 +1,9 @@
 import "server-only";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { CandidatDTO, CandidatEntree, Id, SourceQuestion } from "@/lib/types";
-import { compte, fichier, membre, oeuvre } from "../../../db/schema";
+import { compte, membre, oeuvre } from "../../../db/schema";
 import { db } from "../db";
-import { avecPhoto, colonnesPhoto, jointurePhoto } from "../fichiers/photos";
+import { avecFigurine, colonnesFigurine } from "../figurine";
 import { oeuvreDTO } from "../awards/editions";
 import { enregistrer, rafraichirYoutube } from "../catalogue/service";
 
@@ -28,9 +28,8 @@ export async function candidatsParCles(cles: readonly string[]): Promise<Candida
   const [membres, oeuvres] = await Promise.all([
     idsMembres.length
       ? db()
-          .select({ id: compte.id, nomAffiche: compte.nomAffiche, ...colonnesPhoto })
+          .select({ id: compte.id, nomAffiche: compte.nomAffiche, ...colonnesFigurine })
           .from(compte)
-          .leftJoin(fichier, jointurePhoto)
           .where(inArray(compte.id, idsMembres))
       : [],
     clesOeuvres.length ? db().select().from(oeuvre).where(inArray(oeuvre.cle, clesOeuvres)) : [],
@@ -39,7 +38,7 @@ export async function candidatsParCles(cles: readonly string[]): Promise<Candida
   const parCle = new Map<string, CandidatDTO>();
   for (const m of membres) {
     const cle = PREFIXE_MEMBRE + m.id;
-    parCle.set(cle, { genre: "membre", cle, membre: { compteId: m.id, nomAffiche: m.nomAffiche, photo: avecPhoto(m).photo } });
+    parCle.set(cle, { genre: "membre", cle, membre: { compteId: m.id, nomAffiche: m.nomAffiche, figurine: avecFigurine(m).figurine } });
   }
   for (const o of oeuvres) parCle.set(o.cle, { genre: "oeuvre", cle: o.cle, oeuvre: oeuvreDTO(o) });
   return cles.map((c) => parCle.get(c)).filter((c): c is CandidatDTO => c !== undefined);

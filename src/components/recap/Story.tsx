@@ -1,8 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { createContext, use, useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import type { Prenoms } from "@/lib/bande";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { CandidatDTO, MembreDTO } from "@/lib/types";
 import { Cloche } from "@/components/awards/Cloche";
 import { teinteDe } from "@/components/jungles/couverture";
@@ -10,7 +9,9 @@ import { morceauDe } from "@/components/ui/Extrait";
 import { Icone } from "@/components/ui/Icone";
 import "@/styles/recap.css";
 import { themesAnnee, type Chapitre, type Couleur, type Ecran, type Forme, type LigneCarte, type Recit } from "./chapitres";
-import { figurineDe, nomDe } from "./contenu";
+import { nomDe } from "./contenu";
+import { classeImage, imageCandidat } from "@/components/libelles";
+import { portraitFigurine } from "@/lib/figurines";
 import { basculerMuet, couper, deverrouiller, jouer, useMusique, type Piste } from "./musique";
 
 /**
@@ -30,22 +31,20 @@ const imageCarte = (r: Recit, id: string) =>
   `/api/editions/${encodeURIComponent(r.editionId)}/${r.images === "recap" ? "recap/image" : "palmares/carte"}${id === GLOBAL ? "" : `?carte=${encodeURIComponent(id)}`}`;
 const fichierCarte = (r: Recit, id: string) => `${id === GLOBAL ? (r.membre ? "mon-annee" : "la-bande") : id}-${r.annee}.png`;
 const TETES_BANDE = ["gobelin", "nain", "gorille"];
-/** Les prénoms de la bande, lus sur le serveur (`src/lib/bande.ts`) : pour reconnaître la figurine d'un membre. */
-const PrenomsBande = createContext<Prenoms>({});
 
 function Affiche({ c, forme = "portrait", rang }: { c: CandidatDTO; forme?: Forme; rang?: number }) {
-  const image = c.genre === "membre" ? c.membre.photo : c.oeuvre.affiche;
+  const image = imageCandidat(c);
   const nom = nomDe(c) ?? "";
   return (
     <span className={`r-aff ${forme}`} style={teinteDe(nom)}>
       {/* eslint-disable-next-line @next/next/no-img-element -- images servies par notre serveur, déjà réduites */}
-      {image ? <img src={forme === "portrait" ? image.url : image.urlVignette} alt="" /> : <span className="r-aff-titre">{nom}</span>}
+      {image ? <img src={forme === "portrait" ? image.url : image.urlVignette} alt="" className={classeImage(c).trim() || undefined} /> : <span className="r-aff-titre">{nom}</span>}
       {rang && <span className="r-rang">{rang}</span>}
     </span>
   );
 }
 
-function Tete({ membre, taille = 56 }: { membre: Pick<MembreDTO, "nomAffiche" | "photo"> | null; taille?: number }) {
+function Tete({ membre, taille = 56 }: { membre: Pick<MembreDTO, "figurine"> | null; taille?: number }) {
   if (!membre) {
     return (
       <span className="r-tetes">
@@ -56,16 +55,9 @@ function Tete({ membre, taille = 56 }: { membre: Pick<MembreDTO, "nomAffiche" | 
       </span>
     );
   }
-  const figurine = figurineDe(membre, use(PrenomsBande));
-  const image = figurine ?? membre.photo?.urlVignette;
-  if (image) {
-    // eslint-disable-next-line @next/next/no-img-element -- image du site ou de notre serveur, déjà réduite
-    return <img src={image} alt="" width={taille} height={taille} className={`r-tete${figurine ? "" : " photo"}`} />;
-  }
   return (
-    <span className="r-tete initiale" style={{ width: taille, height: taille, fontSize: taille * 0.45 }} aria-hidden="true">
-      {(membre.nomAffiche.trim()[0] ?? "?").toUpperCase()}
-    </span>
+    // eslint-disable-next-line @next/next/no-img-element -- image du site, déjà réduite
+    <img src={portraitFigurine(membre.figurine, taille > 100 ? 512 : 256)} alt="" width={taille} height={taille} className="r-tete portrait-figurine" />
   );
 }
 
@@ -100,7 +92,7 @@ function EcranVue({ e }: { e: Ecran }) {
           {e.items.slice(0, 9).map((c, i) => (
             <span key={i} className="case">
               <Affiche c={c} forme={e.forme} />
-              {(c.genre === "membre" ? c.membre.photo : c.oeuvre.affiche) && <small>{nomDe(c)}</small>}
+              {imageCandidat(c) && <small>{nomDe(c)}</small>}
             </span>
           ))}
         </span>
@@ -286,16 +278,7 @@ function BoutonMusique() {
   );
 }
 
-/** `prenoms` : les prénoms de la bande, lus sur le serveur (`src/lib/bande.ts`). */
-export function Story({ prenoms, ...props }: { recit: Recit; retour: string; prenoms: Prenoms }) {
-  return (
-    <PrenomsBande value={prenoms}>
-      <StoryContenu {...props} />
-    </PrenomsBande>
-  );
-}
-
-function StoryContenu({ recit: r, retour }: { recit: Recit; retour: string }) {
+export function Story({ recit: r, retour }: { recit: Recit; retour: string }) {
   const router = useRouter();
   const chs = r.chapitres;
   const themes = chs.filter((c) => c.carte);

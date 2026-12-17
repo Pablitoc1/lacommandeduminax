@@ -4,7 +4,6 @@ import { Suspense } from "react";
 import { recitBande } from "@/components/recap/bande";
 import { Story } from "@/components/recap/Story";
 import { Erreur } from "@/components/ui/Erreur";
-import { prenomsBande } from "@/server/bande";
 import { palmares } from "@/server/lecture/palmares";
 
 export const metadata: Metadata = { title: "Le récap de la bande" };
@@ -33,5 +32,5 @@ async function Contenu({ params }: Pick<PageProps<"/recap/bande/[id]">, "params"
       </main>
     );
   }
-  return <Story recit={recitBande(p.donnees)} retour={retour} prenoms={prenomsBande()} />;
+  return <Story recit={recitBande(p.donnees)} retour={retour} />;
 }

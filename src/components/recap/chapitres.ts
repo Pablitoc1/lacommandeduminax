@@ -300,7 +300,7 @@ export type Recit = {
   /** Qui signe les cartes : le prénom, ou « La bande ». */
   auteur: string;
   /** La tête sur la couverture et les cartes ; null : les têtes de la bande. */
-  membre: Pick<MembreDTO, "nomAffiche" | "photo"> | null;
+  membre: Pick<MembreDTO, "nomAffiche" | "figurine"> | null;
   couverture: { surtitre: string; titre: string; accroche: string; lancer: string };
   chapitres: Chapitre[];
   /** La carte de l'année : un chiffre, un mot, une ligne. */

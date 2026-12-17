@@ -173,29 +173,21 @@ describe.skipIf(!avecBase)("photos et vidéos (base réelle)", async () => {
     expect(fichiersDans("attente")).toEqual([]);
   });
 
-  it("photo de profil : seulement une photo envoyée par soi", async () => {
+  it("avatar : jamais une photo envoyée ; la figurine attribuée par l'admin, sinon la base", async () => {
     const r = await envoyer(ana, flux(await grandePhoto()));
     if (!r.ok) throw new Error(r.message);
-    expect((await comptes.modifierPhoto(ben, r.donnees.id)).ok).toBe(false);
-    expect((await comptes.modifierPhoto(ana, r.donnees.id)).ok).toBe(true);
-    const moi = (await comptes.moiDepuisId(ana))!;
-    expect(moi.photo).toMatchObject({ url: `/api/fichiers/${r.donnees.id}`, largeur: 1600, hauteur: 1200 });
-    expect((await comptes.modifierPhoto(ana, null)).ok).toBe(true);
-    expect((await comptes.moiDepuisId(ana))!.photo).toBeNull();
-  });
-
-  it("photo de profil : une figurine de la bande à la place d'une photo, et inversement", async () => {
-    const r = await envoyer(ana, flux(await grandePhoto()));
-    if (!r.ok) throw new Error(r.message);
-    expect((await comptes.modifierFigurine(ana, "inconnue")).ok).toBe(false);
-    expect((await comptes.modifierFigurine(ana, "parrain")).ok).toBe(true);
-    expect((await comptes.moiDepuisId(ana))!.photo).toMatchObject({ url: "/bande/figurines/parrain.webp" });
-    expect((await comptes.modifierPhoto(ana, r.donnees.id)).ok).toBe(true);
-    expect((await comptes.moiDepuisId(ana))!.photo).toMatchObject({ url: `/api/fichiers/${r.donnees.id}` });
-    expect((await comptes.modifierFigurine(ana, "gobelin")).ok).toBe(true);
-    expect((await comptes.moiDepuisId(ana))!.photo).toMatchObject({ url: "/bande/figurines/gobelin.webp" });
-    expect((await comptes.modifierPhoto(ana, null)).ok).toBe(true);
-    expect((await comptes.moiDepuisId(ana))!.photo).toBeNull();
+    // Une photo de profil importée avant le 17/12 n'est plus montrée.
+    await db().update(schema.compte).set({ photoId: r.donnees.id }).where(eq(schema.compte.id, ana));
+    expect((await comptes.moiDepuisId(ana))!.figurine).toBe("base");
+    expect((await comptes.attribuerFigurine(ana, "inconnue")).ok).toBe(false);
+    expect((await comptes.attribuerFigurine(ana, "parrain")).ok).toBe(true);
+    expect((await comptes.moiDepuisId(ana))!.figurine).toBe("parrain");
+    const [ligne] = await db().select({ photoId: schema.compte.photoId }).from(schema.compte).where(eq(schema.compte.id, ana));
+    expect(ligne.photoId).toBeNull();
+    expect((await comptes.attribuerFigurine(ana, "base")).ok).toBe(true);
+    expect((await comptes.moiDepuisId(ana))!.figurine).toBe("base");
+    expect((await comptes.attribuerFigurine(ana, null)).ok).toBe(true);
+    expect((await comptes.moiDepuisId(ana))!.figurine).toBe("base");
   });
 
   it("lecture réservée aux membres connectés, par morceaux pour les vidéos", async () => {

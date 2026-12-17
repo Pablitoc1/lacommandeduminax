@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { CandidatDTO, TypeOeuvre } from "@/lib/types";
-import { nomCandidat } from "@/components/libelles";
+import { classeImage, imageCandidat, nomCandidat } from "@/components/libelles";
 
 const ETIQUETTE: Record<TypeOeuvre, string> = {
   artiste: "Artiste",
@@ -31,7 +31,7 @@ function empreinte(texte: string): number {
  * Sans image, une affiche dessinée : le titre en grand, sur une des trois couleurs des awards.
  */
 export function Affiche({ c, className = "" }: { c: CandidatDTO; className?: string }) {
-  const image = c.genre === "membre" ? c.membre.photo : c.oeuvre.affiche;
+  const image = imageCandidat(c);
   // L'adresse d'une image qui n'a pas pu se charger : on montre alors l'affiche dessinée.
   const [cassee, setCassee] = useState<string | null>(null);
   if (image && cassee !== image.url) {
@@ -43,7 +43,7 @@ export function Affiche({ c, className = "" }: { c: CandidatDTO; className?: str
         alt=""
         draggable={false}
         onError={() => setCassee(image.url)}
-        className={`c-affiche ${className}`}
+        className={`c-affiche ${className}${classeImage(c)}`}
         style={{ aspectRatio: forme }}
       />
     );
