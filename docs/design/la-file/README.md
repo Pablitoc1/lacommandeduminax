@@ -1,0 +1,78 @@
+# La file
+
+Jeu coopératif en temps réel, pour jouer à distance avec le vocal Discord à côté. Maquette seulement : rien n'est construit dans le site.
+
+Maquette cliquable (téléphone et ordinateur, 10 écrans, partie jouable avec des joueurs simulés) : artifact `f455f68d-3c29-47cc-bb67-3e68d1c74d96` (« Jeux en temps réel · La file »).
+
+Idée de départ : `docs/idees/2026-12-17-jeux-temps-reel.md` (PR 31). Les salons (code de 4 lettres, lien à coller sur Discord, réglages avant de lancer) sont construits par le fil des jeux temps réel : ce jeu s'y branche, il ne les refait pas.
+
+## Le principe
+
+La file d'attente du comptoir. Chacun tire un ticket secret de 1 à 100. Une carte donne une question et deux bouts. Chacun dit une réponse qui colle à son numéro, puis la bande doit se ranger dans la file du plus petit au plus grand, sans jamais dire son numéro. On gagne ou on perd ensemble.
+
+Ce qui est à nous : la file du comptoir, les tickets, la sonnette, les patiences en forme de sonnettes, le tampon « Resquille », les figurines de la bande, des cartes sur la bande et son monde, des réponses qui peuvent être un membre de la bande. Aucun nom, carte ou visuel repris d'un jeu existant.
+
+## Une manche
+
+1. **La carte.** Une question et deux bouts : « Ce qui te ferait peur », de 1 « Même pas peur » à 100 « Je quitte le pays ».
+2. **Le ticket.** Chacun reçoit un numéro de 1 à 100, différent pour chaque joueur. Il est caché par défaut (on peut partager son écran sur Discord) : on le touche pour le voir. Un repère sur une échelle de 1 à 100 montre où il tombe.
+3. **La réponse.** Chacun écrit une réponse qui colle à son numéro (un mot, ou un membre de la bande). Les réponses restent cachées jusqu'à ce que tout le monde ait validé, ou jusqu'à la fin du minuteur.
+4. **La file.** Toutes les réponses apparaissent d'un coup, rangées au hasard dans la file. Le 1 est au comptoir, le 100 au bout. Chacun ne bouge que sa propre tête (avancer, reculer), et voit les autres bouger en direct. On en parle sur Discord. Dire son numéro est interdit ; dire « je suis plus petit que toi », c'est le jeu.
+5. **« Je suis bien placé ».** Une coche apparaît à côté de la tête. Quand tout le monde est bien placé, ou à la fin du minuteur, le comptoir appelle.
+6. **L'appel.** Les tickets se retournent un par un, du comptoir vers le bout de la file, au son de la sonnette.
+7. **Le verdict.** Les têtes qu'il faudrait déplacer pour que la file soit dans l'ordre prennent le tampon « Resquille » (le plus petit nombre possible de têtes). Chaque resquille coûte une patience à la bande. Aucune resquille : « Service parfait », une patience revient (sans dépasser le départ).
+
+## Une partie
+
+- 3, 5 ou 8 manches. La bande commence avec 3 patiences (sonnettes en haut de l'écran).
+- Fin : « Service terminé » au bout des manches, « Comptoir fermé » si la patience tombe à zéro.
+- Écran de fin : services parfaits, resquilles, manches jouées, le resquilleur de la soirée, une pastille par manche.
+- À garder en base (comme les autres jeux) : date, joueurs, cartes, résultats. Le resquilleur de la soirée peut nourrir le récap.
+
+## Réglages du salon (avant de lancer)
+
+| Réglage | Choix | Par défaut |
+|---|---|---|
+| Cartes | paquets La bande, Bouffe, Culture, Absurde, Perso (les cartes écrites par la bande) | tous sauf Culture |
+| Écrire une carte | une question, le bout 1, le bout 100, ajoutée à la pile perso | |
+| Manches | 3, 5, 8 | 5 |
+| Patience | 1, 2, 3, 5 | 3 |
+| Minuteur pour écrire | 30, 45, 60 secondes, sans | 45 |
+| Minuteur pour se ranger | 60, 90, 120 secondes, sans | 90 |
+| Réponses | écrites ou à l'oral (sur Discord) | écrites |
+| Réponses cachées jusqu'à ce que tous valident | oui, non | oui |
+
+Ce sont les mêmes familles de réglages que La balance (cartes, cartes perso, minuteur, réponses cachées) : un seul écran de réglages par jeu, dans le salon commun.
+
+## Écrans
+
+Même place pour tout, sur téléphone comme sur ordinateur, jamais de défilement pour jouer :
+- en haut : la manche (à gauche), les patiences (au centre), mon ticket (à droite, toucher pour voir) ;
+- sous le haut : la carte ;
+- au centre : mon ticket et ma réponse, puis la file ;
+- en bas : le minuteur (ou la sonnette pendant l'appel) et un seul bouton rouge.
+
+Sur ordinateur : la même colonne, plus grande, avec les manches passées à gauche et la figurine du patron du comptoir à droite, qui rappelle « Pas de numéro » pendant le rangement et annonce les numéros pendant l'appel.
+
+De 3 à 12 joueurs : jusqu'à 6 la file tient avec des lignes de 52 px ; au-delà, les lignes s'affinent (têtes de 32 px) pour tenir sans défilement.
+
+## Cartes
+
+Le mélange vise des réponses où la bande peut débattre. Premières cartes de la maquette :
+
+| Paquet | Question | 1 | 100 |
+|---|---|---|---|
+| La bande | Ce qui te ferait peur | Même pas peur | Je quitte le pays |
+| La bande | L'excuse pour le retard | Crédible | Personne n'y croit |
+| Bouffe | Le repas | Repas de pauvre | Repas de roi |
+| Bouffe | Le piquant | Rien du tout | Hôpital |
+| Absurde | Utile en randonnée | Inutile | Vital |
+| Culture | Ce que tu paierais pour un concert | Gratuit ou rien | Je vends un rein |
+
+À écrire pour la construction : une banque d'au moins 60 cartes (15 par paquet), sans prénom.
+
+## Questions ouvertes pour le PO
+
+1. Le score : coopératif seul (proposé), ou aussi un classement de qui a le mieux deviné ?
+2. Réponse « une œuvre » (affiche du catalogue) en plus du mot et du membre ?
+3. Le tirage : 1 à 100 (proposé) ou 1 à 10 pour une version plus facile ?
