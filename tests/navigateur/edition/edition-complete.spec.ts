@@ -189,7 +189,7 @@ test("3. vote : chacun fait son podium, secret, modifiable ; le téléphone tien
 });
 
 test("4. cérémonie : l'admin seul voit les résultats ; diaporama et bouton « Voir la vidéo »", async () => {
-  await lancerEtape(admin.page, "Lancer la cérémonie", "Publier le palmarès");
+  await lancerEtape(admin.page, "Lancer la cérémonie", "Publier les gagnants");
   // Les amis ne voient pas encore les résultats.
   const ami = amis[1].page;
   await ami.goto("/ceremonie");
@@ -234,7 +234,7 @@ test("4. cérémonie : l'admin seul voit les résultats ; diaporama et bouton «
 });
 
 test("5. palmarès publié : tout le monde le voit, l'image se télécharge, le récap est prêt", async () => {
-  await lancerEtape(admin.page, "Publier le palmarès");
+  await lancerEtape(admin.page, "Publier les gagnants");
   const ami = amis[0].page;
   await ami.goto("/jungles");
   await expect(ami).toHaveURL(/\/historique\/[0-9a-f-]{36}$/);

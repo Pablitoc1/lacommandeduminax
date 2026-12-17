@@ -215,5 +215,5 @@ export function creerScene(toile: HTMLCanvasElement, cadre: Cadre = CADRE_TETE) 
     gl!.drawElements(gl!.TRIANGLES, t.nb, gl!.UNSIGNED_SHORT, 0);
   }
 
-  return { charger, effacer, dessiner, fermer: () => gl.getExtension("WEBGL_lose_context")?.loseContext() };
+  return { charger, effacer, dessiner, perdue: () => gl.isContextLost(), fermer: () => gl.getExtension("WEBGL_lose_context")?.loseContext() };
 }

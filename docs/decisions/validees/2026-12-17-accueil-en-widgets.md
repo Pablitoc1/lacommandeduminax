@@ -12,3 +12,7 @@
 **Retour du PO** (17/12, 15h50) : « le bouton 2025 n'est pas bien placer et n'apprait pas vraiment comme un bouton en lève les indication 2e edition... mets juste dans le titre 2 eme editions sans prendre trop de place dans la DA du titre »
 
 **Décision** : « Revoir 2025 » devient un vrai bouton, dans le coin haut de l'affiche. La ligne « 2e édition · Propositions ouvertes » disparaît ; « 2e édition » s'écrit en petit à côté de l'étiquette de l'année.
+
+**Retour du PO** (17/12, 16h12) : « change le fiche de l'édition 2025 pour coller à la DA 2026 et que veut dire Palamrès aucun sens.. et pour l'info seconde édition j'imaginais plutot deux trait juste à coté du titre pas après l'année . le placement des bulles de dialogue n'est pas bon »
+
+**Décision** : le numéro de l'édition s'écrit en traits juste après le titre (THE JUNGLES II), plus de « 2e édition » en toutes lettres. La fiche 2025 prend le même titre d'enseigne et l'étiquette de l'année. « Palmarès » devient « les gagnants » partout où les amis le lisent (« Voir les gagnants », bouton admin « Publier les gagnants », image à télécharger). La bulle se place juste au-dessus de la tête, sa pointe vers la figurine.

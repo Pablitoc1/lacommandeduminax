@@ -125,7 +125,7 @@ function verdict(r: RecapDTO, theme: string): Ecran | null {
   const gagnant = nomDe(meilleur.palmares!.gagnant ?? undefined);
   return {
     m: "chiffre",
-    etiq: `${meilleur.question.titre} : ton choix au palmarès`,
+    etiq: `${meilleur.question.titre} : ton choix chez les gagnants`,
     n: rang === 1 ? "1er" : `${rang}e`,
     titre: nomDe(c) ?? "",
     sous: rang === 1 ? "Il a gagné. Tu l'avais vu venir." : gagnant ? `Le gagnant : ${gagnant}.` : undefined,

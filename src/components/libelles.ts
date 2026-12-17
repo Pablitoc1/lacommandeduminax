@@ -8,7 +8,7 @@ export const NOM_PHASE: Record<Phase, string> = {
   nominations: "Nominations",
   vote: "Vote",
   ceremonie: "Cérémonie",
-  publiee: "Palmarès",
+  publiee: "Gagnants",
 };
 
 /** Ce qu'il y a à faire, en une ligne, selon l'étape. */
@@ -18,7 +18,7 @@ export const CONSIGNE_PHASE: Record<Phase, string> = {
   nominations: "Les nommés sont connus. Le vote ouvre bientôt.",
   vote: "Vote parmi les nommés.",
   ceremonie: "Les votes sont clos. Rendez-vous pour la cérémonie.",
-  publiee: "Le palmarès est en ligne.",
+  publiee: "Les gagnants sont en ligne.",
 };
 
 /** La consigne de l'étape, avec la date prévue quand l'admin l'a fixée. */
