@@ -1,9 +1,9 @@
 ---
 responsable: claude (chef, dev-back, dev-front, testeur)
-statut: en cours
+statut: fini
 dépend de: —
 branche: claude/project-thread-zpxh0s
-pr: à venir
+pr: 14
 ---
 # Contenu de The Jungles 2026
 

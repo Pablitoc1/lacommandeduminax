@@ -7,3 +7,5 @@
 **Fichiers** : `db/editions/2026-the-jungles.json`, `src/server/awards/editions.ts`, `src/server/reponses/service.ts`, `src/server/simulation/donnees.ts` et `moteur.ts` (l'étape de chaque question est maintenant lue dans le fichier), `src/components/recap/chapitres.ts` (récap avec les nouvelles questions), tests unitaires et navigateur.
 
 **À savoir** : le contenu n'a plus de question « membre » ni de cases à choix multiple. Leurs règles restent testées grâce à `tests/unitaires/back/edition-de-test.ts`, qui ajoute deux questions de test au fichier 2026. L'import ne change la structure d'une question que si l'édition est encore en préparation : en préprod et en prod, l'édition 2026 doit l'être.
+
+**Cérémonie** : les libellés des barres (totaux) passent sur deux lignes au lieu d'être coupés, pour les phrases de la pire take (`src/components/ceremonie/Diaporama.tsx`, `src/styles/ceremonie.css`). Captures : `/mnt/project-files/captures/contenu-jungles/`.
