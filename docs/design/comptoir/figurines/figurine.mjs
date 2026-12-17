@@ -11,10 +11,12 @@ const liste = path.join(ici, "bande.json");
 const bande = JSON.parse(fs.readFileSync(liste, "utf8"));
 const [, , ordre, id, nom] = process.argv;
 const TETE = [115, 130, 350];
+// Sur un Mac, la carte graphique ; ailleurs (session cloud), le rendu logiciel, bien plus lent. CHEMIN_CHROMIUM=/chemin/vers/chromium au besoin.
+const GPU = process.platform === "darwin" ? ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"];
 
 /** Calcule une figurine sous plusieurs angles et rend les images brutes. */
 async function rendre(qui, { l, h, passes, angles }) {
-  const nav = await chromium.launch({ args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] });
+  const nav = await chromium.launch({ args: GPU, ...(process.env.CHEMIN_CHROMIUM ? { executablePath: process.env.CHEMIN_CHROMIUM } : {}) });
   try {
     const page = await nav.newPage();
     await page.goto("file://" + path.join(ici, "moteur.html"));

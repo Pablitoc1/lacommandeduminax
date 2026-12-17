@@ -1,5 +1,5 @@
 [
-  {"id": "nain", "nom": "Nain", "tete": [165, 285, 280], "boule": [1.03, 0, 0.74]},
+  {"id": "nain", "nom": "Nain", "tete": [157, 325, 296], "boule": [0.86, 0, 0.8]},
   {"id": "gobelin", "nom": "Gobelin", "tete": [62, 110, 360], "boule": [1.39, 0, 1.22]},
   {"id": "chat", "nom": "Chat", "precision": 0.0075, "tete": [60, 62, 390], "boule": [1.43, 0, 1.08]},
   {"id": "parrain", "nom": "Parrain", "precision": 0.0125, "tete": [125, 175, 350], "boule": [1.36, 0, 1.0]},
