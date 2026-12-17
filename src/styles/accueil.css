@@ -20,9 +20,11 @@
    et l'édition d'avant en petit à côté. */
 @font-face{font-family:Bungee;src:url(/polices/bungee.woff2) format("woff2");font-display:swap}
 .affiche-nom{font-weight:400;text-wrap:balance;overflow-wrap:anywhere;font-family:Bungee,var(--police);font-size:clamp(2.6rem,2rem + 3.4vw,4.25rem);line-height:.92}
-.affiche-annees{display:flex;align-items:center;flex-wrap:wrap;gap:var(--e2) var(--e3);margin-top:var(--e1)}
-.affiche-numero{font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte-doux);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
-.affiche-annee{padding:.12em .5em .02em;border-radius:var(--r-bouton);background:var(--texte);color:var(--fond);font-family:Bungee,var(--police);font-size:clamp(1.3rem,1rem + 1.7vw,2.1rem);line-height:.92;rotate:-3deg}
+.nom-edition{display:grid;gap:var(--e3);justify-items:start}
+.nom-edition-fin{white-space:nowrap}
+/* Le numéro de l'édition en traits, juste à côté du titre : II pour la 2e (le PO, 17/12). */
+.nom-edition-traits{display:inline-block;width:calc(var(--traits)*.22em - .09em);height:.7em;margin-left:.16em;background:repeating-linear-gradient(90deg,currentColor 0 .13em,transparent .13em .22em)}
+.affiche-annee{justify-self:start;padding:.12em .5em .02em;border-radius:var(--r-bouton);background:var(--texte);color:var(--fond);font-family:Bungee,var(--police);font-size:clamp(1.3rem,1rem + 1.7vw,2.1rem);line-height:.92;rotate:-3deg}
 /* L'édition d'avant : un vrai bouton, posé dans le coin haut de l'affiche (le PO, 17/12). */
 .affiche-passee-lien{position:absolute;z-index:3;top:var(--e4);right:var(--e4);display:inline-flex;align-items:center;gap:var(--e1);min-height:2.75rem;padding:0 var(--e3) 0 var(--e4);border-radius:var(--r-bouton);background:var(--surface);color:var(--texte);box-shadow:0 6px 14px -8px rgb(29 23 8 / .45),inset 0 0 0 var(--filet) var(--trait);font-weight:var(--fort);font-size:var(--t-petit);font-variant-numeric:tabular-nums;transition:transform var(--vite),background var(--vite)}
 .affiche-passee-lien .ic{width:16px;height:16px}
@@ -34,17 +36,19 @@
 
 /* La figurine : un membre de la bande en 3D, entier, posé debout, qui lâche sa phrase dans une bulle au-dessus de lui.
    La bulle a sa place réservée : elle ne cache jamais la tête, la figurine n'est jamais coupée. */
-.perso{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:end;width:100%}
+.perso{position:relative;z-index:2;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:end;width:100%}
 .perso-bouton{grid-row:2;position:relative;display:block;width:100%;aspect-ratio:3/4;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:var(--r-champ)}
 .perso-bouton:focus-visible{outline:3px solid var(--texte);outline-offset:2px}
 .perso canvas,.perso img{position:absolute;inset:0;width:100%;height:100%;max-width:none;opacity:0;transition:opacity var(--pose)}
-.perso img{object-fit:contain;object-position:50% 100%}
+/* La photo de secours (appareil sans 3D) est un buste : en médaillon, posée en bas, jamais agrandie en gros plan. */
+.perso img{inset:auto 15% 0;width:70%;height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;background:var(--creux)}
 .perso.prete canvas,.perso.prete img{opacity:1}
 
-/* La phrase : une bulle au-dessus de la figurine, qui peut déborder vers la gauche. */
-.phrase{grid-row:1;justify-self:end;min-height:2.5rem;width:max-content;max-width:min(15rem,70vw);display:flex;align-items:flex-end;margin-bottom:-.25rem;pointer-events:none}
-.phrase>span{position:relative;display:block;padding:var(--e2) var(--e3);border-radius:18px;background:var(--surface);box-shadow:0 8px 18px -8px rgb(29 23 8 / .35);font-weight:var(--fort);font-size:var(--t-petit);line-height:1.2;text-wrap:balance;transform-origin:70% 100%;animation:bulle .4s var(--courbe) .2s both}
-.phrase>span::after{content:"";position:absolute;right:30%;bottom:-.6rem;width:1.1rem;height:.75rem;background:inherit;clip-path:polygon(0 0,100% 0,70% 100%)}
+/* La phrase : une bulle juste au-dessus de la tête, sa pointe vers la figurine (au milieu de sa toile).
+   Au téléphone, la colonne est étroite : la bulle s'aligne à droite et déborde vers la gauche, la pointe reste sur la tête. */
+.phrase{grid-row:1;justify-self:end;min-height:2.5rem;width:max-content;max-width:min(15rem,70vw);display:flex;align-items:flex-end;margin-bottom:-.6rem;pointer-events:none}
+.phrase>span{position:relative;display:block;padding:var(--e2) var(--e3);border-radius:18px;background:var(--surface);box-shadow:0 8px 18px -8px rgb(29 23 8 / .35);font-weight:var(--fort);font-size:var(--t-petit);line-height:1.2;text-wrap:balance;transform-origin:50% 100%;animation:bulle .4s var(--courbe) .2s both}
+.phrase>span::after{content:"";position:absolute;right:clamp(.75rem,calc(50cqi - .55rem),calc(100% - 1.85rem));bottom:-.6rem;width:1.1rem;height:.75rem;background:inherit;clip-path:polygon(0 0,100% 0,50% 100%)}
 @keyframes bulle{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 
 /* Les trois temps : proposer, voter, cérémonie. Au téléphone, en ligne ; sur ordinateur, l'un sous l'autre avec leur détail. */
@@ -66,9 +70,9 @@
 /* L'affiche avec sa figurine (accueil) : au téléphone, le titre à gauche, la figurine à droite, puis les temps et l'action. */
 .affiche[data-perso]{grid-template-columns:minmax(0,1fr) 40%;column-gap:var(--e2);row-gap:var(--e3);padding:var(--e4) var(--e4) var(--e4) var(--e5)}
 .affiche[data-perso] .affiche-actions{gap:var(--e2)}
-.affiche[data-perso] .affiche-texte{display:contents}
+.affiche[data-perso] .affiche-texte,.affiche[data-perso] .nom-edition{display:contents}
 .affiche[data-perso] .affiche-nom{grid-column:1;grid-row:1;align-self:end}
-.affiche[data-perso] .affiche-annees{grid-column:1;grid-row:2;align-self:start}
+.affiche[data-perso] .affiche-annee{grid-column:1;grid-row:2;align-self:start;margin-top:var(--e1)}
 .affiche[data-perso] .perso{grid-column:2;grid-row:1/span 2;align-self:end}
 /* Avec le bouton de l'édition d'avant dans le coin, la bulle de la figurine passe dessous. */
 .affiche[data-perso]:has(.affiche-passee-lien) .perso{padding-top:2.5rem}
@@ -116,7 +120,7 @@
   .affiche{grid-template-columns:minmax(0,1fr);column-gap:var(--e6);padding:var(--e7)}
   .affiche[data-perso]{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;row-gap:var(--e3);padding:var(--e7) var(--e6) var(--e6) var(--e7)}
   .affiche[data-perso] .affiche-nom{align-self:start}
-  .affiche[data-perso] .affiche-annees{margin-bottom:var(--e4)}
+  .affiche[data-perso] .affiche-annee{margin-bottom:var(--e4)}
   .affiche::before{right:-4rem;top:50%;transform:translateY(-50%);width:26rem}
   .affiche[data-perso]{container-type:inline-size}
   .affiche[data-perso] .affiche-nom{font-size:clamp(2.4rem,9.5cqi,4.25rem)}
@@ -124,7 +128,8 @@
   .affiche[data-perso] .temps{grid-column:1;grid-row:3;align-self:center}
   .affiche[data-perso] .affiche-actions{grid-column:1;grid-row:4}
   .affiche[data-perso] .affiche-actions{align-self:end}
-  .phrase{max-width:14rem}
+  .phrase{justify-self:center;max-width:14rem}
+  .phrase>span::after{right:calc(50% - .55rem)}
   .phrase>span{font-size:var(--t-texte)}
 
   .temps{grid-template-columns:minmax(0,1fr);gap:var(--e3)}
@@ -159,19 +164,22 @@
   .perso canvas,.perso img,.phrase>span{animation:none;transition:none}
 }
 
-/* Les éditions passées : des affiches jaunes posées de travers, la plus récente en premier. */
+/* Les éditions passées : des affiches jaunes comme celle de l'édition en cours, la plus récente en premier. */
 .affiches-passees{display:grid;gap:var(--e5);grid-template-columns:minmax(0,1fr);padding-block:var(--e2)}
 @media (min-width:48rem){.affiches-passees{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .affiche-passee{
   --fond:#f1d68c;--texte:#1d1708;--texte-doux:#594817;
   display:grid;gap:var(--e3);padding:var(--e5);border-radius:var(--r-feuille);
   background:var(--fond);color:var(--texte);box-shadow:var(--ombre-objet);
-  rotate:-1.2deg;transition:rotate var(--pose) var(--courbe),transform var(--pose) var(--courbe)
+  transition:transform var(--pose) var(--courbe)
 }
-.affiches-passees>li:nth-child(even) .affiche-passee{rotate:1deg}
-.affiche-passee .affiche-titre{font-size:clamp(2.5rem,2rem + 3vw,3.75rem)}
-.affiche-passee-voir{display:flex;align-items:center;gap:var(--e2);font-weight:var(--fort)}
-.affiche-passee-voir .ic:last-child{margin-left:auto}
+.affiche-passee{container-type:inline-size}
+.affiche-passee .affiche-nom{font-size:clamp(1.8rem,16cqi,3.5rem)}
+.affiche-passee .affiche-annee{font-size:clamp(1.2rem,1rem + 1vw,1.6rem)}
+/* La page des gagnants d'une édition : le même titre d'enseigne, en plus petit, sur le fond du site. */
+.titre-edition .affiche-nom{font-size:clamp(2.2rem,1.6rem + 2.4vw,3.25rem)}
+.titre-edition .affiche-annee{background:var(--texte);color:var(--fond);font-size:clamp(1.1rem,.9rem + 1vw,1.5rem)}
+.affiche-passee-voir{display:flex;align-items:center;justify-content:space-between;gap:var(--e2);min-height:var(--h-bouton);margin-top:var(--e2);padding:0 var(--e3) 0 var(--e5);border-radius:var(--r-bouton);background:var(--texte);color:var(--fond);font-weight:var(--fort)}
 .affiche-passee:active{transform:scale(.98)}
-@media (hover:hover){.affiche-passee:hover{rotate:0deg}}
+@media (hover:hover){.affiche-passee:hover{transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){.affiche-passee{transition:none}}

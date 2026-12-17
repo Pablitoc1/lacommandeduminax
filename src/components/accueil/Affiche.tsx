@@ -5,6 +5,7 @@ import { consigneDatee } from "@/components/libelles";
 import { Icone } from "@/components/ui/Icone";
 import { Progression } from "@/components/ui/Progression";
 import { Figurine } from "./Figurine";
+import { NomEdition } from "./NomEdition";
 
 /** Les trois temps que voient les amis. Les nominations sont le passage entre « Proposer » et « Voter ». */
 const TEMPS = [
@@ -39,7 +40,7 @@ function actionMembre(e: EditionDTO, admin: boolean): { texte: string; lien: str
   if (phase === "propositions") return { texte: progression.faites > 0 ? "Continuer" : "Proposer mes candidats", lien: "/jungles?q=suite" };
   if (phase === "vote") return { texte: progression.faites > 0 ? "Continuer le vote" : "Voter", lien: "/jungles?q=suite" };
   if (phase === "nominations") return { texte: "Voir les nommés", lien: "/jungles" };
-  if (phase === "publiee") return { texte: "Voir le palmarès", lien: `/historique/${e.id}` };
+  if (phase === "publiee") return { texte: "Voir les gagnants", lien: `/historique/${e.id}` };
   if (phase === "ceremonie" && admin) return { texte: "Ouvrir le diaporama", lien: "/ceremonie" };
   return null;
 }
@@ -88,14 +89,7 @@ export function Affiche({
   return (
     <section className="affiche" data-perso={figurine || undefined} aria-labelledby="affiche-titre">
       <div className="affiche-texte">
-        <h2 id="affiche-titre" className="affiche-nom">
-          {nom} <span className="cache">{annee}</span>
-        </h2>
-        {/* L'année sur son étiquette, le numéro de l'édition en petit à côté : il ne prend pas la place du titre. */}
-        <p className="affiche-annees" aria-hidden="true">
-          <span className="affiche-annee">{annee}</span>
-          {numero ? <span className="affiche-numero">{numero === 1 ? "1re" : `${numero}e`} édition</span> : null}
-        </p>
+        <NomEdition nom={nom} annee={annee} numero={numero} id="affiche-titre" />
       </div>
 
       {passee && (

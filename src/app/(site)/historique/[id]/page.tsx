@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { NomEdition } from "@/components/accueil/NomEdition";
 import { Suspense } from "react";
 import { Palmares } from "@/components/palmares/Palmares";
 import { Chargement } from "@/components/ui/Chargement";
@@ -7,7 +8,7 @@ import { Erreur } from "@/components/ui/Erreur";
 import { Icone } from "@/components/ui/Icone";
 import { palmares } from "@/server/lecture/palmares";
 
-export const metadata: Metadata = { title: "Palmarès" };
+export const metadata: Metadata = { title: "Les gagnants" };
 
 export default function PagePalmares({ params }: PageProps<"/historique/[id]">) {
   return (
@@ -30,9 +31,9 @@ async function Contenu({ params }: { params: PageProps<"/historique/[id]">["para
         <Link href="/historique" className="rond -ml-2" aria-label="Toutes les éditions">
           <Icone nom="gauche" />
         </Link>
-        <h1 className="titre">
-          {e.nom} {e.annee}
-        </h1>
+        <div className="titre-edition">
+          <NomEdition nom={e.nom} annee={e.annee} numero={e.numero} Balise="h1" />
+        </div>
         <div className="grid w-full gap-2 sm:flex sm:w-auto">
           <Link href={`/recap/bande/${encodeURIComponent(e.id)}`} className="bouton">
             Voir le récap

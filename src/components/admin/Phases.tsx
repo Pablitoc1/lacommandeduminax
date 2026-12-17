@@ -15,7 +15,7 @@ const ACTION: Partial<Record<Phase, { bouton: string; effet: string }>> = {
   nominations: { bouton: "Annoncer les nommés", effet: "Les propositions sont figées. Les nommés sont calculés." },
   vote: { bouton: "Ouvrir le vote", effet: "Chacun vote parmi les nommés, en secret." },
   ceremonie: { bouton: "Lancer la cérémonie", effet: "Les votes sont clos et les résultats calculés. Toi seul les vois." },
-  publiee: { bouton: "Publier le palmarès", effet: "Le palmarès devient visible de tous." },
+  publiee: { bouton: "Publier les gagnants", effet: "Les gagnants deviennent visibles de tous." },
 };
 
 /** Ce que l'admin règle pour chaque étape datée : le moment où elle commence. */

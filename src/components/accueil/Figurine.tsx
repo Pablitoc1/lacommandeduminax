@@ -22,10 +22,16 @@ const PERIODE = 9000; // ms pour un aller-retour
  */
 export function Figurine() {
   const toile = useRef<HTMLCanvasElement>(null);
+  // Une seule scène 3D pour toute la vie de la toile, gardée quand Next cache la page puis la remontre (retour sur l'accueil) :
+  // la fermer au départ rendait la toile inutilisable au retour, et l'accueil montrait la photo de secours, floue et coupée.
+  const scene3d = useRef<{ toile: HTMLCanvasElement; scene: Scene; modeles: Map<string, Tete> } | null>(null);
   const [rang, setRang] = useState<number | null>(null);
   const [prete, setPrete] = useState(false);
   const [sans3d, setSans3d] = useState(false);
   const [parle, setParle] = useState(0);
+  // Une toile dont le navigateur a repris la 3D (trop de toiles ouvertes) est remplacée par une neuve.
+  const [toileNeuve, setToileNeuve] = useState(0);
+  const essais = useRef(0);
 
   // Au hasard à chaque visite, une fois la page chargée.
   useEffect(() => {
@@ -48,7 +54,7 @@ export function Figurine() {
     if (!c || !replique || sans3d) return;
     const calme = matchMedia("(prefers-reduced-motion: reduce)");
     const arret = new AbortController();
-    let scene: Scene | null = null;
+    let scene: Scene | null = scene3d.current?.toile === c ? scene3d.current.scene : null;
     let modele: Tete | null = null;
     let boucle = 0;
     let debut = 0;
@@ -82,31 +88,53 @@ export function Figurine() {
     });
     taille.observe(c);
 
+    // Un raté passager (le navigateur reprend la 3D d'une page cachée, un modèle qui n'arrive pas) : on repart sur une toile neuve,
+    // deux fois au plus. La photo de secours ne sert qu'aux appareils vraiment sans 3D.
+    let relance = 0;
+    function rate() {
+      if (arret.signal.aborted) return;
+      scene3d.current = null;
+      if (essais.current++ < 2) relance = window.setTimeout(() => setToileNeuve((n) => n + 1), 400);
+      else setSans3d(true);
+    }
+    function perdue(e: Event) {
+      e.preventDefault();
+      rate();
+    }
+    c.addEventListener("webglcontextlost", perdue);
+
     setPrete(false);
     void import("@/components/site/tetes3d").then(async ({ creerScene }) => {
       if (arret.signal.aborted) return;
-      scene = creerScene(c, CADRE);
-      if (!scene) return setSans3d(true);
+      if (scene?.perdue()) return rate();
+      if (!scene) {
+        scene = creerScene(c, CADRE);
+        if (!scene) return typeof WebGL2RenderingContext === "undefined" ? setSans3d(true) : rate();
+        scene3d.current = { toile: c, scene, modeles: new Map() };
+      }
+      const modeles = scene3d.current!.modeles;
       try {
-        modele = await scene.charger(`/bande/corps/${replique.membre}.corps?v=${corps.version}`, arret.signal);
+        modele = modeles.get(replique.membre) ?? (await scene.charger(`/bande/corps/${replique.membre}.corps?v=${corps.version}`, arret.signal));
+        modeles.set(replique.membre, modele);
       } catch {
-        if (!arret.signal.aborted) setSans3d(true);
-        return;
+        return rate();
       }
       await new Promise((ok) => setTimeout(ok, 0)); // le premier dessin, dans un temps à part
       if (arret.signal.aborted) return;
+      essais.current = 0;
       setPrete(true);
       lancer();
-    }, () => setSans3d(true));
+    }, rate);
     calme.addEventListener("change", lancer);
     return () => {
       arret.abort();
       cancelAnimationFrame(boucle);
       calme.removeEventListener("change", lancer);
       taille.disconnect();
-      scene?.fermer();
+      clearTimeout(relance);
+      c.removeEventListener("webglcontextlost", perdue);
     };
-  }, [replique, sans3d]);
+  }, [replique, sans3d, toileNeuve]);
 
   function suivante() {
     if (rang === null) return;
@@ -121,7 +149,7 @@ export function Figurine() {
           // eslint-disable-next-line @next/next/no-img-element -- photo de la figurine, quand l'appareil n'a pas la 3D
           <img src={`/bande/figurines/${replique.membre}.webp`} alt="" width={176} height={176} />
         ) : (
-          <canvas key={replique?.membre ?? "vide"} ref={toile} aria-hidden="true" />
+          <canvas key={toileNeuve} ref={toile} aria-hidden="true" />
         )}
       </button>
       <p className="phrase" aria-live="polite">

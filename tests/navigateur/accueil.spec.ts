@@ -126,6 +126,30 @@ test("la figurine de la bande dit sa phrase, un toucher en fait parler une autre
   await sansDefilementHorizontal(page);
 });
 
+test("retour sur l'accueil : la figurine revient en 3D, pas la photo de secours", async ({ page }) => {
+  await creerCompte(page, "retour");
+  await page.goto("/");
+  const perso = page.locator(".affiche .perso");
+  await expect(perso).toHaveClass(/prete/);
+  await expect(perso.locator("canvas")).toHaveCount(1);
+  // Next garde l'accueil caché pendant qu'on est ailleurs, puis le remontre : la 3D doit repartir.
+  const menu = page.getByRole("navigation", { name: "Navigation principale" }).filter({ visible: true });
+  for (const ailleurs of ["Jungles", "Tierlist"]) {
+    await menu.getByRole("link", { name: ailleurs }).click();
+    await expect(page).not.toHaveURL(/\/$/);
+    await page.getByRole("link", { name: "La Commande du Minax" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(perso).toHaveClass(/prete/);
+    await expect(perso.locator("img")).toHaveCount(0);
+    await expect(perso.locator("canvas")).toHaveCount(1);
+  }
+  // Le navigateur reprend la 3D (Safari le fait avec les pages cachées) : une toile neuve repart, pas la photo de secours.
+  await perso.locator("canvas").evaluate((c) => (c as HTMLCanvasElement).getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext());
+  await expect(perso.locator("img")).toHaveCount(0);
+  await expect.poll(() => perso.locator("canvas").evaluate((c) => !(c as HTMLCanvasElement).getContext("webgl2")?.isContextLost())).toBe(true);
+  await expect(perso).toHaveClass(/prete/);
+});
+
 test("membre : l'accueil en widgets, l'édition d'avant en petit sur l'affiche des Jungles", async ({ page, isMobile }) => {
   const pseudo = await creerCompte(page, "accueil");
   await page.goto("/");
@@ -157,7 +181,7 @@ test("membre : l'accueil en widgets, l'édition d'avant en petit sur l'affiche d
 
   // 2025 : un bouton dans le coin de l'affiche, qui mène au palmarès ; l'onglet Jungles reste allumé.
   await page.getByRole("link", { name: "Revoir 2025" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "The Jungles 2025" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /The Jungles 2025/ })).toBeVisible();
   await expect(menu.getByRole("link", { name: "Jungles" })).toHaveAttribute("aria-current", "page");
   await sansDefilementHorizontal(page);
 });

@@ -52,7 +52,7 @@ export function imagePalmares(p: PalmaresDTO, entetes: Record<string, string> = 
         <div style={{ display: "flex", flexDirection: "column", height: 264 }}>
           <div style={{ display: "flex", alignItems: "center", fontSize: 30, letterSpacing: 6, textTransform: "uppercase", color: STYLE.discret }}>
             <div style={{ width: 22, height: 22, borderRadius: 11, background: STYLE.accent, marginRight: 18 }} />
-            Palmarès
+            Les gagnants
           </div>
           <div style={{ fontSize: 96, lineHeight: 1.05, marginTop: 12 }}>{texteSur(`${p.edition.nom} ${p.edition.annee}`, 28)}</div>
         </div>

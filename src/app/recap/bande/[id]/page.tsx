@@ -26,7 +26,7 @@ async function Contenu({ params }: Pick<PageProps<"/recap/bande/[id]">, "params"
   if (!p.ok || p.donnees.edition.phase !== "publiee") {
     return (
       <main className="page awards pile flex-1 content-center py-10">
-        <Erreur erreur={p.ok ? "MAUVAISE_PHASE" : p.erreur} message={p.ok ? "Le palmarès n'est pas encore publié." : p.message} />
+        <Erreur erreur={p.ok ? "MAUVAISE_PHASE" : p.erreur} message={p.ok ? "Les gagnants ne sont pas encore publiés." : p.message} />
         <Link href="/historique" className="bouton second justify-self-start">
           Retour
         </Link>
