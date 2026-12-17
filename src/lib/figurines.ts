@@ -23,12 +23,26 @@ export function estFigurine(id: string): boolean {
   return id === FIGURINE_BASE || FIGURINES.includes(id);
 }
 
+/**
+ * L'adresse d'une image de la bande (`/bande/...`), avec l'empreinte des images (?v=, calculée par next.config.ts).
+ * Ces images sont gardées un an par les navigateurs : sans elle, une figurine refaite resterait l'ancienne.
+ */
+export function imageBande(chemin: string): string {
+  const v = process.env.BANDE_VERSION;
+  return v ? `${chemin}?v=${v}` : chemin;
+}
+
+/** Le chemin d'une image de la bande, sans l'empreinte : pour la relire sur le disque. */
+export function sansVersion(url: string): string {
+  return url.replace(/\?v=[0-9a-f]+$/, "");
+}
+
 const TAILLES = [128, 256, 512] as const;
 type Taille = (typeof TAILLES)[number];
 
 /** Le portrait rond d'une figurine, à une taille (128, 256 ou 512 px de côté). La tête peut dépasser du rond par le haut. */
 export function portraitFigurine(id: string, taille: Taille = 256): string {
-  return `/bande/portraits/${id}-${taille}.webp`;
+  return imageBande(`/bande/portraits/${id}-${taille}.webp`);
 }
 
 /** Les trois tailles du portrait, pour `srcSet` : le navigateur prend la plus petite qui reste nette. */

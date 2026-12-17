@@ -28,7 +28,7 @@ test("figurine : choisie à l'inscription, changée dans le profil ; deux compte
   await page.getByRole("button", { name: "Créer mon compte", exact: true }).click();
   await expect(connecteEnTantQue(page, pseudo)).toBeVisible();
   await page.goto("/profil");
-  await expect(avatarProfil(page)).toHaveAttribute("src", "/bande/portraits/chat-128.webp");
+  await expect(avatarProfil(page)).toHaveAttribute("src", /^\/bande\/portraits\/chat-128\.webp(\?v=[0-9a-f]+)?$/);
   await expect(page.locator("input[type=file]")).toHaveCount(0);
 
   // Dans le profil : une autre, qui reste après un rechargement.
@@ -37,18 +37,18 @@ test("figurine : choisie à l'inscription, changée dans le profil ; deux compte
   await expect(feuille.getByRole("button", { name: "Chat" })).toHaveAttribute("aria-pressed", "true");
   await feuille.getByRole("button", { name: "Gobelin" }).click();
   await expect(feuille).toBeHidden();
-  await expect(avatarProfil(page)).toHaveAttribute("src", "/bande/portraits/gobelin-128.webp");
+  await expect(avatarProfil(page)).toHaveAttribute("src", /^\/bande\/portraits\/gobelin-128\.webp(\?v=[0-9a-f]+)?$/);
   await page.reload();
-  await expect(avatarProfil(page)).toHaveAttribute("src", "/bande/portraits/gobelin-128.webp");
+  await expect(avatarProfil(page)).toHaveAttribute("src", /^\/bande\/portraits\/gobelin-128\.webp(\?v=[0-9a-f]+)?$/);
 
   // Un autre compte : la base par défaut, puis la même figurine que le premier.
   const { contexte, page: autre } = await nouvelAppareil(browser);
   await creerCompte(autre, "pareil");
   await autre.goto("/profil");
-  await expect(avatarProfil(autre)).toHaveAttribute("src", "/bande/portraits/base-128.webp");
+  await expect(avatarProfil(autre)).toHaveAttribute("src", /^\/bande\/portraits\/base-128\.webp(\?v=[0-9a-f]+)?$/);
   await autre.getByRole("button", { name: "Changer de figurine" }).click();
   await autre.getByRole("dialog", { name: "Ta figurine" }).getByRole("button", { name: "Gobelin" }).click();
-  await expect(avatarProfil(autre)).toHaveAttribute("src", "/bande/portraits/gobelin-128.webp");
+  await expect(avatarProfil(autre)).toHaveAttribute("src", /^\/bande\/portraits\/gobelin-128\.webp(\?v=[0-9a-f]+)?$/);
   await contexte.close();
 });
 
