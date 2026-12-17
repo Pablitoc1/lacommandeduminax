@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon année 2026 · maquette du récap v2</title>
+<meta name="claude:search" content="Maquette cliquable d'un récap de fin d'année façon story sur téléphone, découpé en chapitres par thème (musique, séries, anime, cinéma, jeux, culture) avec une carte à télécharger par thème et une carte globale, une musique qui change à chaque chapitre, et la même story pour le palmarès de la bande d'une année passée. Fond jaune, cloche de service, têtes de figurines.">
+<style>
+@font-face{font-family:Geologica;src:url({{geologica400}}) format("woff2");font-weight:400}
+@font-face{font-family:Geologica;src:url({{geologica600}}) format("woff2");font-weight:600}
+:root{color-scheme:light;--jaune:#f1d68c;--creme:#fcf3d8;--ocre:#e2c36c;--nuit:#1d1708;--texte:#1d1708;--doux:#594817;--action:#c62a1b;--pose:.28s;--courbe:cubic-bezier(.2,.8,.3,1)}
+@media (prefers-reduced-motion:reduce){:root{--pose:0s}}
+*{box-sizing:border-box;min-width:0;margin:0}
+body{background:#e4e8ea;color:var(--texte);font:16px/1.45 Geologica,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+img{display:block;max-width:100%}
+.page{display:grid;grid-template-columns:minmax(0,390px) minmax(0,27rem);gap:3rem;justify-content:center;align-items:start;padding:2rem 1rem}
+@media (max-width:760px){.page{grid-template-columns:minmax(0,1fr);padding:0;gap:0}.notes{padding:1.5rem 1.125rem 3rem}}
+.onglets{display:flex;gap:.25rem;padding:.25rem;background:#d3dadd;border-radius:999px;margin-bottom:1rem}
+@media (max-width:760px){.onglets{margin:.5rem}}
+.onglets button{flex:1;min-height:44px;border-radius:999px;font-size:.8125rem;padding:0 .25rem;font-weight:600;color:#525c61}
+.onglets button[aria-pressed=true]{background:#16191b;color:#fff}
+.tel{position:relative;height:min(844px,100svh - 4rem);min-height:640px;border-radius:32px;overflow:hidden;background:var(--jaune);box-shadow:0 24px 60px -12px rgb(26 38 44 / .4)}
+@media (max-width:760px){.tel{border-radius:0;height:calc(100svh - 3.75rem);box-shadow:none}}
+.notes h1{font-size:2rem;line-height:1.05;letter-spacing:-.04em;margin-bottom:.75rem}
+.notes h2{font-size:1.0625rem;margin:1.5rem 0 .5rem}
+.notes p,.notes li{color:#525c61}
+.notes ol,.notes ul{padding-left:1.2rem;display:grid;gap:.375rem}
+.notes b{color:#16191b}
+.q{margin-top:1.5rem;padding:1rem 1.125rem;border-radius:12px;background:#f6f8f8}
+
+/* Couleurs : 4 fonds du comptoir, toujours les mêmes paires */
+.c-jaune{--bg:var(--jaune);--ink:#1d1708;--ink2:#594817;--plat:#e2c36c}
+.c-creme{--bg:var(--creme);--ink:#1d1708;--ink2:#594817;--plat:#f1d68c}
+.c-ocre{--bg:var(--ocre);--ink:#1d1708;--ink2:#4d3d10;--plat:#f1d68c}
+.c-nuit{--bg:var(--nuit);--ink:#f1d68c;--ink2:#c7ae66;--plat:#3a2f12}
+.c-gris{--bg:#e4e8ea;--ink:#16191b;--ink2:#525c61;--plat:#d3dadd}
+
+/* Écrans fixes : couverture, sommaire, cartes */
+.vue{position:absolute;inset:0;overflow-y:auto;display:none;background:var(--bg);color:var(--ink)}
+.vue.ici{display:block}
+.pad{padding:1rem 1.125rem 2rem;display:grid;gap:1rem;align-content:start;min-height:100%}
+.rond{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--plat)}
+.fl{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.bouton{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:52px;padding:0 1.5rem;border-radius:999px;background:var(--action);color:#fff;font-weight:600}
+.bouton.second{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px currentColor}
+.bouton.texte{background:none;color:var(--ink);padding:0 .5rem;min-height:44px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.etiq{font-size:.875rem;font-weight:600;color:var(--ink2)}
+.titre{font-size:2.5rem;line-height:1.02;letter-spacing:-.04em;font-weight:600}
+
+/* Couverture */
+.couv{display:grid;grid-template-rows:auto 1fr auto;min-height:100%;padding:1rem 1.125rem 1.5rem}
+.couv .haut-c{display:flex;justify-content:space-between;align-items:center}
+.couv .centre{display:grid;place-items:center;align-content:center;gap:1.25rem;text-align:center}
+.service{position:relative;width:min(70vw,17rem);aspect-ratio:4/3}
+.service img{position:absolute;inset:0;width:100%}
+.service .tete{position:absolute;inset:auto auto 24% 50%;width:34%;transform:translateX(-50%) scale(.7);opacity:0;transition:transform calc(var(--pose)*3) var(--courbe),opacity var(--pose)}
+.service .cl{transition:transform calc(var(--pose)*3) var(--courbe)}
+.ici .service.leve .cl,.service.leve .cl{transform:translateY(-38%) rotate(9deg)}
+.service.leve .tete{transform:translateX(-50%);opacity:1}
+.couv h1{font-size:clamp(3rem,14vw,4rem);line-height:.92;letter-spacing:-.05em;font-weight:600}
+.couv .bas-c{display:grid;gap:.5rem;justify-items:center}
+.couv .bouton{width:100%}
+
+/* Sommaire : un récap par thème + le global */
+.som-tete{display:flex;align-items:center;justify-content:space-between}
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:.625rem}
+.tuile{position:relative;display:grid;align-content:space-between;gap:.75rem;min-height:9.5rem;padding:.875rem;border-radius:18px;background:var(--bg);color:var(--ink);text-align:left;overflow:hidden}
+.tuile .n{font-size:.8125rem;font-weight:600;color:var(--ink2)}
+.tuile b{font-size:1.25rem;line-height:1.05;letter-spacing:-.02em}
+.tuile .pile{display:flex;margin-top:auto}
+.tuile .pile .aff{width:2.4rem;margin-right:-.9rem;rotate:var(--r);font-size:0;padding:0}
+.tuile .vu{position:absolute;top:.75rem;right:.75rem;width:1.75rem;height:1.75rem;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.tuile .vu svg{width:16px;height:16px}
+.tuile.large{grid-column:1/-1;min-height:7rem;grid-template-columns:1fr auto;align-items:end}
+.tuile.large .tetes{display:flex}
+.tuile.large .tetes img{width:44px;margin-left:-14px}
+.som-bas{position:sticky;bottom:0;margin:0 -1.125rem -2rem;padding:.75rem 1.125rem 1.25rem;background:linear-gradient(transparent,var(--bg) 30%)}
+.som-bas .bouton{width:100%}
+
+/* Affiches de remplacement (les vraies viennent du catalogue) */
+.aff{position:relative;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:linear-gradient(160deg,hsl(var(--h) 52% 46%),hsl(calc(var(--h) + 40) 58% 20%));color:#fff;display:flex;align-items:flex-end;padding:.5rem;font-size:.75rem;font-weight:600;line-height:1.1;box-shadow:0 10px 20px -8px rgb(29 23 8 / .5)}
+.aff.carre{aspect-ratio:1}
+.aff.cercle{aspect-ratio:1;border-radius:50%;align-items:center;justify-content:center;text-align:center}
+.aff.sans{background:var(--plat);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);align-items:center;justify-content:center;text-align:center;font-size:1rem;padding:.75rem}
+
+/* La story */
+.story{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;background:var(--bg);color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow:hidden}
+.story.ici{display:flex}
+.chap-barres{display:flex;gap:4px;padding:12px 12px 0;position:relative;z-index:4}
+.chap-barres i{flex:var(--n,1);height:3px;border-radius:2px;background:color-mix(in srgb,currentColor 25%,transparent);overflow:hidden}
+.chap-barres i b{display:block;height:100%;width:0;background:currentColor}
+.s-haut{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:.25rem;padding:8px 6px 0 16px;position:relative;z-index:4;min-height:52px}
+.s-haut .ou{font-size:.8125rem;font-weight:600;line-height:1.2}
+.s-haut .ou span{display:block;color:var(--ink2);font-weight:400}
+.mini-lecteur{display:flex;align-items:center;gap:.5rem;max-width:11.5rem;min-height:44px;padding:0 .75rem 0 .375rem;border-radius:999px;background:color-mix(in srgb,var(--ink) 12%,transparent);font-size:.75rem;line-height:1.15;text-align:left}
+.mini-lecteur .dq{flex:none;width:30px;height:30px;border-radius:50%;background:repeating-radial-gradient(circle,var(--ink) 0 1px,transparent 1px 3px),var(--plat);display:grid;place-items:center;animation:tour 4s linear infinite}
+.mini-lecteur .dq::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--bg)}
+.mini-lecteur.muet .dq{animation-play-state:paused;opacity:.5}
+.mini-lecteur .t{overflow:hidden}
+.mini-lecteur .t b,.mini-lecteur .t span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-lecteur .t span{color:var(--ink2)}
+@keyframes tour{to{rotate:360deg}}
+.s-haut .x{width:44px;height:44px;display:grid;place-items:center}
+.zones{position:absolute;inset:72px 0 0;display:grid;grid-template-columns:1fr 2fr;z-index:2}
+.s-corps{position:relative;flex:1}
+
+/* La grammaire : chaque écran a les trois mêmes étages */
+.diapo{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;gap:1rem;padding:.75rem 1.375rem 1.75rem}
+.filigrane{position:absolute;right:-.06em;bottom:-.14em;font-size:min(22rem,95vw);line-height:.8;letter-spacing:-.08em;font-weight:600;color:color-mix(in srgb,var(--ink) 6%,transparent);pointer-events:none}
+.diapo>*:not(.filigrane){position:relative}
+.diapo .d-etiq{font-size:.9375rem;font-weight:600;color:var(--ink2)}
+.diapo .d-heros{display:grid;place-items:center;align-content:center;gap:1rem;min-height:0}
+.diapo .d-bas{display:grid;gap:.375rem}
+.diapo .d-titre{font-size:1.75rem;line-height:1.06;letter-spacing:-.03em;font-weight:600}
+.diapo .d-sous{color:var(--ink2)}
+.compare{display:inline-flex;align-items:center;gap:.5rem;font-size:.875rem;font-weight:600;justify-self:start;padding:.375rem .75rem .375rem .375rem;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.compare .tetes{display:flex}
+.compare .tetes img{width:26px;margin-right:-8px}
+.compare .tetes img:last-child{margin-right:0}
+
+/* Une seule façon d'entrer : étiquette, puis le héros, puis le bas */
+.diapo .e{opacity:0;transform:translateY(12px)}
+.diapo.ici .e{opacity:1;transform:none;transition:opacity calc(var(--pose)*2) var(--courbe),transform calc(var(--pose)*2) var(--courbe)}
+.diapo.ici .e2{transition-delay:calc(var(--pose)*1.2)}
+.diapo.ici .e3{transition-delay:calc(var(--pose)*2.6)}
+.diapo .d-heros.e{transform:scale(.94)}
+.diapo.ici .d-heros.e{transform:none}
+
+/* Entrée de chapitre : la cloche se lève sur le numéro du thème */
+.ouvre{place-items:center;text-align:center;grid-template-rows:1fr}
+.ouvre .num{font-size:clamp(7rem,40vw,10rem);line-height:.8;letter-spacing:-.07em;font-weight:600}
+.ouvre .nom{font-size:2.25rem;line-height:1;letter-spacing:-.04em;font-weight:600;margin-top:.5rem}
+.ouvre .piste{margin-top:1rem;font-size:.875rem;color:var(--ink2)}
+.ouvre .cache{position:absolute;left:50%;top:50%;width:min(80%,19rem);translate:-50% -62%;pointer-events:none}
+.ouvre .cache img{width:100%}
+.ouvre.ici .cache{animation:leve calc(var(--pose)*4) var(--courbe) .15s both}
+@keyframes leve{to{transform:translateY(-120%) rotate(12deg);opacity:0}}
+.rideau{position:absolute;inset:0;z-index:3;background:var(--bg-suivant);clip-path:inset(100% 0 0 0);pointer-events:none}
+.rideau.monte{animation:rideau calc(var(--pose)*2.2) var(--courbe) forwards}
+@keyframes rideau{to{clip-path:inset(0 0 0 0)}}
+
+/* Héros possibles (un seul par écran) */
+.h-affiche{width:min(66%,15rem)}
+.h-affiche.carre,.h-affiche.cercle{width:min(78%,17rem)}
+.h-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:.625rem;width:100%;align-items:end}
+.h-trio .aff:nth-child(1){order:2}
+.h-trio .aff:nth-child(2){order:1;scale:.86;transform-origin:bottom}
+.h-trio .aff:nth-child(3){order:3;scale:.78;transform-origin:bottom}
+.h-trio .r{position:absolute;top:.375rem;left:.375rem;width:1.5rem;height:1.5rem;border-radius:50%;background:#fff;color:#1d1708;display:grid;place-items:center;font-size:.75rem}
+.h-duel{display:grid;grid-template-columns:1fr auto 1fr;gap:.5rem;align-items:center;width:100%}
+.h-duel .cote{display:grid;gap:.5rem;font-size:.875rem;font-weight:600;text-align:center}
+.h-duel .vs{font-size:1rem;font-weight:600;color:var(--ink2)}
+.h-chiffre{font-size:clamp(8rem,44vw,11rem);line-height:.8;letter-spacing:-.07em;font-weight:600}
+.h-chiffre small{font-size:.3em;letter-spacing:-.02em;color:var(--ink2)}
+.h-mot{font-size:clamp(3rem,15vw,4.5rem);line-height:.95;letter-spacing:-.05em;font-weight:600;text-align:center;overflow-wrap:anywhere}
+.h-barres{display:grid;gap:.75rem;width:100%}
+.h-barres .l{display:grid;grid-template-columns:7.5rem 1fr 2.25rem;gap:.625rem;align-items:center;font-weight:600;font-size:.9375rem}
+.h-barres .j{height:14px;border-radius:7px;background:color-mix(in srgb,var(--ink) 14%,transparent);overflow:hidden}
+.h-barres .j b{display:block;height:100%;width:0;background:color-mix(in srgb,var(--ink) 35%,transparent);border-radius:7px;transition:width calc(var(--pose)*4) var(--courbe) calc(var(--pose)*2)}
+.diapo.ici .h-barres .j b{width:var(--w)}
+.h-barres .l.moi .j b{background:var(--ink)}
+.h-barres .l:not(.moi){color:var(--ink2)}
+.h-barres .cle{display:flex;gap:1rem;font-size:.8125rem;color:var(--ink2)}
+.h-barres .cle i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ink);margin-right:.375rem}
+.h-tetes{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem 1rem;width:100%;justify-items:center}
+.h-tetes figure{display:grid;justify-items:center;gap:.25rem;font-size:.8125rem;font-weight:600}
+.h-tetes img{width:72px}
+.h-tetes figure.moi img{outline:3px solid currentColor;outline-offset:3px;border-radius:50%}
+
+/* La carte du thème, à télécharger (format story 9:16) */
+.carte{width:min(100%,15.5rem);aspect-ratio:9/16;border-radius:14px;background:var(--bg);color:var(--ink);box-shadow:0 0 0 2px var(--ink),0 22px 40px -18px rgb(0 0 0 / .55);padding:1rem .875rem;display:grid;grid-template-rows:auto auto auto 1fr auto;gap:.625rem;text-align:left;font-size:.75rem}
+.carte .ct{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:.6875rem;color:var(--ink2)}
+.carte .ct img{width:28px}
+.carte h3{font-size:1.5rem;line-height:.98;letter-spacing:-.04em;font-weight:600}
+.carte .une{display:grid;grid-template-columns:44% 1fr;gap:.625rem;align-items:end;font-size:.875rem;font-weight:600;line-height:1.15}
+.carte .une small{display:block;font-weight:400;color:var(--ink2);font-size:.6875rem}
+.carte ol{list-style:none;padding:0;display:grid;gap:.4rem;align-content:start}
+.carte li{display:grid;grid-template-columns:1.9rem 1fr;gap:.5rem;align-items:center;line-height:1.15}
+.carte li .aff{font-size:0;padding:0;border-radius:3px;box-shadow:none}
+.carte li small{display:block;color:var(--ink2);font-size:.625rem}
+.carte .cb{display:flex;justify-content:space-between;white-space:nowrap;gap:.25rem;font-size:.625rem;font-weight:600;color:var(--ink2);border-top:1px solid color-mix(in srgb,var(--ink) 30%,transparent);padding-top:.375rem}
+.carte.globale{grid-template-rows:auto auto auto 1fr auto}
+.carte .grille6{display:grid;grid-template-columns:repeat(3,1fr);gap:.375rem}
+.carte .grille6 div{display:grid;gap:.2rem;font-size:.5625rem;line-height:1.1;font-weight:600}
+.carte .grille6 .aff{font-size:0;padding:0;box-shadow:none;border-radius:3px}
+.carte .gros{display:flex;gap:.75rem;align-items:baseline}
+.carte .gros b{font-size:2rem;letter-spacing:-.05em;line-height:1}
+.carte .gros span{color:var(--ink2);font-size:.6875rem}
+.actions-carte{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;position:relative;z-index:3}
+.diapo.fin-carte{grid-template-rows:auto 1fr auto}
+
+/* Toutes mes cartes */
+.cartes-grille{display:grid;grid-template-columns:1fr 1fr;gap:.875rem}
+.cartes-grille .carte{width:100%;font-size:.5rem;padding:.625rem .5rem;gap:.375rem;border-radius:10px}
+.cartes-grille .carte h3{font-size:1rem}
+.cartes-grille .carte li{grid-template-columns:1.2rem 1fr;gap:.3rem}
+.cartes-grille .carte .ct img{width:18px}
+.cartes-grille .carte .une{font-size:.5625rem;gap:.375rem}
+.cartes-grille .carte .une small,.cartes-grille .carte .cb{font-size:.4375rem}
+.cartes-grille .carte .gros b{font-size:1.25rem}
+.cartes-grille .carte .gros span{font-size:.5rem}
+.cartes-grille button{display:grid;gap:.375rem;font-size:.8125rem;font-weight:600;text-align:left}
+
+.toast{position:absolute;left:50%;bottom:1.25rem;translate:-50% 0;z-index:9;background:var(--nuit);color:var(--jaune);padding:.75rem 1.125rem;border-radius:999px;font-size:.875rem;font-weight:600;opacity:0;transition:opacity var(--pose);pointer-events:none;white-space:nowrap}
+.toast.ici{opacity:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){.mini-lecteur .dq{animation:none}.ouvre.ici .cache{animation:none;opacity:0}.rideau.monte{animation:none;clip-path:none}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div>
+    <div class="onglets" role="group" aria-label="Quel récap">
+      <button type="button" data-deck="avant" aria-pressed="true">Avant</button>
+      <button type="button" data-deck="moi" aria-pressed="false">Après</button>
+      <button type="button" data-deck="bande" aria-pressed="false">La bande 2025</button>
+    </div>
+    <div class="tel" id="tel">
+      <section class="vue ici" id="v-couv"></section>
+      <section class="vue" id="v-som"></section>
+      <section class="vue" id="v-cartes"></section>
+      <div class="story" id="story" aria-roledescription="story">
+        <div class="chap-barres" id="barres"></div>
+        <div class="s-haut">
+          <p class="ou" id="ou"></p>
+          <button type="button" class="mini-lecteur" id="lecteur" aria-label="Couper la musique"><span class="dq"></span><span class="t"><b id="l-titre"></b><span id="l-artiste"></span></span></button>
+          <button type="button" class="x" id="fermer" aria-label="Fermer"><svg class="fl" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <div class="s-corps" id="corps"></div>
+        <div class="zones" id="zones"><button type="button" aria-label="Précédent" data-z="-1"></button><button type="button" aria-label="Suivant" data-z="1"></button></div>
+        <div class="rideau" id="rideau"></div>
+      </div>
+      <p class="toast" id="toast" role="status"></p>
+    </div>
+  </div>
+
+  <div class="notes">
+    <h1>Le récap, version 2</h1>
+    <p>Touche le téléphone pour avancer, à gauche pour revenir, laisse le doigt appuyé pour mettre en pause. Le son marche : touche « Lancer » pour l'entendre (ici une petite musique de démonstration, sur le site les vrais extraits).</p>
+
+    <h2>Ce qui change</h2>
+    <ol>
+      <li><b>Un récap par thème, plus le global.</b> Après la couverture, un sommaire : Musique, Séries, Anime, Cinéma, Jeux, Culture, puis « Mon année » (le global). On les regarde tous à la suite, ou on touche un thème pour ne voir que lui.</li>
+      <li><b>Une carte par thème.</b> Chaque thème finit sur sa carte (format story), à télécharger. Le global finit sur la carte de l'année. « Toutes mes cartes » les regroupe.</li>
+      <li><b>Structuré.</b> En haut, une barre par chapitre et le nom du thème. Chaque écran a les trois mêmes étages : une phrase en haut, une seule grande chose au centre (affiche, chiffre, mot), une légende en bas. Tout entre dans le même ordre, de la même façon.</li>
+      <li><b>Une transition, pas dix.</b> Entre deux thèmes, la couleur suivante monte comme un rideau et la cloche se lève sur le numéro du thème. Dans un thème, un simple fondu.</li>
+      <li><b>En musique.</b> Chaque chapitre a son morceau, avec un fondu enchaîné : tes propres sons d'abord (son de l'année, découverte, album), puis les sons les plus proposés par la bande. Extraits de 30 s relayés par notre serveur comme aujourd'hui, jamais stockés. Le petit disque en haut coupe le son.</li>
+      <li><b>Deux temps.</b> Avant la cérémonie, le récap montre seulement tes choix (onglet « Avant ») et finit sur « La suite ». Après la cérémonie, il se complète tout seul : ce que la bande a proposé comme toi, ton jumeau de goûts, le mood de la bande, et où tes choix ont fini au palmarès (onglet « Après »). Les cartes se mettent à jour aussi.</li>
+      <li><b>La bande 2025 en story.</b> Le palmarès 2025 devient la même story (onglet « La bande 2025 ») : un chapitre par thème avec les gagnants et leurs affiches, une carte par thème et la carte de l'année, à télécharger.</li>
+    </ol>
+
+    <h2>Les affiches de 2025</h2>
+    <p>On les cherche une fois dans le catalogue du site, comme pour les propositions : pochettes, affiches de films, séries et animes, jaquettes de jeux et de livres. Ce que le catalogue ne trouve pas (un meme, une phrase) s'affiche sur un carton avec son titre.</p>
+
+    <h2>Couleurs</h2>
+    <p>Les quatre fonds du comptoir (jaune, crème, ocre, nuit), toujours dans le même ordre pour que chaque thème garde sa couleur partout : tuile, chapitre et carte.</p>
+
+    <div class="q"><b>À valider :</b> la structure (sommaire, un chapitre par thème, une carte par thème) et la musique (tes sons d'abord, puis ceux de la bande). Les affiches et les titres affichés ici sont des exemples.</div>
+  </div>
+</div>
+
+<script>
+const IMG = {cloche:"{{cloche}}",assiette:"{{assiette}}",tetes:{nain:"{{tete_nain}}",gorille:"{{tete_gorille}}",gobelin:"{{tete_gobelin}}",parrain:"{{tete_parrain}}",chat:"{{tete_chat}}",randonneur:"{{tete_randonneur}}",coureur:"{{tete_coureur}}",ours:"{{tete_ours}}",durag:"{{tete_durag}}"}};
+const BANDE = ["gobelin","chat","nain","parrain","randonneur","coureur","gorille","ours","durag"];
+const NOMS = {gobelin:"Gobelin",chat:"Chat",nain:"Nain",parrain:"Parrain",randonneur:"Randonneur",coureur:"Coureur",gorille:"Gorille",ours:"Ours",durag:"Durag"};
+const COULEURS = ["jaune","nuit","creme","ocre"];
+const tete = (id, alt="") => `<img src="${IMG.tetes[id]}" alt="${alt}">`;
+const aff = (titre, h, forme="", rang) => titre==null ? "" : (h===null ? `<div class="aff sans ${forme}">${titre}</div>` : `<div class="aff ${forme}" style="--h:${h}">${rang?`<span class="r">${rang}</span>`:""}${titre}</div>`);
+const compare = (txt, qui=["gorille","parrain","gobelin"]) => `<span class="compare"><span class="tetes">${qui.map(q=>tete(q)).join("")}</span>${txt}</span>`;
+
+/* Les écrans possibles : sept modèles, pas plus */
+const MODELES = {
+  heros: d => [d.etiq, `<div class="h-affiche ${d.forme||""}">${aff(d.titre,d.h,d.forme)}</div>`, `<p class="d-titre">${d.titre}</p>${d.sous?`<p class="d-sous">${d.sous}</p>`:""}${d.bande?compare(d.bande):""}`],
+  trio: d => [d.etiq, `<div class="h-trio">${d.items.map((it,i)=>aff(it[0],it[1],d.forme,i+1)).join("")}</div>`, `<p class="d-titre">${d.items[0][0]}</p>${d.sous?`<p class="d-sous">${d.sous}</p>`:""}${d.bande?compare(d.bande):""}`],
+  duel: d => [d.etiq, `<div class="h-duel"><div class="cote">${aff(d.a[1],d.a[2])}<span>${d.a[0]}</span></div><span class="vs">contre</span><div class="cote">${aff(d.b[1],d.b[2])}<span>${d.b[0]}</span></div></div>`, `<p class="d-titre">${d.titre}</p>${d.sous?`<p class="d-sous">${d.sous}</p>`:""}`],
+  chiffre: d => [d.etiq, `<p class="h-chiffre">${d.n}${d.sur?`<small>${d.sur}</small>`:""}</p>`, `<p class="d-titre">${d.titre}</p>${d.sous?`<p class="d-sous">${d.sous}</p>`:""}${d.bande?compare(d.bande):""}`],
+  mot: d => [d.etiq, `<p class="h-mot">${d.mot}</p>`, `${d.titre?`<p class="d-titre">${d.titre}</p>`:""}${d.sous?`<p class="d-sous">${d.sous}</p>`:""}${d.bande?compare(d.bande):""}`],
+  barres: d => [d.etiq, `<div class="h-barres">${d.items.map(it=>`<div class="l ${it[3]?"moi":""}"><span>${it[0]}</span><span class="j"><b style="--w:${it[1]}%"></b></span><span>${it[2]??""}</span></div>`).join("")}<p class="cle"><span><i></i>tes choix</span><span>sur 9 dans la bande</span></p></div>`, `<p class="d-titre">${d.titre}</p>${d.sous?`<p class="d-sous">${d.sous}</p>`:""}`],
+  tetes: d => [d.etiq, `<div class="h-tetes">${d.items.map(it=>`<figure class="${it[0]==="nain"&&d.moi?"moi":""}">${tete(it[0])}<figcaption>${it[1]}</figcaption></figure>`).join("")}</div>`, `<p class="d-titre">${d.titre}</p>${d.sous?`<p class="d-sous">${d.sous}</p>`:""}`],
+};
+
+/* Mon année 2026 (exemple) */
+const MOI = {
+  qui:"nain", titre:"Mon année 2026", sur:"Après la cérémonie", lancer:"Lancer mon année", accroche:"Tes choix, la bande, les gagnants",
+  chapitres:[
+    {id:"annee", nom:"Ton année", court:"Ton année", son:["Mon son de l'année","Artiste A"], f:220, diapos:[
+      {m:"chiffre", etiq:"Ton année 2026, sur 10", n:"8", sur:"/10", titre:"Une belle année.", bande:"La bande : 6,9 en moyenne"},
+      {m:"mot", etiq:"En un mot", mot:"Résilience", sous:"Gardé pour toi seul."},
+    ]},
+    {id:"musique", nom:"Musique", court:"Musique", son:["Mon son de l'année","Artiste A"], f:196, carte:true, diapos:[
+      {m:"heros", etiq:"Ton son de l'année", titre:"Mon son de l'année", sous:"Artiste A", h:12, forme:"carre", bande:"3 l'ont aussi proposé"},
+      {m:"trio", etiq:"Tes artistes", items:[["Artiste A",30],["Artiste B",200],["Artiste C",280]], forme:"cercle", sous:"Et ton album : Album D"},
+      {m:"chiffre", etiq:"Ton son au palmarès", n:"2e", titre:"Mon son de l'année", sous:"Nommé, puis 2e. Le gagnant : Son X."},
+      {m:"barres", etiq:"Ton mood", items:[["Chill",56,"5",1],["Mélancolique",44,"4",1],["Drill / trap",67,"6"],["Mainstream",33,"3"]], titre:"Chill avant tout.", sous:"La bande, elle, est drill."},
+    ], resume:[["Son","Mon son de l'année",12,"carre"],["Artiste","Artiste A",30,"cercle"],["Album","Album D",160,"carre"],["Découverte","Un vieux son",90,"carre"]]},
+    {id:"series", nom:"Séries", court:"Séries", son:["Ma découverte","Artiste E"], f:247, carte:true, diapos:[
+      {m:"heros", etiq:"Ta série de l'année", titre:"Série A", h:210, sous:"Ta découverte : Série B", bande:"La plus proposée de la bande"},
+      {m:"heros", etiq:"Ta série a gagné", titre:"Série A", h:210, sous:"Série de l'année 2026. Tu l'avais vue venir."},
+      {m:"duel", etiq:"Surcotée, sous-cotée", a:["Surcotée","Série C",340], b:["Sous-cotée","Série D",60], titre:"Tu as tranché.", sous:"Et la meilleure fin : Série E"},
+    ], resume:[["Série","Série A",210],["Découverte","Série B",130],["Surcotée","Série C",340],["Sous-cotée","Série D",60]]},
+    {id:"anime", nom:"Anime & manga", court:"Anime", son:["Mon son de l'année","Artiste A"], f:262, carte:true, diapos:[
+      {m:"heros", etiq:"Ton anime de l'année", titre:"Anime A", h:320, sous:"Coup de cœur : Anime B", bande:"2 l'ont aussi proposé"},
+    ], resume:[["Anime","Anime A",320],["Coup de cœur","Anime B",280]]},
+    {id:"cinema", nom:"Cinéma", court:"Cinéma", son:["Album D","Artiste B"], f:174, carte:true, diapos:[
+      {m:"trio", etiq:"Tes films de l'année", items:[["Film A",20],["Film B",230],["Film C",300]], sous:"Le plus revu : Film D"},
+      {m:"duel", etiq:"Cinéma ou streaming ?", a:["Ta réponse","Cinéma",0], b:["La bande","Streaming",200], titre:"Team grand écran.", sous:"La bande préfère son canapé."},
+    ], resume:[["Film","Film A",20],["Revu","Film D",50],["Classique","Film E",250]]},
+    {id:"jeux", nom:"Jeux vidéo", court:"Jeux", son:["Un vieux son","Artiste F"], f:233, carte:true, diapos:[
+      {m:"heros", etiq:"Ton jeu de l'année", titre:"Jeu A", h:140, sous:"Le plus poncé : Jeu B", bande:"4 l'ont aussi proposé"},
+      {m:"chiffre", etiq:"Ton jeu au palmarès", n:"4e", titre:"Jeu A", sous:"Nommé. Le gagnant : Jeu X."},
+      {m:"mot", etiq:"Multi ou solo ?", mot:"Solo", titre:"Seul contre tous.", bande:"La bande : multi à 6 contre 3"},
+    ], resume:[["Jeu","Jeu A",140],["Poncé","Jeu B",100]]},
+    {id:"culture", nom:"Culture & internet", court:"Culture", son:["Mon son de l'année","Artiste A"], f:208, carte:true, diapos:[
+      {m:"heros", etiq:"Ta lecture de l'année", titre:"Livre A", h:30, sous:"Ton brainrot : « Une phrase culte »"},
+      {m:"heros", etiq:"Le meme qui t'a marqué", titre:"Ton meme", h:300, forme:"carre", sous:"Tes photos restent sur ton compte."},
+    ], resume:[["Lecture","Livre A",30],["Brainrot","Une phrase culte",300,"carre"]]},
+    {id:"top", nom:"Ton top 2026", court:"Top", son:["Mon son de l'année","Artiste A"], f:185, diapos:[
+      {m:"heros", etiq:"L'œuvre de ton année", titre:"Série A", h:210, sous:"Personnage de l'année : Personnage A"},
+      {m:"heros", etiq:"La plus grosse déception", titre:"Jeu C", h:0, sous:"Ça arrive."},
+    ]},
+    {id:"bande", nom:"Toi et la bande", court:"La bande", son:["Le son le plus proposé","Artiste G"], f:220, diapos:[
+      {m:"tetes", etiq:"Ceux qui ont les mêmes goûts que toi", moi:true, items:[["nain","Toi"],["gorille","7 en commun"],["parrain","5 en commun"]], titre:"Gorille, ton jumeau.", sous:"7 choix en commun sur 21."},
+      {m:"chiffre", etiq:"Ton profil", n:"21", titre:"L'oreille d'or.", sous:"21 réponses, dont 6 choix que personne d'autre n'a faits."},
+    ]},
+    {id:"2027", nom:"Et 2027 ?", court:"2027", son:["Album D","Artiste B"], f:247, diapos:[
+      {m:"mot", etiq:"Ta prédiction la plus folle", mot:"« Le Maroc champion »", sous:"Rendez-vous l'an prochain."},
+    ]},
+  ],
+  global:true,
+};
+
+/* La bande 2025 (vrais gagnants de l'archive, affiches d'exemple) */
+const BANDE25 = {
+  qui:null, titre:"La bande en 2025", sur:"The Jungles · 1re édition", lancer:"Revoir 2025",
+  chapitres:[
+    {id:"annee", nom:"L'année de la bande", court:"L'année", son:["GAZO – KAT","La Rvfleuze"], f:220, diapos:[
+      {m:"chiffre", etiq:"La bande a noté 2025", n:"6,8", sur:"/10", titre:"Une année correcte."},
+      {m:"mot", etiq:"Le mot qui revient", mot:"Transition", sous:"Puis Résilience, Adaptation, CHARGEZZZ."},
+    ]},
+    {id:"musique", nom:"Musique", court:"Musique", son:["GAZO – KAT","La Rvfleuze"], f:196, carte:true, diapos:[
+      {m:"trio", etiq:"Artiste de l'année", items:[["La Rvfleuze",30],["Kanye West",200],["Hans Zimmer",280]], forme:"cercle", sous:"Puis Bad Bunny, Ino Casablanca."},
+      {m:"heros", etiq:"Son de l'année", titre:"GAZO – KAT ft. La Rvfleuze", h:12, forme:"carre", sous:"Devant Kanye West – I Wonder."},
+    ], resume:[["Artiste","La Rvfleuze",30,"cercle"],["Son","GAZO – KAT",12,"carre"],["Découverte","Don Toliver – Too Many Nights",90,"carre"]]},
+    {id:"series", nom:"Séries", court:"Séries", son:["Kanye West – I Wonder","Kanye West"], f:247, carte:true, diapos:[
+      {m:"heros", etiq:"Série de l'année", titre:"Severance", h:190, sous:"Devant MobLand et Pluribus."},
+      {m:"duel", etiq:"Surcotée, sous-cotée", a:["Surcotée","Stranger Things",350], b:["Sous-cotée","Peacemaker",80], titre:"Le verdict de la bande."},
+    ], resume:[["Série","Severance",190],["Surcotée","Stranger Things",350],["Sous-cotée","Peacemaker",80]]},
+    {id:"anime", nom:"Anime & manga", court:"Anime", son:["Anri – I Can't Stop the Loneliness","Anri"], f:262, carte:true, diapos:[
+      {m:"trio", etiq:"Anime de l'année", items:[["My Hero Academia",20],["Orb",160],["Takopi",320]], sous:"Puis Solo Leveling, One Piece."},
+    ], resume:[["Anime","My Hero Academia",20],["Puis","Orb",160]]},
+    {id:"cinema", nom:"Cinéma", court:"Cinéma", son:["Interstellar Main Theme","Hans Zimmer"], f:174, carte:true, diapos:[
+      {m:"heros", etiq:"Film de l'année", titre:"Chainsaw Man – Reze", h:5, sous:"Devant One Battle After Another."},
+    ], resume:[["Film","Chainsaw Man – Reze",5],["Classique","Inglourious Basterds",40]]},
+    {id:"jeux", nom:"Jeux vidéo", court:"Jeux", son:["Bad Bunny – NUEVAYoL","Bad Bunny"], f:233, carte:true, diapos:[
+      {m:"trio", etiq:"Jeu de l'année", items:[["Hades II",0],["Clair Obscur: Expedition 33",40],["Kingdom Come: Deliverance II",110]], sous:"Le plus poncé : League of Legends."},
+    ], resume:[["Jeu","Hades II",0],["Poncé","League of Legends",210]]},
+    {id:"culture", nom:"Culture & internet", court:"Culture", son:["Ziak ft. Kaaris","Ziak"], f:208, carte:true, diapos:[
+      {m:"heros", etiq:"Brainrot de l'année", titre:"Kato feat. Jon – Turn The Lights Off", h:null, forme:"carre", sous:"Devant « Jordan no no no »."},
+    ], resume:[["Lecture","Le Coran",30],["Brainrot","Turn The Lights Off",300,"carre"]]},
+    {id:"top", nom:"Top 2025", court:"Top", son:["GAZO – KAT","La Rvfleuze"], f:185, diapos:[
+      {m:"heros", etiq:"L'œuvre de l'année", titre:"Chainsaw Man – Reze", h:5, sous:"La déception : Solo Leveling."},
+    ]},
+    {id:"2026", nom:"Les paris pour 2026", court:"2026", son:["Interstellar Main Theme","Hans Zimmer"], f:247, diapos:[
+      {m:"mot", etiq:"Le jeu attendu", mot:"GTA VI", sous:"Pari de la bande : « GTA VI = flop »."},
+    ]},
+  ],
+  global:true,
+};
+
+const AVANT = (() => {
+  const d = JSON.parse(JSON.stringify(MOI));
+  Object.assign(d, {sur:"Avant la cérémonie", accroche:"Tes choix, thème par thème"});
+  d.chapitres = d.chapitres.filter(c => c.id !== "bande");
+  d.chapitres.forEach(c => {
+    c.diapos = c.diapos.filter(x => !/palmarès|a gagné/.test(x.etiq)).map(x => {
+      delete x.bande;
+      if (x.m === "barres") return {m:"mot", etiq:"Ton mood", mot:"Chill, mélancolique", sous:"Celui de la bande, après la cérémonie."};
+      if (x.m === "duel" && x.a[0] === "Ta réponse") return {m:"mot", etiq:"Cinéma ou streaming ?", mot:"Cinéma", titre:"Team grand écran."};
+      if (x.m === "heros" && x.etiq.startsWith("Ta série")) x.sous = "Ta découverte : Série B";
+      return x;
+    });
+  });
+  d.chapitres.push({id:"suite", nom:"La suite", court:"La suite", son:["Album D","Artiste B"], f:196, diapos:[
+    {m:"mot", etiq:"Après la cérémonie", mot:"La bande arrive", sous:"Tes points communs, ton jumeau de goûts et les gagnants s'ajouteront à ton récap."},
+  ]});
+  return d;
+})();
+const DECKS = {avant:AVANT, moi:MOI, bande:BANDE25};
+let deck = AVANT, mode = "tout", ci = 0, di = 0, vus = new Set();
+const $ = s => document.querySelector(s);
+const couleur = i => COULEURS[i % COULEURS.length];
+const chapitresAffiches = () => deck.chapitres.concat(deck.global ? [{id:"global", nom:deck.titre, court:"L'année", son:deck.chapitres[1].son, f:220, diapos:[], global:true}] : []);
+
+/* Les écrans d'un chapitre : entrée, contenu, carte */
+function ecransDe(ch, i) {
+  const e = [];
+  if (!ch.global) e.push({t:"ouvre"});
+  ch.diapos.forEach(d => e.push({t:"diapo", d}));
+  if (ch.carte || ch.global) e.push({t:"carte"});
+  return e;
+}
+
+/* Couverture */
+function couverture() {
+  const v = $("#v-couv");
+  v.className = "vue ici c-jaune";
+  v.innerHTML = `<div class="couv">
+    <div class="haut-c"><button class="rond" type="button" aria-label="Retour"><svg class="fl" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span class="etiq">${deck.sur}</span><span style="width:44px"></span></div>
+    <div class="centre">
+      <div class="service" id="svc"><img src="${IMG.assiette}" alt="">${deck.qui?`<img class="tete" src="${IMG.tetes[deck.qui]}" alt="">`:BANDE.slice(0,1).map(()=>`<img class="tete" src="${IMG.tetes.gobelin}" alt="">`).join("")}<img class="cl" src="${IMG.cloche}" alt=""></div>
+      <h1>${deck.titre}</h1>
+      <p class="etiq">${deck.accroche || "6 thèmes, les gagnants, leurs affiches"}</p>
+    </div>
+    <div class="bas-c"><button class="bouton" type="button" id="lancer">${deck.lancer}</button><button class="bouton texte" type="button" id="aller-som">Choisir un thème</button></div>
+  </div>`;
+  requestAnimationFrame(() => setTimeout(() => $("#svc").classList.add("leve"), 350));
+  $("#lancer").onclick = () => { audioDemarre(); sommaire(); };
+  $("#aller-som").onclick = () => { audioDemarre(); sommaire(); };
+}
+
+/* Sommaire */
+function sommaire() {
+  ["#v-couv","#v-cartes"].forEach(s => $(s).classList.remove("ici"));
+  const v = $("#v-som");
+  v.className = "vue ici c-gris";
+  const tuiles = deck.chapitres.map((ch, i) => ({ch, i})).filter(x => x.ch.carte);
+  v.innerHTML = `<div class="pad">
+    <div class="som-tete"><button class="rond" type="button" id="som-retour" aria-label="Retour"><svg class="fl" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="bouton texte" type="button" id="voir-cartes">Toutes mes cartes</button></div>
+    <h1 class="titre">${deck.titre}</h1>
+    <div class="tuiles">
+      ${tuiles.map(({ch,i}) => `<button type="button" class="tuile c-${couleur(i)}" data-ch="${i}">
+        ${vus.has(ch.id)?`<span class="vu" aria-label="Vu"><svg class="fl" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span>`:""}
+        <span><span class="n">${String(tuiles.findIndex(t=>t.i===i)+1).padStart(2,"0")}</span><br><b>${ch.nom}</b></span>
+        <span class="pile">${ch.resume.slice(0,3).map((r,k)=>`<span style="--r:${[-6,4,-2][k]}deg;display:block;width:2.4rem;margin-right:-.9rem">${aff(r[1],r[2],r[3]||"")}</span>`).join("")}</span>
+      </button>`).join("")}
+      <button type="button" class="tuile large c-nuit" data-ch="global"><span><span class="n">Le global</span><br><b>${deck.titre}</b></span><span class="tetes">${(deck.qui?["nain","gorille","parrain"]:BANDE.slice(0,4)).map(t=>tete(t)).join("")}</span></button>
+    </div>
+    <div class="som-bas"><button class="bouton" type="button" id="tout-voir">Tout voir</button></div>
+  </div>`;
+  $("#som-retour").onclick = () => { v.classList.remove("ici"); couverture(); };
+  $("#voir-cartes").onclick = toutesCartes;
+  $("#tout-voir").onclick = () => ouvrir("tout", 0);
+  v.querySelectorAll("[data-ch]").forEach(b => b.onclick = () => {
+    const k = b.dataset.ch === "global" ? chapitresAffiches().length - 1 : +b.dataset.ch;
+    ouvrir(b.dataset.ch === "global" ? "global" : "theme", k);
+  });
+}
+
+/* Story */
+let ecrans = [], debut = 0, duree = 0, pause = false, raf = 0, ecoule = 0;
+function ouvrir(m, k) {
+  mode = m; ci = k; di = 0; li = m === "tout" ? k : 0;
+  $("#story").classList.add("ici");
+  montrer(true);
+}
+function chapitresDuMode() {
+  const tous = chapitresAffiches();
+  if (mode === "theme") return [tous[ci]];
+  if (mode === "global") return tous.filter(c => !c.carte);
+  return tous;
+}
+let liste = [], li = 0;
+function montrer(nouveauChapitre) {
+  liste = chapitresDuMode();
+  if (mode === "theme") li = 0; else if (nouveauChapitre && mode === "global") li = Math.min(li, liste.length - 1);
+  const ch = mode === "theme" ? liste[0] : liste[li];
+  const idxGlobal = chapitresAffiches().indexOf(ch);
+  ecrans = ecransDe(ch, idxGlobal);
+  const st = $("#story");
+  st.className = `story ici c-${ch.global ? "jaune" : couleur(idxGlobal)}`;
+  // barres : une par chapitre, longueur selon son nombre d'écrans
+  $("#barres").innerHTML = liste.map((c) => `<i style="--n:${ecransDe(c).length}"><b></b></i>`).join("");
+  const pos = mode === "theme" ? 0 : li;
+  $("#ou").innerHTML = `${ch.nom}<span>${mode === "theme" ? "" : `${pos + 1} sur ${liste.length} · `}${di + 1}/${ecrans.length}</span>`;
+  $("#l-titre").textContent = ch.son[0]; $("#l-artiste").textContent = ch.son[1];
+  if (nouveauChapitre) audioChapitre(ch, idxGlobal);
+  const e = ecrans[di];
+  const corps = $("#corps");
+  let html;
+  if (e.t === "ouvre") {
+    const n = deck.chapitres.filter(c => c.carte).indexOf(ch);
+    html = `<div class="diapo ouvre"><div>${ch.carte ? `<p class="num">${String(n + 1).padStart(2,"0")}</p>` : ""}<p class="nom">${ch.nom}</p><p class="piste">En fond : ${ch.son[0]}</p></div><div class="cache"><img src="${IMG.cloche}" alt=""></div></div>`;
+    duree = 2400;
+  } else if (e.t === "diapo") {
+    const [etiq, heros, bas] = MODELES[e.d.m](e.d);
+    html = `<div class="diapo">${fil(ch)}<p class="d-etiq e">${etiq}</p><div class="d-heros e e2">${heros}</div><div class="d-bas e e3">${bas}</div></div>`;
+    duree = 6500;
+  } else {
+    html = `<div class="diapo fin-carte">${fil(ch)}<p class="d-etiq e">${ch.global ? "Ta carte de l'année" : `Ta carte ${ch.court}`}</p><div class="d-heros e e2">${ch.global ? carteGlobale() : carteTheme(ch, idxGlobal)}</div><div class="d-bas e e3"><div class="actions-carte"><button class="bouton" type="button" data-telecharger>Télécharger</button>${mode === "theme" ? `<button class="bouton second" type="button" data-sommaire>Autres thèmes</button>` : ""}</div></div></div>`;
+    duree = mode === "theme" || ch.global ? 0 : 7000;
+    vus.add(ch.id);
+  }
+  corps.innerHTML = html;
+  const d = corps.firstElementChild;
+  requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("ici")));
+  corps.querySelector("[data-telecharger]")?.addEventListener("click", ev => { ev.stopPropagation(); toast("Image enregistrée dans tes photos"); });
+  corps.querySelector("[data-sommaire]")?.addEventListener("click", ev => { ev.stopPropagation(); fermer(); });
+  debut = performance.now(); ecoule = 0;
+  cancelAnimationFrame(raf); raf = requestAnimationFrame(tic);
+}
+function fil(ch) { const n = deck.chapitres.filter(c => c.carte).indexOf(ch); return n < 0 ? "" : `<span class="filigrane" aria-hidden="true">${String(n + 1).padStart(2,"0")}</span>`; }
+function carteTheme(ch, i) {
+  return `<div class="carte c-${couleur(i)}"><div class="ct"><span>${deck.qui ? "Le PO" : "La bande"} · ${deck === BANDE25 ? "2025" : "2026"}</span>${deck.qui ? tete(deck.qui) : tete("gobelin")}</div><h3>${deck.qui ? ({musique:"Ma musique",series:"Mes séries",anime:"Mes animes",cinema:"Mon cinéma",jeux:"Mes jeux",culture:"Ma culture"})[ch.id] : ch.nom} ${deck === BANDE25 ? "2025" : "2026"}</h3>
+  <div class="une">${aff(ch.resume[0][1], ch.resume[0][2], ch.resume[0][3]||"")}<span><small>${ch.resume[0][0]}</small>${ch.resume[0][1]}</span></div>
+  <ol>${ch.resume.slice(1).map(r => `<li>${aff(r[1], r[2], r[3]||"")}<span><small>${r[0]}</small>${r[1]}</span></li>`).join("")}</ol>
+  <div class="cb"><span>The Jungles</span><span>lacommandeduminax.com</span></div></div>`;
+}
+function carteGlobale() {
+  const th = deck.chapitres.filter(c => c.carte);
+  return `<div class="carte globale c-jaune"><div class="ct"><span>${deck.qui ? "Le PO" : "La bande"}</span>${deck.qui ? tete(deck.qui) : tete("gobelin")}</div><h3>${deck.titre}</h3>
+  <div class="gros">${deck.qui ? (deck === AVANT ? `<b>8/10</b><span>Résilience<br>21 réponses</span>` : `<b>8/10</b><span>Résilience<br>L'oreille d'or</span>`) : `<b>6,8</b><span>Transition<br>9 votants</span>`}</div>
+  <div class="grille6">${th.map(c => `<div>${aff(c.resume[0][1], c.resume[0][2], c.resume[0][3]||"")}<span>${c.court}</span></div>`).join("")}</div>
+  <div class="cb"><span>The Jungles</span><span>lacommandeduminax.com</span></div></div>`;
+}
+function tic(t) {
+  if (!pause) ecoule += t - (tic.dernier || t);
+  tic.dernier = t;
+  const ratio = duree ? Math.min(1, ecoule / duree) : 1;
+  const barres = $("#barres").children;
+  const pos = mode === "theme" ? 0 : li;
+  [...barres].forEach((b, k) => {
+    const n = ecransDe(liste[k]).length;
+    b.firstElementChild.style.width = k < pos ? "100%" : k > pos ? "0%" : `${((di + (duree ? ratio : 1)) / n) * 100}%`;
+  });
+  if (duree && ratio >= 1) return suivant();
+  raf = requestAnimationFrame(tic);
+}
+function suivant() {
+  if (di < ecrans.length - 1) { di++; return montrer(false); }
+  if (mode !== "theme" && li < liste.length - 1) { li++; di = 0; return rideau(() => montrer(true)); }
+  if (mode === "theme") return fermer();
+}
+function precedent() {
+  if (di > 0) { di--; return montrer(false); }
+  if (mode !== "theme" && li > 0) { li--; di = 0; return montrer(true); }
+  montrer(false);
+}
+function rideau(apres) {
+  const r = $("#rideau");
+  const prochain = liste[li];
+  const idx = chapitresAffiches().indexOf(prochain);
+  const c = prochain.global ? "jaune" : couleur(idx);
+  r.style.setProperty("--bg-suivant", `var(--${c})`);
+  r.classList.remove("monte"); void r.offsetWidth; r.classList.add("monte");
+  setTimeout(() => { apres(); r.classList.remove("monte"); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 600);
+}
+function fermer() {
+  cancelAnimationFrame(raf);
+  $("#story").classList.remove("ici");
+  audioChapitre(null);
+  sommaire();
+}
+$("#fermer").onclick = fermer;
+$("#zones").addEventListener("click", ev => { const z = ev.target.closest("[data-z]"); if (!z || appuiLong) return; z.dataset.z === "1" ? suivant() : precedent(); });
+let appuiT = 0, appuiLong = false;
+$("#zones").addEventListener("pointerdown", () => { appuiLong = false; appuiT = setTimeout(() => { appuiLong = true; pause = true; }, 260); });
+["pointerup","pointercancel","pointerleave"].forEach(n => $("#zones").addEventListener(n, () => { clearTimeout(appuiT); pause = false; setTimeout(() => appuiLong = false, 0); }));
+document.addEventListener("keydown", e => { if (!$("#story").classList.contains("ici")) return; if (e.key === "ArrowRight") suivant(); if (e.key === "ArrowLeft") precedent(); if (e.key === "Escape") fermer(); });
+
+/* Toutes mes cartes */
+function toutesCartes() {
+  $("#v-som").classList.remove("ici");
+  const v = $("#v-cartes");
+  v.className = "vue ici c-gris";
+  const th = deck.chapitres.map((c, i) => ({c, i})).filter(x => x.c.carte);
+  v.innerHTML = `<div class="pad"><div class="som-tete"><button class="rond" type="button" id="c-retour" aria-label="Retour"><svg class="fl" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span></span></div>
+  <h1 class="titre">Mes cartes</h1>
+  <div class="cartes-grille">${`<button type="button" data-t>${carteGlobale()}<span>L'année</span></button>`}${th.map(({c,i}) => `<button type="button" data-t>${carteTheme(c, i)}<span>${c.nom}</span></button>`).join("")}</div>
+  <div class="som-bas"><button class="bouton" type="button" data-t>Tout télécharger</button></div></div>`;
+  $("#c-retour").onclick = sommaire;
+  v.querySelectorAll("[data-t]").forEach(b => b.onclick = () => toast("Image enregistrée dans tes photos"));
+}
+
+function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("ici"); setTimeout(() => e.classList.remove("ici"), 1800); }
+
+/* Musique de démonstration : une boucle par chapitre, fondu enchaîné de 1,2 s */
+let ctx = null, muet = false, voix = null;
+function audioDemarre() { if (!ctx) { try { ctx = new AudioContext(); } catch { ctx = null; } } ctx?.resume(); }
+function audioChapitre(ch) {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  if (voix) { const v = voix; v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value, t); v.g.gain.linearRampToValueAtTime(0, t + 1.2); clearInterval(v.boucle); setTimeout(() => v.g.disconnect(), 1400); voix = null; }
+  if (!ch || muet) return;
+  const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + 1.2);
+  const filtre = ctx.createBiquadFilter(); filtre.type = "lowpass"; filtre.frequency.value = 1600;
+  g.connect(filtre).connect(ctx.destination);
+  const f = ch.f, motif = [1, 1.25, 1.5, 2, 1.5, 1.25, 1.5, 1.875].map(x => f * x);
+  let pas = 0;
+  const note = () => {
+    const o = ctx.createOscillator(), e = ctx.createGain(), n = ctx.currentTime;
+    o.type = pas % 4 === 0 ? "triangle" : "sine"; o.frequency.value = motif[pas % motif.length] * (pas % 16 >= 8 ? 4/3 : 1);
+    e.gain.setValueAtTime(0, n); e.gain.linearRampToValueAtTime(.8, n + .02); e.gain.exponentialRampToValueAtTime(.001, n + .5);
+    o.connect(e).connect(g); o.start(n); o.stop(n + .55); pas++;
+  };
+  note();
+  voix = {g, boucle: setInterval(note, 260)};
+}
+$("#lecteur").onclick = ev => {
+  ev.stopPropagation();
+  muet = !muet;
+  $("#lecteur").classList.toggle("muet", muet);
+  $("#lecteur").setAttribute("aria-label", muet ? "Remettre la musique" : "Couper la musique");
+  if (muet) audioChapitre(null); else { audioDemarre(); const ch = mode === "theme" ? liste[0] : liste[li]; audioChapitre(ch); }
+};
+
+document.querySelectorAll("[data-deck]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-deck]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  cancelAnimationFrame(raf); $("#story").classList.remove("ici"); audioChapitre(null);
+  ["#v-som","#v-cartes"].forEach(s => $(s).classList.remove("ici"));
+  deck = DECKS[b.dataset.deck]; vus = new Set(); li = 0;
+  couverture();
+});
+couverture();
+</script>
+</body>
+</html>

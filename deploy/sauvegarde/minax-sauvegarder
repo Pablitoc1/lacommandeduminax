@@ -1,0 +1,60 @@
+#!/bin/bash
+# minax-sauvegarder : sauvegarde de nuit (lancée chaque nuit par le minuteur systemd minax-sauvegarde.timer).
+#
+# Pour la préproduction et la production :
+#   - la base de données (pg_dump, format compressé de PostgreSQL) ;
+#   - les fichiers envoyés (photos, vidéos).
+# Gardées 14 jours dans /srv/minax/sauvegardes/AAAA-MM-JJ/.
+# Jamais sauvegardés : les secrets (mots de passe, CLE_REPONSES), qui restent dans /srv/minax/secrets/.
+#
+# Copie sur le Mac du PO : il vient la chercher chaque jour (deploy/sauvegarde/COPIE-SUR-LE-MAC.md).
+# Copie hors du serveur vers un stockage en ligne : seulement si /srv/minax/secrets/hors-serveur.conf existe (configuration rclone,
+# voir deploy/sauvegarde/HORS-SERVEUR.md). Elle est chiffrée avant de quitter le serveur.
+
+set -euo pipefail
+umask 077
+
+RACINE="${MINAX_RACINE:-/srv/minax}"
+DOSSIER="$RACINE/sauvegardes"
+JOURS_GARDES="${MINAX_JOURS_GARDES:-14}"
+JOURS_GARDES_HORS_SERVEUR="${MINAX_JOURS_GARDES_HORS_SERVEUR:-30}"
+CONF_HORS_SERVEUR="$RACINE/secrets/hors-serveur.conf"
+JOUR="$(date -u +%Y-%m-%d)"
+CIBLE="$DOSSIER/$JOUR"
+
+compose() { docker compose --project-directory "$RACINE" -f "$RACINE/compose.yml" "$@"; }
+etat() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $*" > "$RACINE/etat/derniere-sauvegarde"; }
+trap 'etat "echec (ligne $LINENO)"' ERR
+
+mkdir -p "$CIBLE.partiel"
+for env in preprod production; do
+  echo "-- base minax_$env"
+  compose exec -T postgres pg_dump -U postgres -Fc --no-password "minax_$env" > "$CIBLE.partiel/base-$env.dump"
+  echo "-- fichiers $env"
+  if [ -d "$RACINE/donnees/$env/fichiers" ]; then
+    tar -czf "$CIBLE.partiel/fichiers-$env.tar.gz" -C "$RACINE/donnees/$env" fichiers
+  fi
+done
+(cd "$CIBLE.partiel" && sha256sum ./* > SHA256SUMS)
+rm -rf "$CIBLE"
+mv "$CIBLE.partiel" "$CIBLE"
+# Copie sur le Mac du PO (deploy/sauvegarde/COPIE-SUR-LE-MAC.md) : le groupe minax-copie peut lire la sauvegarde.
+if getent group minax-copie > /dev/null; then
+  chgrp -R minax-copie "$CIBLE"
+  chmod -R g+rX "$CIBLE"
+fi
+
+# Ménage : on garde les JOURS_GARDES dernières sauvegardes.
+find "$DOSSIER" -mindepth 1 -maxdepth 1 -type d -name '20??-??-??' -mtime +"$JOURS_GARDES" -exec rm -rf {} +
+find "$DOSSIER" -mindepth 1 -maxdepth 1 -type d -name '*.partiel' -mtime +1 -exec rm -rf {} +
+
+if [ -f "$CONF_HORS_SERVEUR" ]; then
+  echo "-- copie hors du serveur"
+  rclone --config "$CONF_HORS_SERVEUR" copy "$CIBLE" "hors-serveur:$JOUR"
+  rclone --config "$CONF_HORS_SERVEUR" delete --min-age "${JOURS_GARDES_HORS_SERVEUR}d" "hors-serveur:"
+  rclone --config "$CONF_HORS_SERVEUR" rmdirs --leave-root "hors-serveur:" || true
+  etat "ok $JOUR (copie hors serveur faite)"
+else
+  etat "ok $JOUR (pas de copie hors serveur configurée)"
+fi
+echo "Sauvegarde $JOUR terminée."

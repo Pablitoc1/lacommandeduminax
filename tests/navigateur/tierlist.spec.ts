@@ -1,0 +1,142 @@
+import { expect, test, type Page } from "@playwright/test";
+import { adresseAuHasard, creerCompte } from "./aide";
+
+/** Tierlist (docs/briefs/tierlist.md) : créer, classer une carte à la fois, partager, comparer. */
+
+test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
+
+async function creerTierlistDeLaBande(page: Page, titre: string, membres: string[]): Promise<string> {
+  await page.goto("/tierlist/creer");
+  await page.getByLabel("Titre").fill(titre);
+  await page.getByRole("radio", { name: /Vierge/ }).click();
+  await page.getByRole("button", { name: "Les membres" }).click();
+  for (const m of membres) await page.getByRole("button", { name: m, exact: true }).click();
+  await page.getByRole("button", { name: "Mots" }).click();
+  await page.getByRole("textbox", { name: "Un mot à classer" }).fill("Le chat");
+  await page.getByRole("button", { name: "Ajouter" }).click();
+  await page.getByRole("button", { name: `Publier ${membres.length + 1} cartes` }).click();
+  await expect(page).toHaveURL(/\/tierlist\/[0-9a-f-]{36}\?jouer=1$/);
+  return new URL(page.url()).pathname;
+}
+
+/** Classer se fait sans défiler (le PO, 17/12) : sur un petit téléphone comme sur ordinateur, tout l'écran de jeu est visible. */
+async function toutTientSansDefiler(page: Page) {
+  for (const taille of [{ width: 375, height: 600 }, { width: 390, height: 664 }, { width: 1280, height: 720 }]) {
+    await page.setViewportSize(taille);
+    const debord = await page.locator(".tl-plein").evaluate((e) => e.scrollHeight - e.clientHeight);
+    expect(debord, `écran de jeu à ${taille.width} × ${taille.height}`).toBeLessThanOrEqual(0);
+    await expect(page.locator(".tl-carte")).toBeInViewport();
+    await expect(page.getByRole("button", { name: "Passer" })).toBeInViewport();
+    await expect(page.locator('[data-ligne="4"]')).toBeInViewport();
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+}
+
+/** Pose chaque carte sur la ligne donnée (index), une par une. */
+async function classer(page: Page, lignes: number[]) {
+  for (const n of lignes) {
+    await page.locator(`[data-ligne="${n}"]`).click();
+  }
+  await expect(page.getByRole("heading", { name: "Ta tierlist" })).toBeVisible();
+}
+
+test("sans compte : créer, classer et récupérer l'image", async ({ page, request }) => {
+  const chemin = await creerTierlistDeLaBande(page, "Qui survit aux zombies", ["Gobelin", "Parrain", "Ours", "Durag"]);
+  await expect(page.locator(".tl-carte b")).toHaveText("Gobelin");
+  await toutTientSansDefiler(page);
+  await page.locator('[data-ligne="0"]').click();
+  await expect(page.locator(".tl-carte b")).toHaveText("Parrain");
+  // Annuler remet Gobelin en jeu.
+  await page.getByRole("button", { name: "Annuler la dernière" }).click();
+  await expect(page.locator(".tl-carte b")).toHaveText("Gobelin");
+  await classer(page, [0, 1, 4, 2, 3]);
+  await expect(page.getByRole("button", { name: "Partager l'image" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Créer un compte pour comparer" })).toBeVisible();
+
+  // Déplacer une carte : la toucher, puis une ligne.
+  await page.getByRole("button", { name: "Ours, déplacer" }).click();
+  await page.getByRole("button", { name: "Poser en S" }).click();
+  await expect(page.locator('.tl-rang[data-n="0"] [data-carte]')).toHaveCount(2);
+
+  // Le classement reste sur l'appareil.
+  await page.goto(chemin);
+  await expect(page.getByRole("heading", { name: "Ta tierlist" })).toBeVisible();
+
+  // L'image à partager.
+  const r = await request.get(`/api/tierlist/${chemin.split("/").at(-1)}/image?p=00-1-`);
+  expect(r.status()).toBe(200);
+  expect(r.headers()["content-type"]).toContain("image/png");
+
+  // Elle est dans la liste, pour tout le monde.
+  await page.goto("/tierlist");
+  await expect(page.getByRole("heading", { name: "Qui survit aux zombies" }).or(page.getByRole("link", { name: /Qui survit aux zombies/ })).first()).toBeVisible();
+});
+
+test("avec un compte : la comparaison, le jumeau, l'ardoise d'un ami", async ({ browser }) => {
+  const a = await browser.newPage({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
+  const pseudoA = await creerCompte(a, "tla");
+  const chemin = await creerTierlistDeLaBande(a, "Qui arrive à l'heure", ["Nain", "Chat", "Coureur", "Gorille"]);
+  await classer(a, [0, 1, 2, 3, 4]);
+  await expect(a.getByText("Personne d'autre ne l'a faite")).toBeVisible();
+
+  const b = await browser.newPage({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
+  await creerCompte(b, "tlb");
+  await b.goto(chemin);
+  await b.getByRole("button", { name: "Commencer" }).click();
+  await classer(b, [0, 1, 2, 4, 4]);
+  await b.getByRole("button", { name: "Comparer" }).click();
+  await expect(b.getByRole("heading", { name: "Tout le monde" })).toBeVisible();
+  await expect(b.getByText("Moyenne de 2 tierlists")).toBeVisible();
+  await expect(b.getByText("Ton jumeau")).toBeVisible();
+  await expect(b.getByText(`${pseudoA}, 95 % pareil`)).toBeVisible();
+  await b.getByRole("button", { name: pseudoA }).first().click();
+  await expect(b.getByText("Vos plus gros écarts")).toBeVisible();
+
+  // Son classement est gardé : en revenant, on retrouve sa tierlist.
+  await b.goto(chemin);
+  await expect(b.getByRole("heading", { name: "Ta tierlist" })).toBeVisible();
+  await a.close();
+  await b.close();
+});
+
+test("modèle Jungle : les 9 membres d'office, on en retire, on en remet ; puis on change les cartes en classant", async ({ page }) => {
+  await page.goto("/tierlist/creer");
+  await expect(page.getByRole("radio", { name: /Jungle/ })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("list", { name: "9 cartes" })).toBeVisible();
+  // Modèle Jungle : seulement les membres, pas d'autres rubriques (le PO, 17/12).
+  await expect(page.getByRole("button", { name: "Musique" })).toHaveCount(0);
+  // Les membres sont visés par leur place, sans leur nom.
+  const pile = page.getByRole("list", { name: /cartes$/ }).getByRole("button");
+  const membres = page.locator(".tl-membres button");
+  await pile.last().click();
+  await pile.last().click();
+  await expect(page.getByRole("list", { name: "7 cartes" })).toBeVisible();
+  await membres.last().click();
+  await expect(page.getByRole("list", { name: "8 cartes" })).toBeVisible();
+  await page.getByLabel("Titre").fill("Qui survit dans la jungle");
+  await page.getByRole("button", { name: "Publier 8 cartes" }).click();
+  await expect(page).toHaveURL(/jouer=1$/);
+
+  // Sans compte, l'appareil qui l'a créée peut changer les cartes en plein jeu.
+  await page.locator('[data-ligne="0"]').click();
+  await expect(page.locator(".avance span")).toHaveText("1 / 8");
+  await page.getByRole("button", { name: "Modifier les cartes" }).click();
+  await page.locator(".tl-feuille .tl-choisies button").last().click();
+  await page.getByRole("button", { name: "Mots" }).click();
+  await page.getByRole("textbox", { name: "Un mot à classer" }).fill("Le chat");
+  await page.getByRole("button", { name: "Ajouter" }).click();
+  await page.getByRole("button", { name: "Enregistrer 8 cartes" }).click();
+  await expect(page.locator(".tl-feuille")).toHaveCount(0);
+  await expect(page.locator(".avance span")).toHaveText("1 / 8");
+  await classer(page, [1, 2, 3, 4, 4, 3, 2]);
+  await expect(page.getByRole("region", { name: "Tierlist" })).toContainText("Le chat");
+
+  // Rechargée : la modification est gardée. Un autre appareil ne peut pas modifier.
+  const chemin = new URL(page.url()).pathname;
+  await page.goto(chemin);
+  await expect(page.getByRole("button", { name: "Modifier les cartes" })).toBeVisible();
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(chemin);
+  await expect(page.getByRole("button", { name: "Commencer" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Modifier les cartes" })).toHaveCount(0);
+});

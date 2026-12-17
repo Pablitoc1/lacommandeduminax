@@ -1,0 +1,10 @@
+[Unit]
+Description=Sauvegarde de nuit de La Commande du Minax
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/minax-sauvegarder
+Nice=10
+IOSchedulingClass=idle

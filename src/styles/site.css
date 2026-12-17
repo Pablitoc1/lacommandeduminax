@@ -1,0 +1,159 @@
+/* Compléments propres aux écrans du site, construits sur tokens.css (aucune valeur en dur).
+   Le reste vient de composants.css (Le comptoir), repris tel quel.
+   Règle : une seule surface par écran, le comptoir. Pas de carte, pas de carte dans une carte. */
+
+.page{width:100%;max-width:44rem;margin-inline:auto;padding-inline:var(--marge)}
+.etroit{max-width:var(--lecture)}
+.pile{display:grid;gap:var(--e5);grid-template-columns:minmax(0,1fr)}
+.pile-serree{display:grid;gap:var(--e3);grid-template-columns:minmax(0,1fr)}
+.fort{font-weight:var(--fort)}
+
+/* Le titre d'une question : grand, mais plus court que le titre d'un écran */
+.titre-question{font-size:clamp(1.75rem,1.35rem + 1.7vw,2.5rem);font-weight:var(--fort);line-height:1.08;letter-spacing:var(--serre);text-wrap:balance}
+
+.lien{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:var(--filet)}
+
+/* Œuvre sans image : la place de la pochette, avec l'initiale */
+.pochette-vide{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:var(--r-image);margin-bottom:var(--e3);background:var(--creux);font-size:var(--t-section);font-weight:var(--fort);color:var(--texte-doux)}
+.oeuvre[aria-pressed=true] .pochette-vide{outline:4px solid var(--texte);outline-offset:3px}
+.oeuvre .coche b{font-size:var(--t-petit);line-height:1}
+.oeuvre[aria-disabled=true]{opacity:.45;cursor:default}
+.oeuvre[aria-pressed=true] .coche{box-shadow:0 0 0 2px var(--surface)}
+.ligne>.vignette{width:52px;height:52px;border-radius:var(--r-image);object-fit:cover;flex:none}
+.ligne>.vignette-vide{width:52px;height:52px;border-radius:var(--r-image);background:var(--creux);flex:none;display:grid;place-items:center;font-style:normal;font-weight:var(--fort);color:var(--texte-doux)}
+.ligne>.ic:last-child{color:var(--texte-doux)}
+
+/* Infobulle : la bulle du comptoir, posée au-dessus du « ? » */
+.infobulle{position:relative;display:inline-flex;vertical-align:middle}
+.infobulle .bulle{position:absolute;bottom:calc(100% + var(--e2));left:50%;transform:translateX(-50%);width:max-content;max-width:min(18rem,calc(100vw - 2rem));z-index:30;font-weight:var(--normal);letter-spacing:0;line-height:1.35}
+.infobulle .rond{color:var(--texte-doux)}
+
+/* Le haut du site. Au téléphone : le logo et le compte, le menu est en bas. */
+/* Le logo : une tête de la bande qui tourne. La sonnette tient la place le temps que la tête arrive. */
+.logo-bande{position:relative;display:grid;place-items:center;flex:none;width:3.5rem;aspect-ratio:1}
+.logo-bande>svg{width:68%;fill:var(--action);transition:opacity var(--pose) var(--courbe)}
+.logo-bande>canvas{position:absolute;inset:-12%;width:124%;height:124%;pointer-events:none;opacity:0;transition:opacity var(--pose) var(--courbe)}
+.logo-bande>canvas[data-pret]{opacity:1}.logo-bande:has([data-pret])>svg{opacity:0}
+.haut .logo{gap:var(--e2);margin-left:calc(var(--e2)*-1)}
+.haut .menu{margin-left:auto;margin-right:var(--e5)}
+.barre.onglets{grid-template-columns:repeat(auto-fit,minmax(0,1fr));border-top:1px solid var(--creux)}
+.barre.onglets>a{padding-top:var(--e2)}
+/* Un mot très long (pseudo de 30 lettres dans « Salut … ») passe à la ligne au lieu d'élargir la page. */
+.titre,.titre-question,.section{overflow-wrap:break-word}
+/* Marge du bas des pages ; au téléphone, elle laisse aussi la place du menu du bas (règle suivante). */
+main.contenu{padding-bottom:2.5rem}
+@media (max-width:47.99rem){
+  body:has(.barre.fixe) main{padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))}
+}
+/* Pendant les questions, rien d'autre que la question : le menu du téléphone se retire. */
+body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)) .barre.fixe{display:none}
+
+/* Une icône de thème, dans un rond : à venir (pâle), commencé, fini, en cours (plein). */
+.theme-ic{display:inline-grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:50%;flex:none;color:var(--trait)}
+.theme-ic .ic{width:22px;height:22px}
+.theme-ic.commence{color:var(--texte)}
+.theme-ic.fini{background:var(--creux);color:var(--texte)}
+.theme-ic.ici{background:var(--texte);color:var(--fond)}
+.ligne>span.theme-ic{flex:none}
+
+/* La piste des thèmes en haut d'une question : où on en est, d'un coup d'œil. */
+.piste{display:flex;align-items:center;justify-content:space-between;flex:1;min-width:0}
+.piste .theme-ic{width:1.875rem;height:1.875rem}
+.piste .theme-ic .ic{width:18px;height:18px}
+.piste .theme-ic.ici{width:2.25rem;height:2.25rem}
+
+/* Les questions du thème : un point par question, la question en cours plus longue. */
+
+/* Barre du bas pendant les questions : retour, puis l'action sur toute la largeur. */
+.bas-questions{position:sticky;bottom:0;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:var(--e3);padding:var(--e3) 0 calc(var(--e3) + env(safe-area-inset-bottom));background:var(--fond)}
+.bas-questions .bouton{flex:1}
+.bas-questions .rond{box-shadow:inset 0 0 0 var(--filet) var(--texte);width:var(--h-bouton);height:var(--h-bouton)}
+.bas-questions .rond:disabled{box-shadow:inset 0 0 0 var(--filet) var(--creux);color:var(--trait);cursor:default}
+@media (min-width:48rem){.bas-questions .bouton{flex:0 1 20rem;margin-left:auto}}
+
+/* « Enregistré » : un message qui passe, au-dessus de la barre du bas. */
+/* En haut de l'écran : il ne cache jamais le bouton « Suivant ». */
+.annonce{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + var(--e3));transform:translate(-50%,-.5rem);opacity:0;pointer-events:none;z-index:50;box-shadow:var(--ombre-feuille);transition:opacity var(--pose),transform var(--pose) var(--courbe)}
+.annonce.joue{animation:annonce 1.8s var(--courbe) both}
+@keyframes annonce{0%{opacity:0;transform:translate(-50%,-.5rem)}12%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
+.annonce .ic{width:20px;height:20px}
+
+/* La note sur 10 : deux rangées de cinq au téléphone, une seule sur ordinateur. */
+.notes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--e2)}
+.notes .pastille{padding:0;min-height:var(--h-bouton);font-variant-numeric:tabular-nums}
+@media (min-width:48rem){.notes{grid-template-columns:repeat(10,minmax(0,1fr))}}
+
+/* Jauge d'un résultat */
+.jauge{display:block;height:6px;border-radius:3px;background:var(--creux);overflow:hidden}
+.jauge>span{display:block;height:100%;background:var(--texte);border-radius:inherit}
+
+/* Étapes de l'édition (admin) */
+.etapes li{display:flex;align-items:center;gap:var(--e3);min-height:2.25rem;color:var(--texte-doux)}
+.etapes .numero{display:grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:50%;background:var(--creux);font-size:var(--t-petit);font-weight:var(--fort)}
+.etapes .faite{color:var(--texte)}
+.etapes [aria-current]{color:var(--texte);font-weight:var(--fort)}.etapes [aria-current] .numero{background:var(--texte);color:var(--fond)}
+
+/* Rang dans un classement */
+.rang{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--creux);font-size:var(--t-petit);font-weight:var(--fort);flex:none}
+.rang.premier{background:var(--texte);color:var(--fond)}
+
+/* Connexion et inscription : l'écran du comptoir, sans le haut du site. */
+.ecran-compte{display:flex;flex-direction:column;gap:var(--e5);min-height:100svh;padding-block:var(--e7) calc(var(--e5) + env(safe-area-inset-bottom))}
+.ecran-compte .grand-logo{width:6rem;margin-left:-.75rem}
+.ecran-compte .bas{margin-top:auto;display:grid;gap:var(--e3)}
+
+/* Zones qui reçoivent le focus par programme (changement de question) : pas de cadre. */
+[tabindex="-1"]:focus-visible{outline:none}
+.pastille:disabled{opacity:.45;cursor:default}
+@media (max-width:47.99rem){
+  body:has(.barre.fixe):not(:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *))) .bas-questions{bottom:calc(4rem + env(safe-area-inset-bottom))}
+}
+@media (min-width:48rem){.page .grille{grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:var(--e5) var(--e4)}}
+.tete.xl{width:4.5rem;height:4.5rem;font-size:var(--t-section)}
+.pastille-photo{position:absolute;right:-2px;bottom:-2px;display:grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:50%;background:var(--texte);color:var(--fond);box-shadow:0 0 0 2px var(--fond)}
+.ligne:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){.annonce.joue{opacity:1;transform:translate(-50%,0)}}
+.oeuvre .coche{z-index:1}
+.ligne b.rang{display:grid}
+
+/* Admin : les propositions d'une catégorie, dépliées au toucher (la flèche tourne). */
+.moderation>summary{list-style:none;cursor:pointer}
+.moderation>summary::-webkit-details-marker{display:none}
+.moderation>summary>.ic:last-child{transition:transform var(--pose) var(--courbe)}
+.moderation[open]>summary>.ic:last-child{transform:rotate(90deg)}
+.moderation>.lignes{padding-left:var(--e3)}
+.moderation .ligne>span.nb{flex:none}
+@media (prefers-reduced-motion:reduce){.moderation>summary>.ic:last-child{transition:none}}
+
+/* Grille serrée : les nommés (8, parfois plus) tiennent à trois par ligne au téléphone. */
+.grille.serree{grid-template-columns:repeat(auto-fill,minmax(min(100%,6.25rem),1fr));gap:var(--e4) var(--e3)}
+.grille.serree .oeuvre b{font-size:var(--t-petit)}
+.grille.serree .pochette,.grille.serree .pochette-vide{margin-bottom:var(--e2)}
+.grille.serree .oeuvre .coche{top:var(--e1);right:var(--e1);width:30px;height:30px}
+@media (min-width:48rem){.grille.serree,.page .grille.serree{grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:var(--e5) var(--e4)}}
+
+/* Palmarès : les réponses de chacun, repliées sous le résumé. */
+.detail-reponses>summary{list-style:none;cursor:pointer;align-self:flex-start;display:inline-flex;align-items:center;gap:var(--e1)}
+.detail-reponses>summary::-webkit-details-marker{display:none}
+.detail-reponses>summary>.ic{width:16px;height:16px;transition:transform var(--pose) var(--courbe)}
+.detail-reponses[open]>summary>.ic{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.detail-reponses>summary>.ic{transition:none}}
+
+/* Photo de profil : les figurines de la bande, trois par ligne, dans la feuille « Ta photo ». */
+.figurines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e4) var(--e3)}
+.figurine{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:50%;background:var(--creux);transition:transform var(--pose) var(--courbe),box-shadow var(--vite)}
+.figurine img{width:88%;height:88%;object-fit:contain;transition:transform var(--pose) var(--courbe)}
+.figurine:active{transform:scale(.92)}
+@media (hover:hover){.figurine:hover img{transform:rotate(-6deg) scale(1.06)}}
+.figurine[aria-pressed=true]{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--texte)}
+.figurine:disabled{opacity:.6}
+/* Une figurine en photo de profil : la tête entière dans le rond, sans être coupée. */
+img.tete[src^="/bande/figurines/"]{object-fit:contain;padding:6%}
+
+/* Admin, participation : une tête par personne dans un anneau qui se remplit avec ses réponses. */
+.participation{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.25rem,1fr));gap:var(--e4) var(--e3)}
+.participation>li{display:grid;justify-items:center;gap:2px;text-align:center;min-width:0}
+.participation b{max-width:100%;font-size:var(--t-petit);font-weight:var(--fort);margin-top:var(--e2)}
+.anneau{position:relative;display:grid;place-items:center;padding:4px;border-radius:50%;background:conic-gradient(var(--texte) calc(var(--p,0)*1turn),var(--creux) 0)}
+.anneau .tete{box-shadow:0 0 0 3px var(--fond)}
+.anneau.plein{background:var(--succes,#2f7d4f)}

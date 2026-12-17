@@ -1,0 +1,67 @@
+#!/bin/bash
+# minax-restaurer : remet la base et les fichiers d'un environnement tels qu'ils étaient lors d'une sauvegarde.
+#
+#   sudo minax-restaurer                       liste les sauvegardes disponibles
+#   sudo minax-restaurer <AAAA-MM-JJ> <env>    restaure (env = preprod ou production)
+#
+# ATTENTION : remplace les données actuelles de l'environnement. Pour la production, seul le PO la lance.
+# Mode d'emploi complet : deploy/RESTAURER.md.
+set -euo pipefail
+
+RACINE="${MINAX_RACINE:-/srv/minax}"
+DOSSIER="$RACINE/sauvegardes"
+compose() { docker compose --project-directory "$RACINE" -f "$RACINE/compose.yml" "$@"; }
+psql_admin() { compose exec -T postgres psql -U postgres -v ON_ERROR_STOP=1 -q "$@"; }
+
+if [ $# -eq 0 ]; then
+  echo "Sauvegardes disponibles :"
+  trouve=0
+  for d in "$DOSSIER"/20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]; do
+    [ -d "$d" ] && { echo "  $(basename "$d")"; trouve=1; }
+  done
+  [ "$trouve" = 1 ] || echo "  (aucune)"
+  exit 0
+fi
+jour="${1:-}"; env="${2:-}"
+[[ "$jour" =~ ^20[0-9]{2}-[0-9]{2}-[0-9]{2}$ ]] || { echo "date invalide (AAAA-MM-JJ)" >&2; exit 1; }
+[[ "$env" =~ ^(preprod|production)$ ]] || { echo "environnement : preprod ou production" >&2; exit 1; }
+src="$DOSSIER/$jour"
+[ -f "$src/base-$env.dump" ] || { echo "pas de sauvegarde de $env le $jour" >&2; exit 1; }
+
+echo "-- vérification de la sauvegarde"
+(cd "$src" && sha256sum --quiet -c SHA256SUMS)
+
+if [ "${MINAX_SANS_CONFIRMATION:-}" != "oui" ]; then
+  read -r -p "Remplacer TOUTES les données de $env par celles du $jour ? Tape « $env » pour confirmer : " r
+  [ "$r" = "$env" ] || { echo "Annulé. Rien n'a changé."; exit 0; }
+fi
+
+base="minax_$env"; migr="minax_migrations_$env"; app="minax_app_$env"
+
+echo "-- arrêt du site $env"
+compose stop "app_$env" > /dev/null
+
+echo "-- base de données"
+# On repart d'une base vide, SANS les droits par défaut : sinon les tables restaurées recevraient
+# des droits que les migrations avaient retirés (par exemple la lecture des compteurs secrets).
+# La sauvegarde remet elle-même, à la fin, les droits exacts et les droits par défaut.
+psql_admin -d postgres -v base="$base" -v migr="$migr" -v app="$app" <<'SQL'
+DROP DATABASE IF EXISTS :"base" WITH (FORCE);
+CREATE DATABASE :"base" OWNER :"migr";
+REVOKE ALL ON DATABASE :"base" FROM PUBLIC;
+GRANT CONNECT, TEMPORARY ON DATABASE :"base" TO :"app";
+SQL
+compose exec -T postgres pg_restore -U postgres -d "$base" --no-owner --role="$migr" --exit-on-error < "$src/base-$env.dump"
+
+echo "-- fichiers"
+if [ -f "$src/fichiers-$env.tar.gz" ]; then
+  ancien="$RACINE/donnees/$env/fichiers.avant-restauration-$(date -u +%Y%m%d%H%M%S)"
+  mv "$RACINE/donnees/$env/fichiers" "$ancien"
+  tar -xzf "$src/fichiers-$env.tar.gz" -C "$RACINE/donnees/$env"
+  chown -R 1000:1000 "$RACINE/donnees/$env/fichiers"
+  echo "   anciens fichiers gardés dans $ancien (à effacer une fois le site vérifié)"
+fi
+
+echo "-- redémarrage du site $env"
+compose start "app_$env" > /dev/null
+echo "Restauration de $env au $jour terminée."

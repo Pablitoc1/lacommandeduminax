@@ -1,0 +1,217 @@
+/**
+ * Tierlist : contrat entre le serveur et les écrans, et calculs purs (comparaison, codage d'un classement).
+ * Brief : docs/briefs/tierlist.md. Maquette : docs/design/tierlists/.
+ */
+import bande from "../components/site/bande.json";
+
+export type GenreCarte = "bande" | "oeuvre" | "mot";
+
+export type CarteDTO = {
+  id: string;
+  genre: GenreCarte;
+  titre: string;
+  sousTitre: string | null;
+  /** bande : id de la figurine. */
+  figurine: string | null;
+  /** oeuvre : l'image, toujours servie par notre serveur. */
+  image: string | null;
+  /** mot : la teinte (0 à 5), choisie par son ordre. */
+  teinte: number;
+};
+
+export type PersonneDTO = { id: string; nom: string; figurine: string | null };
+
+export type TierlistDTO = {
+  id: string;
+  titre: string;
+  lignes: string[];
+  auteur: PersonneDTO | null;
+  creeLe: string;
+  cartes: CarteDTO[];
+  /** Combien de comptes l'ont classée. */
+  nbClassements: number;
+};
+
+/** Une tierlist dans la liste : ses six premières cartes en aperçu. */
+export type ResumeTierlistDTO = Omit<TierlistDTO, "cartes" | "lignes"> & { apercu: CarteDTO[]; famille: Famille; nbCartes: number; deMoi: boolean };
+
+/** Id de carte → index de la ligne (0 = la meilleure). Une carte absente a été passée. */
+export type Places = Record<string, number>;
+
+export type ClassementDTO = { personne: PersonneDTO; places: Places; aveugle: boolean };
+
+/** Ce que reçoit la page d'une tierlist. `autres` : seulement pour un compte connecté (comparer demande un compte). */
+export type PageTierlistDTO = {
+  tierlist: TierlistDTO;
+  moi: PersonneDTO | null;
+  /** L'admin ou l'auteur peut la retirer. */
+  peutRetirer: boolean;
+  /** L'admin ou l'auteur peut changer ses cartes. */
+  peutModifier: boolean;
+  /** Créée sans compte : l'appareil qui l'a créée peut la modifier (clé gardée dans le navigateur). */
+  sansAuteur: boolean;
+  monClassement: ClassementDTO | null;
+  autres: ClassementDTO[];
+};
+
+/** Ce qu'envoie l'écran « Créer ». Une carte d'œuvre ne porte que sa clé de catalogue : le serveur relit le reste. */
+export type CarteEntree = { genre: "bande"; figurine: string } | { genre: "oeuvre"; cle: string } | { genre: "mot"; titre: string };
+export type TierlistEntree = { titre: string; lignes: number; cartes: CarteEntree[] };
+/** Changer les cartes d'une tierlist déjà publiée. */
+export type ChangementCartes = { ajouter: CarteEntree[]; retirer: string[] };
+
+// --- Réglages -----------------------------------------------------------------
+
+export const JEUX_DE_LIGNES: readonly (readonly string[])[] = [
+  ["S", "A", "B", "C", "D"],
+  ["Validé", "Ça passe", "Bof", "Jamais"],
+];
+export const MIN_CARTES = 4;
+export const MAX_CARTES = 30;
+export const LONGUEUR_TITRE = 80;
+
+export const FIGURINES_BANDE: readonly string[] = bande.ids;
+export const nomFigurine = (id: string) => id.charAt(0).toUpperCase() + id.slice(1);
+export const teteFigurine = (id: string) => `/bande/tetes/${id}.webp`;
+export const grandeFigurine = (id: string) => `/bande/figurines/${id}.webp`;
+
+/** Couleurs des mots : fond et texte, assez contrastés. */
+export const TEINTES_MOTS: readonly [string, string][] = [
+  ["#f5d67a", "#3a2a00"],
+  ["#f2b9a6", "#45160a"],
+  ["#bfe0c2", "#0d2b12"],
+  ["#b8d1ea", "#0b2238"],
+  ["#e6d3f2", "#2c1340"],
+  ["#f3f1e7", "#243034"],
+];
+
+/** Ce qu'on peut chercher dans les catalogues pour une tierlist (types d'œuvres déjà branchés). */
+export const SOURCES_CREATION = [
+  { id: "bande", nom: "Les membres" },
+  { id: "album", nom: "Musique" },
+  { id: "anime", nom: "Animes" },
+  { id: "jeu", nom: "Jeux" },
+  { id: "livre", nom: "Livres" },
+  { id: "film", nom: "Films" },
+  { id: "mot", nom: "Mots" },
+] as const;
+export type SourceCreation = (typeof SOURCES_CREATION)[number]["id"];
+export const TYPES_CHERCHABLES = ["album", "anime", "jeu", "livre", "film"] as const;
+
+export type Famille = "Les membres" | "Musique" | "Animes" | "Jeux" | "Livres" | "Films" | "En vrac";
+
+/** Le rayon d'une tierlist, d'après ses cartes : les membres, sinon le type d'œuvre le plus présent. */
+export function familleDe(cartes: { genre: GenreCarte; type?: string | null }[]): Famille {
+  if (cartes.length && cartes.every((c) => c.genre === "bande")) return "Les membres";
+  const compte = new Map<Famille, number>();
+  for (const c of cartes) {
+    const f: Famille =
+      c.genre === "bande"
+        ? "Les membres"
+        : c.genre === "mot"
+          ? "En vrac"
+          : c.type === "album" || c.type === "son" || c.type === "artiste"
+            ? "Musique"
+            : c.type === "anime"
+              ? "Animes"
+              : c.type === "jeu"
+                ? "Jeux"
+                : c.type === "livre"
+                  ? "Livres"
+                  : c.type === "film" || c.type === "serie"
+                    ? "Films"
+                    : "En vrac";
+    compte.set(f, (compte.get(f) ?? 0) + 1);
+  }
+  return [...compte.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "En vrac";
+}
+
+// --- Codage d'un classement dans une adresse (image à partager) -----------------------------
+
+/** Un caractère par carte, dans l'ordre des cartes : « 0 » à « 9 » pour la ligne, « - » si passée. */
+export function coder(cartes: { id: string }[], places: Places): string {
+  return cartes.map((c) => (places[c.id] === undefined ? "-" : String(places[c.id]))).join("");
+}
+
+export function decoder(cartes: { id: string }[], code: string, nbLignes: number): Places {
+  const places: Places = {};
+  cartes.forEach((c, i) => {
+    const n = Number(code[i]);
+    if (code[i] !== undefined && code[i] !== "-" && Number.isInteger(n) && n >= 0 && n < nbLignes) places[c.id] = n;
+  });
+  return places;
+}
+
+// --- Comparaison ------------------------------------------------------------------------
+
+export type Comparaison = {
+  /** Nombre de classements comptés (toi compris). */
+  nb: number;
+  /** La moyenne de la bande, arrondie à la ligne la plus proche. */
+  moyenne: Places;
+  debat: { carteId: string; haut: { ligne: number; qui: PersonneDTO[] }; bas: { ligne: number; qui: PersonneDTO[] } } | null;
+  /** Les autres, du plus proche au plus éloigné de toi (en %). */
+  proches: { personne: PersonneDTO; pareil: number }[];
+  /** Ceux qui se sont mis eux-mêmes dans la meilleure ligne (tierlists de la bande). */
+  sansComplexe: PersonneDTO[];
+};
+
+/** Pourcentage d'accord entre deux classements, sur les cartes que les deux ont placées. null si aucune en commun. */
+export function pareil(a: Places, b: Places, nbLignes: number): number | null {
+  const communes = Object.keys(a).filter((id) => b[id] !== undefined);
+  if (!communes.length || nbLignes < 2) return null;
+  const ecart = communes.reduce((s, id) => s + Math.abs(a[id] - b[id]), 0) / communes.length;
+  return Math.round(100 * (1 - ecart / (nbLignes - 1)));
+}
+
+/**
+ * Compare tous les classements d'une tierlist. `moi` : ton classement (peut être absent).
+ * `figurineDe` : la figurine que chaque personne s'est choisie, pour « sans complexe ».
+ */
+export function comparer(tierlist: Pick<TierlistDTO, "cartes" | "lignes">, moi: ClassementDTO | null, autres: ClassementDTO[]): Comparaison {
+  const tous = moi ? [moi, ...autres] : autres;
+  const nbLignes = tierlist.lignes.length;
+  const moyenne: Places = {};
+  let debat: Comparaison["debat"] = null;
+  let ecartMax = -1;
+  for (const c of tierlist.cartes) {
+    const avis = tous.filter((x) => x.places[c.id] !== undefined).map((x) => ({ p: x.personne, l: x.places[c.id] }));
+    if (!avis.length) continue;
+    const m = avis.reduce((s, a) => s + a.l, 0) / avis.length;
+    moyenne[c.id] = Math.round(m);
+    if (avis.length < 2) continue;
+    const haut = Math.min(...avis.map((a) => a.l));
+    const bas = Math.max(...avis.map((a) => a.l));
+    const dispersion = Math.sqrt(avis.reduce((s, a) => s + (a.l - m) ** 2, 0) / avis.length);
+    const score = bas - haut + dispersion / 10;
+    if (bas > haut && score > ecartMax) {
+      ecartMax = score;
+      debat = {
+        carteId: c.id,
+        haut: { ligne: haut, qui: avis.filter((a) => a.l === haut).map((a) => a.p) },
+        bas: { ligne: bas, qui: avis.filter((a) => a.l === bas).map((a) => a.p) },
+      };
+    }
+  }
+  const proches = moi
+    ? autres
+        .map((x) => ({ personne: x.personne, pareil: pareil(moi.places, x.places, nbLignes) }))
+        .filter((x): x is { personne: PersonneDTO; pareil: number } => x.pareil !== null)
+        .sort((a, b) => b.pareil - a.pareil)
+    : [];
+  const sansComplexe = tous
+    .filter((x) => {
+      if (!x.personne.figurine) return false;
+      const carte = tierlist.cartes.find((c) => c.genre === "bande" && c.figurine === x.personne.figurine);
+      return carte !== undefined && x.places[carte.id] === 0;
+    })
+    .map((x) => x.personne);
+  return { nb: tous.length, moyenne, debat, proches, sansComplexe };
+}
+
+/** « Parrain », « Parrain et Ours », « Parrain, Ours et 2 autres ». `moiId` devient « toi ». */
+export function listeNoms(personnes: PersonneDTO[], moiId?: string | null): string {
+  const n = personnes.map((p) => (p.id === moiId ? "toi" : p.nom));
+  if (n.length <= 2) return n.join(" et ");
+  return `${n.slice(0, 2).join(", ")} et ${n.length - 2} autre${n.length > 3 ? "s" : ""}`;
+}

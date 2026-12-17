@@ -1,0 +1,7 @@
+# Aucun nom dans le dépôt
+
+- Fait : prénoms retirés de tous les fichiers (code, données, tests, docs, noms de fichiers). Figurines renommées par rôle (`public/bande/`, `bande.json`, `docs/design/comptoir/`). « Nain » devient « le PO » dans les docs ; les identifiants de test et la simulation utilisent les rôles (Nain, Gobelin…).
+- Prénoms affichés : `src/lib/bande.ts` (pur) + `src/server/bande.ts` (lit `BANDE_PRENOMS`). Utilisés par la Tierlist (titre des cartes, figurine d'un pseudo), le récap (tête d'un membre) et les textes de l'archive (`{gobelin}`). Les figurines déjà enregistrées en base avec l'ancien id (prénom en minuscules) sont reconnues grâce à la même variable (`figurineActuelle`).
+- Fichiers touchés : presque tout `docs/`, `AGENTS.md`, `CLAUDE.md`, `.claude/`, `deploy/` (`GUIDE-PO.md` → `GUIDE-PO.md`), `src/lib/bande.ts`, `src/server/bande.ts`, `src/server/lecture/bande.ts`, tierlist, récap, photos, éditions, simulation, tests (+ `tests/unitaires/bande.test.ts`).
+- Pour reprendre : `BANDE_PRENOMS` doit être posé en préprod ET en production avant le déploiement de cette version, sinon les cartes de la bande affichent le rôle. La clé SSH du PO s'appelle autrement sur OVHcloud que `minax-po` dans les docs (nom réel non recopié).
+- Vérifié en local : lint, types, 199 tests unitaires, suite navigateur ordinateur (54, budget /profil local à 305 Ko comme d'habitude en local), suite édition complète (5).

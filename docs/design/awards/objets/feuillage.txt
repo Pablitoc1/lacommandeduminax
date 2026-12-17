@@ -1,0 +1,8 @@
+// Une feuille courbée : part de la base, monte puis retombe. s = longueur parcourue, x = largeur.
+float feuille(vec3 p,vec3 b,float az,float R,float len,float W,float tige,int genre){p-=b;p.xz=rot(az)*p.xz;vec2 v=vec2(p.z-R,p.y);float th=atan(v.y,-v.x);if(th<-1.5)th+=6.2831853;float s=th*R,n=length(v)-R,x=p.x,t=clamp((s-tige)/(len-tige),0.,1.);
+ float st=max(length(vec2(x,n))-.022,max(-s-.02,s-len*.92));float a=abs(x);
+ float w=genre==0?W*pow(max(sin(3.1416*pow(t,.62)),1e-4),.7):W*pow(max(sin(3.1416*pow(t,.8)),1e-4),.75);
+ float f=n+.22*a*a/W-.10*a+(genre==1?.012*sin(s*46.+a*18.)*smoothstep(0.,.1,a):.0);
+ float d=smax(abs(f)-.012,a-w,.012);d=max(d,max(tige-.02-s,s-len));
+ if(genre==0){float k=(t*5.2-a/W*.9);float e=abs(fract(k)-.5)-.5+.17*smoothstep(.36,.75,a/max(w,.05))*smoothstep(.1,.22,t);d=smax(d,-(-e)*.13*W*2.,.01);}
+ return min(d*.55,st*.8);}

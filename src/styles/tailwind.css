@@ -1,0 +1,28 @@
+/* À importer après Tailwind 4 et tokens.css : rend les réglages utilisables en classes (bg-fond, text-texte-doux, rounded-bouton…). */
+@theme inline{
+  --color-fond:var(--fond);
+  --color-surface:var(--surface);
+  --color-creux:var(--creux);
+  --color-texte:var(--texte);
+  --color-texte-doux:var(--texte-doux);
+  --color-trait:var(--trait);
+  --color-action:var(--action);
+  --color-action-presse:var(--action-presse);
+  --color-sur-action:var(--sur-action);
+  --color-alerte:var(--alerte);
+  --color-voile:var(--voile);
+  --font-sans:var(--police);
+  --text-mini:var(--t-mini);
+  --text-petit:var(--t-petit);
+  --text-texte:var(--t-texte);
+  --text-sous-titre:var(--t-sous-titre);
+  --text-section:var(--t-section);
+  --text-titre:var(--t-titre);
+  --radius-image:var(--r-image);
+  --radius-champ:var(--r-champ);
+  --radius-feuille:var(--r-feuille);
+  --radius-bouton:var(--r-bouton);
+  --shadow-objet:var(--ombre-objet);
+  --shadow-feuille:var(--ombre-feuille);
+  --ease-pose:var(--courbe);
+}

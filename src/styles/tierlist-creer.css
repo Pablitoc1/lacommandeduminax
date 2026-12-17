@@ -1,0 +1,61 @@
+/* Tierlist : créer (un modèle, l'ardoise qui se remplit en direct, puis on ajoute). Chargé par Creer.tsx seulement. */
+.tl-creation{display:grid;gap:var(--e5);grid-template-columns:minmax(0,1fr)}
+.tl-entete{display:flex;align-items:center;gap:var(--e2)}
+.tl-modeles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e3)}
+.tl-modele{display:grid;gap:2px;justify-items:start;align-content:start;padding:var(--e3);border-radius:var(--r-champ);box-shadow:inset 0 0 0 var(--filet) var(--trait);text-align:left;transition:background var(--vite)}
+.tl-modele[aria-checked=true]{box-shadow:inset 0 0 0 3px var(--texte);background:var(--surface)}
+.tl-modele b{font-weight:var(--fort)}
+.tl-modele small{font-size:var(--t-petit);color:var(--texte-doux)}
+.tl-mini{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;width:100%;aspect-ratio:2;margin-bottom:var(--e2);padding:6px 10px;border-radius:var(--r-champ);background:#243034;box-shadow:inset 0 0 0 4px #5b4a36;overflow:hidden}
+.tl-mini img{width:20%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 2px 2px rgb(0 0 0/.35))}
+.tl-mini.vide{display:grid;place-items:center;color:#f3f1e7}
+.tl-mini.vide .ic{width:28px;height:28px;opacity:.6}
+.tl-brouillon{display:grid;gap:var(--e3)}
+.tl-titre-craie{width:100%;min-width:0;padding:var(--e2) var(--e1) var(--e2) var(--e3);border:0;border-bottom:2px dashed rgb(243 241 231/.25);background:transparent;color:var(--craie);font:inherit;font-size:var(--t-section);font-weight:var(--fort);letter-spacing:var(--ajuste)}
+.tl-titre-craie::placeholder{color:var(--craie-douce);opacity:.7}
+.tl-titre-craie:focus{outline:none;border-bottom-color:var(--craie)}
+.tl-craie-choix{display:flex;flex-wrap:wrap;gap:var(--e2);padding-left:var(--e3)}
+.tl-craie-choix button{min-height:var(--cible);padding:0 .9rem;border-radius:var(--r-bouton);box-shadow:inset 0 0 0 1.5px rgb(243 241 231/.3);color:var(--craie-douce);font-size:var(--t-petit);font-weight:var(--fort)}
+.tl-craie-choix button[aria-checked=true]{background:var(--craie);color:var(--ardoise);box-shadow:none}
+.tl-pile{display:flex;flex-wrap:wrap;gap:10px;padding:var(--e2) 0 0 var(--e3);list-style:none}
+.tl-pile .tl-vignette{width:52px;height:52px}
+.tl-vide{margin-left:var(--e3);padding:var(--e5) var(--e3);border:2px dashed rgb(243 241 231/.18);border-radius:var(--r-champ);color:var(--craie-douce);text-align:center;font-size:var(--t-petit)}
+
+/* Téléphone : tout sur un écran. Modèles en ligne, l'ardoise, l'ajout en rubans qui défilent de côté, puis le bouton. */
+@media (max-width:59.99rem){
+  .tl-creation{gap:var(--e3)}
+  .tl-creation .titre{font-size:1.75rem}
+  .tl-creation-gauche{gap:var(--e3)}
+  .tl-brouillon .tl-pied,.tl-creation-ajout h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .tl-creation-droite{display:contents}
+  .tl-creation-droite>.tl-brouillon{order:1}
+  .tl-creation-ajout{order:2;gap:var(--e2)}
+  .tl-creation-droite>:not(.tl-brouillon){order:3}
+  /* Le bouton reste collé en bas de l'écran, même sur un petit téléphone. */
+  .tl-creation-droite>.bouton{position:sticky;bottom:var(--e3);z-index:2}
+  .tl-modele{grid-template-columns:auto minmax(0,1fr);column-gap:var(--e3);align-items:center;align-content:center;padding:var(--e2)}
+  .tl-modele .tl-mini{grid-row:1/span 2;width:3rem;aspect-ratio:1;margin:0;padding:3px}
+  .tl-modele .tl-mini img{width:33.3%}
+  .tl-modele .tl-mini.vide .ic{width:20px;height:20px}
+  .tl-creation .choix,.tl-creation .tl-resultats{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*var(--marge));padding:4px var(--marge);scroll-snap-type:x proximity}
+  .tl-creation .choix>*,.tl-creation .tl-resultats>*{flex:none;scroll-snap-align:start}
+  .tl-creation .tl-resultats>*{width:5.5rem}
+  .tl-creation .tl-resultats.tl-membres>*{width:3.75rem}
+  .tl-creation .tl-resultats>* b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* Modèle Jungle : les 9 membres d'un coup d'œil, sur deux lignes. */
+  .tl-creation .tl-seulement-membres .tl-resultats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible;margin-inline:0;padding:0}
+  .tl-creation .tl-seulement-membres .tl-resultats.tl-membres>*{width:auto}
+  .tl-pile{gap:8px}
+  .tl-pile .tl-vignette{width:46px;height:46px}
+  .tl-brouillon{gap:var(--e2)}
+  .tl-titre-craie{font-size:1.25rem}
+}
+
+@media (min-width:60rem){
+  /* Le modèle et l'ajout à gauche, l'ardoise et le bouton à droite, toujours visibles. */
+  .tl-creation{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"gauche droite" "ajout droite";column-gap:var(--e7);align-items:start}
+  .tl-creation-gauche{grid-area:gauche}
+  .tl-creation-ajout{grid-area:ajout}
+  .tl-creation-droite{grid-area:droite;position:sticky;top:var(--e5)}
+}
+.tl-seulement-membres .tl-membres>*{padding-inline:4px}

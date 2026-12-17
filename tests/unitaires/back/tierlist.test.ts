@@ -1,0 +1,175 @@
+/** Tierlist : calculs purs (comparaison, codage) et règles sur une vraie base (création, classement, qui voit quoi, retrait). */
+import { randomBytes } from "node:crypto";
+import { afterAll, describe, expect, it, vi } from "vitest";
+import { FIGURINES_BANDE, coder, comparer, decoder, familleDe, listeNoms, pareil, type CarteDTO, type ClassementDTO } from "@/lib/tierlist";
+import { avecBase } from "./outils-base";
+
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Headers() }));
+
+const carte = (id: string, genre: CarteDTO["genre"] = "mot", figurine: string | null = null): CarteDTO => ({ id, genre, titre: id, sousTitre: null, figurine, image: null, teinte: 0 });
+const qui = (id: string, figurine: string | null = null) => ({ id, nom: id, figurine });
+
+describe("calculs de la tierlist", () => {
+  const lignes = ["S", "A", "B", "C", "D"];
+  const cartes = [carte("a"), carte("b"), carte("c")];
+
+  it("code un classement en un caractère par carte, et le relit", () => {
+    const places = { a: 0, c: 4 };
+    expect(coder(cartes, places)).toBe("0-4");
+    expect(decoder(cartes, "0-4", 5)).toEqual(places);
+    // Une ligne qui n'existe pas, un caractère inconnu ou un code trop court : ignorés.
+    expect(decoder(cartes, "9x", 5)).toEqual({});
+  });
+
+  it("mesure l'accord entre deux classements", () => {
+    expect(pareil({ a: 0, b: 1 }, { a: 0, b: 1 }, 5)).toBe(100);
+    expect(pareil({ a: 0 }, { a: 4 }, 5)).toBe(0);
+    expect(pareil({ a: 0 }, { b: 1 }, 5)).toBeNull();
+  });
+
+  it("trouve la moyenne, le plus gros débat, le jumeau et l'opposé", () => {
+    const moi: ClassementDTO = { personne: qui("moi"), places: { a: 0, b: 1, c: 2 }, aveugle: false };
+    const autres: ClassementDTO[] = [
+      { personne: qui("parrain"), places: { a: 0, b: 1, c: 3 }, aveugle: false },
+      { personne: qui("ours"), places: { a: 4, b: 1, c: 2 }, aveugle: false },
+    ];
+    const c = comparer({ cartes, lignes }, moi, autres);
+    expect(c.nb).toBe(3);
+    expect(c.moyenne).toEqual({ a: 1, b: 1, c: 2 });
+    expect(c.debat?.carteId).toBe("a");
+    expect(c.debat?.haut).toMatchObject({ ligne: 0, qui: [qui("moi"), qui("parrain")] });
+    expect(c.debat?.bas).toMatchObject({ ligne: 4, qui: [qui("ours")] });
+    expect(c.proches.map((p) => p.personne.id)).toEqual(["parrain", "ours"]);
+    expect(listeNoms(c.debat!.haut.qui, "moi")).toBe("toi et parrain");
+  });
+
+  it("repère ceux qui se mettent eux-mêmes en haut", () => {
+    const bande = [carte("x", "bande", "parrain"), carte("y", "bande", "ours")];
+    const c = comparer({ cartes: bande, lignes }, null, [
+      { personne: qui("u1", "parrain"), places: { x: 0, y: 3 }, aveugle: false },
+      { personne: qui("u2", "ours"), places: { x: 0, y: 2 }, aveugle: false },
+    ]);
+    expect(c.sansComplexe.map((p) => p.id)).toEqual(["u1"]);
+  });
+
+  it("range une tierlist dans son rayon", () => {
+    expect(familleDe([{ genre: "bande" }, { genre: "bande" }])).toBe("Les membres");
+    expect(familleDe([{ genre: "oeuvre", type: "album" }, { genre: "oeuvre", type: "anime" }, { genre: "oeuvre", type: "album" }])).toBe("Musique");
+    expect(familleDe([{ genre: "mot" }])).toBe("En vrac");
+  });
+});
+
+describe.skipIf(!avecBase)("tierlist (base réelle)", async () => {
+  const { eq, like } = await import("drizzle-orm");
+  const schema = await import("../../../db/schema");
+  const { db, fermerBase } = await import("@/server/db");
+  const { compteDepuisJeton } = await import("@/server/session");
+  const { creerSession } = await import("@/server/auth/sessions");
+  const comptes = await import("@/server/auth/comptes");
+  const service = await import("@/server/tierlist/service");
+
+  const s = randomBytes(3).toString("hex");
+  async function compteDeTest(nom: string) {
+    const cree = await comptes.creerCompte({ identifiant: `t${nom}${s}`, nomAffiche: `${nom}${s}` });
+    if (!cree.ok) throw new Error(cree.message);
+    return (await compteDepuisJeton(await creerSession(cree.donnees.compteId)))!;
+  }
+  const [ana, ben] = [await compteDeTest("ana"), await compteDeTest("ben")];
+  const entree = (titre: string) =>
+    service.schemaTierlist.parse({
+      titre,
+      lignes: 0,
+      cartes: [{ genre: "bande", figurine: "parrain" }, { genre: "bande", figurine: "ours" }, { genre: "mot", titre: "Tacos" }, { genre: "mot", titre: "Grec" }, { genre: "mot", titre: "tacos" }],
+    });
+  const ids: string[] = [];
+
+  afterAll(async () => {
+    for (const id of ids) await db().delete(schema.tierlist).where(eq(schema.tierlist.id, id));
+    await db().delete(schema.compte).where(like(schema.compte.identifiant, `%${s}`));
+    await fermerBase();
+  });
+
+  it("refuse une entrée invalide (titre vide, figurine inconnue, trop peu de cartes)", () => {
+    const base = { titre: "x", lignes: 0, cartes: [] as unknown[] };
+    expect(service.schemaTierlist.safeParse({ ...base, titre: "   " }).success).toBe(false);
+    expect(service.schemaTierlist.safeParse({ ...base, cartes: [{ genre: "bande", figurine: "inconnu" }] }).success).toBe(false);
+    expect(service.schemaTierlist.safeParse({ ...base, cartes: [{ genre: "mot", titre: "a" }] }).success).toBe(false);
+    expect(service.schemaTierlist.safeParse({ ...base, cartes: [{ genre: "oeuvre", cle: "http://ailleurs.com/x" }, 1, 2, 3] }).success).toBe(false);
+  });
+
+  it("crée sans compte, sans doublon, et la liste à tout le monde", async () => {
+    const { id, cle } = await service.creer(entree(`Sans compte ${s}`), null);
+    ids.push(id);
+    expect(cle).toBeTruthy();
+    const t = await service.lire(id);
+    expect(t.auteur).toBeNull();
+    expect(t.cartes.map((c) => c.titre)).toEqual(["Parrain", "Ours", "Tacos", "Grec"]);
+    expect(t.lignes).toEqual(["S", "A", "B", "C", "D"]);
+    expect((await service.lister(null)).some((x) => x.id === id)).toBe(true);
+  });
+
+  it("garde le classement d'un compte et ne montre ceux des autres qu'aux comptes", async () => {
+    const { id, cle } = await service.creer(entree(`Avec compte ${s}`), ana.id);
+    expect(cle).toBeNull();
+    ids.push(id);
+    const t = await service.lire(id);
+    const [parrain, ours, tacos] = t.cartes;
+    await service.classer(id, ana.id, { [parrain.id]: 0, [ours.id]: 4 }, false);
+    await service.classer(id, ben.id, { [parrain.id]: 1, [tacos.id]: 2 }, true);
+    // Refait : remplace.
+    await service.classer(id, ben.id, { [parrain.id]: 0 }, false);
+    await expect(service.classer(id, ben.id, { [parrain.id]: 5 }, false)).rejects.toMatchObject({ code: "INVALIDE" });
+    await expect(service.classer(id, ben.id, { "pas-une-carte": 0 }, false)).rejects.toMatchObject({ code: "INVALIDE" });
+
+    const visiteur = await service.page(id, null, null);
+    expect(visiteur.autres).toEqual([]);
+    expect(visiteur.monClassement).toBeNull();
+
+    const pourBen = await service.page(id, ben, null);
+    expect(pourBen.monClassement?.places).toEqual({ [parrain.id]: 0 });
+    expect(pourBen.autres.map((a) => a.personne.nom)).toEqual([`ana${s}`]);
+    expect(pourBen.peutRetirer).toBe(false);
+    expect((await service.page(id, ana, null)).peutRetirer).toBe(true);
+    expect(t.nbClassements).toBe(0);
+    expect((await service.lire(id)).nbClassements).toBe(2);
+  });
+
+  it("se retire par son auteur seulement, puis disparaît", async () => {
+    const { id } = await service.creer(entree(`À retirer ${s}`), ana.id);
+    ids.push(id);
+    await expect(service.retirer(id, ben)).rejects.toMatchObject({ code: "INTERDIT" });
+    await service.retirer(id, ana);
+    await expect(service.lire(id)).rejects.toMatchObject({ code: "INTROUVABLE" });
+    expect((await service.lister(null)).some((x) => x.id === id)).toBe(false);
+  });
+
+  it("change ses cartes : l'auteur, ou l'appareil qui l'a créée sans compte, jamais les autres", async () => {
+    const changement = (ajouter: unknown[], retirer: string[]) => service.schemaChangement.parse({ ajouter, retirer });
+    // Sans compte : la clé rendue à la création suffit, une autre clé non.
+    const { id, cle } = await service.creer(entree(`À changer ${s}`), null);
+    ids.push(id);
+    const avant = await service.lire(id);
+    await expect(service.modifierCartes(id, changement([{ genre: "mot", titre: "Kebab" }], []), null, "mauvaise-cle")).rejects.toMatchObject({ code: "INTERDIT" });
+    await expect(service.modifierCartes(id, changement([{ genre: "mot", titre: "Kebab" }], []), ben, null)).rejects.toMatchObject({ code: "INTERDIT" });
+    const apres = await service.modifierCartes(id, changement([{ genre: "mot", titre: "Kebab" }, { genre: "bande", figurine: avant.cartes[0].figurine! }], [avant.cartes[3].id]), null, cle);
+    expect(apres.map((c) => c.titre)).toEqual([avant.cartes[0].titre, avant.cartes[1].titre, "Tacos", "Kebab"]);
+    // Jamais moins de 4 cartes.
+    await expect(service.modifierCartes(id, changement([], [apres[0].id]), null, cle)).rejects.toMatchObject({ code: "INVALIDE" });
+
+    // Avec un compte : son auteur, et le classement perd la carte enlevée.
+    const { id: id2 } = await service.creer(entree(`À changer aussi ${s}`), ana.id);
+    ids.push(id2);
+    const t = await service.lire(id2);
+    await service.classer(id2, ben.id, { [t.cartes[0].id]: 0, [t.cartes[1].id]: 2 }, false);
+    await expect(service.modifierCartes(id2, changement([], [t.cartes[0].id]), ben, null)).rejects.toMatchObject({ code: "INTERDIT" });
+    await service.modifierCartes(id2, changement([{ genre: "bande", figurine: FIGURINES_BANDE.find((f) => !t.cartes.some((c) => c.figurine === f))! }], [t.cartes[0].id]), ana, null);
+    const pourBen = await service.page(id2, ben, null);
+    expect(pourBen.monClassement?.places).toEqual({ [t.cartes[1].id]: 2 });
+    expect(pourBen.peutModifier).toBe(false);
+    expect((await service.page(id2, ana, null)).peutModifier).toBe(true);
+  });
+
+  it("refuse un identifiant qui n'en est pas un", async () => {
+    await expect(service.lire("../etc")).rejects.toMatchObject({ code: "INTROUVABLE" });
+  });
+});

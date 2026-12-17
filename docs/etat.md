@@ -1,0 +1,82 @@
+# État du projet
+
+*Tenu par Claude (chef de projet), mis à jour à chaque fusion. Dernière mise à jour : 17/12/2026, 9 h (heure de Paris).*
+
+## En bref
+Backend V1 fini, serveur et préproduction en service, tous les écrans habillés avec « Le comptoir », les awards avec le jaune et la cloche. Sécurité : feu vert pour la production. Dossier de livraison prêt : le PO peut lancer la première mise en production depuis son Mac quand il le souhaite. Le logo animé est revenu, allégé (#39).
+
+Préproduction : https://preprod.lacommandeduminax.com (mise à jour à chaque fusion dans `main`).
+
+## Dans `main`
+| Quoi | Où |
+|---|---|
+| Socle Next.js 16.5 (T0) | `package.json`, `src/`, `tests/` |
+| Vérifications automatiques, Dockerfile, préproduction automatique | `.github/workflows/`, `Dockerfile`, `deploy/` |
+| Recherche produit (v2, alignée sur The Jungles) | `docs/recherche/awards-2026.md` |
+| Architecture (v2) et cadrage (en partie remplacé) | `docs/architecture/awards-2026.md`, `docs/cadrage/awards-2026.md` |
+| Contrat front/back par phases et données simulées (B0), base commune et accès (B1), `/api/sante` (B6) | `src/lib/types.ts`, `src/server/`, `db/`, guide : `docs/architecture/contrat-et-simulation.md` |
+| Comptes (B2) : inscription ouverte, mot de passe, passkeys, sessions, réinitialisation par lien, relus par la sécurité | `src/server/auth/`, `src/app/api/auth/`, `docs/securite/2026-12-16-comptes.md` |
+| Éditions (B3) : 2026 et l'archive 2025 en fichiers, import automatique | `db/editions/`, `db/importer.ts` |
+| Phases (B4) : propositions, nominations, vote secret, cérémonie, palmarès | `src/server/reponses/`, `src/server/chiffrement.ts` |
+| Photos et vidéos (B7) : envoi, réduction sur notre serveur, lecture réservée aux membres | `src/server/fichiers/`, `src/app/api/fichiers/` |
+| Catalogue d'œuvres (B5) : recherche avec affiches par notre serveur (Deezer, AniList, Steam, Open Library ; TMDB prêt, éteint) | `src/server/catalogue/`, `src/app/api/catalogue/` |
+| Ambiance des awards : le jaune et la cloche, dans les questions, le vote et la cérémonie (#38) | `src/components/awards/`, `src/styles/awards.css`, `src/styles/ceremonie.css` |
+| Tests d'accès et de secret, limites des envois, IPv6 réglé (#31) | `tests/unitaires/acces/`, `src/server/fichiers/limites.ts`, `deploy/`, `docs/securite/2026-12-16-avant-production.md` |
+| Budgets de poids (300 Ko par page) et de vitesse, tests de confort iPhone (#37) | `tests/navigateur/budgets.spec.ts`, `tests/navigateur/iphone.spec.ts`, `docs/qualite/` |
+| Dossier de la première mise en production (#35) | `docs/livraison/2026-12-16-premiere-production.md`, `deploy/MISE-EN-PRODUCTION.md` |
+| Premier lot d'idées de la R&D (#34) | `docs/idees/` |
+| Image du palmarès à télécharger (B8), encore en style neutre | `src/server/palmares/`, `src/app/api/editions/[id]/palmares/image/` |
+| Design system « Le comptoir » (réglages, composants, polices, figurines) | `docs/design/comptoir/` |
+| Interface et usage (17/12, PR 60, 63, 65 et suivante) : piste des thèmes lisible, figurine qui danse à chaque chargement, figurine de la bande en photo de profil (`compte.figurine`, migration 0007), nommés et palmarès un thème par écran, vote sur l'assiette, éditions passées en affiches, participation en anneaux | `docs/taches/T-front-interface-usage.md`, `src/components/jungles/Piste.tsx`, `src/components/ui/Danse.tsx` |
+| Tous les écrans, habillés avec « Le comptoir » : accueil, connexion et inscription (passkey, mot de passe en secours), profil, propositions et vote (une question par écran), récap, nommés, palmarès et historique, admin, diaporama 16:9 | `src/app/`, `src/components/`, `src/styles/`, `public/polices/` |
+| YouTube dans « Culture & internet » (17/12) : vidéos et chaînes à proposer, liens collés reconnus ; éteint tant que `YOUTUBE_CLE` n'est pas sur le serveur | `src/server/catalogue/sources/youtube.ts`, `docs/taches/T-catalogue-youtube.md` |
+| Récap perso « Mon année » façon Wrapped (#64) : story plein écran, image à télécharger, « Mes récaps » dans le profil, copie privée des réponses secrètes à la fin du vote | `src/components/recap/`, `src/app/recap/`, `src/server/reponses/recap.ts`, `docs/design/recap/` |
+| Récap v2 (#81) : sommaire, un chapitre et une carte par thème, carte de l'année, musique par chapitre ; avant la cérémonie seulement ses choix, après la bande, les gagnants et le jumeau de goûts | `src/components/recap/`, `src/server/recap/image.tsx`, `docs/design/recap/v2/` |
+| Récap de la bande (2025 et chaque édition publiée) : story par thème avec les affiches, cartes à télécharger, depuis l'historique | `src/components/recap/bande.ts`, `src/app/recap/bande/`, `db/importer.ts` |
+
+**Backend V1 : fini** (B0 à B8).
+
+## Infrastructure
+- VPS-1 OVHcloud à Erith (Royaume-Uni), Debian 13, connexion par la clé du PO seulement. Domaine `lacommandeduminax.com` ; DNS `@`, `www`, `preprod` vers le serveur.
+- **Serveur et préproduction en service** : Docker Compose (application, PostgreSQL, Caddy), mise à jour automatique à chaque fusion dans `main`.
+- Sécurisation du VPS (`T-infra-securiser-vps`) : **terminée**.
+- Sauvegarde de nuit : installée, restauration retestée en local (#31). Copie hors serveur : chaque jour sur le Mac du PO, 14 jours gardés (`deploy/sauvegarde/COPIE-SUR-LE-MAC.md`, #41) ; **le PO lance une fois `installer-copie-mac.sh`**.
+- Production : pas encore lancée, dossier prêt (`docs/livraison/2026-12-16-premiere-production.md`, pas-à-pas `deploy/MISE-EN-PRODUCTION.md`). Elle part uniquement du Mac du PO, par le PO. Juste après, fusionner une PR pour remettre la préproduction en route (#31).
+
+## Qui fait quoi maintenant
+| Qui | Quoi | Tâche |
+|---|---|---|
+| Le PO | essayer la préproduction ; lancer la première production quand il le souhaite ; place des figurines | `deploy/MISE-EN-PRODUCTION.md` |
+| Codex | explorations design ponctuelles, sur demande seulement | `docs/design/explorations/` |
+| Claude | tous les rôles, interface et tests navigateur compris ; test renforcé de l'accueil (`T-tests-accueil`) ; TMDB dès que le PO a son compte ; idées de la R&D dans `docs/idees/` | `docs/taches/` |
+
+Depuis le 16/12 au soir, Claude reprend tous les rôles (designer et dev-front relancés) et un agent R&D rejoint l'équipe : `validees/2026-12-16-claude-reprend-tous-les-roles.md`.
+
+## PR et branches
+- Fusionnées le 16/12 : #5, #2, #7 (qui contient #3, #4 et #1), #8, #9, #11, #12, #13, #14 (installation de Docker), #15 (photos et vidéos), #16 (préproduction marquée réussie), #17 (écrans en version neutre), #18 (image du palmarès), #19 (design system « Le comptoir »), #20 (écrans habillés avec le comptoir), #21 à #26, #27 (8 nommés, retrait d'une proposition hors sujet), #28 (corrections après le test d'une édition complète), #29 (palmarès replié, infobulle des égalités), #30 (logo animé, retiré par #36 car il bloquait Safari), #31 (sécurité avant production), #33 (Claude reprend tous les rôles), #34 (R&D), #35 (dossier de livraison), #36, #37 (tests iPhone et poids), #38 (awards : jaune et cloche), #39 (logo allégé), #41 (copie de la sauvegarde sur le Mac). Fermées sans fusion : #6 (design v1 avec emojis, dépassé), #32 (pistes d'ambiance, reprises dans #38).
+- `codex/reprise-site` : copie de travail de Codex (au commit du socle). Ne pas la modifier ni la supprimer.
+
+## Décisions
+- Validées : `docs/decisions/validees/` (38 fichiers au 16/12, dont les règles des phases : 8 nommés), dont **la DA « Le comptoir »** pour le site général, **le jaune et la cloche** pour les awards (`2026-12-16-awards-la-cloche.md`) et **les figurines 3D** de la bande (style validé sur Nain et Chat).
+- À trancher : `docs/decisions/a-trancher/` (12 fichiers).
+
+## Reste ouvert
+| Sujet | Où | En attendant |
+|---|---|---|
+| Place des figurines dans le site | `validees/2026-12-16-figurines-3d.md` | l'initiale remplace la tête |
+| Vidéos et chaînes YouTube | `validees/2026-12-17-youtube.md` | clé d'API gratuite à créer par le PO, puis `YOUTUBE_CLE` sur le serveur |
+| Films et séries sans affiche (TMDB) | `validees/2026-12-16-sources-du-catalogue.md` | compte TMDB gratuit à créer par le PO, puis `TMDB_JETON` sur le serveur |
+| Amis en 4G/5G (IPv6) | `docs/securite/2026-12-16-avant-production.md` | réglé dans #31, ne s'applique qu'au premier lancement de la production : vérifier juste après |
+| Vidéos dans les « moments » | `a-trancher/2026-12-16-videos-dans-moment.md` | acceptées par défaut (100 Mo, réduites à 720p, 60 s) |
+| Instructions du Projet Claude (réglages) | réglages du Projet | elles parlent encore d'« approbation dans GitHub » ; la version à jour est `docs/instructions-projet.md` |
+
+Corrigées le 16/12 : pays du serveur (Erith), sauvegarde OVHcloud hebdomadaire, emojis des documents et de l'accueil, brief réécrit sur The Jungles, règle de production, groupes (pas en V1), nom (The Jungles), images Docker par SSH.
+
+## Test d'une édition complète (16/12)
+Joué en local sur une vraie base (8 comptes, toutes les étapes, téléphone et ordinateur) : tout le parcours marche. Corrections dans #28 et #29. Méthode : `docs/taches/T-test-edition-complete.md`.
+
+## Prochaines étapes
+1. Le PO : essayer la préproduction (compte avec passkey, awards en jaune, palmarès 2025 en diaporama), lancer une fois la copie de sauvegarde sur son Mac, puis lancer la première production depuis son Mac (`deploy/MISE-EN-PRODUCTION.md`).
+2. Claude : test renforcé de l'accueil ; image du palmarès aux couleurs du comptoir.
+3. Claude : passe de finition (animations, transitions, figurines) ; idées de la R&D à présenter au PO.
+4. Le PO, quand il le souhaite : place des figurines, compte TMDB, règles des phases encore ouvertes.

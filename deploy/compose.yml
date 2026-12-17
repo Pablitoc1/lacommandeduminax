@@ -1,0 +1,139 @@
+# La Commande du Minax : tout ce qui tourne sur le serveur.
+# Installé dans /srv/minax par deploy/serveur/preparer.sh, puis mis à jour par chaque mise en production.
+#
+#   caddy           HTTPS automatique, redirige vers la bonne copie du site (réseau du serveur)
+#   postgres        une seule base PostgreSQL, deux bases séparées (préproduction et production)
+#   app_preprod     le site de préproduction  (preprod.lacommandeduminax.com)
+#   app_production  le site des amis          (lacommandeduminax.com)
+#
+# Les variables ${…} viennent de /srv/minax/.env (domaine, versions en service) : rien de secret.
+# Les secrets sont dans /srv/minax/secrets/ (créés sur le serveur, jamais dans le dépôt).
+
+name: minax
+
+x-journaux: &journaux
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+x-application: &application
+  <<: *journaux
+  restart: unless-stopped
+  pull_policy: never # l'image arrive par la préproduction, jamais d'un registre
+  read_only: true
+  tmpfs:
+    - /tmp:size=256m
+    - /app/.next/cache:size=128m,uid=1000,gid=1000
+  security_opt:
+    - no-new-privileges:true
+  cap_drop: [ALL]
+  mem_limit: 900m
+  networks: [interne, sortie]
+  depends_on:
+    postgres:
+      condition: service_healthy
+  healthcheck:
+    # /api/sante vérifie le site et la base ; tant qu'elle n'existe pas (404), la page d'accueil suffit.
+    test:
+      - CMD
+      - node
+      - -e
+      - >-
+        const v=(u)=>fetch(u).then(r=>r.status);
+        v('http://127.0.0.1:3000/api/sante').then(s=>s===404?v('http://127.0.0.1:3000/'):s)
+        .then(s=>process.exit(s===200?0:1)).catch(()=>process.exit(1))
+    interval: 30s
+    timeout: 5s
+    start_period: 20s
+    retries: 3
+
+services:
+  caddy:
+    <<: *journaux
+    image: caddy:2@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
+    restart: unless-stopped
+    # Caddy écoute directement sur le serveur (ports 80 et 443, IPv4 et IPv6, ouverts par le pare-feu ufw)
+    # pour voir la vraie adresse de chaque visiteur. Derrière les ports publiés par Docker, les visiteurs
+    # en IPv6 (presque tous les téléphones en 4G/5G) arrivaient tous avec la même adresse interne de Docker,
+    # et les limites contre les abus les auraient bloqués ensemble (docs/securite/2026-12-16-avant-production.md, P1).
+    # Les sites ne sont joignables que depuis le serveur lui-même (127.0.0.1), jamais depuis Internet.
+    network_mode: host
+    environment:
+      DOMAINE: ${DOMAINE:?DOMAINE manquant dans /srv/minax/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_donnees:/data
+      - caddy_config:/config
+    mem_limit: 256m
+
+  postgres:
+    <<: *journaux
+    image: postgres:18@sha256:768da55bc59463b98ff61568830df30af8bd092a37cd58b96de65ce3ceb8b2a1
+    restart: unless-stopped
+    env_file: ./secrets/postgres.env
+    command:
+      - postgres
+      # Ne jamais écrire le contenu des requêtes dans les journaux (votes, réponses secrètes).
+      - -c
+      - log_statement=none
+      - -c
+      - log_min_duration_statement=-1
+      - -c
+      - log_min_error_statement=panic
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - max_connections=60
+    volumes:
+      - postgres_donnees:/var/lib/postgresql
+      - ./postgres/initialiser.sh:/docker-entrypoint-initdb.d/10-initialiser.sh:ro
+    networks: [interne] # aucun accès à Internet, aucun port ouvert
+    shm_size: 128m
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app_preprod:
+    <<: *application
+    image: ${IMAGE_PREPROD:-minax:aucune}
+    env_file: ./secrets/preprod.env
+    ports:
+      - "127.0.0.1:3001:3000" # pour Caddy seulement (adresse locale du serveur)
+    environment:
+      NOM_ENVIRONNEMENT: preproduction
+      ORIGINE_SITE: https://preprod.${DOMAINE}
+      RP_ID: preprod.${DOMAINE}
+      DOSSIER_FICHIERS: /donnees/fichiers
+    volumes:
+      - ./donnees/preprod/fichiers:/donnees/fichiers
+
+  app_production:
+    <<: *application
+    image: ${IMAGE_PRODUCTION:-minax:aucune}
+    env_file: ./secrets/production.env
+    ports:
+      - "127.0.0.1:3000:3000" # pour Caddy seulement (adresse locale du serveur)
+    environment:
+      NOM_ENVIRONNEMENT: production
+      ORIGINE_SITE: https://${DOMAINE}
+      RP_ID: ${DOMAINE}
+      DOSSIER_FICHIERS: /donnees/fichiers
+    volumes:
+      - ./donnees/production/fichiers:/donnees/fichiers
+
+networks:
+  # Réseau privé entre les sites et la base : pas de sortie vers Internet.
+  interne:
+    internal: true
+  # Sortie vers Internet pour les sites seulement (sources du catalogue). Porte aussi leur port local pour Caddy.
+  sortie: {}
+
+volumes:
+  postgres_donnees: {}
+  caddy_donnees: {}
+  caddy_config: {}

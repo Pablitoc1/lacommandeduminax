@@ -1,0 +1,251 @@
+/* The Jungles, les propositions : la piste des thèmes, le mur d'affiches, l'assiette à trois places,
+   les transitions entre questions et la carte d'entrée d'un thème. Construit sur tokens.css et awards.css. */
+
+/* ---------- La piste des thèmes, toujours en haut : naviguer et voir l'avancement ---------- */
+.piste{list-style:none;gap:0}
+.piste>li{display:grid;place-items:center;flex:1;min-width:0}
+.piste button.theme-ic{position:relative;transition:background var(--vite),color var(--vite),transform var(--pose) var(--courbe)}
+.piste button.theme-ic::before{content:"";position:absolute;inset:-7px -3px}
+.piste button.theme-ic:active{transform:scale(.9)}
+
+/* ---------- La question ---------- */
+.glisse.avant{animation:entre-droite calc(var(--pose)*1.3) var(--courbe) both}
+.glisse.arriere{animation:entre-gauche calc(var(--pose)*1.3) var(--courbe) both}
+.etiquettes{display:flex;gap:var(--e2);overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--marge)*-1);padding-inline:var(--marge)}
+.etiquettes::-webkit-scrollbar{display:none}
+.etiquette{display:inline-flex;align-items:center;gap:var(--e1);flex:none;max-width:13rem;min-height:1.875rem;padding:0 var(--e3);border-radius:var(--r-bouton);background:var(--surface);font-size:var(--t-petit);color:var(--texte-doux)}
+.etiquette .ic{width:16px;height:16px}
+.etiquette b{color:var(--texte);margin-right:var(--e1)}
+.etiquette.an-dernier{background:none;box-shadow:inset 0 0 0 1px var(--trait)}
+
+/* ---------- L'assiette : une place par choix ; la cloche tombe dessus au moment de passer ---------- */
+.service.plateau{--l:min(100%,21rem);width:100%;height:auto;display:grid;justify-items:center;padding-bottom:calc(var(--l)*.12);margin-top:var(--e1)}
+.service.plateau>img{left:50%;width:var(--l);margin:0;translate:-50% 0}
+.service.plateau .assiette{bottom:0}
+.service.plateau .cloche{bottom:0;opacity:0;transform:translateY(-55%) rotate(-5deg);transition:transform calc(var(--pose)*1.4) var(--courbe),opacity var(--pose)}
+.service.plateau.ferme .cloche{opacity:1;transform:none;transition:transform calc(var(--pose)*1.5) cubic-bezier(.5,0,.75,.35),opacity var(--vite)}
+.places{position:relative;z-index:1;display:flex;align-items:end;justify-content:center;gap:var(--e3);pointer-events:auto}
+.place{--w:4.75rem;width:var(--w);transition:transform calc(var(--pose)*1.3) var(--courbe)}
+.plateau.seul .place{--w:6rem}
+.place{height:calc(var(--w)*1.5)}
+.forme-carre .place,.forme-rond .place{height:var(--w)}
+.place.vide{display:grid;place-items:center;border:var(--filet) dashed var(--trait);border-radius:6px;color:var(--trait);font-weight:var(--fort);background:rgb(252 243 216 / .35)}
+.forme-rond .place,.forme-rond .place.vide,.forme-rond .place .visuel{border-radius:50%}
+.place.vide .ic{width:22px;height:22px}
+.place.pleine{position:relative}
+.place.pleine button{display:block;width:100%;height:100%}
+.place .visuel{width:100%;height:100%;object-fit:cover;border-radius:5px;box-shadow:0 8px 14px -4px rgb(29 23 8 / .4)}
+.place:nth-child(1).pleine{rotate:-3deg}.place:nth-child(3).pleine{rotate:3deg}
+.place.arrive{animation:pose-place calc(var(--pose)*2) var(--courbe) both}
+.place .retirer{position:absolute;z-index:2;right:-.5rem;top:-.5rem;display:grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:50%;background:var(--texte);color:var(--fond);box-shadow:0 0 0 2px var(--fond)}
+.place .retirer .ic{width:15px;height:15px;stroke-width:2.6}
+.places{transform-origin:50% 100%;transition:transform calc(var(--pose)*1.3) var(--courbe)}
+.plateau.ferme .places{transform:scale(.42);transition-duration:calc(var(--pose)*1.2)}
+.plateau.ferme .place{rotate:0deg}
+.plateau.ferme .retirer{opacity:0}
+.plateau.secoue .places{animation:secoue .4s}
+/* Œuvre sans image : son nom, écrit sur la place */
+.visuel.sans-image{display:grid;place-items:center;padding:var(--e2);background:var(--surface);color:var(--texte);font-size:var(--t-petit);font-weight:var(--fort);line-height:1.15;text-align:center;overflow:hidden;overflow-wrap:anywhere;hyphens:auto}
+
+/* ---------- Le mur d'affiches : trois par ligne au téléphone ---------- */
+.mur{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e4) var(--e3);align-items:start}
+@media (min-width:48rem){.mur{grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:var(--e5) var(--e4)}}
+.mur>li{animation:arrive-bas calc(var(--pose)*1.4) var(--courbe) both}
+.mur>li:nth-child(2){animation-delay:30ms}.mur>li:nth-child(3){animation-delay:60ms}.mur>li:nth-child(4){animation-delay:90ms}
+.mur>li:nth-child(5){animation-delay:120ms}.mur>li:nth-child(6){animation-delay:150ms}.mur>li:nth-child(n+7){animation-delay:180ms}
+.tuile{display:grid;gap:2px;width:100%;text-align:left;min-width:0}
+.tuile b{font-size:var(--t-petit);font-weight:var(--fort);line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:var(--e2)}
+.tuile-detail{font-size:var(--t-mini);color:var(--texte-doux);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tuile-image{position:relative;display:block;width:100%;border-radius:var(--r-image);background:var(--creux);transition:transform var(--pose) var(--courbe)}
+.tuile-image.forme-portrait{aspect-ratio:2/3}
+.tuile-image.forme-carre{aspect-ratio:1}
+.tuile-image.forme-rond{aspect-ratio:1;border-radius:50%}
+.tuile-image .visuel{width:100%;height:100%;object-fit:cover;border-radius:inherit;transition:filter var(--pose),opacity var(--pose)}
+.tuile-image .visuel.sans-image{background:var(--surface)}
+.tuile:active .tuile-image{transform:scale(.95)}
+@media (hover:hover){.tuile:not([aria-disabled=true]):hover .tuile-image{transform:translateY(-3px)}}
+.tuile-coche{position:absolute;top:var(--e1);right:var(--e1);display:grid;place-items:center;width:1.875rem;height:1.875rem;border-radius:50%;background:var(--surface);color:var(--texte);box-shadow:0 2px 6px rgb(29 23 8 / .25);transition:transform var(--pose) var(--courbe),background var(--vite)}
+.tuile-coche .ic{width:17px;height:17px;stroke-width:2.4}
+.tuile[aria-pressed=true] .tuile-image{transform:scale(.94)}
+.tuile[aria-pressed=true] .tuile-coche{background:var(--texte);color:var(--fond);transform:scale(1.15)}
+.tuile[aria-pressed=true] .tuile-image::after{content:"";position:absolute;inset:-4px;border-radius:calc(var(--r-image) + 4px);box-shadow:inset 0 0 0 3px var(--texte)}
+.tuile-image.forme-rond::after{border-radius:50%!important}
+.tuile[aria-disabled=true]{cursor:default}
+.tuile[aria-disabled=true] .tuile-image{opacity:.45}
+.tuile-nb{position:absolute;left:var(--e1);bottom:var(--e1);padding:1px var(--e2);border-radius:var(--r-bouton);background:var(--texte);color:var(--fond);font-size:.75rem;font-weight:var(--fort)}
+.tuile-image.attente{display:block}
+
+/* ---------- La bande : de grandes têtes rondes, trois par ligne ---------- */
+.bande{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e4) var(--e3)}
+.membre{display:grid;justify-items:center;gap:var(--e2);width:100%;min-height:var(--cible);text-align:center}
+.membre b{font-size:var(--t-petit);font-weight:var(--fort);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.membre-tete{position:relative;transition:transform var(--pose) var(--courbe)}
+.membre-tete .tete.xl{width:4.5rem;height:4.5rem}
+.membre[aria-pressed=true] .tete,.membre[aria-checked=true] .tete{box-shadow:0 0 0 3px var(--fond),0 0 0 6px var(--texte)}
+.membre[aria-pressed=true] .membre-tete,.membre[aria-checked=true] .membre-tete{transform:scale(.96)}
+.membre:active .membre-tete{transform:scale(.92)}
+.membre .tuile-coche{top:auto;bottom:-4px;right:-4px;background:var(--texte);color:var(--fond)}
+.membre[aria-disabled=true]{opacity:.45;cursor:default}
+
+/* ---------- La carte d'entrée d'un thème ---------- */
+.entree-theme{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:var(--fond);animation:entree-theme 1.3s var(--courbe) both;cursor:pointer}
+.entree-contenu{display:grid;justify-items:center;gap:var(--e3);text-align:center;padding:var(--marge)}
+.entree-contenu .titre{font-size:clamp(2.75rem,2rem + 4vw,5rem)}
+.entree-ic{display:grid;place-items:center;width:6.5rem;height:6.5rem;border-radius:50%;background:var(--texte);color:var(--fond);margin-bottom:var(--e3);animation:entree-ic .9s var(--courbe) both}
+.entree-ic .ic{width:46px;height:46px;stroke-width:1.6}
+
+@keyframes arrive-bas{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes entre-droite{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes entre-gauche{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@keyframes pose-place{0%{opacity:0;transform:translateY(-36px) scale(.7)}60%{opacity:1;transform:translateY(3px) scale(1.06)}100%{transform:none}}
+@keyframes secoue{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+@keyframes entree-theme{0%{opacity:0}12%{opacity:1}80%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes entree-ic{0%{transform:scale(.4) rotate(-20deg)}55%{transform:scale(1.08) rotate(4deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.entree-theme{animation:none}}
+@media (min-width:48rem){.place{--w:6rem}.plateau.seul .place{--w:7rem}}
+
+/* Couverture de remplacement (œuvre sans affiche) : un dégradé tiré du titre, le titre en blanc. */
+.couverture{--teinte:40;background:linear-gradient(160deg,hsl(var(--teinte) 48% 34%),hsl(calc(var(--teinte) + 50) 42% 13%))!important;color:#fff!important;text-shadow:0 1px 2px rgb(0 0 0 / .35)}
+/* Sans affiche, le titre s'écrit en gros au milieu (le PO, 17/12) ; sa taille suit la largeur de la couverture. */
+.visuel.couverture,.pochette-vide.couverture{container-type:inline-size;display:grid;align-content:center;justify-items:center;text-align:center;padding:8%;overflow:hidden}
+.couverture-titre{display:block;max-width:100%;font-size:clamp(.5625rem,19cqi,2.75rem);font-weight:var(--fort);line-height:1;letter-spacing:-.03em;overflow-wrap:anywhere;text-wrap:balance;hyphens:auto}
+.couverture-titre.moyen{font-size:clamp(.5rem,14cqi,2.25rem)}
+.couverture-titre.long{font-size:clamp(.5rem,10.5cqi,1.75rem);line-height:1.05}
+
+/* L'assiette, plus compacte : les idées restent visibles dès l'arrivée sur la question. */
+.service.plateau{--l:min(100%,18.5rem)}
+.place{--w:4rem}
+.plateau.seul .place{--w:4.75rem}
+@media (min-width:48rem){.place{--w:5rem}.plateau.seul .place{--w:5.75rem}}
+
+/* L'écran de fin et le récap */
+.fin-jungles{display:grid;gap:var(--e4);justify-items:start}
+.fin-jungles .service{--service:7rem;--leve:-12%;height:5.5rem;margin-bottom:var(--e2)}
+.ligne>span.recap-vignettes{display:flex;gap:4px;flex:none}
+.recap-vignettes>*{width:2rem;height:3rem;border-radius:3px;object-fit:cover;flex:none;box-shadow:0 2px 4px rgb(29 23 8 / .25)}
+.recap-vignettes .carre{height:2rem}
+.recap-vignettes .couverture{display:block}
+.etiquette b{white-space:nowrap}
+.etiquette.an-dernier{max-width:16rem}
+/* Moins d'espace entre le titre, l'assiette, la recherche et le mur : la première rangée d'idées tient à l'écran. */
+.questionnaire .glisse.pile{gap:var(--e4)}
+.questionnaire .glisse .pile{gap:var(--e4)}
+
+/* ---------- Extraits musicaux ---------- */
+.avec-extrait{position:relative}
+.bouton-extrait{position:absolute;z-index:2;top:var(--e1);left:var(--e1);display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:50%;background:rgb(29 23 8 / .78);color:#fff;box-shadow:0 2px 6px rgb(0 0 0 / .3);transition:transform var(--pose) var(--courbe),background var(--vite)}
+.bouton-extrait::before{content:"";position:absolute;inset:-5px}
+.bouton-extrait .ic{width:16px;height:16px;fill:currentColor;stroke-width:1.5;margin-left:2px}
+.bouton-extrait:active{transform:scale(.9)}
+.bouton-extrait.joue,.bouton-extrait.charge{background:var(--action);color:var(--sur-action)}
+.bouton-extrait.charge .ic{animation:pulse-extrait .9s ease-in-out infinite}
+.bouton-extrait.erreur{opacity:.5}
+.egaliseur{display:flex;align-items:end;gap:2px;height:14px}
+.egaliseur i{width:3px;height:100%;border-radius:1px;background:currentColor;animation:egaliseur .9s ease-in-out infinite;transform-origin:bottom}
+.egaliseur i:nth-child(2){animation-delay:-.3s}.egaliseur i:nth-child(3){animation-delay:-.6s}
+.barre-lecture{position:fixed;left:50%;bottom:calc(5.25rem + env(safe-area-inset-bottom));z-index:7;display:flex;align-items:center;gap:var(--e3);width:min(calc(100% - 2*var(--marge)),26rem);padding:var(--e2) var(--e2) var(--e2) var(--e2);border-radius:var(--r-champ);background:var(--texte);color:var(--fond);box-shadow:var(--ombre-feuille);overflow:hidden;translate:-50% 0;animation:arrive-bas var(--pose) var(--courbe) both}
+.barre-lecture-image{width:2.75rem;height:2.75rem;border-radius:5px;object-fit:cover;flex:none;background:var(--texte-doux)}
+.barre-lecture-texte{flex:1;min-width:0;display:grid;line-height:1.2}
+.barre-lecture-texte b{font-size:var(--t-petit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barre-lecture-texte span{font-size:var(--t-mini);opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barre-lecture .rond{color:var(--fond)}
+.barre-lecture .rond .ic{stroke-width:2.6}
+.barre-lecture-progres{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--action);transform-origin:left;transition:transform .25s linear}
+@keyframes egaliseur{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+@keyframes pulse-extrait{50%{opacity:.4}}
+@media (prefers-reduced-motion:reduce){.egaliseur i{animation:none;transform:scaleY(.7)}}
+:root:has(.barre-lecture:not([style*="display: none"]):not([style*="display: none"] *)) .mur:last-of-type{margin-bottom:4.5rem}
+
+/* ---------- La piste des thèmes, version lisible (retour du PO, 17/12) ----------
+   Une pastille par thème, l'icône toujours bien noire. Commencé : la pastille se remplit par le bas.
+   Fini : pleine et foncée. En cours : plus grande, entourée. Plus d'anneau fin ni de petite coche. */
+.piste{gap:0;padding-block:4px 12px}
+.piste button.theme-ic{--taille:2rem;width:var(--taille);height:var(--taille);border-radius:50%;color:var(--texte);
+  background:linear-gradient(to top,var(--creux) calc(var(--p,0)*100%),var(--surface) 0);
+  box-shadow:inset 0 0 0 1.5px var(--trait)}
+.piste button.theme-ic .ic{width:17px;height:17px;stroke-width:2}
+.piste button.theme-ic.fini{background:var(--texte);color:var(--fond);box-shadow:none}
+/* En cours : un peu plus grande, bord épais, et un point dessous qui pointe le nom du thème.
+   Largeur redite ici : sinon `.piste .theme-ic.ici` (site.css) la fige à 36 px, plus petite que les autres sur ordinateur. */
+.piste button.theme-ic.ici{--taille:2.25rem;width:var(--taille);height:var(--taille);box-shadow:inset 0 0 0 2.5px var(--texte),0 4px 10px -4px rgb(29 23 8 / .45)}
+.piste button.theme-ic.ici .ic{width:19px;height:19px;stroke-width:2.2}
+.piste button.theme-ic::after{display:none}
+.piste button.theme-ic.ici::after{display:block;content:"";position:absolute;inset:auto auto -11px 50%;width:6px;height:6px;border-radius:50%;background:var(--texte);-webkit-mask:none;mask:none;translate:-50% 0;opacity:1}
+@media (max-width:23.5rem){.piste button.theme-ic{--taille:1.75rem}.piste button.theme-ic.ici{--taille:2rem}.piste button.theme-ic .ic{width:15px;height:15px}}
+@media (min-width:48rem){.piste button.theme-ic{--taille:2.75rem}.piste button.theme-ic.ici{--taille:3.125rem}.piste button.theme-ic .ic{width:21px;height:21px}.piste button.theme-ic.ici .ic{width:24px;height:24px}}
+
+/* Le thème en cours et ses questions : un nom, « 2 / 5 », et une barre en segments (un par question). */
+.theme-en-cours{display:flex;align-items:baseline;justify-content:space-between;gap:var(--e3)}
+.segments{display:flex;gap:5px;margin-block:-.75rem -.5rem}
+.segments>button{flex:1;display:grid;align-items:center;height:2.75rem;min-width:0}
+.segments>button>i{display:block;height:6px;border-radius:3px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--trait);transition:background var(--vite),height var(--pose) var(--courbe)}
+.segments>button.faite>i{background:var(--texte);box-shadow:none}
+.segments>button.ici>i{height:10px;border-radius:5px;box-shadow:inset 0 0 0 2px var(--texte)}
+.segments>button.ici.faite>i{box-shadow:none}
+
+/* ---------- Le vote : le podium sur l'assiette, les nommés en mur d'affiches ---------- */
+.rang-place{position:absolute;z-index:2;left:50%;bottom:-.7rem;display:grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--texte);color:var(--fond);font-size:.75rem;font-weight:var(--fort);translate:-50% 0;box-shadow:0 0 0 2px var(--fond)}
+.plateau.ferme .rang-place{opacity:0}
+.tuile-coche b{font-size:.875rem;font-weight:var(--fort);line-height:1}
+.tuile.soi-meme{cursor:default}
+.tuile.soi-meme .tuile-image{opacity:.45}
+
+/* ---------- La place à l'écran (retour du PO, 17/12) : les idées visibles sans défiler ----------
+   Téléphone : haut du site plus bas, assiette plus petite, recherche qui reste en haut quand on fait défiler.
+   Ordinateur : page plus large, l'assiette à côté du titre, le mur d'affiches sur toute la largeur. */
+.questionnaire{display:flex;flex:1;flex-direction:column;gap:var(--e4)}
+/* Next garde les pages quittées dans le document, cachées (display: none) : chaque :has() ne regarde que le questionnaire affiché. */
+body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)) main.contenu{padding-top:0}
+@media (max-width:47.99rem){
+  body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)) .haut{min-height:3.25rem;padding-block:var(--e1)}
+  body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)) .haut .logo-bande{width:2.5rem}
+  body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)) .haut .logo{font-size:1rem}
+  body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)) .haut .tete.grande{width:36px;height:36px}
+  .questionnaire{gap:var(--e3)}
+  .questionnaire .titre-question{font-size:1.625rem}
+  .questionnaire .glisse.pile,.questionnaire .glisse .pile{gap:var(--e3)}
+  .questionnaire .service.plateau{--l:min(100%,14.5rem)}
+  .questionnaire .place{--w:3.25rem}
+  .questionnaire .plateau.seul .place{--w:3.75rem}
+  .questionnaire .place .retirer{width:1.5rem;height:1.5rem;right:-.4rem;top:-.4rem}
+  /* Le nom du thème et la barre de questions sur une seule ligne. */
+  .questionnaire>.pile-serree:has(.segments){grid-template-columns:auto minmax(0,1fr);column-gap:var(--e4);align-items:center}
+  .questionnaire>.pile-serree>:first-child{grid-column:1/-1}
+  .questionnaire>.pile-serree .theme-en-cours>span{display:none}
+  .questionnaire>.pile-serree .segments{margin-block:-.75rem}
+  .questionnaire .service.plateau{--l:min(100%,13rem)}
+  .questionnaire .place{--w:2.875rem}
+}
+/* La recherche reste en haut de l'écran quand on fait défiler les idées. */
+.questionnaire form:has(.saisie){position:sticky;top:0;z-index:3;margin-inline:calc(var(--marge)*-1);padding:var(--e2) var(--marge);background:var(--fond)}
+
+@media (min-width:64rem){
+  .page:has(.questionnaire.avec-mur:not([style*="display: none"]):not([style*="display: none"] *)){max-width:76rem}
+  .questionnaire.avec-mur{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--e6);row-gap:var(--e4);align-items:end}
+  .questionnaire.avec-mur>*{grid-column:1/-1}
+  .questionnaire.avec-mur>.glisse,.questionnaire.avec-mur>.glisse>.pile{display:contents}
+  .questionnaire.avec-mur>.glisse>.pile>*{grid-column:1/-1}
+  .questionnaire.avec-mur>.glisse>.pile-serree{grid-column:1;align-self:center}
+  .questionnaire.avec-mur>.glisse>.pile>.service.plateau{grid-column:2;grid-row:auto;--l:22rem;width:22rem;margin:0}
+  /* Le titre et l'assiette côte à côte : l'assiette remonte sur la ligne du titre. */
+  .questionnaire.avec-mur>.glisse>.pile-serree{grid-row:2}
+  .questionnaire.avec-mur>.glisse>.pile>.service.plateau{grid-row:2}
+  .questionnaire.avec-mur .mur{grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr))}
+  .questionnaire.avec-mur .titre-question{font-size:2.75rem}
+}
+
+/* Grands écrans : deux figurines de la bande dans les marges (choix du PO, 17/12). La page se resserre un peu pour leur laisser la place. */
+@media (min-width:88rem){
+  .page:has(.questionnaire.avec-mur:not([style*="display: none"]):not([style*="display: none"] *)){max-width:72rem}
+  .spectateurs{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .spectateur{position:absolute;bottom:16vh;display:grid;justify-items:center;width:9rem;translate:-50% 0;animation:spectateur-arrive .5s var(--courbe) both}
+  .spectateur.gauche{left:calc((100vw - 72rem)/4)}
+  .spectateur.droite{left:calc(100vw - (100vw - 72rem)/4);animation-delay:.15s}
+  .spectateur img{height:9rem;width:auto;max-width:calc((100vw - 72rem)/2 - 1.5rem);object-fit:contain;transform-origin:50% 100%;animation:regarde 3.2s ease-in-out infinite alternate}
+  .spectateur.droite img{scale:-1 1;animation-delay:-1.6s}
+  .spectateur i{display:block;width:4.5rem;height:.6rem;margin-top:-.3rem;border-radius:50%;background:rgb(29 23 8 / .16)}
+  .spectateurs.joie img{animation:danse .5s ease-in-out 2}
+  .spectateurs.joie .droite img{animation-delay:.08s}
+}
+@keyframes regarde{from{transform:rotate(-3deg)}to{transform:rotate(3deg) translateY(-3%)}}
+@keyframes spectateur-arrive{from{opacity:0;transform:translateY(30%)}to{opacity:1;transform:none}}

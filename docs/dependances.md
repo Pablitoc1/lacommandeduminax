@@ -1,0 +1,18 @@
+# Dépendances externes
+
+Tout service extérieur dont le site a besoin pour fonctionner. Objectif : **le moins possible**. Chaque ajout est validé par le PO.
+
+| Service | À quoi il sert | Pourquoi on ne peut pas s'en passer | Comment en changer si besoin | Validé par le PO |
+|---|---|---|---|---|
+| OVHcloud · serveur VPS-1 (Erith, Royaume-Uni) | Fait tourner le site (production et préproduction) | Il faut une machine allumée en permanence | Tout tourne en Docker : on réinstalle ailleurs + on restaure la sauvegarde | oui (2026-12-16) ; commandé et payé par le PO |
+| OVHcloud · nom de domaine et zone DNS | L'adresse du site et les sous-adresses (`www`, `preprod`) | Indispensable pour une adresse lisible | Transfert du domaine chez un autre registraire ; la zone DNS se recopie en quelques lignes | oui (2026-12-16) ; `lacommandeduminax.com` achetée par le PO |
+| GitHub | Code, historique, automatisations (vérifications, construction des images, préproduction) | Outil de travail de l'équipe d'agents | Le code est un dépôt Git standard, copiable partout ; les images se reconstruisent à partir du code. Pas de registre d'images : elles vont au serveur par SSH | oui (2026-12-16) |
+| Let's Encrypt (via Caddy) | Certificats HTTPS, renouvelés automatiquement | Un site sans HTTPS est bloqué par les navigateurs | Caddy sait utiliser une autre autorité gratuite (ZeroSSL) en une ligne ; seul Let's Encrypt est activé | compris dans la pile validée (Caddy, HTTPS automatique) |
+| Docker Hub | Images officielles de Caddy, PostgreSQL et Node, téléchargées à l'installation et à chaque construction | Base des conteneurs | Images figées par leur empreinte ; recopiables dans n'importe quel registre ou reconstruites | compris dans la pile validée (Docker) |
+| Dépôts Debian | Mises à jour du serveur, Docker, ffmpeg dans l'image | Système du serveur | Miroirs Debian interchangeables | compris dans la pile validée (Debian 13) |
+| Catalogues d'œuvres : Deezer (musique), AniList (animes, personnages), Steam (jeux), Open Library (livres) | Recherche d'œuvres avec pochettes et affiches dans les propositions | Confort : sans eux, on tape le titre à la main, sans image | Interrogés par notre serveur seulement (`src/server/catalogue/`), un fichier par catalogue : on en change un sans toucher au reste. `CATALOGUE_EXTERNE=non` les coupe tous | oui (2026-12-16, `decisions/validees/2026-12-16-sources-du-catalogue.md`) |
+| *Prévu* · TMDB (films, séries) | Pareil pour les films et séries | Pas d'équivalent gratuit aussi complet | Éteint tant que `TMDB_JETON` est vide | oui (2026-12-16), **en attente du compte du PO** |
+| *Prévu* · YouTube Data API v3 (Google) | Chercher et proposer des vidéos et des chaînes (« Culture & internet ») | Seule source officielle des vidéos YouTube | Interrogé par notre serveur seulement (`src/server/catalogue/sources/youtube.ts`), miniatures relayées sans être gardées, titres relus tous les 25 jours (conditions de YouTube). Éteint tant que `YOUTUBE_CLE` est vide ; le texte libre reste possible. Seule exception côté navigateur : le lecteur YouTube de la cérémonie, chargé au clic sur « Voir la vidéo » | oui (2026-12-17, demandé par le PO), **en attente de la clé** |
+| *Proposé* · OVHcloud Object Storage (autre centre de données) | Copie de sauvegarde hors du serveur | Survivre à une panne totale du serveur | Les sauvegardes sont des fichiers standards, copiables vers n'importe quel stockage | **en attente du PO** (`docs/decisions/a-trancher/2026-12-16-sauvegarde-hors-serveur.md`) |
+
+Non utilisés, volontairement : l'e-mail et l'hébergement web offerts avec le domaine, le service de redirection d'OVHcloud (nos redirections sont faites par notre serveur, avec Caddy).

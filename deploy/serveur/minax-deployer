@@ -1,0 +1,229 @@
+#!/bin/bash
+# minax-deployer : met une version du site en service, sur le serveur.
+#
+# Seule commande que les clés de déploiement peuvent lancer (« command= » dans
+# /home/deploiement/.ssh/authorized_keys). Chaque clé est liée à un environnement :
+#
+#   clé de préproduction (secret GitHub)        → minax-deployer preprod
+#       deployer <version>   reçoit le paquet (images + configuration) sur l'entrée standard,
+#                            le range, puis met la version en préproduction
+#       etat                 affiche les versions en service
+#
+#   clé de production (seulement sur le Mac du PO) → minax-deployer production
+#       promouvoir <version> met en production une version déjà passée en préproduction,
+#                            avec sa configuration (compose.yml, Caddyfile)
+#       etat                 affiche les versions en service
+#
+# Une <version> est l'identifiant complet (40 caractères) d'un commit de main.
+# La clé de préproduction ne peut rien faire sur la production, et inversement.
+
+set -euo pipefail
+umask 027
+
+RACINE="${MINAX_RACINE:-/srv/minax}"
+ETAT="$RACINE/etat"
+VERSIONS="$RACINE/versions"
+TAILLE_MAX_PAQUET=$((3 * 1024 * 1024 * 1024)) # 3 Go
+VERSIONS_GARDEES=5
+
+erreur() { echo "ERREUR : $*" >&2; exit 1; }
+info() { echo "-- $*"; }
+
+[ $# -eq 1 ] || erreur "usage interne : minax-deployer preprod|production"
+ENV_CLE="$1"
+case "$ENV_CLE" in
+  preprod|production) ;;
+  *) erreur "environnement inconnu" ;;
+esac
+
+# La commande demandée par le client SSH (ou les arguments, pour les tests sur place).
+read -r -a DEMANDE <<< "${SSH_ORIGINAL_COMMAND:-}"
+ACTION="${DEMANDE[0]:-}"
+VERSION="${DEMANDE[1]:-}"
+[ "${#DEMANDE[@]}" -le 2 ] || erreur "trop d'arguments"
+
+verifier_version() {
+  [[ "$VERSION" =~ ^[0-9a-f]{40}$ ]] || erreur "version invalide (40 caractères hexadécimaux attendus)"
+}
+
+compose() { docker compose --project-directory "$RACINE" -f "$RACINE/compose.yml" "$@"; }
+
+# Valeur d'une ligne CLE=valeur d'un fichier, sans l'exécuter.
+lire_valeur() { grep -E "^$2=" "$1" | tail -n 1 | cut -d= -f2-; }
+
+ecrire_valeur() { # fichier cle valeur (modifie le fichier sur place : même inode)
+  local f="$1" k="$2" v="$3" tmp
+  tmp="$(mktemp)"
+  grep -vE "^$k=" "$f" > "$tmp" || true
+  echo "$k=$v" >> "$tmp"
+  cat "$tmp" > "$f"
+  rm -f "$tmp"
+}
+
+journal() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $*" >> "$ETAT/historique.log"; }
+
+afficher_etat() {
+  for e in preprod production; do
+    local v="aucune" d=""
+    [ -f "$ETAT/$e.version" ] && v="$(cut -d' ' -f1 "$ETAT/$e.version")" && d="$(cut -d' ' -f2 "$ETAT/$e.version")"
+    printf '%-11s %s %s\n' "$e" "$v" "$d"
+  done
+}
+
+attendre_sante() { # service → 0 si le site répond, 1 sinon (90 s max)
+  local service="$1" id statut
+  for _ in $(seq 1 45); do
+    id="$(compose ps -q "$service" 2>/dev/null || true)"
+    if [ -n "$id" ]; then
+      statut="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$id" 2>/dev/null || echo inconnu)"
+      [ "$statut" = "healthy" ] && return 0
+      [ "$statut" = "unhealthy" ] && return 1
+    fi
+    sleep 2
+  done
+  return 1
+}
+
+lancer_migrations() { # env image_migrations
+  local env="$1" image="$2" url
+  url="$(lire_valeur "$RACINE/secrets/$env.env" DATABASE_URL_MIGRATIONS)"
+  [ -n "$url" ] || erreur "DATABASE_URL_MIGRATIONS absent de secrets/$env.env"
+  info "migrations de la base $env"
+  docker run --rm --network minax_interne \
+    --security-opt no-new-privileges:true --cap-drop ALL \
+    -e DATABASE_URL="$url" -e NOM_ENVIRONNEMENT="$env" \
+    "$image"
+}
+
+mettre_en_service() { # env version
+  local env="$1" version="$2" cle_image image_app image_migr precedente service
+  cle_image="IMAGE_${env^^}"
+  service="app_$env"
+  image_app="$(cat "$VERSIONS/$version/image_app")"
+  image_migr="$(cat "$VERSIONS/$version/image_migrations")"
+  docker image inspect "$image_app" > /dev/null 2>&1 || erreur "image du site absente du serveur pour cette version"
+  docker image inspect "$image_migr" > /dev/null 2>&1 || erreur "image des migrations absente du serveur pour cette version"
+
+  lancer_migrations "$env" "$image_migr"
+
+  precedente="$(lire_valeur "$RACINE/.env" "$cle_image")"
+  ecrire_valeur "$RACINE/.env" "$cle_image" "$image_app"
+  info "démarrage de $service"
+  compose up -d --no-deps "$service"
+
+  if attendre_sante "$service"; then
+    echo "$version $(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$ETAT/$env.version"
+    journal "$env $version ok"
+    info "$env : version $version en service"
+  else
+    compose logs --tail 40 "$service" >&2 || true
+    journal "$env $version echec-sante"
+    if [ -n "$precedente" ] && [ "$precedente" != "minax:aucune" ]; then
+      info "le site ne répond pas : retour à la version précédente"
+      ecrire_valeur "$RACINE/.env" "$cle_image" "$precedente"
+      compose up -d --no-deps "$service"
+    fi
+    erreur "la nouvelle version ne répond pas ; version précédente remise en service (les migrations déjà appliquées restent)"
+  fi
+}
+
+recevoir_paquet() { # version ← paquet sur l'entrée standard
+  local version="$1" tmp manifeste tags attendus id_app id_migr
+  tmp="$(mktemp -d "$ETAT/tmp.XXXXXX")"
+  trap 'rm -rf "$tmp"' EXIT
+
+  info "réception du paquet"
+  head -c "$TAILLE_MAX_PAQUET" > "$tmp/paquet.tar.gz"
+  mkdir "$tmp/p"
+  # Refuse les chemins absolus ou qui remontent ; n'extrait que ce qui est attendu.
+  if grep -qE '(^/|(^|/)\.\.(/|$))' < <(tar -tzf "$tmp/paquet.tar.gz"); then
+    erreur "paquet refusé (chemin interdit)"
+  fi
+  tar -xzf "$tmp/paquet.tar.gz" -C "$tmp/p" --no-same-owner --no-same-permissions \
+    ./images.tar ./config/compose.yml ./config/Caddyfile ./config/postgres/initialiser.sh \
+    || erreur "paquet incomplet"
+
+  # Les images ne doivent porter que les deux noms attendus pour cette version :
+  # un paquet ne peut pas remplacer une autre image du serveur (Caddy, PostgreSQL, production).
+  manifeste="$(tar -xOf "$tmp/p/images.tar" manifest.json)" || erreur "images illisibles"
+  tags="$(echo "$manifeste" | jq -r '[.[].RepoTags[]?] | sort | join(" ")')"
+  attendus="minax-migrations:$version minax:$version"
+  [ "$tags" = "$attendus" ] || erreur "le paquet contient d'autres images que celles de la version ($tags)"
+
+  info "chargement des images"
+  docker load -i "$tmp/p/images.tar" > /dev/null
+  id_app="$(docker image inspect --format '{{.Id}}' "minax:$version")"
+  id_migr="$(docker image inspect --format '{{.Id}}' "minax-migrations:$version")"
+
+  if [ -d "$VERSIONS/$version" ]; then
+    # Une version déjà reçue n'est jamais remplacée par un contenu différent.
+    [ "$(cat "$VERSIONS/$version/image_app")" = "$id_app" ] \
+      && [ "$(cat "$VERSIONS/$version/image_migrations")" = "$id_migr" ] \
+      || erreur "cette version a déjà été reçue avec un autre contenu"
+    info "version déjà reçue, contenu identique"
+  else
+    mkdir -p "$VERSIONS/$version"
+    cp -R "$tmp/p/config" "$VERSIONS/$version/config"
+    echo "$id_app" > "$VERSIONS/$version/image_app"
+    echo "$id_migr" > "$VERSIONS/$version/image_migrations"
+    date -u +%Y-%m-%dT%H:%M:%SZ > "$VERSIONS/$version/recue"
+  fi
+  rm -rf "$tmp"
+  trap - EXIT
+}
+
+appliquer_configuration() { # version : installe compose.yml, Caddyfile… de la version (production seulement)
+  local version="$1" src="$VERSIONS/$1/config" f
+  mkdir -p "$ETAT/config-precedente/postgres"
+  for f in compose.yml Caddyfile postgres/initialiser.sh; do
+    [ -f "$RACINE/$f" ] && cp "$RACINE/$f" "$ETAT/config-precedente/$f"
+    # cp écrit dans le fichier existant : les conteneurs qui le montent voient le changement.
+    cp "$src/$f" "$RACINE/$f"
+  done
+  info "configuration du serveur mise à jour"
+  compose up -d --no-deps caddy postgres
+  compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile > /dev/null 2>&1 || true
+}
+
+menage() { # garde les dernières versions de préproduction et celles de la production
+  local garder v chemin
+  # « || true » : sans aucune version (production jamais lancée), grep échoue et arrêterait le script.
+  garder="$(grep ' preprod .* ok$' "$ETAT/historique.log" 2>/dev/null | awk '{print $3}' | tail -n "$VERSIONS_GARDEES" || true)"
+  garder="$garder $(grep ' production .* ok$' "$ETAT/historique.log" 2>/dev/null | awk '{print $3}' | tail -n 2 || true)"
+  for chemin in "$VERSIONS"/*; do
+    [ -d "$chemin" ] || continue
+    v="$(basename "$chemin")"
+    if ! grep -qw "$v" <<< "$garder"; then
+      docker rmi "minax:$v" "minax-migrations:$v" > /dev/null 2>&1 || true
+      rm -rf "${VERSIONS:?}/$v"
+    fi
+  done
+  docker image prune -f > /dev/null 2>&1 || true
+}
+
+exec 9> "$ETAT/verrou"
+flock -w 600 9 || erreur "une autre mise en service est en cours"
+
+case "$ENV_CLE:$ACTION" in
+  *:etat)
+    afficher_etat
+    ;;
+  preprod:deployer)
+    verifier_version
+    recevoir_paquet "$VERSION"
+    mettre_en_service preprod "$VERSION"
+    menage
+    ;;
+  production:promouvoir)
+    verifier_version
+    [ -d "$VERSIONS/$VERSION" ] || erreur "version inconnue du serveur : elle doit d'abord passer en préproduction"
+    grep -q " preprod $VERSION ok$" "$ETAT/historique.log" \
+      || erreur "cette version n'a jamais fonctionné en préproduction"
+    appliquer_configuration "$VERSION"
+    mettre_en_service production "$VERSION"
+    menage
+    ;;
+  *)
+    erreur "commande non autorisée pour la clé $ENV_CLE : « $ACTION »"
+    ;;
+esac

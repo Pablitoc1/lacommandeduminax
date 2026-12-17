@@ -1,0 +1,237 @@
+# Vérifications automatiques : elles tournent sur chaque pull request, et sur main avant
+# chaque mise en préproduction (appelées par preprod.yml).
+#
+# Les vérifications tournent en parallèle pour aller vite (objectif : 2 à 3 minutes). Bloquent la fusion
+# et la préproduction : lint et types, tests unitaires, image Docker, et tous les tests navigateur sur
+# ordinateur (Chromium) : la suite principale coupée en 3 morceaux joués en même temps, et l'édition
+# complète (propositions, nommés, vote, cérémonie, palmarès) sur sa propre base.
+# Les tests navigateur iPhone (Safari/WebKit) tournent sur main (preprod.yml) et signalent leurs échecs sans bloquer
+# (choix du PO, docs/decisions/validees/2026-12-16-safari-avant-la-production.md) : ils doivent
+# être verts sur le commit livré avant toute mise en production (dossier de livraison).
+name: Vérifier
+
+on:
+  pull_request:
+  workflow_call:
+    inputs:
+      navigateurs:
+        description: Groupes de tests navigateur à jouer (liste JSON parmi ordinateur, edition, iphone)
+        type: string
+        default: '["ordinateur","edition"]'
+      navigateur_seul:
+        description: Ne jouer que les tests navigateur
+        type: boolean
+        default: false
+  workflow_dispatch:
+
+# Lecture seule : ces vérifications ne modifient rien et n'ont accès à aucun secret.
+permissions:
+  contents: read
+
+# Un nouvel envoi sur la même branche annule la vérification précédente, devenue inutile.
+concurrency:
+  group: verifier-${{ github.workflow }}-${{ github.ref }}-${{ inputs.navigateurs }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  CI: "1"
+  # Base PostgreSQL jetable des jobs qui en ont besoin. Ce mot de passe ne protège rien :
+  # la base n'existe que le temps du test.
+  DATABASE_URL: postgres://minax:minax_ci@localhost:5432/minax_test
+  ORIGINE_SITE: http://localhost:3000
+  RP_ID: localhost
+  DOSSIER_FICHIERS: ${{ github.workspace }}/donnees/fichiers
+  NOM_ENVIRONNEMENT: test
+
+jobs:
+  statique:
+    name: Lint et types
+    if: ${{ !inputs.navigateur_seul }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Installer les dépendances
+        run: npm ci --no-audit --no-fund
+      - name: Lint
+        run: npm run lint
+      - name: Vérification des types
+        run: npm run typecheck
+
+  unitaires:
+    name: Tests unitaires
+    if: ${{ !inputs.navigateur_seul }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: minax
+          POSTGRES_PASSWORD: minax_ci
+          POSTGRES_DB: minax_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U minax -d minax_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Installer les dépendances
+        run: npm ci --no-audit --no-fund
+      - name: Migrations de la base
+        run: npm run db:migrate
+      - name: Installer ffmpeg (réduction des vidéos, comme dans l'image Docker)
+        run: |
+          if ! command -v ffmpeg > /dev/null; then
+            for essai in 1 2 3; do
+              timeout 240 sh -c 'sudo apt-get update -q && sudo apt-get install -y -q -o DPkg::Lock::Timeout=60 --no-install-recommends ffmpeg' && exit 0
+              echo "Essai $essai figé ou en échec, on recommence."
+            done
+            exit 1
+          fi
+      - name: Tests unitaires
+        run: npm run test
+
+  navigateur:
+    name: Tests navigateur (${{ matrix.groupe == 'iphone' && format('iPhone, Safari, non bloquant, {0}/3', matrix.morceau) || matrix.groupe == 'edition' && 'édition complète, Chromium' || format('ordinateur, Chromium, {0}/3', matrix.morceau) }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # Safari (iPhone) signale sans bloquer : voir l'en-tête de ce fichier.
+    continue-on-error: ${{ matrix.groupe == 'iphone' }}
+    env:
+      # Clé de test pour ouvrir une phase de l'édition dans la base jetable.
+      # Elle ne protège rien : ce n'est pas celle de la préproduction ni de la production.
+      CLE_REPONSES: cle-de-test-des-verifications-github-0123456789
+      # Les catalogues d'œuvres sont coupés : les tests simulent leurs réponses dans le navigateur.
+      CATALOGUE_EXTERNE: "non"
+      NAVIGATEUR: ${{ matrix.groupe == 'iphone' && 'webkit' || 'chromium' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Sur une PR : ordinateur et édition complète. Safari (iPhone) se joue sur main, avant la préproduction
+        # (preprod.yml, sans l'attendre) : les minutes de GitHub Actions sont comptées (2 000 par mois en privé).
+        groupe: ${{ fromJSON(inputs.navigateurs || '["ordinateur","edition"]') }}
+        # Chaque suite est coupée en 3 morceaux joués en même temps ; l'édition complète se joue d'un bloc.
+        morceau: [1, 2, 3]
+        exclude:
+          - groupe: edition
+            morceau: 2
+          - groupe: edition
+            morceau: 3
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: minax
+          POSTGRES_PASSWORD: minax_ci
+          POSTGRES_DB: minax_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U minax -d minax_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Installer les dépendances
+        run: npm ci --no-audit --no-fund
+      - name: Migrations de la base
+        run: npm run db:migrate
+      # Le cache de construction de Next.js et le navigateur sont gardés d'une vérification à l'autre.
+      - name: Cache de construction
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: next-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'public/**', 'next.config.ts') }}
+          restore-keys: next-${{ hashFiles('package-lock.json') }}-
+      - name: Cache du navigateur
+        id: cache-navigateur
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ env.NAVIGATEUR }}-${{ hashFiles('package-lock.json') }}
+      # Ces téléchargements se figent parfois : 4 minutes au plus par essai, 3 essais.
+      - name: Installer le navigateur
+        if: steps.cache-navigateur.outputs.cache-hit != 'true'
+        timeout-minutes: 13
+        run: |
+          for essai in 1 2 3; do
+            timeout 240 npx playwright install ${{ env.NAVIGATEUR }} && exit 0
+            echo "Essai $essai figé ou en échec, on recommence."
+          done
+          exit 1
+      - name: Installer les bibliothèques du navigateur
+        timeout-minutes: 13
+        run: |
+          for essai in 1 2 3; do
+            timeout 240 npx playwright install-deps ${{ env.NAVIGATEUR }} && exit 0
+            echo "Essai $essai figé ou en échec, on recommence."
+          done
+          exit 1
+      - name: Tests navigateur
+        run: |
+          mkdir -p "$DOSSIER_FICHIERS"
+          if [ "${{ matrix.groupe }}" = edition ]; then
+            SUITE=edition npm run e2e
+          else
+            npm run e2e -- --project=${{ matrix.groupe }} --shard=${{ matrix.morceau }}/3
+          fi
+      - name: Garder le rapport en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapport-playwright-${{ matrix.groupe }}-${{ matrix.morceau }}
+          path: playwright-report/
+          retention-days: 7
+
+  image:
+    name: Construction de l'image Docker
+    if: ${{ !inputs.navigateur_seul }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Construire l'image de l'application
+        run: docker build --target application -t minax:verification .
+
+      - name: Construire l'image des migrations
+        run: docker build --target migrations -t minax-migrations:verification .
+
+      - name: Démarrer l'image et vérifier qu'elle répond
+        run: |
+          docker run -d --name minax -p 3000:3000 minax:verification
+          for i in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://localhost:3000/; then
+              echo "L'application répond."
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS -o /dev/null http://localhost:3000/ || { docker logs minax; exit 1; }
+          test "$(docker exec minax id -u)" != "0" || { echo "L'application tourne en administrateur"; exit 1; }

@@ -1,0 +1,5 @@
+// Tout le schéma, pour Drizzle (requêtes typées).
+export * from "./commun";
+export * from "./catalogue";
+export * from "./awards";
+export * from "./tierlist";

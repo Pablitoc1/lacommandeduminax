@@ -1,0 +1,21 @@
+# Ce qui n'entre pas dans l'image Docker
+.git
+.github
+.claude
+node_modules
+.next
+docs
+deploy
+tests
+test-results
+playwright-report
+blob-report
+coverage
+donnees
+.env
+.env.*
+!.env.exemple
+*.pem
+Dockerfile
+.dockerignore
+*.md

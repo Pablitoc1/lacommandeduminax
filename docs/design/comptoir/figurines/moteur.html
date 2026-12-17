@@ -1,0 +1,69 @@
+<!doctype html><meta charset="utf-8"><title>Rendu des figurines</title><body><canvas id="c"></canvas><script>
+// Petit moteur de rendu 3D maison : volumes mathématiques (SDF) et lumière physique (path tracing).
+const COMMUN=`#version 300 es
+precision highp float;precision highp int;
+uniform vec2 R;uniform float S,A,Z;uniform vec3 V;layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;
+uint g;float rnd(){g=g*747796405u+2891336453u;uint w=((g>>((g>>28u)+4u))^g)*277803737u;return float((w>>22u)^w)/4294967296.;}
+struct H{float d;int m;};
+float ell(vec3 p,vec3 r){float k=length(p/r),l=length(p/(r*r));return k*(k-1.)/max(l,1e-4);}
+float cap(vec3 p,vec3 a,vec3 b,float r){vec3 q=p-a,e=b-a;return length(q-e*clamp(dot(q,e)/dot(e,e),0.,1.))-r;}
+float rc(vec3 p,vec3 a,vec3 b,float r1,float r2){vec3 q=p-a,e=b-a;float h=clamp(dot(q,e)/dot(e,e),0.,1.);return (length(q-e*h)-mix(r1,r2,h))*.85;}
+float tor(vec3 p,float a,float b){return length(vec2(length(p.xz)-a,p.y))-b;}
+float box(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
+float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
+float smax(float a,float b,float k){return -smin(-a,-b,k);}
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+void U(inout H h,float d,int m){if(d<h.d){h.d=d;h.m=m;}}
+// Pièces communes aux personnages
+vec3 nor0(vec3 v){return v/max(length(v),1e-5);}
+float poil(vec3 p){vec3 a=p*31.;return .011*sin(a.x+sin(a.y*.7))*sin(a.y+2.*sin(a.z*.5))*sin(a.z)+.006*sin(p.x*71.)*sin(p.y*47.)*sin(p.z*67.);}
+float os(vec3 p,vec3 a,vec3 b,vec3 c,float r1,float r2,float r3){return smin(rc(p,a,b,r1,r2),rc(p,b,c,r2,r3),.05);}
+void yeux(inout H h,vec3 p,float x,float y,float z,float k,int noir,int blanc){vec3 q=vec3(abs(p.x),p.yz);U(h,ell(q-vec3(x,y,z),vec3(.052,.07,.038)*k),noir);U(h,length(p-vec3(x+.02*k,y+.03*k,z+.033*k))-.013*k,blanc);U(h,length(p-vec3(-x+.02*k,y+.03*k,z+.037*k))-.013*k,blanc);}
+float sourire(vec3 p,float peau,vec2 c,float r,float e,float coupe){vec2 s=p.xy-c;float d=max(abs(length(s*vec2(.92,1.))-r)-e,s.y+coupe);d=smax(d,abs(peau)-.012,.012);return max(d,.1-p.z)*.8;}
+float anneau(vec3 p,float r,float e){return length(vec2(length(p.xy)-r,p.z))-e;}
+float basket(vec3 q,vec3 c){return smax(ell(q-c,vec3(.165,.13,.27)),-q.y+.004,.03);}
+float semelle(vec3 q,vec3 c){return max(ell(q-c,vec3(.175,.14,.28)),abs(q.y-.035)-.032);}
+// Cheveux bouclés, autour d'une tête centrée en (0, 1.36, 0)
+float boucles(vec3 p){vec3 c=p-vec3(0,1.4,-.03);float b=ell(c,vec3(.6,.6,.58));if(b>.06)return b;float d=ell(c-vec3(0,.04,-.03),vec3(.485,.46,.46));d=smax(d,max(.08-.5*smoothstep(.15,-.2,c.z)-c.y,-.0),.04);d=smax(d,.22*smoothstep(.1,.3,c.z)-c.y,.04);
+ for(int i=0;i<84;i++){float f=float(i),y=1.-(f+.5)/84.*1.28,a=f*2.39996,r=sqrt(max(0.,1.-y*y));vec3 n=vec3(r*sin(a),y,r*cos(a));if(n.z>.25&&n.y<.5||n.y<-.02&&n.z>-.15)continue;vec3 q=c-n*vec3(.5,.49,.48);float k=.95+.22*sin(f*3.7);vec3 t=nor0(n+.45*vec3(sin(f*5.1),sin(f*2.3),cos(f*4.1)));float h=dot(q,t);d=smin(d,length(vec2(length(q-t*h)-.044*k,h))-.036*k,.014);}return d;}
+`,FIN=`
+H scene(vec3 p){p.xz=rot(A)*p.xz;return map(p);}
+vec3 nor(vec3 p){vec2 e=vec2(.0012,-.0012);return normalize(e.xyy*scene(p+e.xyy).d+e.yyx*scene(p+e.yyx).d+e.yxy*scene(p+e.yxy).d+e.xxx*scene(p+e.xxx).d);}
+float box3(vec3 d,vec3 n,vec3 u,vec2 s){float t=dot(d,n);if(t<=0.)return 0.;vec3 q=d/t-n;vec2 a=abs(vec2(dot(q,normalize(cross(u,n))),dot(q,normalize(cross(n,cross(u,n))))))/s;return smoothstep(1.15,.85,max(a.x,a.y));}
+vec3 env(vec3 d){vec3 c=mix(vec3(.50,.52,.55),vec3(.86,.88,.92),smoothstep(-.2,.9,d.y));
+ c+=vec3(1.,.95,.88)*5.2*box3(d,normalize(vec3(-.75,.85,.7)),vec3(0,1,0),vec2(.55,.5));
+ c+=vec3(.8,.9,1.)*1.6*box3(d,normalize(vec3(1.,.35,.25)),vec3(0,1,0),vec2(.3,.8));
+ c+=vec3(1.)*2.6*box3(d,normalize(vec3(.5,.7,-1.)),vec3(0,1,0),vec2(.7,.35));return c;}
+bool hit(vec3 ro,vec3 rd,out vec3 p,out int m){float t=.002;
+ float b=dot(ro-vec3(0,1.15,0),rd),c=dot(ro-vec3(0,1.15,0),ro-vec3(0,1.15,0))-2.6;float q=b*b-c;if(q<0.)return false;q=sqrt(q);if(-b+q<0.)return false;t=max(t,-b-q);float f=-b+q;
+ for(int i=0;i<150;i++){H h=scene(ro+rd*t);if(h.d<.0007){p=ro+rd*t;m=h.m;return true;}t+=h.d*.88;if(t>f)break;}return false;}
+vec3 cosd(vec3 n){float a=6.2831853*rnd(),z=rnd()*2.-1.;return normalize(n*1.0001+vec3(sqrt(1.-z*z)*vec2(cos(a),sin(a)),z));}
+void main(){uvec2 q=uvec2(gl_FragCoord.xy);g=q.x*1973u+q.y*9277u+uint(S)*26699u+1u;rnd();rnd();
+ vec2 u=(gl_FragCoord.xy+vec2(rnd(),rnd())-.5-R*.5)/R.y;
+ vec3 ta=vec3(0,V.z,0),ro=ta+vec3(0,V.x,V.y),w=normalize(ta-ro),x=normalize(cross(w,vec3(0,1,0))),y=cross(x,w);vec3 rd=normalize(w*Z+u.x*x+u.y*y);
+ o0=vec4(0);o1=vec4(0);vec3 p;int m;
+ if(hit(ro,rd,p,m)){vec3 th=vec3(1),L=vec3(0);
+  for(int b=0;b<5;b++){vec3 n=nor(p);float gl;vec3 pm=p;pm.xz=rot(A)*pm.xz;vec3 al=mat(m,pm,gl);float f=.04+.96*pow(clamp(1.+dot(rd,n),0.,1.),5.);
+   if(gl>1.){th*=al;rd=normalize(reflect(rd,n)+(2.-gl)*.5*cosd(n));if(dot(rd,n)<0.)rd=reflect(rd,n);} // métal : g entre 1 et 2
+   else if(rnd()<f*mix(.35,1.,gl)){vec3 r=reflect(rd,n);rd=normalize(r+(1.-gl)*.55*cosd(n));if(dot(rd,n)<0.)rd=reflect(rd,n);}
+   else{th*=al;rd=cosd(n);}
+   ro=p+n*.003;
+   if(hit(ro,rd,p,m))continue;
+   if(rd.y<0.){vec3 a=vec3(.72);th*=a;ro=ro+rd*(-ro.y/rd.y)+vec3(0,.002,0);rd=cosd(vec3(0,1,0));if(hit(ro,rd,p,m))continue;}
+   L+=th*env(rd);break;}
+  o0=vec4(min(L,vec3(12)),1);}
+ else if(rd.y<0.){ro=ro+rd*(-ro.y/rd.y)+vec3(0,.002,0);rd=cosd(vec3(0,1,0));float e=dot(env(rd),vec3(.333));vec3 pp;int mm;o1=vec4(e,hit(ro,rd,pp,mm)?0.:e,1,0);}
+}`;
+const gl=document.querySelector('#c').getContext('webgl2');gl.getExtension('EXT_color_buffer_float');gl.getExtension('EXT_float_blend');
+const progs={};
+function prog(n,src){if(progs[n])return progs[n];const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,'#version 300 es\nvoid main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}'],[gl.FRAGMENT_SHADER,COMMUN+src+FIN]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return progs[n]=p}
+async function rendre({nom,src,w,h,n,angle=0,zoom=5.2,vue=[.55,7.5,1.13]}){
+ const p=prog(nom,src),fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);const ts=[0,1].map(i=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA32F,w,h);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0+i,gl.TEXTURE_2D,t,0);return t});
+ gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.useProgram(p);const u=k=>gl.getUniformLocation(p,k);gl.uniform2f(u('R'),w,h);gl.uniform1f(u('A'),angle);gl.uniform1f(u('Z'),zoom);gl.uniform3f(u('V'),...vue);
+ const px=new Uint8Array(4);for(let i=0;i<n;i++){gl.uniform1f(u('S'),i);gl.drawArrays(gl.TRIANGLES,0,3);if(i%4==3){const s=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();while(gl.clientWaitSync(s,0,0)==gl.TIMEOUT_EXPIRED)await new Promise(r=>setTimeout(r,2))}}
+ const a=new Float32Array(w*h*4),b=new Float32Array(w*h*4);gl.readBuffer(gl.COLOR_ATTACHMENT0);gl.readPixels(0,0,w,h,gl.RGBA,gl.FLOAT,a);gl.readBuffer(gl.COLOR_ATTACHMENT1);gl.readPixels(0,0,w,h,gl.RGBA,gl.FLOAT,b);ts.forEach(t=>gl.deleteTexture(t));gl.deleteFramebuffer(fb);
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h),d=im.data;
+ const tm=v=>{v*=.56;v=v*(2.51*v+.03)/(v*(2.43*v+.59)+.14);v=Math.min(1,Math.max(0,v));return v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055};
+ for(let y=0;y<h;y++)for(let X=0;X<w;X++){const s=((h-1-y)*w+X)*4,t=(y*w+X)*4,co=a[s+3]/n,sh=b[s]>0?(1-b[s+1]/b[s])*.8*(1-co)*Math.min(1,Math.min(X,w-X)/w*5)*Math.min(1,(h-y)/h*9):0,al=co+sh;if(al<=0)continue;for(let k=0;k<3;k++)d[t+k]=255*(a[s+3]?tm(a[s+k]/a[s+3])*co:0)/al+ (k==2?10:k==1?8:8)*sh/al;d[t+3]=255*al}
+ x.putImageData(im,0,0);return c.toDataURL('image/png')}
+</script>

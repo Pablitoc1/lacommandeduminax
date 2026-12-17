@@ -1,0 +1,72 @@
+/**
+ * Tierlist : chacun crée une tierlist sur ce qu'il veut, la classe, partage l'image et compare avec la bande.
+ * Brief : docs/briefs/tierlist.md. Décisions : docs/decisions/validees/2026-12-17-tierlist.md.
+ * Une tierlist créée sans compte n'a pas d'auteur ; un classement n'est gardé que pour un compte.
+ */
+import { sql } from "drizzle-orm";
+import { boolean, check, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { oeuvre } from "./catalogue";
+import { compte } from "./commun";
+
+const horodatage = (nom: string) => timestamp(nom, { withTimezone: true, mode: "date" });
+
+export const genreCarte = pgEnum("genre_carte", ["bande", "oeuvre", "mot"]);
+
+export const tierlist = pgTable(
+  "tierlist",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    titre: text("titre").notNull(),
+    /** Les lignes, de la meilleure à la moins bonne (« S », « A »… ou « Validé », « Bof »…). */
+    lignes: jsonb("lignes").$type<string[]>().notNull(),
+    /** Vide : créée sans compte. */
+    auteurId: uuid("auteur_id").references(() => compte.id, { onDelete: "set null" }),
+    /** Créée sans compte : empreinte (SHA-256) de la clé gardée sur l'appareil qui l'a créée, pour la modifier ensuite. */
+    cleEdition: text("cle_edition"),
+    /** Retirée par l'admin ou son auteur : plus listée ni jouable. */
+    retireeLe: horodatage("retiree_le"),
+    creeLe: horodatage("cree_le").notNull().defaultNow(),
+  },
+  (t) => [
+    index("tierlist_recentes").on(t.creeLe).where(sql`${t.retireeLe} is null`),
+    index("tierlist_auteur").on(t.auteurId),
+    check("tierlist_titre_longueur", sql`char_length(${t.titre}) between 1 and 80`),
+  ],
+);
+
+export const carteTierlist = pgTable(
+  "carte_tierlist",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tierlistId: uuid("tierlist_id")
+      .notNull()
+      .references(() => tierlist.id, { onDelete: "cascade" }),
+    ordre: integer("ordre").notNull(),
+    genre: genreCarte("genre").notNull(),
+    titre: text("titre").notNull(),
+    sousTitre: text("sous_titre"),
+    /** bande : id de la figurine (`bande.json`). */
+    figurine: text("figurine"),
+    /** oeuvre : la fiche du catalogue commun. */
+    oeuvreId: uuid("oeuvre_id").references(() => oeuvre.id, { onDelete: "set null" }),
+  },
+  (t) => [uniqueIndex("carte_tierlist_ordre").on(t.tierlistId, t.ordre), check("carte_tierlist_titre_longueur", sql`char_length(${t.titre}) between 1 and 140`)],
+);
+
+export const classementTierlist = pgTable(
+  "classement_tierlist",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tierlistId: uuid("tierlist_id")
+      .notNull()
+      .references(() => tierlist.id, { onDelete: "cascade" }),
+    compteId: uuid("compte_id")
+      .notNull()
+      .references(() => compte.id, { onDelete: "cascade" }),
+    /** Id de carte → index de la ligne. Une carte absente a été passée. */
+    places: jsonb("places").$type<Record<string, number>>().notNull(),
+    aveugle: boolean("aveugle").notNull().default(false),
+    majLe: horodatage("maj_le").notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("classement_tierlist_unique").on(t.tierlistId, t.compteId), index("classement_tierlist_compte").on(t.compteId)],
+);

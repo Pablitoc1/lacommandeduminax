@@ -1,0 +1,9 @@
+# Corrections avant la production : IPv6, envois, restauration
+- Qui : claude (mise-en-ligne, dev-back, sécurité) · Tâche : T-secu-avant-production · PR : #31
+- Fait :
+  - P1 : le PO ne fera pas la vérification 4G, correction faite par précaution. Debian 13 fournit Docker 26.1.5, qui fait passer l'IPv6 des ports publiés par `docker-proxy` : problème quasi certain. Caddy passe en `network_mode: host` (voit la vraie adresse, IPv4 et IPv6), les sites publient leur port sur `127.0.0.1` seulement (3000 production, 3001 préproduction). Essayé en local (Docker 29) : vraie adresse transmise, port fermé de l'extérieur, passage de l'ancienne config à la nouvelle par la commande de `minax-deployer`.
+  - P2 : `src/server/fichiers/limites.ts` : 5 Go libres minimum, 2 Go par compte, 20 envois par heure, ménage horaire des envois inutilisés depuis 24 h. 5 tests.
+  - P3 : restauration retestée avec les vrais `minax-sauvegarder` et `minax-restaurer` sur une copie locale (vrai `compose.yml`, migrations 0000 à 0005) : 18 tables et droits identiques.
+  - Rapport mis à jour : feu vert pour la production une fois la PR fusionnée, deux réserves (copie hors serveur ; sauvegarde du vrai serveur non relue).
+- Fichiers : deploy/compose.yml, deploy/Caddyfile, deploy/PLAN-MISE-EN-LIGNE.md, deploy/RESTAURER.md, src/server/fichiers/limites.ts, src/app/api/fichiers/route.ts, tests/unitaires/back/limites-fichiers.test.ts, docs/securite/2026-12-16-avant-production.md, docs/taches/T-secu-avant-production.md, cette entrée.
+- Pour reprendre : **juste après le premier lancement de la production, fusionner une PR dans `main`** : la préproduction répond en 502 tant qu'elle n'a pas été remise à jour avec la nouvelle configuration (la config du serveur ne s'applique qu'à la mise en production). Au même moment, relire `sudo cat /srv/minax/etat/derniere-sauvegarde`.

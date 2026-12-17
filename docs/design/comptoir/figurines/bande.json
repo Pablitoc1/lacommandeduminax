@@ -1,0 +1,11 @@
+[
+  {"id": "nain", "nom": "Nain", "tete": [165, 285, 280], "boule": [1.03, 0, 0.74]},
+  {"id": "gobelin", "nom": "Gobelin", "tete": [62, 110, 360], "boule": [1.39, 0, 1.22]},
+  {"id": "chat", "nom": "Chat", "precision": 0.0075, "tete": [60, 62, 390], "boule": [1.43, 0, 1.08]},
+  {"id": "parrain", "nom": "Parrain", "precision": 0.0125, "tete": [125, 175, 350], "boule": [1.36, 0, 1.0]},
+  {"id": "randonneur", "nom": "Randonneur", "precision": 0.0075, "avec": "Compagnon", "tete": [135, 125, 330], "boule": [1.46, 0, 1.0]},
+  {"id": "coureur", "nom": "Coureur", "tete": [95, 85, 360], "boule": [1.52, 0, 1.08]},
+  {"id": "gorille", "nom": "Gorille", "tete": [165, 160, 260], "boule": [1.41, 0.2, 0.78]},
+  {"id": "ours", "nom": "Ours", "precision": 0.0135, "tete": [95, 60, 400], "boule": [1.42, -0.02, 1.16]},
+  {"id": "durag", "nom": "Durag", "tete": [95, 145, 340], "boule": [1.42, 0, 1.0]}
+]

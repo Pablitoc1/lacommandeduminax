@@ -1,0 +1,55 @@
+# Caddy : HTTPS automatique (certificats Let's Encrypt) et aiguillage vers la bonne copie du site.
+# {$DOMAINE} vient de /srv/minax/.env (lacommandeduminax.com).
+# Caddy tourne sur le réseau du serveur (voir compose.yml) : il voit la vraie adresse des visiteurs, IPv6 compris,
+# et joint les sites par leur port local (production 3000, préproduction 3001).
+
+{
+	# Une seule autorité de certificats, Let's Encrypt (pas de second fournisseur de secours).
+	cert_issuer acme
+	servers {
+		protocols h1 h2 h3
+	}
+}
+
+(commun) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=()"
+		X-Frame-Options "DENY"
+		-Server
+	}
+	# Photos et vidéos : jusqu'à 100 Mo par envoi (marge pour l'enveloppe de la requête).
+	@fichiers path /api/fichiers /api/fichiers/*
+	request_body @fichiers {
+		max_size 105MB
+	}
+	@autres not path /api/fichiers /api/fichiers/*
+	request_body @autres {
+		max_size 10MB
+	}
+	# Journal d'accès : adresse, page, code de réponse. Jamais le contenu des requêtes ;
+	# Caddy masque déjà les cookies et les en-têtes d'authentification.
+	log {
+		output stdout
+		format json
+	}
+}
+
+{$DOMAINE} {
+	import commun
+	reverse_proxy 127.0.0.1:3000
+}
+
+www.{$DOMAINE} {
+	redir https://{$DOMAINE}{uri} permanent
+}
+
+preprod.{$DOMAINE} {
+	import commun
+	# La préproduction ne doit pas apparaître dans les moteurs de recherche.
+	header X-Robots-Tag "noindex, nofollow"
+	reverse_proxy 127.0.0.1:3001
+}

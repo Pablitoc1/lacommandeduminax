@@ -1,0 +1,1 @@
+ALTER TABLE "tierlist" ADD COLUMN "cle_edition" text;

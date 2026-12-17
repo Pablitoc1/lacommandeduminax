@@ -1,0 +1,110 @@
+/* L'accueil : l'affiche des awards posée sur le comptoir, puis les tickets des rubriques.
+   L'affiche prend les couleurs des awards sur son propre conteneur (README du comptoir, « Les sections »). */
+
+.accueil{display:grid;gap:var(--e6);grid-template-columns:minmax(0,1fr)}
+
+/* L'affiche */
+.affiche{
+  --fond:#f1d68c;--surface:#fcf3d8;--creux:#e2c36c;--texte:#1d1708;--texte-doux:#594817;--trait:#8d7430;
+  position:relative;display:grid;gap:var(--e4);grid-template-columns:minmax(0,1fr) 50%;
+  padding:var(--e5);border-radius:var(--r-feuille);
+  background:var(--fond);color:var(--texte);box-shadow:var(--ombre-objet);
+  overflow:hidden;isolation:isolate
+}
+/* Un rond plus clair derrière la cloche, comme un projecteur. */
+.affiche::before{content:"";position:absolute;z-index:-1;right:-5rem;top:1rem;width:20rem;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgb(255 248 222 / .9),rgb(255 248 222 / 0))}
+.affiche-texte{grid-column:1/-1;grid-row:1;display:grid;gap:var(--e2);justify-items:start;text-align:left;z-index:1}
+.affiche-actions{grid-column:1/-1}
+
+/* Le nom de l'édition, en lettres d'enseigne (Bungee, choisie par le PO le 17/12), l'année sur une étiquette. */
+@font-face{font-family:Bungee;src:url(/polices/bungee.woff2) format("woff2");font-display:swap}
+.affiche-nom{font-weight:400;text-wrap:balance;overflow-wrap:anywhere;font-family:Bungee,var(--police);font-size:clamp(2.6rem,2rem + 3.4vw,4.25rem);line-height:.92}
+.affiche-nom span{display:table;margin:var(--e2) 0 0;padding:.12em .5em .02em;border-radius:var(--r-bouton);background:var(--texte);color:var(--fond);font-size:.5em;rotate:-3deg}
+.affiche-sur{font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte-doux);text-transform:uppercase;letter-spacing:.06em}
+.affiche-titre{font-size:clamp(3rem,2.2rem + 4vw,5rem);font-weight:var(--fort);line-height:.88;letter-spacing:-.055em;text-wrap:balance}
+.affiche-titre span{display:block;color:transparent;-webkit-text-stroke:2px var(--texte)}
+
+/* La figurine : sur le côté de l'affiche, un membre de la bande en 3D qui lâche sa phrase. */
+.affiche:not([data-perso]){grid-template-columns:minmax(0,1fr)}
+.perso{position:relative;grid-column:2;grid-row:2;align-self:end;width:100%;aspect-ratio:3/4;margin:calc(var(--e4)*-1) calc(var(--e3)*-1) 0 0}
+.perso-bouton{position:absolute;inset:0;display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:var(--r-champ)}
+.perso-bouton:focus-visible{outline:3px solid var(--texte);outline-offset:2px}
+.perso canvas,.perso img{position:absolute;inset:0;width:100%;height:100%;max-width:none;opacity:0;transform:translateY(8%) scale(.92);transform-origin:50% 100%;transition:opacity var(--pose),transform calc(var(--pose)*2) var(--courbe)}
+.perso img{object-fit:contain;object-position:50% 100%}
+.perso.prete canvas,.perso.prete img{opacity:1;transform:none}
+.perso-bouton:active canvas{scale:.97}
+
+/* La phrase : une bulle qui sort de la figurine. */
+.phrase{position:absolute;z-index:4;right:2%;bottom:calc(100% - .75rem);width:max-content;max-width:min(12rem,58vw);pointer-events:none}
+.phrase>span{position:relative;display:block;padding:var(--e2) var(--e3);border-radius:18px;background:var(--surface);box-shadow:0 8px 18px -8px rgb(29 23 8 / .35);font-weight:var(--fort);font-size:var(--t-texte);line-height:1.2;text-wrap:balance;transform-origin:60% 100%;animation:bulle .45s var(--courbe) .25s both}
+.phrase>span::after{content:"";position:absolute;left:40%;bottom:-.6rem;width:1.1rem;height:.75rem;background:inherit;clip-path:polygon(0 0,100% 0,30% 100%)}
+@keyframes bulle{from{opacity:0;transform:scale(.5) translateY(.5rem)}to{opacity:1;transform:none}}
+
+/* Les trois temps : proposer, voter, cérémonie, l'un sous l'autre, à côté de la figurine. */
+.temps{position:relative;grid-column:1;grid-row:2;align-self:center;display:grid;gap:var(--e4)}
+.temps::before{content:"";position:absolute;left:1.0625rem;top:1.125rem;bottom:1.125rem;width:var(--filet);background:var(--creux)}
+.temps li{position:relative;display:grid;grid-template-columns:2.25rem minmax(0,1fr);column-gap:var(--e3);align-items:center}
+.temps i{grid-row:1/span 2;display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:50%;background:var(--fond);box-shadow:inset 0 0 0 var(--filet) var(--trait);font-style:normal;font-weight:var(--fort);font-size:var(--t-petit);color:var(--texte-doux)}
+.temps i .ic{width:18px;height:18px;stroke-width:2.6}
+.temps b{font-size:var(--t-texte);line-height:1.15;align-self:end}
+.temps span{font-size:var(--t-petit);color:var(--texte-doux);line-height:1.2;align-self:start}
+.temps [data-etat=fait] i{background:var(--creux);box-shadow:none;color:var(--texte)}
+.temps [data-etat=ici] i{background:var(--texte);color:var(--fond);box-shadow:0 0 0 5px rgb(29 23 8 / .12)}
+.temps [data-etat=apres] b{color:var(--texte-doux)}
+
+.affiche-actions{display:grid;gap:var(--e3);justify-items:center}
+.affiche-actions .avance{width:100%}
+.affiche-quand{font-size:var(--t-petit);color:var(--texte-doux);text-align:center;text-wrap:balance}
+
+/* Les tickets des rubriques */
+.tickets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e3)}
+.ticket{position:relative;display:grid;align-content:end;gap:2px;min-height:9.5rem;height:100%;padding:var(--e4);border-radius:var(--r-champ);background:var(--surface);overflow:hidden;transition:transform var(--vite)}
+.ticket[data-teinte=jaune]{background:#f1d68c;color:#1d1708}.ticket[data-teinte=jaune] .doux{color:#594817}
+.ticket b{font-size:var(--t-sous-titre);letter-spacing:var(--ajuste);line-height:1.2}
+.ticket .doux{font-size:var(--t-petit)}
+.ticket:active{transform:scale(.98)}
+.ticket-image{display:grid;place-items:start;margin-bottom:auto;height:3.5rem}
+.ticket-image img{width:5.5rem;margin:-.75rem 0 0 -.75rem;max-width:none;rotate:-8deg}
+.ticket-image .ic{width:30px;height:30px;color:var(--texte-doux)}
+/* Le dernier ticket seul sur sa ligne prend toute la largeur. */
+.tickets>li:only-child{grid-column:1/-1}
+.tickets>li:only-child .ticket{min-height:6rem}
+@media (hover:hover){.ticket:hover{transform:translateY(-2px)}}
+
+/* Ordinateur : le texte à gauche, la scène à droite. */
+@media (min-width:48rem){
+  .affiche{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--e7);padding:var(--e7)}
+  .affiche::before{right:-4rem;top:50%;transform:translateY(-50%)}
+  .affiche-texte{grid-column:1;grid-row:1;align-self:end;justify-items:start;text-align:left}
+  .affiche-nom span{margin-left:0}
+  .page:has(.accueil:not([style*="display: none"]):not([style*="display: none"] *)){max-width:64rem}
+  .affiche-texte{grid-column:1}
+  .affiche:not([data-perso]){grid-template-columns:minmax(0,1fr)}
+  .perso{grid-row:1/span 3;align-self:end;justify-self:center;max-width:22rem;margin:0 0 calc(var(--e7)*-1)}
+  .temps{grid-column:1;grid-row:2}
+  .affiche-actions{grid-column:1;justify-items:start}
+  .affiche-quand{text-align:left}
+  .affiche-actions .bouton.large{width:auto;min-width:16rem}
+  .tickets{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .perso canvas,.perso img,.phrase>span{animation:none;transition:none}
+}
+
+/* Les éditions passées : des affiches jaunes posées de travers, la plus récente en premier. */
+.affiches-passees{display:grid;gap:var(--e5);grid-template-columns:minmax(0,1fr);padding-block:var(--e2)}
+@media (min-width:48rem){.affiches-passees{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.affiche-passee{
+  --fond:#f1d68c;--texte:#1d1708;--texte-doux:#594817;
+  display:grid;gap:var(--e3);padding:var(--e5);border-radius:var(--r-feuille);
+  background:var(--fond);color:var(--texte);box-shadow:var(--ombre-objet);
+  rotate:-1.2deg;transition:rotate var(--pose) var(--courbe),transform var(--pose) var(--courbe)
+}
+.affiches-passees>li:nth-child(even) .affiche-passee{rotate:1deg}
+.affiche-passee .affiche-titre{font-size:clamp(2.5rem,2rem + 3vw,3.75rem)}
+.affiche-passee-voir{display:flex;align-items:center;gap:var(--e2);font-weight:var(--fort)}
+.affiche-passee-voir .ic:last-child{margin-left:auto}
+.affiche-passee:active{transform:scale(.98)}
+@media (hover:hover){.affiche-passee:hover{rotate:0deg}}
+@media (prefers-reduced-motion:reduce){.affiche-passee{transition:none}}

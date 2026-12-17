@@ -1,0 +1,13 @@
+/* Palmarès : le gagnant de chaque catégorie en grand, les suivants en lignes. */
+.gagnants{display:grid;gap:var(--e4)}
+.gagnant{display:grid;grid-template-columns:7.5rem 1fr;align-items:end;gap:var(--e4)}
+.gagnant .pochette,.gagnant .pochette-vide{margin:0;box-shadow:0 8px 18px rgb(29 23 8 / .22)}
+.gagnant .pochette-vide{font-size:var(--t-petit)}
+.gagnant .section{overflow-wrap:anywhere}
+@media (min-width:48rem){.gagnant{grid-template-columns:9rem 1fr}}
+
+/* Le palmarès, un thème par écran : la suite en bas, sans cacher la fin de la page. */
+.suite-themes{display:flex;align-items:center;justify-content:space-between;gap:var(--e3);padding-top:var(--e4);border-top:var(--filet) solid var(--creux)}
+.suite-themes .rond{box-shadow:inset 0 0 0 var(--filet) var(--texte)}
+.suite-themes .rond:disabled{box-shadow:inset 0 0 0 var(--filet) var(--creux);color:var(--trait);cursor:default}
+.suite-themes .bouton{flex:1;max-width:20rem;margin-left:auto}

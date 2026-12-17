@@ -1,0 +1,10 @@
+[Unit]
+Description=Sauvegarde de nuit de La Commande du Minax (vers 3 h 30, heure de Paris)
+
+[Timer]
+OnCalendar=*-*-* 02:30:00 UTC
+RandomizedDelaySec=10m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

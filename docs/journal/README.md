@@ -1,0 +1,13 @@
+# Journal
+
+Une entrée = un fichier : `AAAA-MM-JJ-HHMM-qui-sujet.md` (heure de Paris, `qui` = `claude` ou `codex`). Deux branches qui ajoutent chacune leur fichier ne se gênent jamais. `docs/journal.md` (l'ancien journal) est figé.
+
+Gabarit :
+
+```markdown
+# Titre court
+- Qui : claude (rôle) | codex · Tâche : T-… · PR : #…
+- Fait : …
+- Fichiers : …
+- Pour reprendre : …
+```

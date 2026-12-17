@@ -1,0 +1,62 @@
+"use server";
+
+import { refresh } from "next/cache";
+import { z } from "zod";
+import type { CarteDTO, ChangementCartes, Places, TierlistEntree } from "@/lib/tierlist";
+import type { Id, Resultat } from "@/lib/types";
+import { enResultat, ErreurAcces, exigerSession } from "@/server/acces";
+import { consommer } from "@/server/auth/limiteur";
+import { adresseIp } from "@/server/auth/requete";
+import { verifier } from "@/server/schemas";
+import { compteOuVisiteur } from "./lecture";
+import * as service from "./service";
+
+/** Créer une tierlist : avec ou sans compte (décision du 17/12). Limité contre les abus. */
+export async function creerTierlist(entree: TierlistEntree): Promise<Resultat<{ id: Id; cle: string | null }>> {
+  const e = verifier(service.schemaTierlist, entree);
+  if (!e.ok) return { ...e, message: "Vérifie le titre et les cartes." };
+  return enResultat(async () => {
+    const moi = await compteOuVisiteur();
+    const cle = moi ? `tierlist:creer:${moi.id}` : `tierlist:creer:${await adresseIp()}`;
+    if (!consommer(cle, moi ? 30 : 10, 3_600_000)) throw new ErreurAcces("TROP_DE_TENTATIVES", "Beaucoup de tierlists d'un coup. Réessaie dans une heure.");
+    return service.creer(e.donnees, moi?.id ?? null);
+  });
+}
+
+/** Ajouter ou enlever des cartes : l'auteur, l'admin, ou l'appareil qui l'a créée sans compte (avec sa clé). */
+export async function modifierTierlist(id: string, changement: ChangementCartes, cle: string | null): Promise<Resultat<{ cartes: CarteDTO[] }>> {
+  const e = verifier(z.object({ id: z.string().max(40), changement: service.schemaChangement, cle: z.string().max(64).nullable() }), { id, changement, cle });
+  if (!e.ok) return { ...e, message: "Vérifie les cartes." };
+  const r = await enResultat(async () => {
+    const moi = await compteOuVisiteur();
+    const limite = moi ? `tierlist:modifier:${moi.id}` : `tierlist:modifier:${await adresseIp()}`;
+    if (!consommer(limite, 60, 3_600_000)) throw new ErreurAcces("TROP_DE_TENTATIVES", "Doucement. Réessaie dans un moment.");
+    return { cartes: await service.modifierCartes(e.donnees.id, e.donnees.changement, moi, e.donnees.cle) };
+  });
+  if (r.ok) refresh();
+  return r;
+}
+
+/** Garder son classement : un compte seulement (sans compte, il reste sur l'appareil). */
+export async function classerTierlist(id: string, places: Places, aveugle: boolean): Promise<Resultat<null>> {
+  const e = verifier(z.object({ id: z.string().max(40), places: service.schemaPlaces, aveugle: z.boolean() }), { id, places, aveugle });
+  if (!e.ok) return e;
+  const r = await enResultat(async () => {
+    const moi = await exigerSession();
+    if (!consommer(`tierlist:classer:${moi.id}`, 120, 3_600_000)) throw new ErreurAcces("TROP_DE_TENTATIVES", "Doucement. Réessaie dans un moment.");
+    await service.classer(e.donnees.id, moi.id, e.donnees.places, e.donnees.aveugle);
+    return null;
+  });
+  if (r.ok) refresh();
+  return r;
+}
+
+/** Retirer une tierlist : son auteur ou l'admin. */
+export async function retirerTierlist(id: string): Promise<Resultat<null>> {
+  const e = verifier(z.string().max(40), id);
+  if (!e.ok) return e;
+  return enResultat(async () => {
+    await service.retirer(e.donnees, await exigerSession());
+    return null;
+  });
+}

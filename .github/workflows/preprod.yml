@@ -1,0 +1,89 @@
+# Préproduction automatique : à chaque fusion dans main, si les vérifications passent,
+# la nouvelle version part sur preprod.lacommandeduminax.com.
+#
+# Les images sont construites ici puis envoyées au serveur par SSH (pas de registre d'images).
+# La clé SSH_PREPROD ne peut que lancer « minax-deployer preprod » sur le serveur :
+# elle ne peut ni ouvrir une session, ni toucher à la production.
+# La production, elle, se lance uniquement depuis le Mac du PO (deploy/production.sh).
+name: Préproduction
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Une mise en préproduction à la fois, sans annuler celle qui tourne.
+concurrency:
+  group: preproduction
+  cancel-in-progress: false
+
+jobs:
+  verifier:
+    uses: ./.github/workflows/verifier.yml
+    with:
+      navigateurs: '["ordinateur","edition"]'
+
+  # Safari (iPhone) tourne en même temps et signale ses échecs, sans retarder la mise en préproduction
+  # (docs/decisions/validees/2026-12-16-safari-avant-la-production.md). Il doit être vert avant la production.
+  safari:
+    uses: ./.github/workflows/verifier.yml
+    with:
+      navigateurs: '["iphone"]'
+      navigateur_seul: true
+
+  deployer:
+    name: Mise en préproduction
+    needs: verifier
+    # Tant que le serveur n'est pas préparé (variables absentes), on ne tente rien.
+    if: vars.SERVEUR_HOTE != '' && vars.SERVEUR_CLE_HOTE != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Construire les images de cette version
+        run: |
+          docker build --target application -t "minax:$VERSION" .
+          docker build --target migrations -t "minax-migrations:$VERSION" .
+
+      - name: Préparer le paquet (images + configuration du serveur)
+        run: |
+          mkdir -p paquet/config/postgres
+          docker save -o paquet/images.tar "minax:$VERSION" "minax-migrations:$VERSION"
+          cp deploy/compose.yml deploy/Caddyfile paquet/config/
+          cp deploy/postgres/initialiser.sh paquet/config/postgres/
+          du -sh paquet
+
+      - name: Envoyer au serveur et mettre en service
+        env:
+          CLE: ${{ secrets.SSH_PREPROD }}
+          HOTE: ${{ vars.SERVEUR_HOTE }}
+          CLE_HOTE: ${{ vars.SERVEUR_CLE_HOTE }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$CLE" > ~/.ssh/minax-preprod
+          chmod 600 ~/.ssh/minax-preprod
+          printf '%s\n' "$CLE_HOTE" > ~/.ssh/known_hosts
+          tar -C paquet -czf - . | ssh -i ~/.ssh/minax-preprod -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts \
+            -o ServerAliveInterval=30 "deploiement@$HOTE" "deployer $VERSION"
+
+      - name: Vérifier que la préproduction répond
+        env:
+          HOTE: ${{ vars.SERVEUR_HOTE }}
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://preprod.$HOTE/api/sante" || true)
+          [ "$code" = "404" ] && code=$(curl -s -o /dev/null -w '%{http_code}' "https://preprod.$HOTE/" || true)
+          echo "https://preprod.$HOTE répond : $code"
+          test "$code" = "200"
+
+      - name: Effacer la clé du runner
+        if: always()
+        run: rm -f ~/.ssh/minax-preprod

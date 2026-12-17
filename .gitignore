@@ -1,0 +1,34 @@
+# Dépendances
+/node_modules
+
+# Next.js
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# Variables d'environnement (seul le modèle est publié)
+.env
+.env.*
+!.env.exemple
+
+# Tests
+/coverage
+/test-results
+/playwright-report
+/blob-report
+/playwright/.cache
+
+# Fichiers envoyés en développement
+/donnees
+
+# Divers
+.DS_Store
+*.pem
+npm-debug.log*
+.vercel/
+.claude/settings.local.json
+
+# Sessions préparées par les tests navigateur
+/tests/.etat

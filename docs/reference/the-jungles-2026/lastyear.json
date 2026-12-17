@@ -1,0 +1,33 @@
+{
+ "note": ["6,8/10"],
+ "mot": ["Transition", "Résilience", "Adaptation", "CHARGEZZZ", "Coolmaispaslebest"],
+ "mood": ["Mélancolique", "Chill", "Rock", "Bad Bitch", "Mainstream", "OST motivation"],
+ "m-artiste": ["La Rvfleuze", "Kanye West", "Hans Zimmer", "Bad Bunny", "Ino Casablanca", "Ziak", "Plastiboo"],
+ "m-son": ["GAZO – KAT ft. La Rvfleuze", "Kanye West – I Wonder", "Interstellar Main Theme", "Bad Bunny – NUEVAYoL", "Ziak ft. Kaaris – Rien ne se remplace", "Anri – I Can't Stop the Loneliness"],
+ "m-decouverte": ["Don Toliver – Too Many Nights", "Toco – Memoria", "Dua Lipa & Elton John – Cold Heart", "Blood Orange – Hope", "Jorge Ben – Samba"],
+ "s-top": ["Severance", "MobLand", "Pluribus"],
+ "s-decouverte": ["Les Soprano", "Dexter", "Presumed Innocent", "Rome", "Normal People", "Band of Brothers", "The Borgias"],
+ "s-surcotee": ["Stranger Things", "Mr. Robot", "True Detective", "Friends"],
+ "s-souscotee": ["Peacemaker", "Ted Lasso", "The Agency", "Rome"],
+ "a-top": ["My Hero Academia", "Orb", "Takopi", "Solo Leveling", "One Piece"],
+ "a-decouverte": ["Re:Zero", "Hellsing Ultimate", "Hikaru no Go", "Blame!", "Jin-Roh", "Serial Experiments Lain"],
+ "f-top": ["Chainsaw Man – Reze", "One Battle After Another", "A Real Pain", "The Brutalist", "Materialists", "Mickey 17"],
+ "f-classique": ["Inglourious Basterds", "Nightcrawler", "I'm Still Here", "Stalker", "In the Mood for Love"],
+ "cine": ["50/50 cinéma et streaming"],
+ "j-top": ["Hades II", "Clair Obscur: Expedition 33", "Kingdom Come: Deliverance II"],
+ "j-temps": ["League of Legends", "EA FC"],
+ "multisolo": ["Multi"],
+ "l-top": ["Le Coran", "Le Seigneur des anneaux", "La Métamorphose", "Tao Te King", "Kafka sur le rivage"],
+ "c-brainrot": ["Kato feat. Jon – Turn The Lights Off", "Jordan no no no", "Le plus dur c'était Van Dijk", "Skyrim Skeleton"],
+ "c-decouverte": ["Inspiraggio", "Splinter", "Indomitus 40k", "The Yard", "Lemonade Stand", "Dogma"],
+ "b-oeuvre": ["Chainsaw Man – Reze", "Atoman", "Clair Obscur: Expedition 33", "Kingdom Come: Deliverance II", "Rio de Janeiro", "Severance"],
+ "b-decu": ["Solo Leveling", "Squid Game S3", "One Battle After Another", "L'année JV en général"],
+ "p-film": ["Avengers: Doomsday", "L'Odyssée de Nolan"],
+ "p-jeu": ["GTA VI", "Total War: Warhammer 40k", "Wolverine"],
+ "p-serie": ["Jujutsu Kaisen S3", "Frieren S2"],
+ "pred": ["GTA VI = flop", "Une série Warhammer", "La 3e étoile pour la France", "Elder Scrolls VI", "Le Maroc champion du monde"],
+ "_predictions": {
+  "t": "Vos prédictions pour 2026",
+  "items": ["GTA VI = flop", "Une série Warhammer", "La France décroche sa 3e étoile", "Elder Scrolls VI", "Le Maroc champion du monde", "Le mariage du Gobelin"]
+ }
+}

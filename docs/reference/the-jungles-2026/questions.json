@@ -1,0 +1,321 @@
+{
+ "edition": "2026",
+ "members": [
+  "Gorille",
+  "Randonneur",
+  "Coureur",
+  "Chat",
+  "Parrain",
+  "Le PO"
+ ],
+ "steps": [
+  {
+   "id": "note",
+   "theme": "Ton année",
+   "t": "Ton année 2026",
+   "type": "scale"
+  },
+  {
+   "id": "mot",
+   "theme": "Ton année",
+   "t": "En un mot ?",
+   "type": "word"
+  },
+  {
+   "id": "m-artiste",
+   "theme": "Musique",
+   "t": "Artiste de l'année",
+   "type": "top3",
+   "src": "artist"
+  },
+  {
+   "id": "m-son",
+   "theme": "Musique",
+   "t": "Son de l'année",
+   "type": "top3",
+   "src": "track"
+  },
+  {
+   "id": "m-album",
+   "theme": "Musique",
+   "t": "Album de l'année",
+   "type": "top3",
+   "src": "album"
+  },
+  {
+   "id": "m-decouverte",
+   "theme": "Musique",
+   "t": "Ta découverte musicale",
+   "type": "top3",
+   "src": "track",
+   "max": 1,
+   "hint": "Sortie avant 2026"
+  },
+  {
+   "id": "m-saoule",
+   "theme": "Musique",
+   "t": "Le son qui t'a le plus saoulé",
+   "type": "top3",
+   "src": "track",
+   "max": 1
+  },
+  {
+   "id": "mood",
+   "theme": "Musique",
+   "t": "Ton mood musical",
+   "type": "multi",
+   "options": [
+    "Mélancolique",
+    "Chill",
+    "Drill / trap",
+    "Exotic",
+    "Mainstream",
+    "Bad bitch"
+   ]
+  },
+  {
+   "id": "s-top",
+   "theme": "Séries",
+   "t": "Série de l'année",
+   "type": "top3",
+   "src": "tv"
+  },
+  {
+   "id": "s-decouverte",
+   "theme": "Séries",
+   "t": "Ta découverte série",
+   "type": "top3",
+   "src": "tv",
+   "max": 1,
+   "hint": "Sortie avant 2026"
+  },
+  {
+   "id": "s-surcotee",
+   "theme": "Séries",
+   "t": "La plus surcotée",
+   "type": "top3",
+   "src": "tv",
+   "max": 1
+  },
+  {
+   "id": "s-souscotee",
+   "theme": "Séries",
+   "t": "La plus sous-cotée",
+   "type": "top3",
+   "src": "tv",
+   "max": 1
+  },
+  {
+   "id": "s-fin",
+   "theme": "Séries",
+   "t": "La meilleure fin",
+   "type": "top3",
+   "src": "screen",
+   "max": 1,
+   "hint": "Série ou anime"
+  },
+  {
+   "id": "a-top",
+   "theme": "Anime & manga",
+   "t": "Anime / manga de l'année",
+   "type": "top3",
+   "src": "anime"
+  },
+  {
+   "id": "a-decouverte",
+   "theme": "Anime & manga",
+   "t": "Ton coup de cœur",
+   "type": "top3",
+   "src": "anime",
+   "max": 1,
+   "hint": "Sorti avant 2026"
+  },
+  {
+   "id": "f-top",
+   "theme": "Cinéma",
+   "t": "Film de l'année",
+   "type": "top3",
+   "src": "movie"
+  },
+  {
+   "id": "f-revu",
+   "theme": "Cinéma",
+   "t": "Le film que t'as le plus revu",
+   "type": "top3",
+   "src": "movie",
+   "max": 1
+  },
+  {
+   "id": "f-classique",
+   "theme": "Cinéma",
+   "t": "Le classique découvert",
+   "type": "top3",
+   "src": "movie",
+   "max": 1,
+   "hint": "Sorti avant 2026"
+  },
+  {
+   "id": "cine",
+   "theme": "Cinéma",
+   "t": "Cinéma ou streaming ?",
+   "type": "choice",
+   "options": [
+    "Cinéma",
+    "Streaming",
+    "Les deux"
+   ]
+  },
+  {
+   "id": "j-top",
+   "theme": "Jeux vidéo",
+   "t": "Jeu de l'année",
+   "type": "top3",
+   "src": "game"
+  },
+  {
+   "id": "j-temps",
+   "theme": "Jeux vidéo",
+   "t": "Le jeu le plus poncé",
+   "type": "top3",
+   "src": "game",
+   "max": 1
+  },
+  {
+   "id": "multisolo",
+   "theme": "Jeux vidéo",
+   "t": "Multi ou solo ?",
+   "type": "choice",
+   "options": [
+    "Multi",
+    "Solo"
+   ]
+  },
+  {
+   "id": "l-top",
+   "theme": "Culture & internet",
+   "t": "Lecture de l'année",
+   "type": "top3",
+   "src": "book"
+  },
+  {
+   "id": "c-brainrot",
+   "theme": "Culture & internet",
+   "t": "Brainrot de l'année",
+   "type": "top3",
+   "src": "free",
+   "hint": "Colle un lien ou tape un nom"
+  },
+  {
+   "id": "c-decouverte",
+   "theme": "Culture & internet",
+   "t": "Ta découverte",
+   "type": "top3",
+   "src": "free",
+   "max": 1,
+   "hint": "Créateur, podcast, sport, resto…"
+  },
+  {
+   "id": "c-meme",
+   "theme": "Culture & internet",
+   "t": "Le meme qui t'a le plus marqué",
+   "type": "moment",
+   "hint": "Importe-le ou colle un lien"
+  },
+  {
+   "id": "moment",
+   "theme": "Ton moment",
+   "t": "Le moment qui t'a le plus marqué",
+   "type": "moment",
+   "hint": "Une photo, une vidéo, quelques mots"
+  },
+  {
+   "id": "b-oeuvre",
+   "theme": "Top 2026",
+   "t": "L'œuvre de ton année",
+   "type": "top3",
+   "src": "any",
+   "hint": "Tous médias confondus"
+  },
+  {
+   "id": "b-perso",
+   "theme": "Top 2026",
+   "t": "Personnage de l'année",
+   "type": "top3",
+   "src": "character",
+   "hint": "Toutes œuvres confondues"
+  },
+  {
+   "id": "b-decu",
+   "theme": "Top 2026",
+   "t": "La plus grosse déception",
+   "type": "top3",
+   "src": "any",
+   "max": 1,
+   "hint": "Tous médias confondus"
+  },
+  {
+   "id": "p-film",
+   "theme": "Et 2027 ?",
+   "t": "Le film qui va tout casser",
+   "type": "top3",
+   "src": "movie",
+   "max": 1
+  },
+  {
+   "id": "p-jeu",
+   "theme": "Et 2027 ?",
+   "t": "Le jeu de 2027",
+   "type": "top3",
+   "src": "game",
+   "max": 1
+  },
+  {
+   "id": "p-serie",
+   "theme": "Et 2027 ?",
+   "t": "La série ou l’anime le plus attendu",
+   "type": "top3",
+   "src": "screen",
+   "max": 1
+  },
+  {
+   "id": "p-album",
+   "theme": "Et 2027 ?",
+   "t": "L'artiste qui sortira l'album de 2027",
+   "type": "top3",
+   "src": "artist",
+   "max": 1
+  },
+  {
+   "id": "p-flop",
+   "theme": "Et 2027 ?",
+   "t": "Le flop annoncé",
+   "type": "top3",
+   "src": "any",
+   "max": 1
+  },
+  {
+   "id": "p-surprise",
+   "theme": "Et 2027 ?",
+   "t": "Qui va le plus surprendre ?",
+   "type": "member"
+  },
+  {
+   "id": "pred",
+   "theme": "Et 2027 ?",
+   "t": "Ta prédiction la plus folle",
+   "type": "word"
+  }
+ ],
+ "themes": [
+  "Ton année",
+  "Musique",
+  "Séries",
+  "Anime & manga",
+  "Cinéma",
+  "Jeux vidéo",
+  "Culture & internet",
+  "Ton moment",
+  "Top 2026",
+  "Et 2027 ?"
+ ]
+}

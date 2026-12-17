@@ -1,0 +1,5 @@
+# 17/12 10h30 · Claude · YouTube dans le catalogue
+
+- Fait : source YouTube (`src/server/catalogue/sources/youtube.ts`) pour les questions à texte libre (« Culture & internet ») : recherche vidéos + chaînes en une requête, liens collés lus par identifiant, types d'œuvre `video` et `chaine` (contrat `src/lib/types.ts`, migration 0009). Miniatures relayées sans être gardées (hôtes `i.ytimg.com`, `yt3.ggpht.com`), relecture des fiches après 25 jours dans `candidatsParCles`. Forme carrée pour les questions à texte libre (`formeDe`, une ligne, accord du coordinateur). Simulation : faux résultats YouTube.
+- Fichiers : `src/server/catalogue/*`, `src/server/reponses/candidats.ts`, `src/lib/types.ts`, `db/schema/catalogue.ts`, `db/migrations/0009_youtube.sql`, `src/server/simulation/`, `tests/unitaires/back/catalogue.test.ts`, `.env.exemple`, `deploy/GUIDE-PO.md`, `docs/dependances.md`.
+- Pour reprendre : éteint tant que `YOUTUBE_CLE` n'est pas sur le serveur. Le conteneur cloud joint googleapis.com (pas i.ytimg.com) : une clé permettrait de tester la recherche depuis une session.

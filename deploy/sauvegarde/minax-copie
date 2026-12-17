@@ -1,0 +1,32 @@
+#!/bin/bash
+# minax-copie : seule commande que la clé « minax-copie » (Mac du PO) peut lancer sur le serveur
+# (« command= » dans /home/copie/.ssh/authorized_keys). Lecture seule des sauvegardes de nuit :
+#
+#   liste             les jours de sauvegarde complets, du plus ancien au plus récent
+#   envoyer <jour>    le dossier de ce jour, en archive tar sur la sortie standard
+#
+# Rien d'autre : ni secret, ni données en service, ni écriture. Voir deploy/sauvegarde/COPIE-SUR-LE-MAC.md.
+set -euo pipefail
+
+DOSSIER="${MINAX_RACINE:-/srv/minax}/sauvegardes"
+erreur() { echo "ERREUR : $*" >&2; exit 1; }
+
+read -r -a DEMANDE <<< "${SSH_ORIGINAL_COMMAND:-}"
+[ "${#DEMANDE[@]}" -le 2 ] || erreur "trop d'arguments"
+JOUR="${DEMANDE[1]:-}"
+
+case "${DEMANDE[0]:-}" in
+  liste)
+    for d in "$DOSSIER"/20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]; do
+      [ -d "$d" ] && basename "$d"
+    done | sort
+    ;;
+  envoyer)
+    [[ "$JOUR" =~ ^20[0-9]{2}-[0-9]{2}-[0-9]{2}$ ]] || erreur "jour invalide (AAAA-MM-JJ)"
+    [ -d "$DOSSIER/$JOUR" ] || erreur "pas de sauvegarde le $JOUR"
+    tar -C "$DOSSIER" -cf - "$JOUR"
+    ;;
+  *)
+    erreur "commande non autorisée (liste, envoyer <jour>)"
+    ;;
+esac

@@ -1,0 +1,1 @@
+ALTER TABLE "compte" ADD COLUMN "figurine" text;

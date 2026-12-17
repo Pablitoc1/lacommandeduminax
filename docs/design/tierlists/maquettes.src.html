@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tierlist</title>
+<meta name="claude:search" content="Maquette cliquable d'un jeu de tierlists pour un site entre amis. On classe des personnes, des musiques, des animes ou des plats de S à D sur une ardoise de comptoir, une carte à la fois, puis on compare avec la moyenne du groupe, le plus gros débat et son jumeau de goûts. Interface mobile, fond gris clair, ardoise sombre à la craie.">
+<style>
+/*COMPTOIR*/
+:root{color-scheme:light}
+html,body{overflow-x:clip}
+/* Cadre de la maquette */
+.maquette{display:flex;justify-content:center;gap:var(--e7);padding:0}
+.ecran{width:100%;max-width:26rem;padding:var(--e3) var(--marge) var(--e7);display:grid;align-content:start;gap:var(--e5)}
+.panneau{display:none}
+@media (min-width:60rem){
+  .maquette{padding:var(--e6) var(--marge)}
+  .ecran{--marge:var(--e5);width:24.375rem;min-height:52rem;max-height:none;border-radius:2.25rem;background:var(--fond);box-shadow:0 0 0 10px #1d2224,var(--ombre-feuille);padding:var(--e5) var(--e5) var(--e7)}
+  body{background:var(--creux)}
+  .panneau{display:grid;align-content:start;gap:var(--e4);width:16rem;position:sticky;top:var(--e6);height:max-content}
+  .flottant{display:none!important}
+}
+.panneau h1{font-size:var(--t-section);font-weight:var(--fort);letter-spacing:var(--ajuste);line-height:1.15}
+.panneau .liens{display:grid;gap:2px}
+.panneau .liens button{min-height:var(--cible);text-align:left;padding:0 var(--e3);border-radius:var(--r-champ)}
+.panneau .liens button[aria-current=true]{background:var(--surface);font-weight:var(--fort)}
+.flottant{display:block;margin:0 auto var(--e6);min-height:var(--cible);padding:0 var(--e4);border-radius:var(--r-bouton);background:var(--texte);color:var(--fond);font-weight:var(--fort);font-size:var(--t-petit);box-shadow:var(--ombre-feuille)}
+.note{font-size:var(--t-petit);color:var(--texte-doux)}
+
+/* Haut d'écran */
+.bandeau{display:flex;align-items:center;gap:var(--e2);min-height:var(--cible)}
+.bandeau .logo{flex:1}
+.bandeau .rond .ic{width:24px}
+.titre.moyen{font-size:clamp(2rem,1.6rem + 1.6vw,2.5rem)}
+.sous{margin-top:calc(var(--e3)*-1)}
+.actions{display:grid;gap:var(--e3)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:var(--e3)}
+
+/* L'ardoise : une section avec ses propres couleurs (README du comptoir, « Les sections ») */
+.ardoise{--ardoise:#243034;--craie:#f3f1e7;--craie-douce:#b7c0bd;position:relative;background:var(--ardoise);color:var(--craie);border-radius:var(--r-feuille);padding:var(--e3) var(--e3) var(--e3) 0;box-shadow:var(--ombre-objet),inset 0 0 0 6px #5b4a36,inset 0 0 0 8px #3e3224;background-image:radial-gradient(ellipse at 20% 15%,rgb(255 255 255/.06),transparent 55%),radial-gradient(ellipse at 85% 90%,rgb(255 255 255/.04),transparent 50%);padding:var(--e4) var(--e4) var(--e4) var(--e3)}
+.rang{display:grid;grid-template-columns:3rem minmax(0,1fr);align-items:center;min-height:3.75rem;width:100%;text-align:left;border-top:2px dashed rgb(243 241 231/.16);border-radius:4px;transition:background var(--vite)}
+.rang:first-child{border-top:0}
+.rang .lettre{font-size:1.875rem;font-weight:var(--fort);letter-spacing:var(--serre);text-align:center;line-height:1}
+.rang .lettre.mot{font-size:var(--t-petit);letter-spacing:0;line-height:1.1;padding:0 2px}
+.rang[data-n="0"] .lettre{color:#f5d67a}.rang[data-n="1"] .lettre{color:#f2b9a6}.rang[data-n="2"] .lettre{color:#bfe0c2}.rang[data-n="3"] .lettre{color:#b8d1ea}.rang[data-n="4"] .lettre{color:#a9b2af}
+.cartes{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0;min-height:3rem;align-items:center}
+button.rang:active,.rang.cible{background:rgb(243 241 231/.08)}
+@media (hover:hover){button.rang:hover{background:rgb(243 241 231/.08)}}
+.ardoise :focus-visible{outline-color:var(--craie)}
+.vignette{position:relative;width:46px;height:46px;flex:none;border-radius:5px;overflow:visible}
+.vignette img{width:100%;height:100%;object-fit:cover;border-radius:5px}
+.vignette.est-tete img{object-fit:contain;border-radius:0;filter:drop-shadow(0 3px 3px rgb(0 0 0/.35))}
+button.vignette[aria-pressed=true]{outline:3px solid var(--craie);outline-offset:2px}
+.vignette .ecart{position:absolute;right:-6px;top:-6px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:var(--craie);color:var(--ardoise);font-size:11px;font-weight:var(--fort);display:grid;place-items:center}
+.mot-tuile{width:100%;height:100%;border-radius:5px;display:grid;place-items:center;text-align:center;font-size:9px;font-weight:var(--fort);line-height:1.05;padding:2px;overflow-wrap:break-word;hyphens:auto}
+.ardoise h2{font-size:var(--t-sous-titre);font-weight:var(--fort);letter-spacing:var(--ajuste);padding:0 0 var(--e2) var(--e3);color:var(--craie)}
+.ardoise .pied{display:flex;justify-content:space-between;gap:var(--e3);padding:var(--e2) 0 0 var(--e3);font-size:var(--t-petit);color:var(--craie-douce)}
+
+/* La carte à placer */
+.jeu{display:grid;gap:var(--e4)}
+.carte{display:grid;justify-items:center;gap:var(--e2);text-align:center}
+.carte .visuel{width:9.5rem;height:9.5rem;display:grid;place-items:center}
+.carte .visuel img{width:100%;height:100%;object-fit:cover;border-radius:var(--r-image);box-shadow:var(--ombre-objet)}
+.carte .visuel.est-tete{border-radius:50%;background:var(--surface)}
+.carte .visuel.est-tete img{width:88%;height:88%;object-fit:contain;box-shadow:none;filter:drop-shadow(0 8px 10px rgb(26 38 44/.3))}
+.carte .visuel .mot-tuile{font-size:var(--t-section);border-radius:var(--r-image);box-shadow:var(--ombre-objet);padding:var(--e3)}
+.carte b{font-size:var(--t-section);font-weight:var(--fort);letter-spacing:var(--ajuste);line-height:1.1}
+.carte .doux{font-size:var(--t-petit);margin-top:-4px}
+.entree{animation:entre var(--pose) var(--courbe)}
+@keyframes entre{from{opacity:0;transform:translateY(14px) scale(.94)}}
+.file{display:flex;gap:6px;align-items:center;justify-content:center;min-height:30px}
+.file img,.file .mot-tuile{width:28px;height:28px;object-fit:cover;border-radius:4px;opacity:.55}
+.file .tete-mini{object-fit:contain}
+.file .cadenas{display:inline-flex;align-items:center;gap:var(--e2);font-size:var(--t-petit);color:var(--texte-doux)}
+.file .cadenas .ic{width:18px;height:18px}
+.question{display:grid;grid-template-columns:var(--cible) minmax(0,1fr) var(--cible);align-items:center;gap:var(--e2)}
+.question .avance{justify-content:center}
+
+/* Le hub */
+.du-jour{display:grid;gap:var(--e4);padding:var(--e5);border-radius:var(--r-feuille);background:var(--surface)}
+.du-jour .etiquette{font-size:var(--t-petit);color:var(--texte-doux)}
+.du-jour h2{font-size:var(--t-section);font-weight:var(--fort);letter-spacing:var(--ajuste);line-height:1.15}
+.foule{display:flex;margin-left:6px}
+.foule img{width:38px;height:38px;margin-left:-6px;object-fit:contain;filter:drop-shadow(0 3px 3px rgb(26 38 44/.25))}
+.rayon{display:grid;gap:var(--e3)}
+.rayon h3{font-size:var(--t-section);font-weight:var(--fort);letter-spacing:var(--ajuste)}
+.planches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e4) var(--e3)}
+.planche{display:grid;gap:var(--e2);text-align:left}
+.planche .mosaique{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:8px;border-radius:var(--r-champ);background:#243034;box-shadow:inset 0 0 0 4px #5b4a36;aspect-ratio:1.25;align-content:center}
+.planche .mosaique img,.planche .mosaique .mot-tuile{width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px;font-size:8px}
+.planche .mosaique .tete-mini{object-fit:contain}
+.planche b{font-weight:var(--fort);line-height:1.2;letter-spacing:var(--ajuste)}
+.planche .doux{font-size:var(--t-petit);margin-top:-4px}
+@media (hover:hover){.planche:hover .mosaique{transform:translateY(-2px)}}
+.planche .mosaique{transition:transform var(--vite)}
+.planche:active .mosaique{transform:scale(.98)}
+
+/* Départ */
+.apercu{display:flex;flex-wrap:wrap;gap:6px}
+.apercu img,.apercu .mot-tuile{width:52px;height:52px;object-fit:cover;border-radius:5px;font-size:10px}
+.apercu .tete-mini{object-fit:contain;background:var(--surface);border-radius:50%}
+.modes{display:grid;gap:var(--e2)}
+.mode{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--e3);min-height:4rem;padding:var(--e3) var(--e4);border-radius:var(--r-champ);box-shadow:inset 0 0 0 var(--filet) var(--trait);text-align:left}
+.mode[aria-checked=true]{box-shadow:inset 0 0 0 3px var(--texte);background:var(--surface)}
+.mode b{display:block}.mode span span{font-size:var(--t-petit);color:var(--texte-doux)}
+.mode i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 var(--filet) var(--trait)}
+.mode[aria-checked=true] i{box-shadow:inset 0 0 0 7px var(--texte)}
+
+/* Comparaison */
+.personnes{display:flex;gap:var(--e2);overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 6px;margin:0 calc(var(--marge)*-1);padding-inline:var(--marge);scrollbar-width:none}
+.personnes::-webkit-scrollbar{display:none}
+.personne{flex:none;scroll-snap-align:start;display:grid;justify-items:center;gap:2px;min-width:4rem;padding:6px 4px;border-radius:var(--r-champ);font-size:var(--t-petit);color:var(--texte-doux)}
+.personne img,.personne .moy{width:44px;height:44px;object-fit:contain}
+.personne .moy{display:grid;place-items:center;border-radius:50%;background:#243034;color:#f3f1e7;font-weight:var(--fort);font-size:var(--t-petit)}
+.personne[aria-pressed=true]{background:var(--surface);color:var(--texte);font-weight:var(--fort);box-shadow:inset 0 0 0 var(--filet) var(--texte)}
+.personne.absent{opacity:.45}
+.verdicts{display:grid;gap:var(--e3)}
+.verdict{display:grid;grid-template-columns:52px minmax(0,1fr);gap:var(--e4);align-items:center;padding:var(--e3) var(--e4);border-radius:var(--r-champ);background:var(--surface)}
+.verdict .v-img{width:52px;height:52px;display:grid;place-items:center}
+.verdict .v-img img{width:100%;height:100%;object-fit:cover;border-radius:5px}
+.verdict .v-img img.tete-mini{object-fit:contain}
+.verdict .v-img .mot-tuile{font-size:9px}
+.verdict small{display:block;font-size:var(--t-petit);color:var(--texte-doux)}
+.verdict b{display:block;font-weight:var(--fort);line-height:1.25}
+.verdict .pct{font-variant-numeric:tabular-nums}
+.ecarts .ligne{min-height:3.5rem}
+.ecarts .ligne img{width:44px;height:44px;border-radius:5px;object-fit:cover}
+.ecarts .ligne img.tete-mini{object-fit:contain}
+.ecarts .ligne>.mot-tuile{width:44px;height:44px;flex:none;font-size:9px}
+.ecarts .notes{font-variant-numeric:tabular-nums;font-weight:var(--fort);white-space:nowrap}
+
+/* Créer */
+.sources{display:flex;flex-wrap:wrap;gap:var(--e2)}
+.resultats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e3)}
+.resultats .oeuvre .pochette,.resultats .oeuvre .mot-tuile{margin-bottom:var(--e2);aspect-ratio:1;font-size:var(--t-petit)}
+.resultats .oeuvre .mot-tuile{height:auto;margin-bottom:var(--e2)}
+.resultats .oeuvre .tete-mini{object-fit:contain;background:var(--surface);border-radius:50%}
+.resultats .oeuvre b{font-size:var(--t-petit);line-height:1.2}
+.resultats .oeuvre .coche{width:30px;height:30px;top:4px;right:4px}
+.resultats .oeuvre .coche .ic{width:18px;height:18px}
+.compteur{position:sticky;bottom:var(--e3);z-index:3;display:grid;gap:var(--e2)}
+.compteur .bouton{box-shadow:var(--ombre-feuille)}
+
+/* Accueil */
+.affiche-mini{display:grid;grid-template-columns:minmax(0,1fr) 6rem;align-items:end;gap:var(--e3);padding:var(--e5);border-radius:var(--r-feuille);background:#f1d68c;color:#1d1708;box-shadow:var(--ombre-objet)}
+.affiche-mini b{display:block;font-size:var(--t-section);font-weight:var(--fort);letter-spacing:var(--serre);line-height:1.05}
+.affiche-mini span{font-size:var(--t-petit);color:#594817}
+.affiche-mini img{width:6rem;rotate:-6deg}
+.tickets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e3)}
+.ticket{position:relative;display:grid;align-content:end;gap:2px;min-height:9.5rem;height:100%;width:100%;padding:var(--e4);border-radius:var(--r-champ);background:var(--surface);overflow:hidden;text-align:left;transition:transform var(--vite)}
+.ticket b{font-size:var(--t-sous-titre);letter-spacing:var(--ajuste);line-height:1.2}
+.ticket .doux{font-size:var(--t-petit)}
+.ticket:active{transform:scale(.98)}
+.ticket[data-teinte=jaune]{background:#f1d68c;color:#1d1708}.ticket[data-teinte=jaune] .doux{color:#594817}
+.ticket[data-teinte=ardoise]{background:#243034;color:#f3f1e7;box-shadow:inset 0 0 0 4px #5b4a36}.ticket[data-teinte=ardoise] .doux{color:#b7c0bd}
+.ticket .t-img{display:grid;place-items:start;margin-bottom:auto;height:3.5rem}
+.ticket .t-img img{width:5.5rem;margin:-.75rem 0 0 -.75rem;max-width:none;rotate:-8deg}
+.ticket .t-img .ic{width:30px;height:30px;color:var(--texte-doux)}
+.mini-ardoise{display:grid;gap:4px;width:5.5rem}
+.mini-ardoise span{display:flex;gap:3px;align-items:center;font-size:11px;font-weight:var(--fort);line-height:1}
+.mini-ardoise span i{width:16px;height:16px;border-radius:2px;background:currentColor;opacity:.5}
+.mini-ardoise img{width:18px!important;height:18px;margin:0!important;rotate:0deg!important;object-fit:contain}
+.nouveau{position:absolute;top:var(--e3);right:var(--e3);font-size:11px;font-weight:var(--fort);padding:3px 8px;border-radius:var(--r-bouton);background:#f3f1e7;color:#243034}
+.tickets>li:last-child:nth-child(odd){grid-column:1/-1}
+.tickets>li:last-child:nth-child(odd) .ticket{min-height:6rem}
+
+/* Image à partager */
+.carte-image{background:var(--ardoise,#243034);border-radius:var(--r-champ);overflow:hidden}
+.carte-image .ardoise{border-radius:0;box-shadow:inset 0 0 0 6px #5b4a36,inset 0 0 0 8px #3e3224}
+.carte-image .signature{display:flex;justify-content:space-between;align-items:center;padding:0 0 var(--e2) var(--e3);color:#f3f1e7;font-size:var(--t-petit)}
+.carte-image .signature b{font-weight:var(--fort)}
+
+/* Message éphémère */
+.toast{position:fixed;left:50%;bottom:var(--e6);transform:translateX(-50%);z-index:9;max-width:calc(100% - 2rem)}
+.toast[hidden]{display:none}
+
+/* Vol de la carte vers sa ligne */
+.vole{position:fixed;z-index:20;pointer-events:none;border-radius:6px;object-fit:cover}
+@media (prefers-reduced-motion:reduce){.entree{animation:none}}
+</style>
+</head>
+<body>
+<div class="maquette">
+  <aside class="panneau" aria-labelledby="t-maquette">
+    <h1 id="t-maquette">Tierlist</h1>
+    <p class="note">Maquette du jeu de tier lists. Fausses données, images de démonstration. Rien n'est construit.</p>
+    <div class="liens" id="liens"></div>
+    <button class="bascule" id="b-membre" role="switch" aria-checked="true"><span>Connecté</span><i></i></button>
+  </aside>
+  <main class="ecran" id="app" aria-live="polite"></main>
+</div>
+<button class="flottant" id="ouvrir-menu">Autres écrans de la maquette</button>
+<dialog class="feuille" id="menu" aria-labelledby="t-menu">
+  <header><h2 id="t-menu" class="section">Écrans</h2><button class="rond" data-ferme aria-label="Fermer"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div class="liens panneau-liens" id="liens2"></div>
+  <button class="bascule" id="b-membre2" role="switch" aria-checked="true"><span>Connecté</span><i></i></button>
+</dialog>
+<dialog class="feuille" id="partage" aria-labelledby="t-partage"></dialog>
+<p class="message toast" id="toast" role="status" hidden></p>
+<script>
+{
+const TETES=/*TETES*/{};
+const CLOCHE="/*CLOCHE*/";
+
+/* Icônes du comptoir */
+const IC={plus:"M12 5v14M5 12h14",coche:"M5 12.5 10 17.5 19 7",croix:"M6 6l12 12M18 6 6 18",gauche:"M14.5 5 7.5 12l7 7",droite:"M9.5 5l7 7-7 7",trophee:"M8 4h8v6a4 4 0 0 1-8 0ZM8 6H4.5c0 3 1.5 4.5 3.7 4.8M16 6h3.5c0 3-1.5 4.5-3.7 4.8M12 14v3.5M8.5 20h7",recherche:"M10.5 4.5a6 6 0 1 0 .01 0ZM15 15l5 5",cadenas:"M6 11h12v9H6ZM8.5 11V8a3.5 3.5 0 0 1 7 0v3",retour:"M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3",photo:"M4 7h4l1.5-2.5h5L16 7h4v12H4ZM12 9.5a3.2 3.2 0 1 0 .01 0Z",lien:"M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1",crayon:"M5 19l1-4L16 5l3 3L9 18ZM14 7l3 3",aide:"M12 3.5a8.5 8.5 0 1 0 .01 0ZM9.7 9.5a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.2.9-1.2 1.8M12 16.5h.01"};
+const ic=(n,c="ic")=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+
+/* Hasard déterministe */
+const hache=s=>{let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0};
+const alea=s=>{let a=hache(s);return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+
+/* Pochettes de démonstration, dessinées ici : dans le site, elles viennent du catalogue par notre serveur */
+const TEINTES=[["#1f3a5f","#f2c14e"],["#7a1f2b","#f6e7d8"],["#16302b","#9be3c4"],["#2b2d42","#ef8354"],["#ece4d4","#22223b"],["#3d2c8d","#f7b2ff"],["#0f4c5c","#f5d491"],["#e85d3f","#1b1b1e"],["#f4f1de","#3d405b"],["#283618","#dda15e"],["#101820","#f2aa4c"],["#5f0f40","#fb8b24"]];
+const pochette=(nom,auteur)=>{const r=alea(nom+auteur),[f,e]=TEINTES[Math.floor(r()*TEINTES.length)],k=Math.floor(r()*4),x=20+r()*60,y=20+r()*50;let d="";
+  if(k==0)d=`<circle cx="${x}" cy="${y}" r="${18+r()*14}" fill="${e}"/>`;
+  else if(k==1)d=[0,1,2,3,4].map(i=>`<rect x="0" y="${14+i*14}" width="100" height="6" fill="${e}" opacity="${.35+i*.15}"/>`).join("");
+  else if(k==2)d=`<path d="M0 100 L${x} ${y} L100 100Z" fill="${e}"/>`;
+  else d=`<text x="8" y="70" font-family="Geologica,sans-serif" font-weight="600" font-size="58" fill="${e}" letter-spacing="-4">${esc(nom.slice(0,2))}</text>`;
+  const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${f}"/>${d}<text x="8" y="92" font-family="Geologica,sans-serif" font-weight="600" font-size="9" fill="${e}">${esc(nom.toUpperCase().slice(0,18))}</text></svg>`;
+  return "data:image/svg+xml,"+encodeURIComponent(s)};
+const MOTS=[["#f5d67a","#3a2a00"],["#f2b9a6","#45160a"],["#bfe0c2","#0d2b12"],["#b8d1ea","#0b2238"],["#e6d3f2","#2c1340"],["#f3f1e7","#243034"]];
+
+/* La bande */
+const BANDE=[["nain","Nain"],["gobelin","Gobelin"],["chat","Chat"],["parrain","Parrain"],["randonneur","Randonneur"],["coureur","Coureur"],["gorille","Gorille"],["ours","Ours"],["durag","Durag"]].map(([id,nom])=>({id,nom,tete:true,img:TETES[id]}));
+const MOI="nain";
+const qui=id=>BANDE.find(p=>p.id==id);
+const oeuvres=(l,src)=>l.map(([nom,sous])=>({id:hache(nom).toString(36),nom,sous,img:pochette(nom,sous),src}));
+const mots=l=>l.map((nom,i)=>({id:"m"+i,nom,mot:MOTS[i%MOTS.length]}));
+const S_A_D=["S","A","B","C","D"],AVIS=["Validé","Ça passe","Bof","Jamais"];
+
+const THEMES=[
+  {id:"zombie",titre:"Qui survit à une apocalypse zombie",famille:"La bande",items:BANDE,lignes:S_A_D,faites:["gobelin","parrain","coureur","ours","gorille","durag"],par:"nain",jour:true},
+  {id:"heure",titre:"Qui arrive à l'heure",famille:"La bande",items:BANDE,lignes:S_A_D,faites:["chat","parrain","randonneur","coureur","gorille","ours","durag","gobelin"],par:"parrain"},
+  {id:"secret",titre:"Qui garde un secret",famille:"La bande",items:BANDE,lignes:S_A_D,faites:["gobelin","coureur","durag"],par:"coureur"},
+  {id:"sons",titre:"Les sons de 2026",famille:"Musique",source:"Deezer",items:oeuvres([["Pyramide 2","Werenoi"],["M.I.L.S 4","Ninho"],["Grand garçon","PLK"],["Le Nord se souvient","Gims"],["Arirang","BTS"],["Mega BBL","Theodora"],["Jefe 2","Ninho"],["Nuit blanche","Tiakola"]]),lignes:S_A_D,faites:["parrain","coureur","durag","chat","ours"],par:"durag"},
+  {id:"animes",titre:"Les animes de l'année",famille:"Animes",source:"AniList",items:oeuvres([["Frieren","Saison 2"],["Dandadan","Saison 2"],["Solo Leveling","Saison 2"],["One Piece","Arc Elbaf"],["Sakamoto Days","Saison 1"],["Kaiju n°8","Saison 2"],["Chainsaw Man","Le film"]]),lignes:S_A_D,faites:["chat","randonneur","gobelin","ours"],par:"chat"},
+  {id:"food",titre:"Le fast-food du samedi soir",famille:"Food",items:mots(["Tacos","Grec","Burger","Pizza","Sushi","Poulet frit","Bao","Kebab assiette"]),lignes:AVIS,faites:["parrain","gorille","ours","durag","coureur","gobelin","chat"],par:"parrain"},
+  {id:"jeux",titre:"Les jeux de la bande",famille:"Jeux",source:"Steam",items:oeuvres([["EA FC 26","EA"],["Rocket League","Psyonix"],["Lethal Company","Zeekerss"],["Elden Ring","FromSoftware"],["Minecraft","Mojang"],["GTA V","Rockstar"],["Peak","Aggro Crab"]]),lignes:S_A_D,faites:["coureur","gorille","parrain"],par:"coureur"},
+];
+const theme=id=>THEMES.find(t=>t.id==id);
+
+/* Classements simulés des amis : un goût commun, du bruit par personne, et chacun se met un peu plus haut */
+const noteAmi=(t,ami,it)=>{const n=t.lignes.length,base=1+alea(t.id+it.id)()*(n-1),bruit=(alea(t.id+ami+it.id)()-.5)*2.6,ego=it.id==ami?1:0;return Math.max(1,Math.min(n,Math.round(base+bruit+ego)))};
+const rangDe=(t,note)=>t.lignes.length-note; /* note n = meilleure ligne (index 0) */
+const classementAmi=(t,ami)=>Object.fromEntries(t.items.map(it=>[it.id,rangDe(t,noteAmi(t,ami,it))]));
+
+/* État */
+let E={vue:"accueil",membre:true,theme:"zombie",mode:"classique",file:[],places:{},histo:[],choix:null,ami:"bande",creer:{titre:"",source:"musique",choisis:[],lignes:0,q:""}};
+
+function demarrer(id){const t=theme(id);E.theme=id;E.file=t.items.map(i=>i.id);if(E.mode=="aveugle")E.file.sort((a,b)=>alea(a+b)()-.5);E.places={};E.histo=[];E.choix=null}
+function remplirDemo(){const t=theme(E.theme);if(Object.keys(E.places).length<t.items.length){demarrer(E.theme);E.places=classementAmi(t,MOI);E.file=[]}}
+
+/* Visuels */
+const visu=(it,c="")=>it.mot?`<span class="mot-tuile ${c}" style="background:${it.mot[0]};color:${it.mot[1]}">${esc(it.nom)}</span>`:`<img class="${it.tete?"tete-mini ":""}${c}" src="${it.img}" alt="">`;
+const vignette=(it,opts={})=>{const tag=opts.bouton?"button":"span";return `<${tag} class="vignette${it.tete?" est-tete":""}" data-item="${it.id}" ${opts.bouton?`aria-pressed="${E.choix==it.id}" aria-label="${esc(it.nom)}, déplacer"`:`title="${esc(it.nom)}"`}>${visu(it)}${opts.ecart?`<i class="ecart">${opts.ecart}</i>`:""}</${tag}>`};
+const lettre=l=>`<span class="lettre${l.length>1?" mot":""}">${esc(l)}</span>`;
+
+function ardoise(t,places,{boutons=false,vignBoutons=false,titre="",pied="",ecarts=null}={}){
+  const rangs=t.lignes.map((l,n)=>{const its=t.items.filter(it=>places[it.id]===n);
+    const tag=boutons?"button":"div";
+    return `<${tag} class="rang" data-n="${n}" ${boutons?`data-pose="${n}" aria-label="Ligne ${esc(l)}"`:""}>${lettre(l)}<span class="cartes">${its.map(it=>vignette(it,{bouton:vignBoutons,ecart:ecarts?.[it.id]})).join("")}</span></${tag}>`}).join("");
+  return `<section class="ardoise">${titre?`<h2>${esc(titre)}</h2>`:""}<div class="rangs">${rangs}</div>${pied?`<p class="pied">${pied}</p>`:""}</section>`;
+}
+const haut=(retour,droite="")=>`<div class="bandeau">${retour?`<button class="rond" data-va="${retour}" aria-label="Retour">${ic("gauche")}</button>`:""}<span class="logo">La Commande du Minax</span>${droite}</div>`;
+
+/* Les écrans */
+const V={};
+V.accueil=()=>`${haut("")}
+  <p class="section">Salut le PO</p>
+  <div class="affiche-mini"><div><b>The Jungles 2026</b><span>Vote ouvert jusqu'au 28 décembre</span></div><img src="${CLOCHE}" alt=""></div>
+  <section class="pile-serree" aria-labelledby="t-comptoir"><h2 id="t-comptoir" class="section" style="margin-bottom:var(--e3)">Au comptoir</h2>
+  <ul class="tickets">
+    <li><button class="ticket" data-teinte="jaune" data-va="accueil"><span class="t-img"><img src="${CLOCHE}" alt=""></span><b>The Jungles 2026</b><span class="doux">Vote</span></button></li>
+    <li><button class="ticket" data-teinte="ardoise" data-va="tierlists"><span class="nouveau">Nouveau</span><span class="t-img"><span class="mini-ardoise"><span style="color:#f5d67a">S <img src="${TETES.gobelin}" alt=""><img src="${TETES.ours}" alt=""></span><span style="color:#f2b9a6">A <img src="${TETES.parrain}" alt=""></span><span style="color:#bfe0c2">B <i></i><i></i></span></span></span><b>Tierlist</b><span class="doux">Classe tout, partage</span></button></li>
+    <li><button class="ticket" data-va="accueil">${`<span class="t-img">${ic("trophee")}</span>`}<b>Les éditions passées</b><span class="doux">Palmarès et diaporamas</span></button></li>
+  </ul></section>`;
+
+V.tierlists=()=>{const j=THEMES.find(t=>t.jour);const fams=[...new Set(THEMES.filter(t=>!t.jour).map(t=>t.famille))];
+  const planche=t=>`<button class="planche" data-depart="${t.id}"><span class="mosaique">${t.items.slice(0,6).map(it=>visu(it)).join("")}</span><b>${esc(t.titre)}</b><span class="doux">${t.faites.length?`${t.faites.length} ${t.faites.length>1?"amis":"ami"}`:"Par toi"}${t.source?" · "+t.source:""}</span></button>`;
+  return `${haut("accueil")}
+  <h1 class="titre moyen">Tierlist</h1>
+  <section class="du-jour" aria-labelledby="t-jour"><span class="etiquette">La tierlist du jour</span><h2 id="t-jour">${esc(j.titre)}</h2>
+    <div class="foule">${BANDE.map(p=>`<img src="${p.img}" alt="">`).join("")}</div>
+    <p class="doux petit">${j.faites.length} amis l'ont faite</p>
+    <button class="bouton large" data-depart="${j.id}">Classer</button></section>
+  ${fams.map(f=>`<section class="rayon"><h3>${esc(f)}</h3><div class="planches">${THEMES.filter(t=>!t.jour&&t.famille==f).map(planche).join("")}</div></section>`).join("")}
+  <button class="bouton second large" data-va="creer">${ic("plus")} Créer une tierlist</button>`};
+
+V.depart=()=>{const t=theme(E.theme),p=qui(t.par);
+  return `${haut("tierlists")}
+  <div><p class="doux petit">${esc(t.famille)} · par ${esc(p.nom)}</p><h1 class="titre moyen">${esc(t.titre)}</h1></div>
+  <div class="apercu">${t.items.map(it=>visu(it)).join("")}</div>
+  <div class="modes" role="radiogroup" aria-label="Façon de jouer">
+    <button class="mode" role="radio" aria-checked="${E.mode=="classique"}" data-mode="classique"><span><b>Classique</b><span>Tu vois tout, tu ajustes à la fin</span></span><i></i></button>
+    <button class="mode" role="radio" aria-checked="${E.mode=="aveugle"}" data-mode="aveugle"><span><b>À l'aveugle</b><span>Une carte à la fois, pas de retour</span></span><i></i></button>
+  </div>
+  <p class="doux petit">${t.items.length} cartes · ${t.faites.length} amis l'ont faite</p>
+  <button class="bouton large" data-commencer>Commencer</button>`};
+
+V.classer=()=>{const t=theme(E.theme);if(!E.file.length&&!Object.keys(E.places).length)demarrer(E.theme);
+  const id=E.file[0],it=t.items.find(i=>i.id==id),fait=t.items.length-E.file.length;
+  const suite=E.mode=="aveugle"?`<span class="cadenas">${ic("cadenas")} À l'aveugle</span>`:E.file.slice(1,8).map(i=>visu(t.items.find(x=>x.id==i))).join("");
+  return `<div class="question"><button class="rond" data-va="depart" aria-label="Quitter">${ic("croix")}</button><div class="avance"><progress value="${fait}" max="${t.items.length}" aria-label="Avancement"></progress><span>${fait} / ${t.items.length}</span></div><button class="rond" data-annule aria-label="Annuler" ${E.histo.length&&E.mode!="aveugle"?"":"disabled style=\"opacity:.3\""}>${ic("retour")}</button></div>
+  <div class="jeu">
+    <p class="doux petit" style="text-align:center">${esc(t.titre)}</p>
+    <div class="carte entree" data-carte="${it.id}"><span class="visuel${it.tete?" est-tete":""}">${it.mot?visu(it):`<img src="${it.img}" alt="">`}</span><b>${esc(it.nom)}</b>${it.sous?`<span class="doux">${esc(it.sous)}</span>`:""}</div>
+    <div class="file" aria-hidden="true">${suite}</div>
+    ${ardoise(t,E.places,{boutons:true})}
+    <button class="bouton texte" data-passe>${it.tete?"Passer":"Je connais pas"}</button>
+  </div>`};
+
+V.fini=()=>{const t=theme(E.theme);remplirDemo();const aveugle=E.mode=="aveugle";
+  return `${haut("tierlists")}
+  <div><h1 class="titre moyen">Ta tierlist</h1><p class="doux">${esc(t.titre)}</p></div>
+  ${E.choix?`<p class="message" role="status">Touche une ligne pour la poser</p>`:""}
+  ${ardoise(t,E.places,{boutons:!!E.choix,vignBoutons:!aveugle})}
+  <p class="note">${aveugle?`${ic("cadenas")} Faite à l'aveugle : rien ne bouge.`:"Touche une carte pour la déplacer."}</p>
+  <div class="actions">
+    ${!t.faites.filter(a=>a!=MOI).length?`<button class="bouton large" data-partage>${ic("photo")} Partager l'image</button><p class="note">Personne d'autre ne l'a faite. Envoie le lien : la bande pourra comparer.</p>`:E.membre?`<button class="bouton large" data-va="bande">Voir la bande</button>`:`<button class="bouton large" data-va="compte">Créer mon compte pour comparer</button>`}
+    ${!t.faites.filter(a=>a!=MOI).length?`<button class="bouton second large" data-lien>${ic("lien")} Envoyer le lien</button>`:`<div class="duo"><button class="bouton second" data-partage>${ic("photo")} Image</button><button class="bouton second" data-lien>${ic("lien")} Lien</button></div>`}
+  </div>`};
+
+function stats(t){const qui_=[...t.faites.filter(a=>a!=MOI)];const cl=Object.fromEntries(qui_.map(a=>[a,classementAmi(t,a)]));
+  if(E.membre)cl[MOI]=E.places;const ids=Object.keys(cl);
+  const moy={},ecart={};t.items.forEach(it=>{const v=ids.map(a=>cl[a][it.id]).filter(x=>x!=null);const m=v.reduce((s,x)=>s+x,0)/v.length;moy[it.id]=Math.round(m);ecart[it.id]=Math.max(...v)-Math.min(...v)+(Math.sqrt(v.reduce((s,x)=>s+(x-m)**2,0)/v.length))/10});
+  const debat=t.items.slice().sort((a,b)=>ecart[b.id]-ecart[a.id])[0];
+  const pour=a=>cl[a][debat.id];const haut_=ids.filter(a=>pour(a)==Math.min(...ids.map(pour))),bas=ids.filter(a=>pour(a)==Math.max(...ids.map(pour)));
+  const proche=a=>{const d=t.items.reduce((s,it)=>s+Math.abs((cl[a][it.id]??2)-(E.places[it.id]??2)),0)/t.items.length;return Math.round(100*(1-d/(t.lignes.length-1)))};
+  const amis=qui_.map(a=>({a,p:proche(a)})).sort((x,y)=>y.p-x.p);
+  const ego=t.items[0].tete?qui_.filter(a=>cl[a][a]===0):[];
+  return {cl,moy,debat,haut:haut_,bas,amis,ego,n:ids.length};}
+const noms=l=>{const n=l.map(a=>a==MOI?"toi":qui(a).nom);return n.length>2?n.slice(0,2).join(", ")+` et ${n.length-2} autre${n.length>3?"s":""}`:n.join(" et ")};
+
+V.bande=()=>{const t=theme(E.theme);remplirDemo();const s=stats(t);
+  const sel=E.ami;const cl=sel=="bande"?s.moy:sel==MOI?E.places:s.cl[sel];
+  let ecarts=null;if(sel!="bande"&&sel!=MOI){ecarts={};t.items.forEach(it=>{const d=E.places[it.id]-cl[it.id];if(d&&E.places[it.id]!=null)ecarts[it.id]=t.lignes[E.places[it.id]].slice(0,1)})}
+  const pers=[`<button class="personne" aria-pressed="${sel=="bande"}" data-ami="bande"><span class="moy">${s.n}</span>La bande</button>`,`<button class="personne" aria-pressed="${sel==MOI}" data-ami="${MOI}"><img src="${TETES[MOI]}" alt="">Toi</button>`,...BANDE.filter(p=>p.id!=MOI).map(p=>{const fait=t.faites.includes(p.id);return `<button class="personne${fait?"":" absent"}" aria-pressed="${sel==p.id}" ${fait?`data-ami="${p.id}"`:`disabled aria-label="${p.nom}, pas encore joué"`}><img src="${p.img}" alt="">${p.nom}</button>`})].join("");
+  const j=s.amis[0],o=s.amis[s.amis.length-1],L=t.lignes;
+  const verdicts=sel=="bande"?`<div class="verdicts">
+    <div class="verdict"><span class="v-img">${visu(s.debat)}</span><span><small>Le plus gros débat</small><b>${esc(s.debat.nom)} : ${L[Math.min(...s.haut.map(a=>s.cl[a][s.debat.id]))]} chez ${esc(noms(s.haut))}, ${L[Math.max(...s.bas.map(a=>s.cl[a][s.debat.id]))]} chez ${esc(noms(s.bas))}</b></span></div>
+    <button class="verdict" data-ami="${j.a}" style="text-align:left"><span class="v-img"><img class="tete-mini" src="${TETES[j.a]}" alt=""></span><span><small>Ton jumeau</small><b>${esc(qui(j.a).nom)}, <span class="pct">${j.p} %</span> pareil</b></span></button>
+    <button class="verdict" data-ami="${o.a}" style="text-align:left"><span class="v-img"><img class="tete-mini" src="${TETES[o.a]}" alt=""></span><span><small>Ton opposé</small><b>${esc(qui(o.a).nom)}, <span class="pct">${o.p} %</span> pareil</b></span></button>
+    ${s.ego.length?`<div class="verdict"><span class="v-img"><img class="tete-mini" src="${TETES[s.ego[0]]}" alt=""></span><span><small>Sans complexe</small><b>${esc(noms(s.ego))} ${s.ego.length>1?"se sont mis":"s'est mis"} en ${L[0]}</b></span></div>`:""}
+  </div>`:sel==MOI?"":(()=>{const l=t.items.filter(it=>E.places[it.id]!=cl[it.id]).sort((a,b)=>Math.abs(E.places[b.id]-cl[b.id])-Math.abs(E.places[a.id]-cl[a.id])).slice(0,3);const p=s.amis.find(x=>x.a==sel);
+    return `<section class="pile-serree"><h2 class="section">${p?`<span class="pct">${p.p} %</span> pareil`:""}</h2><p class="doux petit" style="margin:var(--e1) 0 var(--e3)">Vos plus gros écarts</p><ul class="lignes ecarts">${l.map(it=>`<li><div class="ligne">${visu(it)}<span><b>${esc(it.nom)}</b></span><span class="notes">Toi ${esc(L[E.places[it.id]]??"-")} · ${esc(qui(sel).nom)} ${esc(L[cl[it.id]])}</span></div></li>`).join("")||`<li><p class="ligne doux">Aucun écart. Inquiétant.</p></li>`}</ul></section>`})();
+  return `${haut("fini")}
+  <div><h1 class="titre moyen">${sel=="bande"?"La bande":sel==MOI?"Toi":esc(qui(sel).nom)}</h1><p class="doux">${esc(t.titre)}</p></div>
+  <div class="personnes" role="group" aria-label="Voir la tierlist de">${pers}</div>
+  ${ardoise(t,cl,{ecarts,pied:sel=="bande"?`<span>Moyenne de ${s.n} tierlists</span>`:ecarts?`<span>Pastille : là où tu l'as mis</span>`:""})}
+  ${verdicts}
+  <button class="bouton large" data-partage>Partager</button>`};
+
+V.compte=()=>`${haut("fini")}
+  <h1 class="titre moyen">Ton compte</h1>
+  <p class="doux">Pour garder ta tierlist et la comparer avec la bande.</p>
+  <div class="champ"><label for="pseudo">Pseudo</label><div class="saisie"><input id="pseudo" autocomplete="username" placeholder="Ton pseudo"></div></div>
+  <button class="bouton large" data-va="bande" data-devient-membre>Créer avec Face ID</button>
+  <button class="bouton texte" data-va="bande" data-devient-membre>J'ai déjà un compte</button>
+  <p class="note">Dans le site : le parcours de compte existant, puis retour ici avec la tierlist gardée.</p>`;
+
+const SOURCES=[["bande","La bande"],["musique","Musique"],["animes","Animes"],["jeux","Jeux"],["livres","Livres"],["photos","Photos"],["mots","Mots"]];
+const CATALOGUE={bande:BANDE,musique:theme("sons").items,animes:theme("animes").items,jeux:theme("jeux").items,livres:oeuvres([["L'Étranger","Albert Camus"],["Dune","Frank Herbert"],["Le Petit Prince","Saint-Exupéry"],["1984","George Orwell"],["L'Alchimiste","Paulo Coelho"],["Berserk","Kentaro Miura"]],"Open Library"),mots:mots(["Mosquée","Salle","Bureau","Canapé","Plage","Terrasse"])};
+V.creer=()=>{const c=E.creer;const src=SOURCES.find(s=>s[0]==c.source);const liste=CATALOGUE[c.source]||[];
+  const res=c.source=="photos"?`<button class="depot">${ic("photo")} Ajouter des photos<span class="doux petit">Réduites par notre serveur</span></button>`:`<div class="resultats">${liste.filter(it=>!c.q||it.nom.toLowerCase().includes(c.q.toLowerCase())).map(it=>{const on=c.choisis.includes(it.id);return `<button class="oeuvre" aria-pressed="${on}" data-choisit="${it.id}">${it.mot?visu(it,"pochette"):`<img class="pochette${it.tete?" tete-mini":""}" src="${it.img}" alt="">`}<span class="coche">${on?ic("coche"):ic("plus")}</span><b>${esc(it.nom)}</b></button>`}).join("")}</div>`;
+  const n=c.choisis.length;
+  return `${haut("tierlists")}
+  <h1 class="titre moyen">Nouvelle tierlist</h1>
+  <div class="champ"><label for="titre-ardoise">Titre</label><div class="saisie"><input id="titre-ardoise" maxlength="60" placeholder="Qui finit la soirée en premier" value="${esc(c.titre)}"></div></div>
+  <div class="champ"><span class="etiquette">On classe</span><div class="sources">${SOURCES.map(([id,nom])=>`<button class="pastille" aria-pressed="${c.source==id}" data-source="${id}">${nom}</button>`).join("")}</div></div>
+  ${["musique","animes","jeux","livres"].includes(c.source)?`<div class="saisie">${ic("recherche")}<input id="q" aria-label="Chercher" placeholder="Chercher" value="${esc(c.q)}"></div>`:""}
+  ${res}
+  <div class="champ"><span class="etiquette">Les lignes</span><div class="choix"><button class="pastille" aria-pressed="${c.lignes==0}" data-lignes="0">S A B C D</button><button class="pastille" aria-pressed="${c.lignes==1}" data-lignes="1">Validé à Jamais</button></div></div>
+  <div class="compteur"><button class="bouton large" data-publie ${n<4||!c.titre.trim()?"disabled":""}>${n<4?`Encore ${4-n} carte${4-n>1?"s":""}`:!c.titre.trim()?"Ajoute un titre":`Publier ${n} cartes`}</button></div>`};
+
+const NOMS_ECRANS=[["accueil","Accueil, nouveau ticket"],["tierlists","Les tierlists"],["depart","Avant de jouer"],["classer","Classer une carte à la fois"],["fini","Ta tierlist"],["bande","Comparer avec la bande"],["creer","Créer une tierlist"]];
+
+/* Rendu */
+const app=document.getElementById("app");
+function rendre(){app.innerHTML=V[E.vue]();
+  const l=NOMS_ECRANS.map(([v,n])=>`<button data-va="${v}" aria-current="${E.vue==v}">${n}</button>`).join("");
+  document.getElementById("liens").innerHTML=l;document.getElementById("liens2").innerHTML=l;
+  for(const b of ["b-membre","b-membre2"])document.getElementById(b).setAttribute("aria-checked",E.membre);
+  if(location.hash.slice(1)!=E.vue)history.replaceState(null,"","#"+E.vue);
+  window.claude?.hot?.snapshot?.(()=>E);}
+function va(v){if(v=="classer"&&!E.file.length){demarrer(E.theme)}
+  if(v=="bande"&&!E.membre)v="compte";E.vue=v;E.choix=null;rendre();scrollTo({top:0})}
+
+const toast=document.getElementById("toast");let tt;
+function dire(m){toast.textContent=m;toast.hidden=false;clearTimeout(tt);tt=setTimeout(()=>toast.hidden=true,2200)}
+const calme=matchMedia("(prefers-reduced-motion: reduce)");
+
+function poser(n){const t=theme(E.theme),id=E.file[0];if(id==null)return;
+  const src=app.querySelector(".carte .visuel img,.carte .visuel .mot-tuile"),r0=src?.getBoundingClientRect();
+  E.places[id]=n;E.histo.push(id);E.file.shift();
+  if(!E.file.length){E.vue="fini";rendre();scrollTo({top:0});dire("Tierlist remplie");return}
+  rendre();
+  const dest=app.querySelector(`.rang [data-item="${id}"]`);
+  if(dest&&r0&&!calme.matches){const r1=dest.getBoundingClientRect();
+    dest.animate([{transform:`translate(${r0.left-r1.left}px,${r0.top-r1.top}px) scale(${r0.width/r1.width})`,transformOrigin:"top left"},{transform:"none",transformOrigin:"top left"}],{duration:420,easing:"cubic-bezier(.2,.8,.3,1)"});}
+}
+
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset;
+  if(d.ferme!=null){b.closest("dialog").close();return}
+  if(d.devientMembre!=null){E.membre=true}
+  if(d.va){document.getElementById("menu").open&&document.getElementById("menu").close();
+    if(d.va=="fini"&&E.vue=="bande"){E.vue="fini";rendre();return}
+    va(d.va);return}
+  if(d.depart){E.theme=d.depart;E.mode="classique";va("depart");return}
+  if(d.mode){E.mode=d.mode;rendre();return}
+  if(d.commencer!=null){demarrer(E.theme);va("classer");return}
+  if(d.pose!=null){const n=+d.pose;if(E.vue=="classer")poser(n);else if(E.choix){E.places[E.choix]=n;E.choix=null;rendre()}return}
+  if(d.passe!=null){const id=E.file.shift();E.histo.push(id);if(!E.file.length){E.vue="fini"}rendre();return}
+  if(d.annule!=null){const id=E.histo.pop();if(id!=null){delete E.places[id];E.file.unshift(id);rendre()}return}
+  if(d.item&&E.vue=="fini"){E.choix=E.choix==d.item?null:d.item;rendre();return}
+  if(d.ami){E.ami=d.ami;rendre();return}
+  if(d.partage!=null){ouvrirPartage();return}
+  if(d.lien!=null){navigator.clipboard?.writeText("https://lacommandeduminax.com/tierlist/"+E.theme).catch(()=>{});dire("Lien copié");return}
+  if(d.source){E.creer.source=d.source;E.creer.q="";rendre();return}
+  if(d.choisit){const c=E.creer.choisis,i=c.indexOf(d.choisit);i<0?c.push(d.choisit):c.splice(i,1);rendre();return}
+  if(d.lignes){E.creer.lignes=+d.lignes;rendre();return}
+  if(d.publie!=null){const c=E.creer,tous=Object.values(CATALOGUE).flat(),items=c.choisis.map(id=>tous.find(i=>i.id==id)).filter(Boolean);const id="t"+Date.now();THEMES.push({id,titre:c.titre.trim(),famille:"Les tiennes",items,lignes:c.lignes?AVIS:S_A_D,faites:[],par:MOI});E.creer={titre:"",source:"musique",choisis:[],lignes:0,q:""};E.theme=id;E.mode="classique";demarrer(id);dire("Publiée. À toi de classer");va("classer");return}
+  if(b.id=="b-membre"||b.id=="b-membre2"){E.membre=!E.membre;if(E.vue=="bande"&&!E.membre)E.vue="compte";rendre();return}
+  if(b.id=="ouvrir-menu"){document.getElementById("menu").showModal();return}
+  if(d.enregistre!=null){dire("Dans le site : l'image se télécharge");return}
+});
+app.addEventListener("input",e=>{if(e.target.id=="titre-ardoise"){E.creer.titre=e.target.value;const b=app.querySelector("[data-publie]"),n=E.creer.choisis.length;b.disabled=n<4||!E.creer.titre.trim();b.textContent=n<4?`Encore ${4-n} carte${4-n>1?"s":""}`:!E.creer.titre.trim()?"Ajoute un titre":`Publier ${n} cartes`}
+  if(e.target.id=="q"){E.creer.q=e.target.value;const pos=e.target.selectionStart;rendre();const q=document.getElementById("q");q.focus();q.setSelectionRange(pos,pos)}});
+
+function ouvrirPartage(){const t=theme(E.theme);remplirDemo();const dlg=document.getElementById("partage");
+  dlg.innerHTML=`<header><h2 class="section" id="t-partage">Ton image</h2><button class="rond" data-ferme aria-label="Fermer">${ic("croix")}</button></header>
+  <div class="carte-image">${ardoise(t,E.places,{titre:t.titre,pied:`<span>le PO</span><span>lacommandeduminax.com</span>`})}</div>
+  <div class="actions" style="margin-top:var(--e5)"><button class="bouton large" data-enregistre>Enregistrer l'image</button><button class="bouton texte" data-lien>Copier le lien</button></div>`;
+  dlg.showModal()}
+
+addEventListener("hashchange",()=>{const v=location.hash.slice(1);if(V[v]&&v!=E.vue){va(v)}});
+const depart=d=>{if(d&&d.vue)E=Object.assign(E,d);const h=location.hash.slice(1);if(V[h])E.vue=h;if(E.vue=="classer"&&!E.file.length)demarrer(E.theme);rendre()};
+window.claude?.hot?.ready?window.claude.hot.ready(depart):depart(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

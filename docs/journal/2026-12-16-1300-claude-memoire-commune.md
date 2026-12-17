@@ -1,0 +1,5 @@
+# Remise en ordre du dépôt et mémoire commune
+- Qui : claude (chef de projet) · Tâche : T-memoire-commune · PR : mémoire commune
+- Fait : fusion de #5, #2, puis #3 et #4 (avec #1) par la PR #7, conflit du journal résolu sans perte ; #6 fermée sans fusion. Mise en place de la mémoire commune : `AGENTS.md` (règlement commun, importé par `CLAUDE.md`), `docs/etat.md`, une décision par fichier (25 validées, 17 à trancher), une tâche par fichier (25), journal par fichiers. Vision produit et brief réécrits sur The Jungles, archive de référence ajoutée. Corrections : serveur à Erith, sauvegarde hebdomadaire, emojis retirés des documents, production lancée depuis le Mac du PO.
+- Fichiers : AGENTS.md, CLAUDE.md, README.md, eslint.config.mjs, .claude/, docs/ (etat.md, decisions/, journal/, taches/, produit/, briefs/, reference/, cadrage/, decisions.md, journal.md, dependances.md, hebergement.md, instructions-projet.md), deploy/GUIDE-PO.md, deploy/PLAN-MISE-EN-LIGNE.md
+- Pour reprendre : `docs/journal.md` et `docs/decisions.md` sont figés ; l'entrée de journal locale de Codex va dans `docs/journal/`. Vision et brief attendent la relecture du PO.

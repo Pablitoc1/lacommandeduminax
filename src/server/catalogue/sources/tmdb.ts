@@ -1,0 +1,56 @@
+import "server-only";
+import { annee, lireJson, texte } from "../http";
+import type { Fiche, Source } from "../types";
+
+/**
+ * TMDB (films et séries) : prêt, mais éteint tant que le PO n'a pas créé son compte gratuit.
+ * Pour l'allumer : mettre le « jeton de lecture de l'API » (API Read Access Token) dans TMDB_JETON.
+ * Conditions : usage non commercial, avec la mention ci-dessous à côté des résultats.
+ */
+
+const API = "https://api.themoviedb.org/3";
+const affiche = (chemin: unknown) => (typeof chemin === "string" && /^\/[\w-]+\.(jpg|png)$/.test(chemin) ? `https://image.tmdb.org/t/p/w342${chemin}` : null);
+
+type Resultat = { id?: number; title?: string; name?: string; release_date?: string; first_air_date?: string; poster_path?: string | null };
+
+export function ficheTmdb(type: "film" | "serie", x: Resultat): Fiche | null {
+  const titre = texte(type === "film" ? x.title : x.name);
+  if (typeof x.id !== "number" || !titre) return null;
+  return {
+    cle: `tmdb:${type}:${x.id}`,
+    source: "tmdb",
+    type,
+    titre,
+    sousTitre: null,
+    annee: annee(type === "film" ? x.release_date : x.first_air_date),
+    image: affiche(x.poster_path),
+    url: `https://www.themoviedb.org/${type === "film" ? "movie" : "tv"}/${x.id}`,
+    aUnExtrait: false,
+  };
+}
+
+const entetes = () => ({ Authorization: `Bearer ${process.env.TMDB_JETON}` });
+
+export const tmdb: Source = {
+  nom: "tmdb",
+  libelle: "TMDB",
+  site: "https://www.themoviedb.org",
+  mention: "This product uses the TMDB API but is not endorsed or certified by TMDB.",
+  types: ["film", "serie"],
+  formeId: /^\d{1,10}$/,
+  actif: () => Boolean(process.env.TMDB_JETON),
+  async chercher(type, recherche, limite) {
+    if (type !== "film" && type !== "serie") return [];
+    const r = await lireJson<{ results?: Resultat[] }>(
+      "tmdb",
+      `${API}/search/${type === "film" ? "movie" : "tv"}?query=${encodeURIComponent(recherche)}&language=fr-FR&include_adult=false`,
+      { headers: entetes() },
+    );
+    return (r.results ?? []).flatMap((x) => ficheTmdb(type, x) ?? []).slice(0, limite);
+  },
+  async parId(type, id) {
+    if (type !== "film" && type !== "serie") return null;
+    const r = await lireJson<Resultat>("tmdb", `${API}/${type === "film" ? "movie" : "tv"}/${id}?language=fr-FR`, { headers: entetes() });
+    return ficheTmdb(type, r);
+  },
+};

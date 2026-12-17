@@ -1,0 +1,45 @@
+/* The Jungles : deux pistes construites sur le comptoir. Seules les couleurs et un objet changent. */
+.piste-1{--fond:#f1d68c;--surface:#fcf3d8;--creux:#e2c36c;--texte:#1d1708;--texte-doux:#594817;--trait:#8d7430}
+.piste-2{--fond:#12372b;--surface:#1d4a3a;--creux:#2a5c4a;--texte:#f3f5ea;--texte-doux:#b2cdbd;--trait:#769c8a;--action:#ff8c6e;--action-presse:#f77653;--sur-action:#20120c;color-scheme:dark}
+body{background:var(--creux)}
+main{display:flex;flex-wrap:wrap;gap:40px;justify-content:center;align-items:flex-start;padding:40px 0}
+.tel{position:relative;width:min(390px,100vw);height:844px;background:var(--fond);border-radius:36px;overflow:hidden;padding:18px 22px 26px;display:flex;flex-direction:column}
+.tel .titre{font-size:2.5rem;margin-top:var(--e3)}.sous{margin-top:var(--e2)}
+.tete-question{display:flex;align-items:center;gap:var(--e3);margin-left:-10px}.tete-question .avance{flex:1}
+.tel .lignes{margin-top:var(--e3)}.tel>.bouton{margin-top:auto}.ligne .ic{margin-right:var(--e2)}
+.serrees .ligne{min-height:4.1rem;padding:0}.serrees .ligne>img{width:48px;height:48px}
+.rang{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 var(--filet) var(--trait);font-style:normal;font-weight:var(--fort);flex:none}.nomme[aria-pressed=true] .rang{background:var(--texte);color:var(--fond);box-shadow:none}
+
+/* Piste 1 : ce qu'on propose et ce qu'on vote passe sous cloche, la cérémonie la soulève */
+.service{position:relative;width:100%}
+.service>img{position:absolute;left:0;width:100%;bottom:0;margin-bottom:-13%}
+.service .cloche{transform:translateY(-62%) rotate(8deg);transition:transform .7s var(--courbe);z-index:2}
+.pochettes{position:absolute;left:50%;bottom:0;display:flex;justify-content:center;align-items:end}
+.service .pochettes{transform:translateX(-50%)}.service .pochettes img{aspect-ratio:1;object-fit:cover;border-radius:4px;box-shadow:0 5px 8px #0003;transform-origin:50% 100%;transition:transform .5s var(--courbe)}
+.ferme .cloche{transform:none;transition-duration:.42s;transition-timing-function:cubic-bezier(.5,0,.8,.4)}
+.ferme .pochettes img{transform:scale(.55);transition-duration:.35s}
+.tel>.service{width:262px;height:262px;margin:var(--e4) auto var(--e6)}.tel>.service .pochettes{bottom:24px}.tel>.service .pochettes img{width:88px;margin:0 -7px;rotate:-4deg}.tel>.service .pochettes img+img{rotate:3deg}.tel>.service .pochettes img+img+img{rotate:-1deg}
+.avec-objet{display:flex;justify-content:space-between;align-items:end}.petit-service{width:112px;height:84px;margin-right:4px}.petit-service .cloche{transform:translateY(-16%) rotate(10deg)}
+
+/* Piste 2 : chaque réponse fait pousser la plante, la jungle s'écarte à la cérémonie */
+.pousse{position:relative;width:170px;aspect-ratio:.75}.pousse img{position:absolute;inset:0;width:100%;opacity:0;transform:scale(.9);transform-origin:50% 95%;transition:opacity .25s,transform .6s var(--courbe)}
+.pousse[data-etape="1"] img:nth-child(1),.pousse[data-etape="2"] img:nth-child(2),.pousse[data-etape="3"] img:nth-child(3),.pousse[data-etape="4"] img:nth-child(4){opacity:1;transform:none}
+.jardin{display:flex;align-items:end;gap:var(--e2);margin:-6px 0 var(--e5) -22px}.choisies{display:grid;grid-template-columns:1fr 1fr;gap:var(--e3);flex:1;padding-bottom:10px}.choisies>*{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r-image)}.place{display:grid;place-items:center;border:var(--filet) dashed var(--trait)}
+.avec-objet .pousse{width:92px;margin:-14px 0 -4px}
+
+/* Cérémonie, 16:9 */
+.grand-ecran{width:min(1280px,100vw)}
+.scene{position:relative;width:100%;aspect-ratio:16/9;container-type:size;background:var(--fond);overflow:hidden;cursor:pointer;user-select:none}
+.nommes,.annonce{position:absolute;inset:0;transition:opacity var(--pose)}
+.nommes{display:grid;align-content:center;gap:3.4cqw;padding:0 6cqw}.nommes h2{font-size:5cqw;font-weight:var(--fort);letter-spacing:var(--serre);line-height:1}
+.nommes ul{display:grid;grid-template-columns:repeat(4,1fr);gap:2.6cqw 3cqw}.nommes li{display:grid;grid-template-columns:10.5cqw 1fr;column-gap:1.3cqw;align-content:center;align-items:center}.nommes img{grid-row:span 2;width:100%;aspect-ratio:1;object-fit:cover;border-radius:.4cqw}.nommes b{align-self:end;font-size:1.7cqw;font-weight:var(--fort);line-height:1.12}.nommes span{align-self:start;font-size:1.5cqw;color:var(--texte-doux);margin-top:.4cqw}
+.annonce{opacity:0;pointer-events:none}.scene:not([data-temps="0"]) .annonce{opacity:1}.scene:not([data-temps="0"]) .nommes{opacity:0}
+.texte{position:absolute;z-index:4;left:6cqw;top:50%;width:42cqw;transform:translateY(-50%)}.texte>*{display:block}.place-n{font-size:2.6cqw;color:var(--texte-doux);margin-bottom:1.4cqw;transform-origin:0 50%;transition:transform .5s var(--courbe),color .3s}.texte b{font-size:6cqw;font-weight:var(--fort);letter-spacing:var(--serre);line-height:1}.qui-n{font-size:3cqw;margin-top:1.6cqw}
+.attend .place-n{transform:translateY(6cqw) scale(2.5);color:var(--texte);font-weight:var(--fort)}
+.texte b,.qui-n{transition:opacity .3s .25s,transform .6s .2s var(--courbe)}.attend .texte b,.attend .qui-n{opacity:0;transform:translateY(1.5cqw);transition-duration:.15s;transition-delay:0s}
+.grand{position:absolute;right:4cqw;bottom:6cqh;width:46cqw;height:50cqh}.grand .pochettes{bottom:4.6cqw}.grand .pochettes img{width:21cqw;border-radius:.5cqw}.grand .cloche{transform:translateY(-88%) rotate(8deg)}.grand.ferme .cloche{transform:none}
+.piste-2 .annonce .pochettes{left:auto;right:10cqw;bottom:auto;top:50%;transform:translateY(-50%);transition:opacity .2s}.piste-2 .attend .pochettes{opacity:0;transition-delay:.35s}.piste-2 .annonce .pochettes img{width:32cqw;aspect-ratio:1;object-fit:cover;border-radius:.5cqw;box-shadow:0 2cqw 3cqw #0006}
+.rideau{position:absolute;inset:0;z-index:3}.rideau img{position:absolute;left:var(--x);top:var(--y);width:var(--t);max-width:none;transform:translate(-50%,-50%) rotate(var(--a));transition:transform .85s var(--d) var(--courbe)}
+.rideau .g{transform:translate(calc(-50% - 62cqw),-50%) rotate(calc(var(--a) - 24deg))}.rideau .d{transform:translate(calc(-50% + 62cqw),-50%) rotate(calc(var(--a) + 24deg))}
+.ferme.rideau .g,.ferme.rideau .d{transform:translate(-50%,-50%) rotate(var(--a));transition-duration:.5s}
+@media (max-width:48rem){.tel{border-radius:0}main{padding:0;gap:0}}

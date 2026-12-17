@@ -1,0 +1,53 @@
+/* La Commande du Minax · Le comptoir · réglages du design system (copie de docs/design/comptoir/tokens.css, polices servies depuis /polices/)
+   Seule source des couleurs, lettres, espacements, rayons, ombres et mouvements du site.
+   Une section (les awards, par exemple) peut redéfinir les couleurs sur son propre conteneur. */
+@font-face{font-family:Geologica;src:url(/polices/geologica-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Geologica;src:url(/polices/geologica-600.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{
+  color-scheme:light;
+  /* Couleurs. Le rouge sert uniquement à agir. */
+  --fond:#e4e8ea;
+  --surface:#f6f8f8;
+  --creux:#d3dadd;
+  --texte:#16191b;
+  --texte-doux:#525c61;
+  --trait:#78858d;
+  --action:#c62a1b;
+  --action-presse:#a32014;
+  --sur-action:#ffffff;
+  --alerte:#7d4300;
+  --voile:rgb(22 25 27 / .48);
+  /* Lettres */
+  --police:Geologica,ui-sans-serif,system-ui,sans-serif;
+  --t-mini:.8125rem;   /* 13 : menu du téléphone */
+  --t-petit:.875rem;   /* 14 : noms, aides */
+  --t-texte:1rem;      /* 16 : tout le reste */
+  --t-sous-titre:1.0625rem; /* 17 : titre d'une œuvre */
+  --t-section:1.5rem;  /* 24 : titre d'une partie */
+  --t-titre:clamp(2.5rem,1.9rem + 2.6vw,4rem); /* 40 à 64 : un seul par écran */
+  --normal:400;
+  --fort:600;
+  --serre:-.04em;      /* titres */
+  --ajuste:-.015em;    /* sous-titres */
+  /* Espacements */
+  --e1:.25rem; --e2:.5rem; --e3:.75rem; --e4:1rem; --e5:1.5rem; --e6:2rem; --e7:3rem; --e8:4.5rem;
+  --marge:clamp(1.125rem,4vw,3.5rem);
+  --page:90rem;
+  --lecture:30rem;
+  /* Formes */
+  --r-image:6px;
+  --r-champ:12px;
+  --r-feuille:24px;
+  --r-bouton:999px;
+  --cible:44px;
+  --h-bouton:52px;
+  --filet:2px;
+  /* Ombres : la lumière vient d'en haut à gauche, comme sur les figurines */
+  --ombre-objet:26px 26px 44px -18px rgb(26 38 44 / .35),0 2px 3px rgb(26 38 44 / .2);
+  --ombre-feuille:0 24px 60px -12px rgb(26 38 44 / .4);
+  /* Mouvements */
+  --vite:.12s;
+  --pose:.26s;
+  --courbe:cubic-bezier(.2,.8,.3,1);
+}
+@media (prefers-reduced-motion:reduce){:root{--vite:0s;--pose:0s}}

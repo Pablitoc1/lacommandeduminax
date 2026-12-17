@@ -1,0 +1,589 @@
+{
+ "nom": "The Jungles",
+ "numero": 1,
+ "annee": 2025,
+ "origine": "archive",
+ "themes": [
+  {
+   "nom": "Ton année",
+   "questions": [
+    {
+     "code": "note",
+     "titre": "Ton année 2025",
+     "aide": null,
+     "type": "note",
+     "source": null,
+     "maxChoix": 1,
+     "maxVote": 0,
+     "options": null,
+     "secrete": false,
+     "etape": "propositions",
+     "suggestions": []
+    },
+    {
+     "code": "mot",
+     "titre": "En un mot ?",
+     "aide": null,
+     "type": "mot",
+     "source": null,
+     "maxChoix": 1,
+     "maxVote": 0,
+     "options": null,
+     "secrete": true,
+     "etape": "propositions",
+     "suggestions": []
+    }
+   ]
+  },
+  {
+   "nom": "Musique",
+   "questions": [
+    {
+     "code": "m-artiste",
+     "titre": "Artiste de l'année",
+     "aide": null,
+     "type": "categorie",
+     "source": "artiste",
+     "maxChoix": 3,
+     "maxVote": 3,
+     "options": null,
+     "secrete": true,
+     "etape": "propositions",
+     "suggestions": []
+    },
+    {
+     "code": "m-son",
+     "titre": "Son de l'année",
+     "aide": null,
+     "type": "categorie",
+     "source": "son",
+     "maxChoix": 3,
+     "maxVote": 3,
+     "options": null,
+     "secrete": true,
+     "etape": "propositions",
+     "suggestions": []
+    },
+    {
+     "code": "m-decouverte",
+     "titre": "Ta découverte musicale",
+     "aide": "Sortie avant 2025",
+     "type": "oeuvre",
+     "source": "son",
+     "maxChoix": 1,
+     "maxVote": 0,
+     "options": null,
+     "secrete": false,
+     "etape": "propositions",
+     "suggestions": []
+    },
+    {
+     "code": "mood",
+     "titre": "Ton mood musical",
+     "aide": null,
+     "type": "choix_multiple",
+     "source": null,
+     "maxChoix": 6,
+     "maxVote": 0,
+     "options": [
+      "Mélancolique",
+      "Chill",
+      "Drill / trap",
+      "Exotic",
+      "Mainstream",
+      "Bad bitch"
+     ],
+     "secrete": true,
+     "etape": "propositions",
+     "suggestions": []
+    }
+   ]
+  },
+  {
+   "nom": "Séries",
+   "questions": [
+    {
+     "code": "s-top",
+     "titre": "Série de l'année",
+     "aide": null,
+     "type": "categorie",
+     "source": "serie",
+     "maxChoix": 3,
+     "maxVote": 3,
+     "options": null,
+     "secrete": true,
+     "etape": "propositions",
+     "suggestions": []
+    },
+    {
+     "code": "s-decouverte",
+     "titre": "Ta découverte série",
+     "aide": "Sortie avant 2025",
+     "type": "oeuvre",
+     "source": "serie",
+     "maxChoix": 1,
+     "maxVote": 0,
+     "options": null,
+     "secrete": false,
+     "etape": "propositions",
+     "suggestions": []
+    },
+    {
+     "code": "s-surcotee",
+     "titre": "La plus surcotée",
+     "aide": null,
+     "type": "categorie",
+     "source": "serie",
+     "maxChoix": 3,
+     "maxVote": 3,
+     "options": null,
+     "secrete": true,
+     "etape": "propositions",
+     "suggestions": []
+    },
+    {
+     "code": "s-souscotee",
+     "titre": "La plus sous-cotée",
+     "aide": null,
+     "type": "categorie",
+     "source": "serie",
+     "maxChoix": 3,
+     "maxVote": 3,
+     "options": null,
+     "secrete": true,
+     "etape": "propositions",
+     "suggestions": []
+    }
+   ]
+  },
+  {
+   "nom": "Anime & manga",
+   "questions": [
+    {
+     "code": "a-top",
+     "titre": "Anime / manga de l'année",
+     "aide": null,
+     "type": "categorie",
+     "source": "anime",
+     "maxChoix": 3,
+     "maxVote": 3,
+     "options": null,
+     "secrete": true,
+     "etape": "propositions",
+     "suggestions": []
+    },
+    {
+     "code": "a-decouverte",
+     "titre": "Ton coup de cœur",
+     "aide": "Sorti avant 2025",
+     "type": "oeuvre",
+     "source": "anime",
+     "maxChoix": 1,
+     "maxVote": 0,
+     "options": null,
+     "secrete": false,
+     "etape": "propositions",
+     "suggestions": []
+    }
+   ]
+  },
+  {
+   "nom": "Cinéma",
+   "questions": [
+    {
+     "code": "f-top",
+     "titre": "Film de l'année",
+     "aide": null,
+     "type": "categorie",
+     "source": "film",
+     "maxChoix": 3,
+     "maxVote": 3,
+     "options": null,
+     "secrete": true,
+     "etape": "propositions",
+     "suggestions": []
+    },
+    {
+     "code": "f-classique",
+     "titre": "Le classique découvert",
+     "aide": "Sorti avant 2025",
+     "type": "oeuvre",
+     "source": "film",
+     "maxChoix": 1,
+     "maxVote": 0,
+     "options": null,
+     "secrete": false,
+     "etape": "propositions",
+     "suggestions": []
+    },
+    {
+     "code": "cine",
+     "titre": "Cinéma ou streaming ?",
+     "aide": null,
+     "type": "choix",
+     "source": null,
+     "maxChoix": 1,
+     "maxVote": 0,
+     "options": [
+      "Cinéma",
+      "Streaming",
+      "Les deux"
+     ],
+     "secrete": true,
+     "etape": "propositions",
+     "suggestions": []
+    }
+   ]
+  },
+  {
+   "nom": "Jeux vidéo",
+   "questions": [
+    {
+     "code": "j-top",
+     "titre": "Jeu de l'année",
+     "aide": null,
+     "type": "categorie",
+     "source": "jeu",
+     "maxChoix": 3,
+     "maxVote": 3,
+     "options": null,
+     "secrete": true,
+     "etape": "propositions",
+     "suggestions": []
+    },
+    {
+     "code": "j-temps",
+     "titre": "Le jeu le plus poncé",
+     "aide": null,
+     "type": "oeuvre",
+     "source": "jeu",
+     "maxChoix": 1,
+     "maxVote": 0,
+     "options": null,
+     "secrete": false,
+     "etape": "propositions",
+     "suggestions": []
+    },
+    {
+     "code": "multisolo",
+     "titre": "Multi ou solo ?",
+     "aide": null,
+     "type": "choix",
+     "source": null,
+     "maxChoix": 1,
+     "maxVote": 0,
+     "options": [
+      "Multi",
+      "Solo"
+     ],
+     "secrete": true,
+     "etape": "propositions",
+     "suggestions": []
+    }
+   ]
+  },
+  {
+   "nom": "Culture & internet",
+   "questions": [
+    {
+     "code": "l-top",
+     "titre": "Lecture de l'année",
+     "aide": null,
+     "type": "categorie",
+     "source": "livre",
+     "maxChoix": 3,
+     "maxVote": 3,
+     "options": null,
+     "secrete": true,
+     "etape": "propositions",
+     "suggestions": []
+    },
+    {
+     "code": "c-brainrot",
+     "titre": "Brainrot de l'année",
+     "aide": "Colle un lien ou tape un nom",
+     "type": "categorie",
+     "source": "libre",
+     "maxChoix": 3,
+     "maxVote": 3,
+     "options": null,
+     "secrete": true,
+     "etape": "propositions",
+     "suggestions": []
+    },
+    {
+     "code": "c-decouverte",
+     "titre": "Ta découverte",
+     "aide": "Créateur, podcast, sport, resto…",
+     "type": "oeuvre",
+     "source": "libre",
+     "maxChoix": 1,
+     "maxVote": 0,
+     "options": null,
+     "secrete": false,
+     "etape": "propositions",
+     "suggestions": []
+    }
+   ]
+  },
+  {
+   "nom": "Top 2025",
+   "questions": [
+    {
+     "code": "b-oeuvre",
+     "titre": "L'œuvre de ton année",
+     "aide": "Tous médias confondus",
+     "type": "categorie",
+     "source": "tout",
+     "maxChoix": 3,
+     "maxVote": 3,
+     "options": null,
+     "secrete": true,
+     "etape": "propositions",
+     "suggestions": []
+    },
+    {
+     "code": "b-decu",
+     "titre": "La plus grosse déception",
+     "aide": "Tous médias confondus",
+     "type": "categorie",
+     "source": "tout",
+     "maxChoix": 3,
+     "maxVote": 3,
+     "options": null,
+     "secrete": true,
+     "etape": "propositions",
+     "suggestions": []
+    }
+   ]
+  },
+  {
+   "nom": "Et 2026 ?",
+   "questions": [
+    {
+     "code": "p-film",
+     "titre": "Le film qui va tout casser",
+     "aide": null,
+     "type": "oeuvre",
+     "source": "film",
+     "maxChoix": 1,
+     "maxVote": 0,
+     "options": null,
+     "secrete": false,
+     "etape": "propositions",
+     "suggestions": []
+    },
+    {
+     "code": "p-jeu",
+     "titre": "Le jeu de 2026",
+     "aide": null,
+     "type": "oeuvre",
+     "source": "jeu",
+     "maxChoix": 1,
+     "maxVote": 0,
+     "options": null,
+     "secrete": false,
+     "etape": "propositions",
+     "suggestions": []
+    },
+    {
+     "code": "p-serie",
+     "titre": "La série ou l’anime le plus attendu",
+     "aide": null,
+     "type": "oeuvre",
+     "source": "ecran",
+     "maxChoix": 1,
+     "maxVote": 0,
+     "options": null,
+     "secrete": false,
+     "etape": "propositions",
+     "suggestions": []
+    },
+    {
+     "code": "pred",
+     "titre": "Ta prédiction la plus folle",
+     "aide": null,
+     "type": "mot",
+     "source": null,
+     "maxChoix": 1,
+     "maxVote": 0,
+     "options": null,
+     "secrete": true,
+     "etape": "propositions",
+     "suggestions": []
+    }
+   ]
+  }
+ ],
+ "resultats": {
+  "note": [
+   "6,8/10"
+  ],
+  "mot": [
+   "Transition",
+   "Résilience",
+   "Adaptation",
+   "CHARGEZZZ",
+   "Coolmaispaslebest"
+  ],
+  "mood": [
+   "Mélancolique",
+   "Chill",
+   "Rock",
+   "Bad Bitch",
+   "Mainstream",
+   "OST motivation"
+  ],
+  "m-artiste": [
+   "La Rvfleuze",
+   "Kanye West",
+   "Hans Zimmer",
+   "Bad Bunny",
+   "Ino Casablanca",
+   "Ziak",
+   "Plastiboo"
+  ],
+  "m-son": [
+   "GAZO – KAT ft. La Rvfleuze",
+   "Kanye West – I Wonder",
+   "Interstellar Main Theme",
+   "Bad Bunny – NUEVAYoL",
+   "Ziak ft. Kaaris – Rien ne se remplace",
+   "Anri – I Can't Stop the Loneliness"
+  ],
+  "m-decouverte": [
+   "Don Toliver – Too Many Nights",
+   "Toco – Memoria",
+   "Dua Lipa & Elton John – Cold Heart",
+   "Blood Orange – Hope",
+   "Jorge Ben – Samba"
+  ],
+  "s-top": [
+   "Severance",
+   "MobLand",
+   "Pluribus"
+  ],
+  "s-decouverte": [
+   "Les Soprano",
+   "Dexter",
+   "Presumed Innocent",
+   "Rome",
+   "Normal People",
+   "Band of Brothers",
+   "The Borgias"
+  ],
+  "s-surcotee": [
+   "Stranger Things",
+   "Mr. Robot",
+   "True Detective",
+   "Friends"
+  ],
+  "s-souscotee": [
+   "Peacemaker",
+   "Ted Lasso",
+   "The Agency",
+   "Rome"
+  ],
+  "a-top": [
+   "My Hero Academia",
+   "Orb",
+   "Takopi",
+   "Solo Leveling",
+   "One Piece"
+  ],
+  "a-decouverte": [
+   "Re:Zero",
+   "Hellsing Ultimate",
+   "Hikaru no Go",
+   "Blame!",
+   "Jin-Roh",
+   "Serial Experiments Lain"
+  ],
+  "f-top": [
+   "Chainsaw Man – Reze",
+   "One Battle After Another",
+   "A Real Pain",
+   "The Brutalist",
+   "Materialists",
+   "Mickey 17"
+  ],
+  "f-classique": [
+   "Inglourious Basterds",
+   "Nightcrawler",
+   "I'm Still Here",
+   "Stalker",
+   "In the Mood for Love"
+  ],
+  "cine": [
+   "50/50 cinéma et streaming"
+  ],
+  "j-top": [
+   "Hades II",
+   "Clair Obscur: Expedition 33",
+   "Kingdom Come: Deliverance II"
+  ],
+  "j-temps": [
+   "League of Legends",
+   "EA FC"
+  ],
+  "multisolo": [
+   "Multi"
+  ],
+  "l-top": [
+   "Le Coran",
+   "Le Seigneur des anneaux",
+   "La Métamorphose",
+   "Tao Te King",
+   "Kafka sur le rivage"
+  ],
+  "c-brainrot": [
+   "Kato feat. Jon – Turn The Lights Off",
+   "Jordan no no no",
+   "Le plus dur c'était Van Dijk",
+   "Skyrim Skeleton"
+  ],
+  "c-decouverte": [
+   "Inspiraggio",
+   "Splinter",
+   "Indomitus 40k",
+   "The Yard",
+   "Lemonade Stand",
+   "Dogma"
+  ],
+  "b-oeuvre": [
+   "Chainsaw Man – Reze",
+   "Atoman",
+   "Clair Obscur: Expedition 33",
+   "Kingdom Come: Deliverance II",
+   "Rio de Janeiro",
+   "Severance"
+  ],
+  "b-decu": [
+   "Solo Leveling",
+   "Squid Game S3",
+   "One Battle After Another",
+   "L'année JV en général"
+  ],
+  "p-film": [
+   "Avengers: Doomsday",
+   "L'Odyssée de Nolan"
+  ],
+  "p-jeu": [
+   "GTA VI",
+   "Total War: Warhammer 40k",
+   "Wolverine"
+  ],
+  "p-serie": [
+   "Jujutsu Kaisen S3",
+   "Frieren S2"
+  ],
+  "pred": [
+   "GTA VI = flop",
+   "Une série Warhammer",
+   "La France décroche sa 3e étoile",
+   "Elder Scrolls VI",
+   "Le Maroc champion du monde",
+   "Le mariage de {gobelin}"
+  ]
+ }
+}

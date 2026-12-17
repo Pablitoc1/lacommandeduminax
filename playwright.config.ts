@@ -1,0 +1,55 @@
+import { defineConfig, devices, type Project } from "@playwright/test";
+
+const PORT = Number(process.env.PORT ?? 3000);
+const enCI = Boolean(process.env.CI);
+
+// Permet d'utiliser un Chromium déjà installé (ex. sessions cloud) :
+// CHEMIN_CHROMIUM=/chemin/vers/chromium npm run e2e -- --project=ordinateur
+const chromiumLocal = process.env.CHEMIN_CHROMIUM
+  ? { launchOptions: { executablePath: process.env.CHEMIN_CHROMIUM } }
+  : {};
+const ordinateur = { ...devices["Desktop Chrome"], ...chromiumLocal };
+const iphone = devices["iPhone 14"];
+
+/**
+ * Deux suites, chacune sur sa propre base (elles ne peuvent pas partager la même) :
+ * - la suite principale (par défaut) : l'édition 2026 ouverte aux propositions, ouverte une fois
+ *   par le projet « preparation » avant tous les tests ; téléphone (iPhone) et ordinateur ;
+ * - `SUITE=edition` : une édition jouée de bout en bout (propositions, nommés, vote, cérémonie, palmarès)
+ *   sur une base neuve. Guide : docs/qualite/tests-automatiques.md.
+ */
+const suiteEdition = process.env.SUITE === "edition";
+
+const projets: Project[] = suiteEdition
+  ? [{ name: "edition", testDir: "tests/navigateur/edition", fullyParallel: false, use: ordinateur }]
+  : [
+      // Prépare la base (édition ouverte, compte administrateur) avec le navigateur du job.
+      { name: "preparation", testMatch: /preparation\.setup\.ts/, use: process.env.NAVIGATEUR === "webkit" ? iphone : ordinateur },
+      // Téléphone d'abord : iPhone (Safari / WebKit), 390 px de large.
+      { name: "iphone", use: iphone, dependencies: ["preparation"] },
+      { name: "ordinateur", use: ordinateur, dependencies: ["preparation"] },
+    ];
+
+export default defineConfig({
+  testDir: "tests/navigateur",
+  testIgnore: suiteEdition ? undefined : ["edition/**"],
+  fullyParallel: true,
+  forbidOnly: enCI,
+  retries: enCI ? 2 : 0,
+  // Les machines de GitHub ont 2 processeurs : 2 navigateurs à la fois (le serveur attend surtout la base).
+  workers: enCI ? 2 : undefined,
+  reporter: enCI ? [["list"], ["html", { open: "never" }]] : "list",
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    locale: "fr-FR",
+    trace: "off",
+  },
+  projects: projets,
+  webServer: {
+    command: "npm run build && npm run start",
+    url: `http://localhost:${PORT}`,
+    reuseExistingServer: !enCI,
+    timeout: 180_000,
+    env: { PORT: String(PORT), HOSTNAME: "127.0.0.1" },
+  },
+});

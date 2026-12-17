@@ -1,0 +1,15 @@
+/* Mise en page des pages de présentation seulement : à ne pas reprendre dans le site */
+.systeme{max-width:80rem;margin:auto;padding:var(--e5) var(--marge) var(--e8);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e8) 4.5rem}.tout{grid-column:1/-1}
+.etage{font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte-doux);margin-bottom:var(--e4)}
+.nuancier{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border-radius:var(--r-champ);overflow:hidden;box-shadow:0 0 0 1px var(--trait)}.nuancier li{min-height:11rem;padding:var(--e4) var(--e3);display:grid;align-content:end;gap:2px;font-size:var(--t-petit)}.nuancier b{font-size:var(--t-texte)}.nuancier code{font:inherit;font-size:var(--t-mini)}
+.pas{display:grid;gap:var(--e2)}.pas li{display:flex;align-items:center;gap:var(--e4)}.pas i{height:20px;background:var(--texte);border-radius:2px}
+.rang{display:flex;flex-wrap:wrap;align-items:center;gap:var(--e3);margin-bottom:var(--e4)}.pile{display:grid;gap:var(--e5)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e5);max-width:44rem}.duo{display:grid;grid-template-columns:1fr 1fr;gap:var(--e4)}
+.icones{display:flex;flex-wrap:wrap;gap:var(--e5)}.cadre{max-width:26rem;padding-top:40px}
+@media (max-width:62rem){.nuancier{grid-template-columns:repeat(4,minmax(0,1fr))}.nuancier li{min-height:8rem}}
+@media (max-width:48rem){.systeme{grid-template-columns:minmax(0,1fr);gap:var(--e7)}.nuancier{grid-template-columns:repeat(2,minmax(0,1fr))}.trio{grid-template-columns:1fr 1fr}}
+.fond-ecrans{background:var(--creux)}.ecrans{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--e6);padding:var(--e6) 0}
+.tel{position:relative;width:min(390px,100vw);height:844px;background:var(--fond);border-radius:36px;overflow:hidden}.tel .titre{font-size:2.75rem}
+.entree{height:100%;padding:72px 24px 32px;display:grid;grid-template-rows:auto auto 1fr auto;gap:var(--e5)}.entree>svg{width:72px;fill:var(--action)}.entree .pile{align-content:start;margin-top:var(--e5);gap:var(--e4)}
+.partage .duo{padding:0 18px}.tel .haut{padding-inline:18px}.partage .voile{position:absolute;inset:0;background:var(--voile)}.partage .feuille{position:absolute;inset:auto 0 0;margin:0;width:auto;border-radius:var(--r-feuille) var(--r-feuille) 0 0}
+.tel .profil .haut{padding-inline:12px}.carte{display:flex;align-items:center;gap:var(--e4);padding:0 24px var(--e5) 12px}.carte img{width:176px}.profil .duo{padding:0 18px}.tel .barre{position:absolute;inset:auto 0 0}
