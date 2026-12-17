@@ -193,9 +193,10 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
 .theme-en-cours{display:flex;align-items:center;justify-content:center;gap:var(--e3);min-width:0}
 .theme-en-cours>p{white-space:nowrap}
 .theme-en-cours>.petit{white-space:nowrap}
-.theme-en-cours .segments{flex:0 1 auto;margin-block:-.75rem}
-.theme-en-cours .segments>button{flex:0 1 1.5rem;width:1.5rem}
-.theme-en-cours .segments>button.ici{flex-basis:2.25rem;width:2.25rem}
+/* Chaque segment est une cible de 44 px ; le trait visible est un peu plus court, l'écart vient de là. */
+.theme-en-cours .segments{flex:0 1 auto;gap:0;margin-block:-.75rem}
+.theme-en-cours .segments>button{flex:0 0 2.75rem;width:2.75rem;justify-items:center}
+.theme-en-cours .segments>button>i{width:calc(100% - 8px)}
 
 /* Le titre, et la figurine à côté sur téléphone */
 .tete-question{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;column-gap:var(--e2)}
@@ -251,8 +252,11 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
   .questionnaire{gap:var(--e3)}
   .questionnaire .titre-question{font-size:1.75rem}
   .avancement{gap:var(--e3)}
-  .theme-en-cours .segments>button{flex-basis:1.25rem;width:1.25rem}
-  .theme-en-cours .segments>button.ici{flex-basis:1.75rem;width:1.75rem}
+  /* Pas la place pour 44 px par segment à côté du nom : la barre prend toute la largeur qui reste, comme avant. */
+  .theme-en-cours{justify-content:stretch}
+  .theme-en-cours .segments{flex:1 1 auto;gap:5px}
+  .theme-en-cours .segments>button{flex:1 1 0;width:auto;min-width:0}
+  .theme-en-cours .segments>button>i{width:100%}
 }
 /* Tablette : l'assiette et les boutons côte à côte dans la barre du bas. */
 @media (min-width:40rem) and (max-width:63.99rem){
