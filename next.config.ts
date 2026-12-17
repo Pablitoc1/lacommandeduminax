@@ -1,11 +1,26 @@
 import type { NextConfig } from "next";
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+
+/** Empreinte des images de la bande (portraits, figurines, têtes, danse) : leurs adresses changent (?v=) quand l'une d'elles change. */
+function versionBande(): string {
+  const h = createHash("sha256");
+  for (const dossier of ["portraits", "figurines", "tetes", "danse"]) {
+    const d = path.join(process.cwd(), "public/bande", dossier);
+    if (!fs.existsSync(d)) continue;
+    for (const f of fs.readdirSync(d).sort()) h.update(f).update(fs.readFileSync(path.join(d, f)));
+  }
+  return h.digest("hex").slice(0, 8);
+}
 
 const nextConfig: NextConfig = {
   // Serveur Node autonome : l'application tient dans une petite image Docker.
   output: "standalone",
   // N'annonce pas « Next.js » dans les réponses du serveur.
   poweredByHeader: false,
-  // Les têtes du logo changent de nom (?v=) quand elles changent : le navigateur peut les garder.
+  // Les images de la bande changent d'adresse (?v=) quand elles changent : le navigateur peut les garder.
+  env: { BANDE_VERSION: versionBande() },
   async headers() {
     return [{ source: "/bande/:image*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }];
   },

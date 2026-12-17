@@ -3,3 +3,4 @@ export * from "./commun";
 export * from "./catalogue";
 export * from "./awards";
 export * from "./tierlist";
+export * from "./contrat";

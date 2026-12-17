@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { monTampon } from "@/server/contrat/lecture";
 import { moi } from "@/server/lecture/comptes";
 import { LienEntree } from "@/components/comptes/LienEntree";
 import { Avatar } from "@/components/ui/Avatar";
@@ -27,6 +28,7 @@ export function EnTete() {
 
 async function Compte() {
   const m = await moi();
+  const tampon = m ? await monTampon(m.compteId) : false;
   if (!m) {
     return (
       <LienEntree vers="/connexion" className="bouton second">
@@ -38,7 +40,7 @@ async function Compte() {
     <>
       <LiensNavigation admin={m.adminSite || m.role !== "membre"} />
       <Link href="/profil" className="rond" aria-label={`Mon profil (${m.nomAffiche})`}>
-        <Avatar membre={m} grande />
+        <Avatar membre={m} grande tampon={tampon} />
       </Link>
     </>
   );

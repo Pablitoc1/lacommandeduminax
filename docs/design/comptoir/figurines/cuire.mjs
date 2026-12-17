@@ -20,6 +20,16 @@ function tete(id) {
 }
 /** Range le modèle en colonnes d'octets, en notant les écarts d'un point au suivant, puis compresse. */
 function emballer({ sommets, triangles }) {
+  // Une lumière invalide (NaN, vue en rendu logiciel sur les oreilles du nain) rendrait toute la tête noire : on la reprend des points voisins.
+  const voisins = sommets.map(() => []);
+  for (let i = 0; i < triangles.length; i += 3) for (let j = 0; j < 3; j++) voisins[triangles[i + j]].push(triangles[i + ((j + 1) % 3)], triangles[i + ((j + 2) % 3)]);
+  for (let k = 3; k < sommets[0].length; k++)
+    for (let tour = 0; tour < 20; tour++) {
+      const faux = sommets.flatMap((s, i) => (Number.isFinite(s[k]) ? [] : [i]));
+      if (!faux.length) break;
+      const neuves = faux.map((i) => { const v = voisins[i].map((j) => sommets[j][k]).filter(Number.isFinite); return v.length ? v.reduce((a, b) => a + b) / v.length : tour === 19 ? 0 : NaN; });
+      faux.forEach((i, n) => { sommets[i][k] = neuves[n]; });
+    }
   const n = sommets.length, e = Math.max(...sommets.flatMap((s) => s.slice(0, 3).map(Math.abs))), l = Math.max(...sommets.flatMap((s) => s.slice(10).map(Math.abs)));
   const b = [], tete = Buffer.alloc(16); tete.writeUInt32LE(n, 0); tete.writeUInt32LE(triangles.length, 4); tete.writeFloatLE(e, 8); tete.writeFloatLE(l, 12); b.push(tete);
   // Un point nouveau se devine à partir des points déjà connus de son triangle : on ne note que l'écart.

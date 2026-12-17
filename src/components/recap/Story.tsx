@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { CandidatDTO, MembreDTO } from "@/lib/types";
+import { imageBande } from "@/lib/figurines";
 import { Cloche } from "@/components/awards/Cloche";
 import { teinteDe } from "@/components/jungles/couverture";
 import { morceauDe } from "@/components/ui/Extrait";
@@ -50,7 +51,7 @@ function Tete({ membre, taille = 56 }: { membre: Pick<MembreDTO, "figurine"> | n
       <span className="r-tetes">
         {TETES_BANDE.map((t) => (
           // eslint-disable-next-line @next/next/no-img-element -- image du site, déjà réduite
-          <img key={t} src={`/bande/tetes/${t}.webp`} alt="" width={taille} height={taille} className="r-tete" />
+          <img key={t} src={imageBande(`/bande/tetes/${t}.webp`)} alt="" width={taille} height={taille} className="r-tete" />
         ))}
       </span>
     );

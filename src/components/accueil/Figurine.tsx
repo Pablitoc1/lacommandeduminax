@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Scene, Tete } from "@/components/site/tetes3d";
 import corps from "./corps.json";
 import phrases from "./phrases.json";
+import { imageBande } from "@/lib/figurines";
 
 /** Une phrase culte et le membre qui la dit. La liste est dans `phrases.json` : un membre (id de la bande) et sa phrase. */
 type Replique = { membre: string; phrase: string };
@@ -147,7 +148,7 @@ export function Figurine() {
       <button type="button" className="perso-bouton" onClick={suivante} aria-label="Une autre phrase de la bande">
         {sans3d && replique ? (
           // eslint-disable-next-line @next/next/no-img-element -- photo de la figurine, quand l'appareil n'a pas la 3D
-          <img src={`/bande/figurines/${replique.membre}.webp`} alt="" width={176} height={176} />
+          <img src={imageBande(`/bande/figurines/${replique.membre}.webp`)} alt="" width={176} height={176} />
         ) : (
           <canvas key={toileNeuve} ref={toile} aria-hidden="true" />
         )}

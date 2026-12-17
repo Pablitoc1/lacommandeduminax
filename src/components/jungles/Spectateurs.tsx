@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import bande from "@/components/site/bande.json";
+import { imageBande } from "@/lib/figurines";
 
 /**
  * Sur les grands écrans, deux figurines de la bande regardent depuis les marges.
@@ -40,7 +41,7 @@ export function Spectateurs({ scene, choix }: { scene: number; choix: number }) 
       {paire.map((id, i) => (
         <span key={`${scene}-${id}`} className={`spectateur ${i ? "droite" : "gauche"}`}>
           {/* eslint-disable-next-line @next/next/no-img-element -- petite image fixe servie par notre serveur */}
-          <img src={`/bande/danse/${id}.webp`} alt="" />
+          <img src={imageBande(`/bande/danse/${id}.webp`)} alt="" />
           <i />
         </span>
       ))}

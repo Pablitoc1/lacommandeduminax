@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import { Affiche, editionPassee } from "@/components/accueil/Affiche";
+import { WidgetContrat } from "@/components/accueil/WidgetContrat";
 import { WidgetTierlist } from "@/components/accueil/WidgetTierlist";
 import { Chargement } from "@/components/ui/Chargement";
+import { widgetContrat } from "@/server/contrat/lecture";
 import { moi } from "@/server/lecture/comptes";
 import { editionEnCours, historique, vitrine } from "@/server/lecture/edition";
 import { listeTierlists } from "@/server/tierlist/lecture";
@@ -16,7 +18,7 @@ export default function Accueil() {
 
 /**
  * L'accueil : les widgets des jeux et événements en cours, côte à côte sur ordinateur, l'un sous l'autre au téléphone.
- * Aujourd'hui les Jungles (l'affiche, l'action du moment, l'édition d'avant en petit) et la Tierlist.
+ * Aujourd'hui les Jungles (l'affiche, l'action du moment, l'édition d'avant en petit), le contrat (membres) et la Tierlist.
  * Un nouveau jeu ou événement s'ajoute ici, un widget de plus.
  */
 async function Contenu() {
@@ -37,7 +39,16 @@ async function Contenu() {
     <div className="accueil widgets">
       <h1 className="cache">La Commande du Minax</h1>
       <Affiche edition={edition} perso={perso} connecte admin={m.adminSite} figurine passee={h.ok ? editionPassee(h.donnees, edition) : null} />
+      <Suspense fallback={null}>
+        <Contrat />
+      </Suspense>
       <WidgetTierlist tierlists={tierlists} />
     </div>
   );
+}
+
+/** Le contrat : à part, pour ne pas retarder l'affiche. */
+async function Contrat() {
+  const d = await widgetContrat();
+  return d ? <WidgetContrat d={d} /> : null;
 }

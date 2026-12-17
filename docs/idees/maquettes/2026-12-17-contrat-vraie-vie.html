@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R&amp;D · le contrat dans la vraie vie</title>
+<meta name="claude:search" content="Maquettes de téléphone pour un jeu de missions secrètes entre amis : un contrat à remplir dans la vraie vie, la validation par le groupe avec une preuve vidéo, et un carnet des paris et des dettes. Style comptoir, figurines en 3D.">
+<style>
+@font-face{font-family:Geologica;src:url(../../../public/polices/geologica-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Geologica;src:url(../../../public/polices/geologica-600.woff2) format("woff2");font-weight:600}
+@font-face{font-family:Bungee;src:url(../../../public/polices/bungee.woff2) format("woff2")}
+:root{--fond:#e4e8ea;--surface:#f6f8f8;--creux:#d3dadd;--texte:#16191b;--doux:#525c61;--trait:#78858d;--action:#c62a1b;
+  --j-fond:#f1d68c;--j-surface:#fcf3d8;--j-creux:#e2c36c;--j-texte:#1d1708;--j-doux:#594817;
+  --ombre:26px 26px 44px -18px rgb(26 38 44 / .35),0 2px 3px rgb(26 38 44 / .2)}
+*{box-sizing:border-box;margin:0}
+body{font-family:Geologica,system-ui,sans-serif;background:#cfd5d8;color:var(--texte);padding:40px 24px 56px}
+h1{font-family:Bungee;font-weight:400;font-size:28px;letter-spacing:.01em;text-align:center}
+.sous{text-align:center;color:var(--doux);margin:8px 0 36px;font-size:15px}
+.rangee{display:flex;flex-wrap:wrap;gap:40px;justify-content:center;align-items:flex-start}
+.colonne{width:360px}
+.etiquette{display:flex;gap:10px;align-items:baseline;margin-bottom:6px}
+.etiquette b{font-family:Bungee;font-weight:400;font-size:26px;color:var(--action)}
+.etiquette span{font-weight:600;font-size:19px}
+.phrase{color:var(--doux);font-size:14px;line-height:1.35;min-height:58px;margin-bottom:14px}
+.tel{width:360px;height:740px;border-radius:44px;background:#111;padding:10px;box-shadow:0 30px 60px -20px rgb(0 0 0/.45)}
+.ecran{width:100%;height:100%;border-radius:36px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.bouton{height:52px;border-radius:999px;background:var(--action);color:#fff;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #a32014}
+.tampon{font-family:Bungee;font-size:13px;color:var(--action);border:3px solid var(--action);border-radius:8px;padding:4px 8px;transform:rotate(-8deg);display:inline-block;background:rgb(255 255 255/.6)}
+
+/* 1. Discours */
+.c{background:var(--j-fond);color:var(--j-texte);padding:28px 22px 22px}
+.c .cat{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--j-doux)}
+.c h2{font-family:Bungee;font-weight:400;font-size:30px;line-height:1;margin:6px 0 18px}
+.affiche{width:168px;height:236px;border-radius:6px;margin:0 auto;position:relative;box-shadow:var(--ombre);
+  background:linear-gradient(160deg,#2b3a55,#0e1422 70%);display:flex;align-items:flex-end;padding:12px;color:#f4e6c0;font-weight:600;font-size:15px}
+.affiche::before{content:"";position:absolute;inset:22px 30px 70px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f1b45a,#a8432a 60%,transparent 62%)}
+.cloche{position:absolute;top:-30px;right:-34px;width:66px}
+.discours{display:flex;gap:10px;align-items:flex-end;margin-top:26px}
+.discours img{width:92px;height:92px;flex:none}
+.bulle{background:var(--j-surface);border-radius:18px 18px 18px 4px;padding:12px 14px;font-size:16px;line-height:1.3;box-shadow:0 2px 0 var(--j-creux);position:relative}
+.bulle small{display:block;font-size:12px;color:var(--j-doux);margin-top:6px}
+.perdants{margin-top:auto;background:var(--j-surface);border-radius:16px;padding:12px 14px}
+.perdants .t{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--j-doux);margin-bottom:8px}
+.perdant{display:flex;gap:8px;align-items:center;font-size:14px;line-height:1.25;padding:6px 0;border-top:1px solid var(--j-creux)}
+.perdant:first-of-type{border-top:0}
+.perdant img{width:34px;height:34px;flex:none}
+.perdant s{color:var(--j-doux)}
+
+/* 2. Contrat */
+.k{background:#23292c;color:#eef1f1;padding:26px 20px 20px}
+.k .haut{display:flex;align-items:center;gap:12px}
+.k .haut img{width:64px;height:64px}
+.k .haut p{font-size:14px;color:#b9c3c6;line-height:1.3}
+.k h2{font-family:Bungee;font-weight:400;font-size:34px;margin:16px 0 14px;letter-spacing:.02em}
+.dossier{background:#e9dfc6;color:#2a2418;border-radius:6px;padding:18px 16px 16px;position:relative;box-shadow:0 18px 30px -12px rgb(0 0 0/.6);transform:rotate(-1.2deg)}
+.dossier .lab{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#7a6a45}
+.cible{display:flex;align-items:center;gap:12px;margin:8px 0 14px}
+.cible img{width:74px;height:74px;border-radius:50%;background:#d8cba7}
+.cible b{font-size:22px}
+.mission{font-size:19px;font-weight:600;line-height:1.3;border-top:2px dashed #b9a676;padding-top:12px}
+.mission em{font-style:normal;background:#f3d36b;padding:0 4px}
+.delai{display:flex;justify-content:space-between;font-size:13px;color:#7a6a45;margin-top:14px}
+.secret{position:absolute;top:12px;right:12px;font-family:Bungee;font-size:12px;color:#a32014;border:2px solid #a32014;padding:2px 6px;transform:rotate(6deg);border-radius:4px}
+.k .bas{margin-top:auto}
+.rempli{display:flex;align-items:center;gap:10px;background:#2f373a;border-radius:16px;padding:10px 12px;margin-bottom:14px;font-size:14px;color:#cfd7d9}
+.rempli .tetes{position:relative;width:62px;height:44px;flex:none}
+.rempli .tetes img{position:absolute;width:44px;height:44px}
+.rempli .tetes img+img{left:22px}
+.k .tampon{background:transparent;font-size:11px;margin-left:auto;border-width:2px}
+
+/* 3. Scène */
+.s{background:var(--fond)}
+.s .tete-ecran{padding:22px 20px 0;display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:Bungee;font-size:15px;line-height:1}
+.s .scene{position:relative;height:340px;margin-top:22px}
+.tags span{position:absolute;bottom:58px;z-index:2;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#f3e2cf}
+.mur{position:absolute;inset:0 0 70px;background:linear-gradient(#e4e8ea,#d9dfe2)}
+.comptoir{position:absolute;left:0;right:0;bottom:0;height:86px;background:linear-gradient(#7a4e2f,#5b371f);border-top:10px solid #9a6a45;box-shadow:inset 0 10px 18px -10px rgb(0 0 0/.5)}
+.fig{position:absolute;bottom:80px;width:104px;height:104px}
+.etagere{position:absolute;z-index:1;left:28px;right:28px;top:112px;height:18px;background:linear-gradient(#9a6a45,#6d4428);border-radius:2px;box-shadow:0 10px 14px -8px rgb(0 0 0/.35)}
+.tags-e span{position:absolute;z-index:2;top:115px;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#f3e2cf}
+.fig img{width:100%;height:100%;display:block}
+.dos img{transform:scaleX(-1);filter:brightness(.9)}
+.dort{transform:rotate(-78deg) translate(-26px,8px)}
+.z{position:absolute;font-weight:600;color:var(--doux);font-size:13px;letter-spacing:.1em}
+.ici{position:absolute;font-size:11px;color:var(--doux);background:var(--surface);border-radius:999px;padding:3px 8px;white-space:nowrap}
+.bulle-s{position:absolute;background:var(--surface);border-radius:16px 16px 4px 16px;padding:9px 12px;font-size:14px;font-weight:600;box-shadow:var(--ombre);white-space:nowrap;line-height:1.25}
+.cl{position:absolute;width:34px}
+.widgets{padding:16px 16px 0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.w{border-radius:20px;padding:14px;height:150px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--ombre)}
+.w.j{background:var(--j-fond)}
+.w.t{background:#243034;color:#f3f1e7}
+.w .n{font-family:Bungee;font-size:20px;line-height:1}
+.w p{font-size:13px;line-height:1.3}
+.menu{margin-top:auto;display:flex;justify-content:space-around;padding:12px 0 18px;font-size:13px;color:var(--doux);background:var(--surface)}
+.menu b{color:var(--texte)}
+
+.lot{max-width:1160px;margin:56px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px}
+.lot h3{font-family:Bungee;font-weight:400;font-size:20px;margin-bottom:12px}
+.idee{background:var(--surface);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.idee b{display:block;font-size:16px;margin-bottom:4px}
+.idee p{font-size:14px;line-height:1.4;color:var(--doux)}
+.idee .taille{font-size:12px;color:var(--trait);margin-top:6px}
+.idee.top{outline:3px solid var(--action)}
+.idee.top b::after{content:" · top 3";color:var(--action);font-size:13px}
+
+.tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:#f3d36b;color:#2a2418;border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.preuve{height:190px;border-radius:12px;background:linear-gradient(135deg,#3b4a50,#1c2427);position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:12px;color:#dfe6e7;font-size:13px}
+.preuve::before{content:"";position:absolute;left:50%;top:44%;width:56px;height:56px;margin:-28px;border-radius:50%;background:rgb(255 255 255/.18)}
+.preuve::after{content:"";position:absolute;left:50%;top:44%;margin:-12px -6px;border-left:20px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent}
+.votes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.vote{border-radius:16px;padding:12px;background:#2f373a}
+.vote b{font-family:Bungee;font-weight:400;font-size:28px;display:block}
+.vote span{font-size:13px;color:#b9c3c6}
+.vote.oui{outline:3px solid #f3d36b}
+.tetes-v{display:flex;margin-top:8px}.tetes-v img{width:30px;height:30px;margin-right:-8px}
+.aveu{margin-top:14px;font-size:14px;color:#cfd7d9;display:flex;gap:10px;align-items:center;background:#2f373a;border-radius:16px;padding:10px 12px}
+.aveu img{width:40px;height:40px}
+.carnet{background:#efe6cf;color:#2a2418;padding:26px 20px 20px}
+.carnet h2{font-family:Bungee;font-weight:400;font-size:30px;margin:14px 0 4px}
+.carnet .sous2{font-size:14px;color:#6b5d3e;margin-bottom:14px}
+.dette{background:#fbf6e8;border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 2px 0 #d8cba7}
+.dette .q{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.dette .q img{width:38px;height:38px}
+.dette .q .fl{color:#8a7a55;font-weight:400}
+.dette p{font-size:15px;margin:8px 0 6px;line-height:1.3}
+.dette .e{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#7a6a45}
+.chaine{font-family:Bungee;font-size:11px;color:#fff;background:#2a2418;border-radius:6px;padding:3px 7px}
+.paye{font-family:Bungee;font-size:11px;color:#2b7a3a;border:2px solid #2b7a3a;border-radius:6px;padding:2px 6px;transform:rotate(-6deg)}
+</style>
+</head>
+<body>
+<h1>Le contrat, dans la vraie vie</h1>
+<p class="sous">Maquettes d'intention, téléphone 360 px.</p>
+<div class="rangee">
+
+<div class="colonne">
+  <div class="etiquette"><b>1</b><span>Le contrat de la semaine</span></div>
+  <p class="phrase">Lundi, le parrain distribue. Celui-ci se remplit hors du site.</p>
+  <div class="tel"><div class="ecran k">
+    <div class="haut"><img src="../../../public/bande/portraits/parrain-256.webp" alt=""><p>Le parrain a un travail pour toi.<br>Personne ne doit savoir.</p></div>
+    <h2>Le contrat</h2>
+    <div class="dossier">
+      <span class="secret">Secret</span>
+      <span class="tag">Vraie vie</span>
+      <div class="lab">Cible</div>
+      <div class="cible"><img src="../../../public/bande/portraits/nain-256.webp" alt=""><b>Le nain</b></div>
+      <div class="lab">Mission</div>
+      <p class="mission">Lui faire dire <em>« Est-ce que t'as une tour ? »</em> pendant la soirée de samedi.</p>
+      <div class="delai"><span>Il reste 6 jours</span><span>Validé par la bande</span></div>
+    </div>
+    <div class="bas"><div class="bouton">Envoyer la preuve</div></div>
+  </div></div>
+</div>
+
+<div class="colonne">
+  <div class="etiquette"><b>2</b><span>La bande tranche</span></div>
+  <p class="phrase">La cible peut avouer. Si elle nie, la bande vote en 24 h.</p>
+  <div class="tel"><div class="ecran k">
+    <div class="haut"><img src="../../../public/bande/portraits/durag-256.webp" alt=""><p>Le durag dit avoir rempli<br>son contrat sur le nain.</p></div>
+    <h2 style="font-size:28px">Validé ?</h2>
+    <div class="preuve">Vidéo de 12 s · samedi, 23 h 40</div>
+    <div class="aveu"><img src="../../../public/bande/portraits/nain-128.webp" alt=""><span>Le nain nie : « C'était pas pour ça que je l'ai dit. »</span></div>
+    <div class="votes">
+      <div class="vote oui"><b>5</b><span>Validé</span><div class="tetes-v"><img src="../../../public/bande/portraits/chat-128.webp" alt=""><img src="../../../public/bande/portraits/gorille-128.webp" alt=""><img src="../../../public/bande/portraits/ours-128.webp" alt=""><img src="../../../public/bande/portraits/coureur-128.webp" alt=""><img src="../../../public/bande/portraits/gobelin-128.webp" alt=""></div></div>
+      <div class="vote"><b>1</b><span>Pas validé</span><div class="tetes-v"><img src="../../../public/bande/portraits/randonneur-128.webp" alt=""></div></div>
+    </div>
+    <div class="bas" style="text-align:center;color:#b9c3c6;font-size:14px;padding-bottom:16px">Touche ton choix · fin du vote dans 18 h</div>
+  </div></div>
+</div>
+
+<div class="colonne">
+  <div class="etiquette"><b>3</b><span>Le carnet du parrain</span></div>
+  <p class="phrase">Les paris de soirée deviennent des dettes. Le perdant porte des chaînes jusqu'au paiement.</p>
+  <div class="tel"><div class="ecran carnet">
+    <div class="haut" style="display:flex;gap:12px;align-items:center"><img src="../../../public/bande/portraits/parrain-256.webp" alt="" style="width:56px;height:56px"><p style="font-size:14px;color:#6b5d3e">Le parrain n'oublie rien.</p></div>
+    <h2>Le carnet</h2>
+    <p class="sous2">3 dettes en cours</p>
+    <div class="dette"><div class="q"><img src="../../../public/bande/portraits/gorille-128.webp" alt="">Le gorille <span class="fl">doit à</span> l'ours</div><p>« Il vient pas samedi. » Il est venu.</p><div class="e"><span>Un kebab · depuis 4 jours</span><span class="chaine">Enchaîné</span></div></div>
+    <div class="dette"><div class="q"><img src="../../../public/bande/portraits/coureur-128.webp" alt="">Le coureur <span class="fl">doit au</span> chat</div><p>« Il finit pas le jeu avant janvier. »</p><div class="e"><span>Un gage · depuis 9 jours</span><span class="chaine">Enchaîné</span></div></div>
+    <div class="dette"><div class="q"><img src="../../../public/bande/portraits/gobelin-128.webp" alt="">Le gobelin <span class="fl">doit au</span> nain</div><p>« Il a pas de tour. »</p><div class="e"><span>Un café</span><span class="paye">Payé</span></div></div>
+    <div class="bas" style="margin-top:auto"><div class="bouton">Noter un pari</div></div>
+  </div></div>
+</div>
+
+</div>
+</body>
+</html>
