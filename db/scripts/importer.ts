@@ -27,7 +27,8 @@ async function principal() {
     const base = drizzle(client, { schema });
     const groupeId = await assurerCommunaute(base);
     for (const e of editions) {
-      const r = await importerEdition(base, e, groupeId);
+      // En préproduction seulement, l'édition suit toujours le fichier, quitte à effacer les réponses de test.
+      const r = await importerEdition(base, e, groupeId, { recommencerSiOuverte: process.env.NOM_ENVIRONNEMENT === "preproduction" });
       console.log(`${r.edition} : ${r.questions} questions.`);
       r.avertissements.forEach((a) => console.log(`  attention : ${a}`));
     }
