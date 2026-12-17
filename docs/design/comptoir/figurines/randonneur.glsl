@@ -22,6 +22,8 @@ vec3 compagnonMat(int m,vec3 p,out float g){g=.5;
  if(m==4){g=.7;return vec3(.82,.81,.77);}if(m==5){g=.5;return vec3(.13,.04,.24);}if(m==6){g=.5;return vec3(.75,.42,.05);}if(m==7){g=.3;return vec3(.66,.045,.06);}if(m==8){g=.8;return vec3(.7,.035,.04);}if(m==9){g=.6;return vec3(.25,.12,.05);}
  if(m==10){g=.2;return vec3(.35,.95,1.);}g=1.;return vec3(.006,.01,.022);}
 const vec3 HP=vec3(-.72,1.09,.22);const float HE=.33;vec3 versHiba(vec3 p){p=(p-HP)/HE;p.xz=rot(-.35)*p.xz;return p;}
+// Sur les portraits (tête seule), le compagnon vole à côté de la tête, maillet levé : FP sa place, FE sa taille, FI son inclinaison.
+const vec3 FP=vec3(-.58,1.58,.46);const float FE=.3;const float FI=-.3;vec3 versFee(vec3 p){p=(p-FP)/FE;p.xz=rot(-.35)*p.xz;p.xy=rot(FI)*p.xy;return p;}
 H map(vec3 p){H h=H(1e3,0);vec3 q=vec3(abs(p.x),p.yz);
  vec3 f=vec3(.2,.13,.08);float bo=smin(smax(ell(q-f,vec3(.18,.145,.27)),-p.y+.004,.03),cap(q,vec3(.19,.16,0),vec3(.18,.3,0),.13),.06);U(h,bo,5);U(h,semelle(q,f+vec3(0,.01,0)),9);U(h,length(vec2(length((q-vec3(.18,.36,0)).xz)-.115,p.y-.35))-.04,6);
  U(h,cap(q,vec3(.175,.36,0),vec3(.16,.5,0),.1),1);U(h,smin(cap(q,vec3(.17,.5,0),vec3(.15,.6,0),.15),ell(p-vec3(0,.58,0),vec3(.31,.13,.26)),.06),4);
@@ -48,6 +50,9 @@ H map(vec3 p){H h=H(1e3,0);vec3 q=vec3(abs(p.x),p.yz);
  float me=length(p-vec3(0,1.62,.1))-.72;if(me<.06){me=1e3;for(int i=0;i<5;i++){float k=float(i),z=-.12+.1*k;vec3 a0=vec3(0);float R=.485-.02*abs(k-1.5);for(int n=0;n<9;n++){float t=float(n)/8.,w=mix(-1.25,.62,t);vec3 a1=vec3(sin(w)*R,1.43+cos(w)*(R+.02)-.018*k,z+.07*sin(t*3.+k*.5));if(t>.8)a1+=vec3(.07,.13,.03)*(t-.8)*5.*(.6+.15*k);if(n>0)me=min(me,rc(p,a0,a1,mix(.052,.062,sin(t*2.6)),n==8?.012:mix(.054,.062,sin(t*2.8))));a0=a1;}}}U(h,(me+.004*sin(p.z*60.))*.8,2);
  // visage et lunettes
  yeux(h,p,.18,1.4,.41,.95,11,12);for(int i=0;i<1;i++){U(h,anneau(q-vec3(.18,1.4,.475),.125,.0165),9);}U(h,cap(q,vec3(0,1.415,.5),vec3(.06,1.41,.49),.014),9);U(h,cap(q,vec3(.3,1.41,.46),vec3(.48,1.42,.06),.013),9);
+#ifdef PORTRAIT
+ vec3 fp=versFee(p);float fb=length(fp-vec3(.1,1.1,0))-1.4;if(fb>.1)U(h,fb*FE,0);else{H a=compagnon(fp);U(h,a.d*FE,a.m+30);}
+#endif
  U(h,rc(p,vec3(.09,1.555,.43),vec3(.28,1.615,.345),.028,.018),2);U(h,rc(p,vec3(-.09,1.55,.43),vec3(-.28,1.58,.35),.028,.018),2);U(h,ell(p-vec3(0,1.3,.455),vec3(.06,.05,.055)),1);U(h,sourire(p,te,vec2(.02,1.27),.1,.014,.05),13);
  return h;}
 vec3 mat(int m,vec3 p,out float g){g=.55;if(m>=30)return compagnonMat(m-30,versHiba(p),g);if(m==14){g=.12;return vec3(.36,.22,.12);}if(m==15){g=.9;return vec3(.72,.36,.045);}if(m==16){g=.9;return vec3(.42,.46,.5);}
