@@ -5,7 +5,7 @@
 export function volerVersAssiette(depart: Element | null) {
   if (!depart || typeof window === "undefined") return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const places = [...document.querySelectorAll<HTMLElement>(".commande .plateau .place")];
+  const places = [...document.querySelectorAll<HTMLElement>(".ta-commande .plateau .place")];
   const cible = places.find((p) => p.classList.contains("vide")) ?? places.at(-1);
   if (!cible) return;
   const a = depart.getBoundingClientRect();

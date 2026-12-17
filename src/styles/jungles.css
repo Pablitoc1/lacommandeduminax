@@ -213,10 +213,10 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
 @media (prefers-reduced-motion:reduce){.animateur img,.animateur-bulle{animation:none}}
 
 /* L'assiette de « ta commande » */
-.commande{display:grid;justify-items:center;gap:var(--e3)}
+.ta-commande{display:grid;justify-items:center;gap:var(--e3)}
 .commande-assiette{display:contents}
-.commande .service.plateau{margin:0}
-.commande .place .retirer{box-shadow:0 0 0 2px var(--surface)}
+.ta-commande .service.plateau{margin:0}
+.ta-commande .place .retirer{box-shadow:0 0 0 2px var(--surface)}
 .place.arrive{animation:pose-legere calc(var(--pose)*1.6) cubic-bezier(.34,1.56,.64,1) both}
 @keyframes pose-legere{0%{transform:scale(.6);opacity:.4}60%{transform:translateY(-6px) scale(1.06);opacity:1}100%{transform:none}}
 .vol-affiche{position:fixed;z-index:60;margin:0;pointer-events:none;transform-origin:0 0;border-radius:var(--r-image);box-shadow:0 18px 30px -12px rgb(29 23 8 / .55)}
@@ -231,19 +231,21 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
 @media (max-width:63.99rem){
   .questionnaire .glisse.pile,.questionnaire .glisse .pile{gap:var(--e3)}
   .animateur.scene{display:none}
-  .animateur.titre{width:6.5rem;height:8.75rem;margin-bottom:calc(var(--e2)*-1)}
+  /* Ce qu'on fait venir à l'écran (clavier, lien, doigt) s'arrête au-dessus de la barre du bas. */
+  html:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)){scroll-padding-bottom:13rem}
+  .animateur.titre{--h:8.75rem;width:6.5rem;height:var(--h);margin-bottom:calc(var(--e2)*-1)}
   /* La bulle ne vient que quand la figurine réagit, au-dessus de sa tête, vers la gauche. */
-  .animateur.titre .animateur-bulle{right:.5rem;bottom:calc(8.75rem*(1 - var(--tete)) + 6px);--queue:80%;white-space:nowrap;font-size:var(--t-petit)}
+  .animateur.titre .animateur-bulle{right:.5rem;bottom:calc(var(--h)*(1 - var(--tete)) + 6px);--queue:80%;white-space:nowrap;font-size:var(--t-petit)}
   .animateur.titre .animateur-bulle:not(.reagit){display:none}
   /* La barre du bas : l'assiette sur sa rangée, puis retour et Suivant. */
   /* Le comptoir va d'un bord à l'autre de l'écran, même quand la page est plus étroite (tablette). */
-  .commande{position:sticky;bottom:0;z-index:5;margin-top:auto;margin-inline:calc(var(--marge)*-1);padding:calc(var(--e3) + 3px) var(--marge) 0;border-image:linear-gradient(var(--trait) 0 3px,#e7c977 3px,#dcbb63) fill 0 / 0 / 0 100vw}
-  .commande .bas-questions{width:100%;background:none;padding-top:0}
-  .commande .service.plateau{--l:15.5rem;margin-top:var(--e1)}
-  .commande .place{--w:4.125rem}
-  .commande .plateau.seul .place{--w:4.5rem}
-  .commande .forme-portrait .place{--w:3.25rem}
-  .commande .place .retirer{width:1.5rem;height:1.5rem;right:-.4rem;top:-.4rem}
+  .ta-commande{position:sticky;bottom:0;z-index:5;margin-top:auto;margin-inline:calc(var(--marge)*-1);padding:calc(var(--e3) + 3px) var(--marge) 0;border-image:linear-gradient(var(--trait) 0 3px,#e7c977 3px,#dcbb63) fill 0 / 0 / 0 100vw}
+  .ta-commande .bas-questions{width:100%;background:none;padding-top:0}
+  .ta-commande .service.plateau{--l:15.5rem;margin-top:var(--e1)}
+  .ta-commande .place{--w:4.125rem}
+  .ta-commande .plateau.seul .place{--w:4.5rem}
+  .ta-commande .forme-portrait .place{--w:3.25rem}
+  .ta-commande .place .retirer{width:1.5rem;height:1.5rem;right:-.4rem;top:-.4rem}
 }
 @media (max-width:47.99rem){
   body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)) .haut{min-height:3.25rem;padding-block:var(--e1)}
@@ -259,11 +261,27 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
   .theme-en-cours .segments>button{flex:1 1 0;width:auto;min-width:0}
   .theme-en-cours .segments>button>i{width:100%}
 }
+/* Petits téléphones (écran court) : figurine et barre du bas plus compactes, pour voir la première rangée d'affiches. */
+@media (max-width:47.99rem) and (max-height:47.5rem){
+  .animateur.titre{--h:6.75rem;width:5rem}
+  /* L'assiette et les boutons sur une seule rangée. */
+  .ta-commande{grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:var(--e2);padding-top:calc(var(--e2) + 3px)}
+  .ta-commande:not(:has(.plateau)){grid-template-columns:minmax(0,1fr)}
+  .ta-commande .service.plateau{--l:10.25rem;margin-top:0}
+  .ta-commande .places{gap:var(--e2)}
+  .ta-commande .place{--w:2.875rem}
+  .ta-commande .plateau.seul .place{--w:3.25rem}
+  .ta-commande .forme-portrait .place{--w:2.25rem}
+  .ta-commande .place .retirer{width:1.375rem;height:1.375rem}
+  .ta-commande .bas-questions{flex-wrap:nowrap;gap:var(--e2);padding-bottom:calc(var(--e2) + env(safe-area-inset-bottom))}
+  .ta-commande .bas-questions .erreur{position:absolute;left:var(--marge);right:var(--marge);bottom:calc(100% + var(--e2))}
+  html:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)){scroll-padding-bottom:7rem}
+}
 /* Tablette : l'assiette et les boutons côte à côte dans la barre du bas. */
 @media (min-width:40rem) and (max-width:63.99rem){
-  .commande{grid-template-columns:auto minmax(0,26rem);justify-content:center;align-items:end;column-gap:var(--e6)}
-  .commande:not(:has(.plateau)){grid-template-columns:minmax(0,1fr)}
-  .commande .bas-questions .bouton{flex:1;margin-left:0}
+  .ta-commande{grid-template-columns:auto minmax(0,26rem);justify-content:center;align-items:end;column-gap:var(--e6)}
+  .ta-commande:not(:has(.plateau)){grid-template-columns:minmax(0,1fr)}
+  .ta-commande .bas-questions .bouton{flex:1;margin-left:0}
 }
 
 /* ----- Ordinateur ----- */
@@ -277,15 +295,15 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
   .animateur.titre{display:none}
   .questionnaire .mur{grid-template-columns:repeat(auto-fill,minmax(8.75rem,1fr))}
   /* Ta commande : reste à l'écran pendant qu'on fait défiler le mur. */
-  .commande{grid-area:commande;position:sticky;top:var(--e4);margin-top:0;gap:0}
+  .ta-commande{grid-area:commande;position:sticky;top:var(--e4);margin-top:0;gap:0}
   .animateur.scene{--h:clamp(15rem,100dvh - 29.5rem,26rem);width:100%;height:var(--h);margin-top:2.75rem}
   .animateur.scene .animateur-bulle{left:50%;translate:-50% 0;bottom:calc(var(--h)*(1 - var(--tete)) + 12px)}
-  .commande .service.plateau{--l:20rem;margin-top:-1.25rem}
-  .commande .place{--w:5.5rem}
-  .commande .plateau.seul .place{--w:6rem}
-  .commande .forme-portrait .place{--w:4.25rem}
-  .commande .bas-questions{position:static;width:100%;padding:var(--e5) 0 0;background:none}
-  .commande .bas-questions .bouton{flex:1;margin-left:0}
+  .ta-commande .service.plateau{--l:20rem;margin-top:-1.25rem}
+  .ta-commande .place{--w:5.5rem}
+  .ta-commande .plateau.seul .place{--w:6rem}
+  .ta-commande .forme-portrait .place{--w:4.25rem}
+  .ta-commande .bas-questions{position:static;width:100%;padding:var(--e5) 0 0;background:none}
+  .ta-commande .bas-questions .bouton{flex:1;margin-left:0}
 }
 @media (min-width:100rem){
   .page:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)){max-width:90rem}

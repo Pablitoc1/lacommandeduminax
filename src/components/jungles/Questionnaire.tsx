@@ -356,7 +356,7 @@ export function Questionnaire({ edition, moiId, depart }: { edition: EditionDTO;
       </section>
 
       {/* Ta commande : la figurine, l'assiette et le bouton juste dessous (ordinateur) ; la barre du bas (téléphone). */}
-      <aside className="commande" aria-label="Ta commande">
+      <aside className="ta-commande" aria-label="Ta commande">
         <Animateur {...animateur} variante="scene" />
         {sousCloche && <div ref={setCibleAssiette} className="commande-assiette" />}
         <nav aria-label="Questions" className="bas-questions">
