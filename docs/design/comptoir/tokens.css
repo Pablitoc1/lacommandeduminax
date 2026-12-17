@@ -1,6 +1,8 @@
 /* La Commande du Minax · Le comptoir · réglages du design system
    Seule source des couleurs, lettres, espacements, rayons, ombres et mouvements du site.
-   Une section (les awards, par exemple) peut redéfinir les couleurs sur son propre conteneur. */
+   Une section (les awards, par exemple) peut redéfinir les couleurs sur son propre conteneur.
+   Deux apparences : claire (par défaut) et sombre (`html[data-theme=sombre]`, posé avant l'affichage par le script
+   de src/components/site/apparence.ts selon le choix de chacun : Clair, Sombre ou Automatique). */
 @font-face{font-family:Geologica;src:url(polices/geologica-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Geologica;src:url(polices/geologica-600.woff2) format("woff2");font-weight:600;font-display:swap}
 :root{
@@ -17,6 +19,16 @@
   --sur-action:#ffffff;
   --alerte:#7d4300;
   --voile:rgb(22 25 27 / .48);
+  --succes:#2f7d4f;
+  /* Le jaune des awards (piste « la cloche ») : une section le reprend sur son conteneur. */
+  --jaune:#f1d68c;
+  --jaune-surface:#fcf3d8;
+  --jaune-creux:#e2c36c;
+  --jaune-texte:#1d1708;
+  --jaune-texte-doux:#594817;
+  --jaune-trait:#8d7430;
+  /* La lumière d'un projecteur derrière une figurine posée sur le jaune */
+  --jaune-lumiere:rgb(255 248 222 / .9);
   /* Lettres */
   --police:Geologica,ui-sans-serif,system-ui,sans-serif;
   --t-mini:.8125rem;   /* 13 : menu du téléphone */
@@ -45,9 +57,37 @@
   /* Ombres : la lumière vient d'en haut à gauche, comme sur les figurines */
   --ombre-objet:26px 26px 44px -18px rgb(26 38 44 / .35),0 2px 3px rgb(26 38 44 / .2);
   --ombre-feuille:0 24px 60px -12px rgb(26 38 44 / .4);
+  --ombre-douce:rgb(29 23 8 / .35);
   /* Mouvements */
   --vite:.12s;
   --pose:.26s;
   --courbe:cubic-bezier(.2,.8,.3,1);
+}
+/* Le comptoir de nuit : mêmes règles (le rouge sert à agir, le contenu apporte la couleur), lumière baissée.
+   Contrastes vérifiés : textes au moins 4,5 sur fond, surface et creux ; traits et bouton rouge au moins 3. */
+:root[data-theme=sombre]{
+  color-scheme:dark;
+  --fond:#14181a;
+  --surface:#1f2528;
+  --creux:#2c3437;
+  --texte:#edf0f0;
+  --texte-doux:#a5afb3;
+  --trait:#6d7a80;
+  --action:#d23a2a;
+  --action-presse:#b32b1d;
+  --sur-action:#ffffff;
+  --alerte:#f2a44f;
+  --voile:rgb(0 0 0 / .62);
+  --succes:#58b07c;
+  --jaune:#231d0e;
+  --jaune-surface:#322916;
+  --jaune-creux:#45391c;
+  --jaune-texte:#f3dc9a;
+  --jaune-texte-doux:#c8b27a;
+  --jaune-trait:#8c7638;
+  --jaune-lumiere:rgb(241 214 140 / .2);
+  --ombre-objet:26px 26px 44px -18px rgb(0 0 0 / .6),0 2px 3px rgb(0 0 0 / .4);
+  --ombre-feuille:0 24px 60px -12px rgb(0 0 0 / .7);
+  --ombre-douce:rgb(0 0 0 / .5);
 }
 @media (prefers-reduced-motion:reduce){:root{--vite:0s;--pose:0s}}

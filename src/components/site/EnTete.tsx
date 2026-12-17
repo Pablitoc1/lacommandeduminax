@@ -4,6 +4,7 @@ import { monTampon } from "@/server/contrat/lecture";
 import { moi } from "@/server/lecture/comptes";
 import { LienEntree } from "@/components/comptes/LienEntree";
 import { Avatar } from "@/components/ui/Avatar";
+import { BoutonApparence } from "./BoutonApparence";
 import { LiensNavigation } from "./LiensNavigation";
 import { LogoBande } from "./LogoBande";
 
@@ -31,9 +32,12 @@ async function Compte() {
   const tampon = m ? await monTampon(m.compteId) : false;
   if (!m) {
     return (
-      <LienEntree vers="/connexion" className="bouton second">
-        Connexion
-      </LienEntree>
+      <>
+        <BoutonApparence />
+        <LienEntree vers="/connexion" className="bouton second">
+          Connexion
+        </LienEntree>
+      </>
     );
   }
   return (

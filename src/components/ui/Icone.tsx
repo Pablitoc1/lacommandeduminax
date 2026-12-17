@@ -23,6 +23,7 @@ const TRACES = {
   cadenas: "M6 11h12v9H6ZM8.500 11V8a3.500 3.500 0 0 1 7 0v3",
   sortie: "M10 4H5v16h5M14 8l4 4-4 4M18 12H9",
   contrat: "M6 3.500h9l3 3v14H6ZM9 9h6M9 12.500h6M9 16h2.500M15.500 17.500a1.800 1.800 0 1 0 .01 0Z",
+  lune: "M19.500 14.500A7.500 7.500 0 1 1 9.500 4.500a6 6 0 0 0 10 10Z",
 } as const;
 
 export type NomIcone = keyof typeof TRACES;

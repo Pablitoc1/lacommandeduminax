@@ -1,0 +1,32 @@
+/* Le comptoir de nuit : les quelques couleurs écrites en dur dans les écrans, ajustées pour l'apparence sombre.
+   Les réglages sombres eux-mêmes sont dans tokens.css (:root[data-theme=sombre]). Importé en dernier. */
+
+/* La cérémonie est un spectacle partagé à l'écran : elle garde toujours son jaune de plein jour. */
+[data-theme=sombre] .ceremonie{
+  color-scheme:light;
+  --action:#c62a1b;--action-presse:#a32014;--sur-action:#ffffff;--alerte:#7d4300;--voile:rgb(22 25 27 / .48);--succes:#2f7d4f;
+  --jaune:#f1d68c;--jaune-surface:#fcf3d8;--jaune-creux:#e2c36c;--jaune-texte:#1d1708;--jaune-texte-doux:#594817;--jaune-trait:#8d7430;
+  --jaune-lumiere:rgb(255 248 222 / .9);
+  --ombre-objet:26px 26px 44px -18px rgb(26 38 44 / .35),0 2px 3px rgb(26 38 44 / .2);
+  --ombre-feuille:0 24px 60px -12px rgb(26 38 44 / .4);
+  --ombre-douce:rgb(29 23 8 / .35);
+}
+
+/* Une ombre portée brun clair se perd sur le noir : on la fonce. */
+[data-theme=sombre] .danse-ombre{background:rgb(0 0 0 / .5)}
+
+/* Les places vides de l'assiette : un voile de la surface, pas de crème. */
+[data-theme=sombre] .place.vide{background:color-mix(in srgb,var(--surface) 45%,transparent)}
+
+/* L'accueil : le bouton de l'édition d'avant s'éclaire au survol, les widgets sombres gardent un bord. */
+@media (hover:hover){[data-theme=sombre] .affiche-passee-lien:hover{background:var(--creux)}}
+[data-theme=sombre] .widget-ct{box-shadow:var(--ombre-objet),inset 0 0 0 1px rgb(255 255 255 / .08)}
+[data-theme=sombre] .widget-ct[data-urgence=repondre],[data-theme=sombre] .widget-ct[data-urgence=trancher]{box-shadow:var(--ombre-objet),inset 0 0 0 3px var(--action)}
+
+/* Les bulles des figurines : un filet pour qu'elles se détachent du fond de nuit. */
+[data-theme=sombre] .phrase>span{box-shadow:0 8px 18px -8px var(--ombre-douce),inset 0 0 0 1.5px var(--trait)}
+
+/* Au téléphone, le rebord du comptoir sous la question (« ta commande ») : bois de nuit au lieu du jaune. */
+@media (max-width:63.99rem){
+  [data-theme=sombre] .ta-commande{border-image:linear-gradient(var(--trait) 0 3px,var(--jaune-creux) 3px,var(--jaune-surface)) fill 0 / 0 / 0 100vw}
+}

@@ -49,6 +49,13 @@ Dans le site : copier `tokens.css`, `tailwind.css` et `composants.css` dans `src
 ## Les sections
 Une section comme les awards garde les lettres, les espacements et les composants. Elle peut changer `--fond`, `--surface`, `--creux`, `--texte`, `--texte-doux`, `--trait`, `--action` et `--sur-action` sur son propre conteneur. Sa direction artistique reste à faire.
 
+## Le mode sombre
+Chacun choisit Clair, Sombre ou Automatique (par défaut : suit le réglage de l'appareil), dans son profil ou, sans compte, par la lune en haut du site. Le choix reste sur l'appareil.
+- Les couleurs sombres sont dans `tokens.css`, sous `:root[data-theme=sombre]` : même rôle pour chaque réglage, lumière baissée. Le rouge sert toujours à agir.
+- Le jaune des awards a sa version de nuit : `--jaune`, `--jaune-surface`, `--jaune-creux`, `--jaune-texte`, `--jaune-texte-doux`, `--jaune-trait`. Une section jaune les reprend au lieu d'écrire les couleurs.
+- Une couleur écrite en dur dans un écran a son ajustement sombre dans `src/styles/sombre.css`.
+- Restent toujours clairs : la cérémonie (spectacle partagé à l'écran), les stories du récap et les images à partager.
+
 ## Les figurines
 Chaque personnage est un fichier dans `figurines/`, et `bande.json` en donne la liste. Une seule commande crée un nouveau personnage et calcule ses images, avec notre petit moteur : aucun service externe, aucun logiciel 3D. Mode d'emploi : `figurines/LISEZMOI.md`. Toute la bande : `bande.html`.
 
