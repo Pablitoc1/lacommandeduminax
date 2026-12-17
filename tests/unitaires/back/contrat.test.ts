@@ -53,19 +53,19 @@ describe.skipIf(!avecBase)("contrat (base réelle)", async () => {
   });
 
   it("refuse une mission invalide", () => {
-    expect(service.schemaMission.safeParse({ texte: "court", cibleId: null }).success).toBe(false);
+    expect(service.schemaMission.safeParse({ texte: "court", cibleId: null, jours: 7 }).success).toBe(false);
     expect(service.schemaMission.safeParse({ texte: "Fais-lui dire bonjour.", cibleId: "pas-un-id" }).success).toBe(false);
-    expect(service.schemaMission.safeParse({ texte: "Fais-lui dire bonjour.", cibleId: null }).success).toBe(true);
+    expect(service.schemaMission.safeParse({ texte: "Fais-lui dire bonjour.", cibleId: null, jours: 7 }).success).toBe(true);
   });
 
   it("la pile ne contient que les contrats des membres, et garde leurs auteurs secrets", async () => {
     const avant = await service.nbMissions();
-    const { nbMissions } = await service.ecrire(ana, { texte: `Fais-lui dire « bonjour ${s} » en arrivant.`, cibleId: null });
+    const { nbMissions } = await service.ecrire(ana, { texte: `Fais-lui dire « bonjour ${s} » en arrivant.`, cibleId: null, jours: 7 });
     expect(nbMissions).toBe(avant + 1);
     // Ce qu'ana peut tirer : jamais ce qu'elle a écrit.
     const pourAna = await service.nbMissions(ana);
     for (const [auteur, i] of [[ben, 1], [cleo, 2], [dan, 3], [eve, 4], [ben, 5], [cleo, 6]] as const) {
-      await service.ecrire(auteur, { texte: `Fais-lui raconter l'histoire numéro ${i} ${s}.`, cibleId: null });
+      await service.ecrire(auteur, { texte: `Fais-lui raconter l'histoire numéro ${i} ${s}.`, cibleId: null, jours: 7 });
     }
     expect(await service.nbMissions(ana)).toBe(pourAna + 6);
     const p = await service.pile();
@@ -210,9 +210,9 @@ describe.skipIf(!avecBase)("contrat (base réelle)", async () => {
     await db().update(schema.missionContrat).set({ retireeLe: null }).where(eq(schema.missionContrat.id, c.missionId!));
   });
 
-  it("un contrat visé : sa cible est celle choisie, il part en premier, jamais vers son auteur ni pour soi", async () => {
-    await expect(service.ecrire(ben, { texte: "Fais-lui dire bonjour à tout le monde.", cibleId: ben })).rejects.toMatchObject({ code: "INVALIDE" });
-    await service.ecrire(ben, { texte: `Fais-lui chanter le refrain ${s}.`, cibleId: cleo });
+  it("un contrat visé : sa cible est celle choisie, il part en premier avec le délai de son auteur, jamais vers son auteur ni pour soi", async () => {
+    await expect(service.ecrire(ben, { texte: "Fais-lui dire bonjour à tout le monde.", cibleId: ben, jours: 7 })).rejects.toMatchObject({ code: "INVALIDE" });
+    await service.ecrire(ben, { texte: `Fais-lui chanter le refrain ${s}.`, cibleId: cleo, jours: 3 });
     expect((await service.membresAViser(ben)).map((m) => m.id)).not.toContain(ben);
     const visee = (await service.pile()).find((m) => m.texte.includes(`refrain ${s}`))!;
     expect(visee.pour).toBe(`cleo${s}`);
@@ -220,5 +220,9 @@ describe.skipIf(!avecBase)("contrat (base réelle)", async () => {
     const c = await sien(dan);
     expect(c.missionId).toBe(visee.id);
     expect(c.cibleId).toBe(cleo);
+    // Le délai choisi par l'auteur : 3 jours à partir de l'acceptation.
+    expect(visee.jours).toBe(3);
+    await service.accepter(dan, c.id, plus(601));
+    expect((await sien(dan)).echeance!.getTime()).toBe(plus(601 + 72).getTime());
   });
 });

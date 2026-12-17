@@ -127,8 +127,8 @@
 .widget-ct[data-urgence=repondre],.widget-ct[data-urgence=trancher]{box-shadow:var(--ombre-objet),inset 0 0 0 3px var(--action)}
 .widget-ct-sur{font-family:Bungee,var(--police);font-weight:400;font-size:var(--t-petit);letter-spacing:.02em;color:#f5ecd6}
 /* Le parrain, en grand dans le coin, qui sort de l'ombre. */
-.widget-ct-parrain{position:absolute;z-index:-1;right:-1.25rem;top:-.5rem;width:7.5rem;height:7.5rem;object-fit:contain;opacity:.35;-webkit-mask-image:linear-gradient(#000 45%,transparent 95%);mask-image:linear-gradient(#000 45%,transparent 95%)}
-.widget-ct[data-libre] .widget-ct-parrain{position:static;z-index:auto;align-self:center;width:min(100%,8.5rem);height:auto;aspect-ratio:1;margin:-.25rem 0 -2rem;opacity:1;filter:drop-shadow(0 12px 14px rgb(0 0 0/.55))}
+.widget-ct-parrain{pointer-events:none;position:absolute;z-index:-1;right:-1.25rem;top:-.5rem;width:7.5rem;height:7.5rem;object-fit:contain;opacity:.35;-webkit-mask-image:linear-gradient(#000 45%,transparent 95%);mask-image:linear-gradient(#000 45%,transparent 95%)}
+.widget-ct[data-libre] .widget-ct-parrain{position:static;z-index:auto;align-self:center;width:min(100%,7rem);height:auto;aspect-ratio:1;margin:-.5rem 0 -1.75rem;opacity:1;filter:drop-shadow(0 12px 14px rgb(0 0 0/.55))}
 .widget-ct[data-libre] .widget-ct-sur{position:relative;text-align:center;font-size:clamp(1.25rem,1rem + 1.5vw,1.75rem);line-height:1;text-shadow:0 .08em 0 #8f1d14,0 .2em .4em rgb(0 0 0/.6)}
 .widget-ct h2{font-size:var(--t-texte);font-weight:var(--fort);letter-spacing:var(--ajuste);line-height:1.2;text-wrap:balance;overflow-wrap:anywhere}
 .widget-ct-ligne{display:flex;flex-direction:column;align-items:flex-start;gap:var(--e2)}
@@ -146,7 +146,8 @@
 .widget-ct .bouton.second{box-shadow:inset 0 0 0 var(--filet) var(--texte);color:var(--texte)}
 .widget-ct .bouton.texte{padding-inline:var(--e1);font-size:var(--t-petit);min-height:var(--cible);align-self:flex-start;color:var(--texte-doux)}
 /* L'action reste en bas de la tuile. */
-.widget-ct>.bouton:not(.texte),.widget-ct-deux{margin-top:auto}
+.widget-ct>.bouton:not(.texte),.widget-ct-deux,.widget-ct-actions{margin-top:auto}
+.widget-ct-actions{display:grid;gap:var(--e2)}
 .widget-ct-long{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .widget-ct .erreur:empty{display:none}
 /* Deux tuiles côte à côte au téléphone : la Tierlist passe en colonne, cinq têtes dans la file. */
@@ -169,6 +170,48 @@
   .widgets:has(.widget-ct) .widget-tl-actions .bouton.texte{padding-inline:0;min-height:var(--cible)}
   .widgets:has(.widget-ct) .widget-tl-foule{padding-top:0}
 }
+/* Téléphone de hauteur courante (iPhone 14 : 390 x 664 utiles) avec le contrat : l'affiche et les deux tuiles tiennent
+   au-dessus du menu du bas. La figurine rapetisse, les trois temps passent sur une ligne, les tuiles se resserrent. */
+@media (max-width:47.99rem) and (max-height:56rem){
+  body:has(.widgets .widget-ct) main{padding-top:var(--e2);padding-bottom:calc(4.5rem + env(safe-area-inset-bottom))}
+  .widgets:has(.widget-ct){gap:var(--e3)}
+  .widgets:has(.widget-ct) .affiche[data-perso]{grid-template-columns:minmax(0,1fr) 32%;row-gap:var(--e2);padding-block:var(--e3)}
+  /* L'édition d'avant passe dans le coin gauche, au-dessus du titre : la bulle prend le coin droit. */
+  .widgets:has(.widget-ct) .affiche[data-perso]:has(.affiche-passee-lien) .perso{padding-top:0}
+  .widgets:has(.widget-ct) .affiche-passee-lien{top:var(--e3);right:auto;left:var(--e4)}
+  .widgets:has(.widget-ct) .affiche[data-perso] .affiche-nom{padding-top:3.25rem}
+  /* La bulle tient sur une ligne entre le bouton de 2025 et le bord. */
+  .widgets:has(.widget-ct) .phrase{max-width:calc(100vw - 12.75rem)}
+  .widgets:has(.widget-ct) .phrase>span{padding:var(--e2);font-size:.8125rem}
+  /* Avec une action à faire, le bouton dit tout : la consigne se retire (elle reste sur la page des Jungles). */
+  .widgets:has(.widget-ct) .affiche-actions:has(.bouton.large) .affiche-quand{display:none}
+  .widgets:has(.widget-ct) .affiche-actions .bouton.large{min-height:var(--cible)}
+  .widgets:has(.widget-ct) .temps::before{display:none}
+  .widgets:has(.widget-ct) .temps li{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--e1)}
+  .widgets:has(.widget-ct) .temps i{width:1.5rem;height:1.5rem;font-size:var(--t-mini)}
+  /* Le contrat libre : la tête du parrain à côté du titre, Écrire en grand, Demander dessous. */
+  .widgets:has(.widget-ct) .widget-ct{gap:var(--e2);padding:var(--e3)}
+  .widgets:has(.widget-ct) .widget-ct[data-libre]{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:end;column-gap:var(--e2)}
+  .widgets:has(.widget-ct) .widget-ct[data-libre] .widget-ct-parrain{width:3.25rem;margin:0}
+  .widgets:has(.widget-ct) .widget-ct[data-libre] .widget-ct-sur{text-align:left;font-size:1.1rem;line-height:1.05;align-self:center}
+  .widgets:has(.widget-ct) .widget-ct[data-libre] .widget-ct-actions{grid-column:1/-1;gap:var(--e1)}
+  .widgets:has(.widget-ct) .widget-ct[data-libre] .bouton.second{min-height:2.5rem}
+  .widgets:has(.widget-ct) .widget-ct-mission{-webkit-line-clamp:2;line-clamp:2}
+  .widgets:has(.widget-ct) .widget-ct-dossier img{width:64px;height:64px}
+  .widgets:has(.widget-ct) .widget-ct:not([data-urgence]) .widget-ct-tampon{top:2.75rem}
+  /* Eu : le bouton dit déjà « Le contrat » ; la tête de celui qui t'a eu et son nom prennent la place du titre. */
+  .widgets:has(.widget-ct) .widget-ct[data-urgence=eu] .widget-ct-sur{display:none}
+  .widgets:has(.widget-ct) .widget-ct[data-urgence=eu] .widget-ct-ligne{flex-direction:row;align-items:center;padding-top:var(--e4)}
+  .widgets:has(.widget-ct) .widget-ct[data-urgence=eu] .widget-ct-tampon{top:var(--e2);right:var(--e2)}
+  .widgets:has(.widget-ct) .widget-ct[data-libre] .widget-ct-tampon{top:var(--e3)}
+  .widgets:has(.widget-ct) .widget-ct-ligne img{width:40px;height:40px}
+  /* La Tierlist : le titre, la file des têtes, Créer ; le compte des classements se retire. */
+  .widgets:has(.widget-ct) .widget-tl{gap:var(--e2);padding:var(--e3) var(--e3) var(--e2) var(--e4)}
+  .widgets:has(.widget-ct) .widget-tl-tete{gap:0;padding-top:0}
+  .widgets:has(.widget-ct) :is(.widget-tl-compte,.widget-tl .widget-sur){display:none}
+  .widgets:has(.widget-ct) .widget-tl-foule img{width:30px;height:30px}
+  .widgets:has(.widget-ct) .widget-tl-actions .bouton.texte{min-height:2.25rem}
+}
 /* Tablette et ordinateur : le contrat en largeur ; libre, le parrain à droite, le titre et l'action à gauche. */
 @media (min-width:48rem){
   .widget-ct{align-items:flex-start;padding:var(--e5) var(--e6)}
@@ -182,7 +225,8 @@
   .widget-ct[data-libre]{justify-content:center;min-height:13rem;padding-right:9rem}
   .widget-ct[data-libre] .widget-ct-parrain{position:absolute;right:-.5rem;bottom:-.75rem;top:auto;width:10rem;margin:0}
   .widget-ct[data-libre] .widget-ct-sur{text-align:left;font-size:2.25rem;margin-bottom:var(--e3);white-space:nowrap}
-  .widget-ct[data-libre]>.bouton{margin-top:0;padding:0 var(--e4);white-space:nowrap}
+  .widget-ct[data-libre] .widget-ct-actions{margin-top:0;justify-items:start}
+  .widget-ct[data-libre] .widget-ct-actions .bouton{padding:0 var(--e4);white-space:nowrap;min-width:12rem}
   .widget-ct-dossier img{width:80px;height:80px}
 }
 

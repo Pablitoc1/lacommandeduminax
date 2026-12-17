@@ -53,7 +53,8 @@ test("demander un contrat, le lire, l'accepter, envoyer la preuve", async ({ pag
   await expect(page.getByRole("button", { name: "Demander un contrat" })).toHaveCount(0);
 
   await page.getByRole("button", { name: "Accepter le contrat" }).click();
-  await expect(carte.locator(".ct-delai")).toHaveText(/7 jours\s*reste/);
+  // Le délai vient de la mission tirée (les autres tests en écrivent aussi) : un nombre de jours qui reste.
+  await expect(carte.locator(".ct-delai")).toHaveText(/\d+ jours?\s*reste/);
   await toutTientSansDefiler(page, "Envoyer la preuve");
   await page.getByRole("button", { name: "Envoyer la preuve" }).click();
   await page.getByLabel("Une phrase").fill("Samedi, 23 h");
@@ -81,6 +82,9 @@ test("écrire un contrat en secret, puis l'admin le retire de la pile", async ({
   const nom = (await membre.innerText()).trim();
   await membre.click();
   await expect(membre).toHaveAttribute("aria-pressed", "true");
+  // Le délai : 7 jours par défaut, l'auteur choisit.
+  await expect(page.getByRole("radio", { name: "7 jours" })).toHaveAttribute("aria-checked", "true");
+  await page.getByRole("radio", { name: "14 jours" }).click();
   const vise = `Fais-lui chanter un refrain ${Date.now().toString(36)}.`;
   await page.getByLabel("La mission").fill(vise);
   await page.getByRole("button", { name: "Glisser dans la pile" }).click();
@@ -94,7 +98,7 @@ test("écrire un contrat en secret, puis l'admin le retire de la pile", async ({
   await admin.goto("/contrat/pile");
   const retirer = admin.getByRole("button", { name: `Retirer : ${texte}` });
   await expect(retirer).toBeVisible();
-  await expect(admin.getByRole("listitem").filter({ hasText: vise })).toContainText(`pour ${nom}`);
+  await expect(admin.getByRole("listitem").filter({ hasText: vise })).toContainText(`pour ${nom} · 14 jours`);
   await retirer.click();
   await expect(retirer).toHaveCount(0);
   await contexte.close();

@@ -2,22 +2,39 @@
 
 import { useState } from "react";
 import { dans, type AffaireDTO } from "@/lib/contrat";
-import { reconnaitreContrat, refuserContrat, voterContrat } from "@/server/contrat/actions";
+import {
+  reconnaitreContrat,
+  refuserContrat,
+  voterContrat,
+} from "@/server/contrat/actions";
 import { Avatar } from "@/components/ui/Avatar";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { Mission } from "./Carte";
 import { useAgir } from "./agir";
 
 /** La preuve envoyée par le tueur : sa photo ou sa vidéo (servies par notre serveur, membres seulement), et sa phrase. */
-export function Preuve({ affaire, petite = false }: { affaire: AffaireDTO; petite?: boolean }) {
+export function Preuve({
+  affaire,
+  petite = false,
+}: {
+  affaire: AffaireDTO;
+  petite?: boolean;
+}) {
   const { preuve, preuveTexte } = affaire;
-  if (!preuve && !preuveTexte) return <p className="petit doux">Sans preuve.</p>;
+  if (!preuve && !preuveTexte)
+    return <p className="petit doux">Sans preuve.</p>;
   return (
     <div className={`ct-preuve${petite ? " petite" : ""}`}>
       {preuve &&
         (preuve.type === "video" ? (
           preuve.pret ? (
-            <video src={preuve.url} poster={preuve.vignette} controls playsInline preload="none" />
+            <video
+              src={preuve.url}
+              poster={preuve.vignette}
+              controls
+              playsInline
+              preload="none"
+            />
           ) : (
             <p className="petit doux">Vidéo en préparation.</p>
           )
@@ -31,7 +48,13 @@ export function Preuve({ affaire, petite = false }: { affaire: AffaireDTO; petit
 }
 
 /** La cible : quelqu'un dit l'avoir eue. Elle avoue, elle nie, ou elle refuse une mission qui la gêne vraiment. */
-export function AReconnaitre({ affaire, petite = false }: { affaire: AffaireDTO; petite?: boolean }) {
+export function AReconnaitre({
+  affaire,
+  petite = false,
+}: {
+  affaire: AffaireDTO;
+  petite?: boolean;
+}) {
   const { agir, erreur, occupe, enCours } = useAgir();
   const [refus, setRefus] = useState(false);
   if (affaire.voteFinLe) {
@@ -44,7 +67,8 @@ export function AReconnaitre({ affaire, petite = false }: { affaire: AffaireDTO;
           <Mission texte={affaire.mission} />
         </p>
         <p className="petit doux" suppressHydrationWarning>
-          {affaire.votes.valide} validé · {affaire.votes.pasValide} pas validé · fin dans {dans(affaire.voteFinLe)}
+          {affaire.votes.valide} validé · {affaire.votes.pasValide} pas validé ·
+          fin dans {dans(affaire.voteFinLe)}
         </p>
       </article>
     );
@@ -60,20 +84,45 @@ export function AReconnaitre({ affaire, petite = false }: { affaire: AffaireDTO;
       <Preuve affaire={affaire} petite={petite} />
       <MessageErreur texte={erreur} />
       <div className="ct-deux">
-        <button type="button" className="bouton" disabled={enCours} aria-busy={occupe("avoue")} onClick={() => agir("avoue", () => reconnaitreContrat(affaire.id, true))}>
+        <button
+          type="button"
+          className="bouton"
+          disabled={enCours}
+          aria-busy={occupe("avoue")}
+          onClick={() =>
+            agir("avoue", () => reconnaitreContrat(affaire.id, true))
+          }
+        >
           J&apos;avoue
         </button>
-        <button type="button" className="bouton second" disabled={enCours} aria-busy={occupe("nie")} onClick={() => agir("nie", () => reconnaitreContrat(affaire.id, false))}>
+        <button
+          type="button"
+          className="bouton second"
+          disabled={enCours}
+          aria-busy={occupe("nie")}
+          onClick={() =>
+            agir("nie", () => reconnaitreContrat(affaire.id, false))
+          }
+        >
           Je nie
         </button>
       </div>
       {!petite &&
         (refus ? (
-          <button type="button" className="bouton texte petit" aria-busy={occupe("refus")} onClick={() => agir("refus", () => refuserContrat(affaire.id))}>
+          <button
+            type="button"
+            className="bouton texte petit"
+            aria-busy={occupe("refus")}
+            onClick={() => agir("refus", () => refuserContrat(affaire.id))}
+          >
             Confirmer : cette mission me gêne vraiment
           </button>
         ) : (
-          <button type="button" className="bouton texte petit doux" onClick={() => setRefus(true)}>
+          <button
+            type="button"
+            className="bouton texte petit doux"
+            onClick={() => setRefus(true)}
+          >
             Cette mission me gêne vraiment
           </button>
         ))}
@@ -82,7 +131,13 @@ export function AReconnaitre({ affaire, petite = false }: { affaire: AffaireDTO;
 }
 
 /** La bande tranche : validé ou pas validé, en un toucher. Modifiable jusqu'à la fin du vote. */
-export function ATrancher({ affaire, petite = false }: { affaire: AffaireDTO; petite?: boolean }) {
+export function ATrancher({
+  affaire,
+  petite = false,
+}: {
+  affaire: AffaireDTO;
+  petite?: boolean;
+}) {
   const { agir, erreur, enCours } = useAgir();
   const choix = (valide: boolean, texte: string, n: number) => (
     <button
@@ -101,7 +156,8 @@ export function ATrancher({ affaire, petite = false }: { affaire: AffaireDTO; pe
       <p className="ct-affaire-tete">
         {affaire.tueur && <Avatar membre={affaire.tueur} />}
         <span>
-          <b>{affaire.tueur?.nom ?? "Quelqu'un"}</b> dit avoir eu <b>{affaire.cible.nom}</b>
+          <b>{affaire.tueur?.nom ?? "Quelqu'un"}</b> dit avoir eu{" "}
+          <b>{affaire.cible.nom}</b>
         </span>
       </p>
       <p className="ct-affaire-mission">

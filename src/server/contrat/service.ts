@@ -5,6 +5,7 @@ import {
   HEURES_DE_VOTE,
   HEURES_POUR_REPONDRE,
   JOURS_DE_TAMPON,
+  DELAIS,
   JOURS_POUR_REMPLIR,
   LONGUEUR_MISSION,
   LONGUEUR_PREUVE,
@@ -31,7 +32,7 @@ import { supprimer } from "../fichiers/stockage";
 /**
  * Le contrat (brief docs/briefs/contrat.md) : demander, accepter, prouver, avouer ou nier, voter, et la pile du parrain.
  * Tout se vérifie ici, côté serveur : un contrat en cours n'est lu que par son tueur ; l'auteur d'une mission jamais.
- * Les délais (7 jours, 24 h pour répondre, 24 h de vote) avancent à chaque lecture (`avancer`), sans tâche planifiée.
+ * Les délais (celui de l'auteur, 24 h pour répondre, 24 h de vote) avancent à chaque lecture (`avancer`), sans tâche planifiée.
  * `maintenant` est passé partout pour que les tests puissent avancer l'horloge.
  */
 
@@ -54,6 +55,11 @@ const texteLibre = (max: number) =>
 export const schemaMission = z.object({
   texte: texteLibre(LONGUEUR_MISSION.max).pipe(z.string().min(LONGUEUR_MISSION.min)),
   cibleId: z.uuid().nullable(),
+  jours: z
+    .number()
+    .int()
+    .refine((d) => (DELAIS as readonly number[]).includes(d))
+    .default(JOURS_POUR_REMPLIR),
 });
 
 export const schemaPreuve = z.object({ texte: texteLibre(LONGUEUR_PREUVE), fichierId: z.uuid().nullable() });
@@ -65,7 +71,7 @@ export async function ecrire(moiId: Id, m: z.infer<typeof schemaMission>, mainte
   if (m.cibleId && !(await ciblesPossibles(moiId, maintenant)).some((c) => c.id === m.cibleId)) {
     throw new ErreurAcces("INVALIDE", "Ce membre ne peut pas être visé.");
   }
-  await db().insert(missionContrat).values({ texte: m.texte, sorte: "vraie_vie", regle: null, cibleId: m.cibleId, auteurId: moiId });
+  await db().insert(missionContrat).values({ texte: m.texte, sorte: "vraie_vie", regle: null, cibleId: m.cibleId, jours: m.jours, auteurId: moiId });
   return { nbMissions: await nbMissions() };
 }
 
@@ -94,7 +100,7 @@ export async function nbMissions(pour?: Id): Promise<number> {
 /** La pile, pour l'admin : les textes seulement, jamais les auteurs ni les contrats en cours. */
 export async function pile(): Promise<MissionPileDTO[]> {
   const lignes = await db()
-    .select({ id: missionContrat.id, texte: missionContrat.texte, sorte: missionContrat.sorte, code: missionContrat.code, cibleId: missionContrat.cibleId, tirages: count(contrat.id) })
+    .select({ id: missionContrat.id, texte: missionContrat.texte, sorte: missionContrat.sorte, code: missionContrat.code, cibleId: missionContrat.cibleId, jours: missionContrat.jours, tirages: count(contrat.id) })
     .from(missionContrat)
     .leftJoin(contrat, eq(contrat.missionId, missionContrat.id))
     .where(isNull(missionContrat.retireeLe))
@@ -108,6 +114,7 @@ export async function pile(): Promise<MissionPileDTO[]> {
     depart: l.code !== null,
     tirages: l.tirages,
     pour: l.cibleId ? (visees.get(l.cibleId)?.nom ?? null) : null,
+    jours: l.jours,
   }));
 }
 
@@ -182,7 +189,7 @@ async function resoudreVote(c: Pick<LigneContrat, "id" | "echeance" | "preuveFic
   await effacerPreuve(c.preuveFichierId);
 }
 
-/** Fait avancer les délais : contrats ratés au bout de 7 jours, vote ouvert si la cible ne répond pas, votes finis. */
+/** Fait avancer les délais : contrats ratés au bout de leur délai, vote ouvert si la cible ne répond pas, votes finis. */
 export async function avancer(maintenant = new Date()): Promise<void> {
   await db()
     .update(contrat)
@@ -214,7 +221,7 @@ export async function demander(moiId: Id, maintenant = new Date(), hasard: Hasar
   if (!cibles.length) throw new ErreurAcces("INVALIDE", "Personne à viser pour l'instant.");
   const tirages = db().select({ n: count() }).from(contrat).where(eq(contrat.missionId, missionContrat.id));
   const missions = await db()
-    .select({ id: missionContrat.id, texte: missionContrat.texte, sorte: missionContrat.sorte, regle: missionContrat.regle, cibleId: missionContrat.cibleId, tirages: sql<number>`(${tirages})`.mapWith(Number) })
+    .select({ id: missionContrat.id, texte: missionContrat.texte, sorte: missionContrat.sorte, regle: missionContrat.regle, cibleId: missionContrat.cibleId, jours: missionContrat.jours, tirages: sql<number>`(${tirages})`.mapWith(Number) })
     .from(missionContrat)
     .where(and(isNull(missionContrat.retireeLe), or(isNull(missionContrat.auteurId), ne(missionContrat.auteurId, moiId))))
     // Une mission visée ne part que si sa cible peut l'être (jamais soi-même).
@@ -230,7 +237,7 @@ export async function demander(moiId: Id, maintenant = new Date(), hasard: Hasar
     regle = { ...regle, figurine: auHasard(FIGURINES.filter((f) => f !== cible.figurine), hasard) };
   }
   try {
-    await db().insert(contrat).values({ tueurId: moiId, cibleId: cible.id, missionId: mission.id, texte: mission.texte, sorte: mission.sorte, regle, remplaceId, creeLe: maintenant });
+    await db().insert(contrat).values({ tueurId: moiId, cibleId: cible.id, missionId: mission.id, texte: mission.texte, sorte: mission.sorte, regle, jours: mission.jours, remplaceId, creeLe: maintenant });
   } catch (e) {
     // Deux demandes en même temps : l'index « un à la fois » garde la première.
     if ((e as { cause?: { code?: string } }).cause?.code === "23505" || (e as { code?: string }).code === "23505") throw new ErreurAcces("INVALIDE", "Tu as déjà un contrat.");
@@ -247,13 +254,13 @@ async function siensOuvert(moiId: Id, id: Id, etat: LigneContrat["etat"]): Promi
   return c;
 }
 
-/** Accepter : les 7 jours commencent. */
+/** Accepter : le délai choisi par l'auteur commence. */
 export async function accepter(moiId: Id, id: Id, maintenant = new Date()): Promise<void> {
   await avancer(maintenant);
-  await siensOuvert(moiId, id, "propose");
+  const c = await siensOuvert(moiId, id, "propose");
   await db()
     .update(contrat)
-    .set({ etat: "en_cours", accepteLe: maintenant, echeance: new Date(maintenant.getTime() + JOURS_POUR_REMPLIR * J) })
+    .set({ etat: "en_cours", accepteLe: maintenant, echeance: new Date(maintenant.getTime() + c.jours * J) })
     .where(eq(contrat.id, id));
 }
 
@@ -378,6 +385,7 @@ function monContrat(c: LigneContrat, gens: Map<Id, PersonneContrat>): MonContrat
     sorte: c.sorte,
     mission: rediger(c.texte, c.regle),
     cible: gens.get(c.cibleId)!,
+    jours: c.jours,
     echeance: iso(c.echeance),
     reponseAvant: c.preuveLe ? iso(new Date(c.preuveLe.getTime() + HEURES_POUR_REPONDRE * H)) : null,
     voteFinLe: iso(c.voteFinLe),
