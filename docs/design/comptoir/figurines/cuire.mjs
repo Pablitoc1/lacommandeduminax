@@ -1,5 +1,5 @@
 // Le logo : transforme les têtes de la bande en modèles 3D légers pour le site.
-// node cuire.mjs [id…]   (macOS, pour la carte graphique)
+// node cuire.mjs [id…]   (macOS, pour la carte graphique ; ailleurs, rendu logiciel plus lent, CHEMIN_CHROMIUM=/chemin/vers/chromium au besoin)
 import { chromium } from "@playwright/test";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -39,7 +39,8 @@ function emballer({ sommets, triangles }) {
   for (let k = 10; k < 19; k++) colonne8(sommets.map((s) => Math.round(((s[k] / l) * 63) / pasLumiere(k)) * pasLumiere(k)));
   return gzipSync(Buffer.concat(b), { level: 9 });
 }
-const nav = await chromium.launch({ args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] });
+const gpu = process.platform === "darwin" ? ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"];
+const nav = await chromium.launch({ args: gpu, ...(process.env.CHEMIN_CHROMIUM ? { executablePath: process.env.CHEMIN_CHROMIUM } : {}) });
 const page = await nav.newPage();
 page.on("pageerror", (e) => console.error(e.message));
 await page.goto("file://" + path.join(ici, "moteur.html"));
