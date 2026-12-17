@@ -6,7 +6,7 @@ Maquette : `docs/idees/maquettes/2026-12-17-contrat-vraie-vie.html`.
 
 ## Le contrat, version complète
 
-**Le principe** : chaque lundi, le parrain remet à chacun, en secret, un contrat sur un autre membre. Sept jours pour le remplir sans que la cible s'en doute.
+**Le principe** : quand on veut, on demande un contrat au parrain : une cible et une mission, en secret. Sept jours pour le remplir sans que la cible s'en doute.
 
 **Deux sortes de contrats**
 - **Sur le site**, vérifiés tout seuls : « Fais-lui mettre le gorille en S dans une tierlist », « Fais-lui proposer un son de 2012 ». Jamais sur les votes des Jungles.
@@ -65,7 +65,9 @@ Maquette : `docs/idees/maquettes/2026-12-17-contrat-vraie-vie.html`.
 2. **Le carnet du parrain** : petit, même univers, il nourrit le contrat et sert à chaque soirée.
 3. **La soirée du rat** : le jeu le plus drôle à vivre ensemble, et il réutilise les contrats de la vraie vie.
 
-## Questions pour le PO sur le contrat
-1. **Qui écrit les contrats ?** *Recommandation : les membres, en secret, dans la pile du parrain, avec un catalogue de départ.*
-2. **Comment valider un contrat de la vraie vie ?** *Recommandation : la cible peut avouer, sinon la bande vote en 24 h.*
-3. **Quel rythme ?** *Recommandation : un contrat par personne chaque lundi, 7 jours pour le remplir.*
+## Réponses du PO sur le contrat (17/12, 21 h 08)
+1. **Qui écrit** : les membres, en secret, dans la pile du parrain, avec une liste de départ. Oui.
+2. **Validation de la vraie vie** : aveu de la cible, sinon vote de la bande en 24 h. Oui.
+3. **Rythme** : aucun, on demande un contrat quand on veut.
+
+Brief : `docs/briefs/contrat.md`.
