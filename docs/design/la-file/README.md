@@ -8,23 +8,23 @@ Idée de départ : `docs/idees/2026-12-17-jeux-temps-reel.md` (PR 31). Les salon
 
 ## Le principe
 
-La file d'attente du comptoir. Chacun tire un ticket secret de 1 à 100. Une carte donne une question et deux bouts. Chacun dit une réponse qui colle à son numéro, puis la bande doit se ranger dans la file du plus petit au plus grand, sans jamais dire son numéro. On gagne ou on perd ensemble.
+La file d'attente du comptoir. Chacun tire un ticket secret de 1 à 100. Une carte donne une question et deux bouts. Chacun dit une réponse qui colle à son numéro, puis le groupe doit se ranger dans la file du plus petit au plus grand, sans jamais dire son numéro. On gagne ou on perd ensemble.
 
-Ce qui est à nous : la file du comptoir, les tickets, la sonnette, les patiences en forme de sonnettes, le tampon « Nul », les figurines de la bande, des cartes sur la bande et son monde, des réponses qui peuvent être un membre de la bande. Aucun nom, carte ou visuel repris d'un jeu existant.
+Ce qui est à nous : la file du comptoir, les tickets, la sonnette, les patiences en forme de sonnettes, le tampon « Nul », les figurines, des cartes sur le groupe et son monde, des réponses qui peuvent être un membre du groupe. Aucun nom, carte ou visuel repris d'un jeu existant.
 
 ## Une manche
 
 1. **La carte.** Une question et deux bouts : « Ce qui te ferait peur », de 1 « Même pas peur » à 100 « Je quitte le pays ».
 2. **Le ticket.** Chacun reçoit un numéro de 1 à 100, différent pour chaque joueur. Il est caché par défaut (on peut partager son écran sur Discord) : on le touche pour le voir. Un repère sur une échelle de 1 à 100 montre où il tombe.
-3. **La réponse.** Chacun écrit une réponse qui colle à son numéro (un mot, ou un membre de la bande). Les réponses restent cachées jusqu'à ce que tout le monde ait validé, ou jusqu'à la fin du minuteur.
+3. **La réponse.** Chacun écrit une réponse qui colle à son numéro (un mot, ou un membre du groupe). Les réponses restent cachées jusqu'à ce que tout le monde ait validé, ou jusqu'à la fin du minuteur.
 4. **La file.** Toutes les réponses apparaissent d'un coup, rangées au hasard dans la file. Le 1 est au comptoir, le 100 au bout. Chacun ne bouge que sa propre tête (avancer, reculer), et voit les autres bouger en direct. On en parle sur Discord. Dire son numéro est interdit ; dire « je suis plus petit que toi », c'est le jeu.
 5. **« Je suis bien placé ».** Une coche apparaît à côté de la tête. Quand tout le monde est bien placé, ou à la fin du minuteur, le comptoir appelle.
 6. **L'appel.** Les tickets se retournent un par un, du comptoir vers le bout de la file, au son de la sonnette.
-7. **Le verdict.** Les têtes qu'il faudrait déplacer pour que la file soit dans l'ordre prennent le tampon « Nul » (le plus petit nombre possible de têtes). Chaque nul coûte une patience à la bande. Aucun nul : « Service parfait », une patience revient (sans dépasser le départ).
+7. **Le verdict.** Les têtes qu'il faudrait déplacer pour que la file soit dans l'ordre prennent le tampon « Nul » (le plus petit nombre possible de têtes). Chaque nul coûte une patience au groupe. Aucun nul : « Service parfait », une patience revient (sans dépasser le départ).
 
 ## Une partie
 
-- 3, 5 ou 8 manches. La bande commence avec 3 patiences (sonnettes en haut de l'écran).
+- 3, 5 ou 8 manches. Le groupe commence avec 3 patiences (sonnettes en haut de l'écran).
 - Fin : « Service terminé » au bout des manches, « Comptoir fermé » si la patience tombe à zéro.
 - Écran de fin : services parfaits, nuls, manches jouées, le nul de la soirée, une pastille par manche.
 - À garder en base (comme les autres jeux) : date, joueurs, cartes, résultats. Le nul de la soirée peut nourrir le récap.
@@ -33,7 +33,7 @@ Ce qui est à nous : la file du comptoir, les tickets, la sonnette, les patience
 
 | Réglage | Choix | Par défaut |
 |---|---|---|
-| Cartes | paquets La bande, Bouffe, Culture, Absurde, Perso (les cartes écrites par la bande) | tous sauf Culture |
+| Cartes | paquets Entre nous, Bouffe, Culture, Absurde, Perso (les cartes écrites par les joueurs) | tous sauf Culture |
 | Écrire une carte | une question, le bout 1, le bout 100, ajoutée à la pile perso | |
 | Manches | 3, 5, 8 | 5 |
 | Patience | 1, 2, 3, 5 | 3 |
@@ -58,18 +58,20 @@ De 3 à 12 joueurs : jusqu'à 6 la file tient avec des lignes de 52 px ; au-del�
 
 ## Cartes
 
-Le mélange vise des réponses où la bande peut débattre. Premières cartes de la maquette :
+Le mélange vise des réponses où le groupe peut débattre. Premières cartes de la maquette :
 
 | Paquet | Question | 1 | 100 |
 |---|---|---|---|
-| La bande | Ce qui te ferait peur | Même pas peur | Je quitte le pays |
-| La bande | L'excuse pour le retard | Crédible | Personne n'y croit |
+| Entre nous | Ce qui te ferait peur | Même pas peur | Je quitte le pays |
+| Entre nous | L'excuse pour le retard | Crédible | Personne n'y croit |
 | Bouffe | Le repas | Repas de pauvre | Repas de roi |
 | Bouffe | Le piquant | Rien du tout | Hôpital |
 | Absurde | Utile en randonnée | Inutile | Vital |
 | Culture | Ce que tu paierais pour un concert | Gratuit ou rien | Je vends un rein |
 
 À écrire pour la construction : une banque d'au moins 60 cartes (15 par paquet), sans prénom.
+
+Aucun « la bande » dans l'interface (le PO, 17/12) : le paquet s'appelle « Entre nous ».
 
 ## Questions ouvertes pour le PO
 
