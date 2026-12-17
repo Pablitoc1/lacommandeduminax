@@ -10,7 +10,7 @@ Idée de départ : `docs/idees/2026-12-17-jeux-temps-reel.md` (PR 31). Les salon
 
 La file d'attente du comptoir. Chacun tire un ticket secret de 1 à 100. Une carte donne une question et deux bouts. Chacun dit une réponse qui colle à son numéro, puis la bande doit se ranger dans la file du plus petit au plus grand, sans jamais dire son numéro. On gagne ou on perd ensemble.
 
-Ce qui est à nous : la file du comptoir, les tickets, la sonnette, les patiences en forme de sonnettes, le tampon « Resquille », les figurines de la bande, des cartes sur la bande et son monde, des réponses qui peuvent être un membre de la bande. Aucun nom, carte ou visuel repris d'un jeu existant.
+Ce qui est à nous : la file du comptoir, les tickets, la sonnette, les patiences en forme de sonnettes, le tampon « Nul », les figurines de la bande, des cartes sur la bande et son monde, des réponses qui peuvent être un membre de la bande. Aucun nom, carte ou visuel repris d'un jeu existant.
 
 ## Une manche
 
@@ -20,14 +20,14 @@ Ce qui est à nous : la file du comptoir, les tickets, la sonnette, les patience
 4. **La file.** Toutes les réponses apparaissent d'un coup, rangées au hasard dans la file. Le 1 est au comptoir, le 100 au bout. Chacun ne bouge que sa propre tête (avancer, reculer), et voit les autres bouger en direct. On en parle sur Discord. Dire son numéro est interdit ; dire « je suis plus petit que toi », c'est le jeu.
 5. **« Je suis bien placé ».** Une coche apparaît à côté de la tête. Quand tout le monde est bien placé, ou à la fin du minuteur, le comptoir appelle.
 6. **L'appel.** Les tickets se retournent un par un, du comptoir vers le bout de la file, au son de la sonnette.
-7. **Le verdict.** Les têtes qu'il faudrait déplacer pour que la file soit dans l'ordre prennent le tampon « Resquille » (le plus petit nombre possible de têtes). Chaque resquille coûte une patience à la bande. Aucune resquille : « Service parfait », une patience revient (sans dépasser le départ).
+7. **Le verdict.** Les têtes qu'il faudrait déplacer pour que la file soit dans l'ordre prennent le tampon « Nul » (le plus petit nombre possible de têtes). Chaque nul coûte une patience à la bande. Aucun nul : « Service parfait », une patience revient (sans dépasser le départ).
 
 ## Une partie
 
 - 3, 5 ou 8 manches. La bande commence avec 3 patiences (sonnettes en haut de l'écran).
 - Fin : « Service terminé » au bout des manches, « Comptoir fermé » si la patience tombe à zéro.
-- Écran de fin : services parfaits, resquilles, manches jouées, le resquilleur de la soirée, une pastille par manche.
-- À garder en base (comme les autres jeux) : date, joueurs, cartes, résultats. Le resquilleur de la soirée peut nourrir le récap.
+- Écran de fin : services parfaits, nuls, manches jouées, le nul de la soirée, une pastille par manche.
+- À garder en base (comme les autres jeux) : date, joueurs, cartes, résultats. Le nul de la soirée peut nourrir le récap.
 
 ## Réglages du salon (avant de lancer)
 

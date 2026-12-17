@@ -12,5 +12,5 @@ Qui : Claude (designer). Branche `claude/project-thread-jg8x0h`.
 
 ## Pour reprendre
 - Les sources de la maquette sont dans l'artifact (fichiers `project/*.dc.html`) : `Main.dc.html` porte tout le jeu téléphone, `Ordi.dc.html` la même logique sur ordinateur ; les autres écrans l'importent avec un écran de départ.
-- Verdict « Resquille » : les joueurs hors de la plus longue sous-suite croissante de la file (le moins de têtes à déplacer).
+- Verdict « Nul » (le PO a préféré « Nul » à « Resquille », 18/12) : les joueurs hors de la plus longue sous-suite croissante de la file (le moins de têtes à déplacer).
 - Questions ouvertes pour le PO en bas du README.
