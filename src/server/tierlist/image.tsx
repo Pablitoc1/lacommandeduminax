@@ -32,10 +32,10 @@ async function enPng(octets: Uint8Array | Buffer): Promise<string | null> {
   }
 }
 
-/** Le portrait d'un membre posé sur son rond d'ardoise claire, comme sur le site (rond centré à 57 %, rayon 43 %). */
+/** Le portrait d'un membre posé sur son rond d'ardoise claire, comme sur le site (rond centré, rayon 40 %). */
 async function portraitSurRond(octets: Buffer): Promise<string | null> {
   const c = CARTE * 2;
-  const rond = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${c}" height="${c}"><circle cx="${c * 0.5}" cy="${c * 0.57}" r="${c * 0.43}" fill="#3a4a51"/></svg>`);
+  const rond = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${c}" height="${c}"><circle cx="${c * 0.5}" cy="${c * 0.5}" r="${c * 0.4}" fill="#3a4a51"/></svg>`);
   try {
     const tete = await sharp(octets).resize(c, c).png().toBuffer();
     const png = await sharp(rond).composite([{ input: tete }]).png().toBuffer();
