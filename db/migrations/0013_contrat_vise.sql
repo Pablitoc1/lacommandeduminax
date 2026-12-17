@@ -1,0 +1,2 @@
+ALTER TABLE "mission_contrat" ADD COLUMN "cible_id" uuid;--> statement-breakpoint
+ALTER TABLE "mission_contrat" ADD CONSTRAINT "mission_contrat_cible_id_compte_id_fk" FOREIGN KEY ("cible_id") REFERENCES "public"."compte"("id") ON DELETE set null ON UPDATE no action;

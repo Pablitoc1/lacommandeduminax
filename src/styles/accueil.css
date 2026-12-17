@@ -113,6 +113,59 @@
 @media (hover:hover){.widget-tl .bouton.craie:hover{background:#fff}}
 .widget-tl .bouton.texte{color:var(--craie-douce);padding-inline:var(--e2);font-size:var(--t-petit)}
 
+
+/* Le widget du contrat (membres seulement) : le papier du parrain, avec son tampon (docs/briefs/contrat.md).
+   Ce qui presse (répondre, voter) se fait ici d'un toucher ; le cadre rouge le signale.
+   Au téléphone, l'accueil tient toujours sans défiler : le contrat et la Tierlist se partagent la ligne sous l'affiche, en deux tuiles. */
+.widget-ct{
+  --fond:#ece2c6;--surface:#f6efda;--creux:#d9cba6;--texte:#2a2214;--texte-doux:#6f6146;--trait:#6f6146;
+  position:relative;display:flex;flex-direction:column;gap:var(--e2);align-items:stretch;padding:var(--e4);
+  border-radius:var(--r-feuille);background:var(--fond);color:var(--texte);box-shadow:var(--ombre-objet);min-width:0
+}
+.widget-ct[data-urgence=repondre],.widget-ct[data-urgence=trancher]{box-shadow:var(--ombre-objet),inset 0 0 0 3px var(--action)}
+.widget-ct-sur{font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte-doux);text-transform:uppercase;letter-spacing:.06em}
+.widget-ct h2{font-size:var(--t-texte);font-weight:var(--fort);letter-spacing:var(--ajuste);line-height:1.2;text-wrap:balance;overflow-wrap:anywhere}
+.widget-ct-ligne{display:flex;flex-direction:column;align-items:flex-start;gap:var(--e2)}
+.widget-ct-ligne img{width:56px;height:56px;flex:none;object-fit:contain}
+.widget-ct-tampon{position:absolute;top:var(--e4);right:var(--e4);padding:.05rem .45rem;border:2px solid var(--action);border-radius:6px;color:var(--action);font-family:Bungee,var(--police);font-size:var(--t-mini);rotate:8deg}
+.widget-ct-mission{font-weight:var(--fort);font-size:var(--t-petit);line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.widget-ct-mission mark{background:#f5d67a;color:inherit;padding:0 .12em}
+.widget-ct-detail{font-size:var(--t-petit);color:var(--texte-doux)}
+.widget-ct-deux{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e2)}
+.widget-ct .bouton{padding:0 var(--e3);min-height:48px}
+.widget-ct .bouton.second{box-shadow:inset 0 0 0 var(--filet) var(--texte)}
+.widget-ct .bouton.texte{padding-inline:var(--e1);font-size:var(--t-petit);min-height:var(--cible);align-self:flex-start}
+/* L'action reste en bas de la tuile. */
+.widget-ct>.bouton:not(.texte),.widget-ct-deux{margin-top:auto}
+.widget-ct-long{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.widget-ct .erreur:empty{display:none}
+/* Deux tuiles côte à côte au téléphone : la Tierlist passe en colonne, cinq têtes dans la file. */
+@media (max-width:47.99rem){
+  .widgets:has(.widget-ct){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .widgets:has(.widget-ct) .affiche{grid-column:1/-1}
+  /* Dans la tuile, la mission elle-même mène à la preuve. */
+  .widgets:has(.widget-ct) .widget-ct-preuve{display:none}
+  .widgets:has(.widget-ct) .widget-ct .bouton{min-height:var(--cible)}
+  .widgets:has(.widget-ct) .widget-ct-tampon{top:4.25rem}
+  .widgets:has(.widget-ct) .widget-tl{grid-template-columns:minmax(0,1fr);grid-template-areas:"tete" "ardoise" "actions";align-content:space-between;padding:var(--e4)}
+  .widgets:has(.widget-ct) .widget-tl h2{font-size:var(--t-texte)}
+  .widgets:has(.widget-ct) .widget-tl-foule img:nth-child(n+6){display:none}
+  .widgets:has(.widget-ct) .widget-tl-actions{align-items:stretch}
+  .widgets:has(.widget-ct) .widget-tl-actions .bouton.craie{min-width:0;min-height:var(--cible)}
+  .widgets:has(.widget-ct) .widget-tl-actions .bouton.texte{padding-inline:0;min-height:var(--cible)}
+  .widgets:has(.widget-ct) .widget-tl-foule{padding-top:0}
+}
+/* Tablette et ordinateur : le contrat en largeur, la tête à gauche du titre. */
+@media (min-width:48rem){
+  .widget-ct{align-items:flex-start;padding:var(--e5) var(--e6)}
+  .widget-ct-ligne{flex-direction:row;align-items:center;gap:var(--e3);width:100%}
+  .widget-ct h2{font-size:var(--t-sous-titre)}
+  .widget-ct-mission{font-size:var(--t-texte);-webkit-line-clamp:4;line-clamp:4}
+  .widget-ct-deux{grid-template-columns:1fr 1fr;width:100%}
+  .widget-ct .bouton{padding:0 var(--e5);min-height:var(--h-bouton)}
+  .widget-ct-long{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
+}
+
 /* Tablette et ordinateur : l'affiche en deux colonnes, le texte à gauche, la figurine à droite. */
 @media (min-width:48rem){
   .page:has(.widgets:not([style*="display: none"]):not([style*="display: none"] *)){max-width:78rem}
@@ -150,6 +203,10 @@
 /* Grand écran : les widgets côte à côte, à la hauteur de l'écran ; l'ardoise de la Tierlist montre ses rangs. */
 @media (min-width:64rem){
   .widgets{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);min-height:min(calc(100dvh - 8.5rem),46rem)}
+  /* Avec le contrat : il passe en haut à droite, la Tierlist dessous ; l'affiche prend toute la hauteur. */
+  .widgets:has(.widget-ct){grid-template-rows:auto minmax(0,1fr)}
+  .widgets:has(.widget-ct) .affiche{grid-row:span 2}
+  /* La Tierlist montre ses rangs ; avec le contrat au-dessus, elle se resserre. */
   .widget-tl{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"tete" "ardoise" "actions";gap:var(--e5);padding:var(--e6)}
   .widget-tl h2{font-size:var(--t-section)}
   .widget-tl-ardoise{grid-template-rows:repeat(5,minmax(1.35rem,1fr)) auto;padding:var(--e2) var(--e3)}
@@ -160,6 +217,10 @@
   .widget-tl-foule img{width:40px;height:40px;margin-left:-10px}
   .widget-tl-foule{margin-left:10px}
   .widget-tl-foule img:first-child{translate:0 -1rem}
+  .widgets:has(.widget-ct) .widget-tl{gap:var(--e3);padding:var(--e5)}
+  .widgets:has(.widget-ct) .widget-tl h2{font-size:var(--t-sous-titre)}
+  .widgets:has(.widget-ct) .widget-tl-ardoise{grid-template-rows:repeat(5,minmax(0,1fr)) auto;padding-block:var(--e1)}
+  .widgets:has(.widget-ct) .widget-tl-rang b{font-size:var(--t-texte)}
 }
 
 @media (prefers-reduced-motion:reduce){

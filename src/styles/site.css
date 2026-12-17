@@ -167,3 +167,7 @@ img.portrait-figurine.portrait-figurine{object-fit:contain;border-radius:0;box-s
 .anneau{position:relative;display:grid;place-items:center;padding:4px;border-radius:50%;background:conic-gradient(var(--texte) calc(var(--p,0)*1turn),var(--creux) 0)}
 .anneau .tete{box-shadow:0 0 0 3px var(--fond)}
 .anneau.plein{background:var(--succes,#2f7d4f)}
+/* Le tampon du contrat (docs/briefs/contrat.md) : la personne s'est fait avoir il y a moins de 7 jours. « Eu », tamponné de travers sur sa tête. */
+.tete.avatar.tamponne::after{content:"Eu";position:absolute;left:50%;bottom:-14%;translate:-50% 0;rotate:-12deg;padding:0 .25em;border:1.5px solid var(--action);border-radius:3px;background:#fff8ea;color:var(--action);font-family:Bungee,var(--police);font-size:.5rem;line-height:1.35;letter-spacing:.02em;text-transform:uppercase;pointer-events:none}
+.tete.avatar.grande.tamponne::after{font-size:.625rem;border-width:2px}
+.tete.avatar.xl.tamponne::after{font-size:.875rem;border-width:2px}

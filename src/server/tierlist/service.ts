@@ -27,6 +27,7 @@ import { adresseAcceptee } from "../catalogue/adresses";
 import { enregistrer, estCleCatalogue } from "../catalogue/service";
 import { prenomsBande } from "../bande";
 import { db } from "../db";
+import { surClassement, surCreation } from "../contrat/service";
 
 /**
  * Tierlist (brief docs/briefs/tierlist.md) : créer, lire, classer, retirer.
@@ -158,6 +159,7 @@ export async function creer(entree: z.infer<typeof schemaTierlist>, auteurId: Id
     await tx.insert(carteTierlist).values(cartes.map((c, ordre) => ({ ...c, ordre, tierlistId: t.id })));
     return t.id;
   });
+  if (auteurId) await contratsDuSite(() => surCreation(auteurId, entree.titre));
   return { id, cle };
 }
 
@@ -312,6 +314,12 @@ export async function classer(id: string, compteId: Id, places: Places, aveugle:
     .insert(classementTierlist)
     .values({ tierlistId: id, compteId, places, aveugle })
     .onConflictDoUpdate({ target: [classementTierlist.tierlistId, classementTierlist.compteId], set: { places, aveugle, majLe: new Date() } });
+  await contratsDuSite(() => surClassement(compteId, t, places));
+}
+
+/** Le contrat vérifie tout seul ses missions « Sur le site » ; une erreur de sa part ne bloque jamais la tierlist. */
+async function contratsDuSite(verifier: () => Promise<void>) {
+  await verifier().catch((e) => console.error("Contrat : vérification impossible.", e instanceof Error ? e.message : e));
 }
 
 /** Retire une tierlist : son auteur ou l'admin du site. */
