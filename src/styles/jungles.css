@@ -242,6 +242,8 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
   .animateur.titre .animateur-bulle:not(.reagit){display:none}
   /* La barre du bas : l'assiette sur sa rangée, puis retour et Suivant. */
   /* Le comptoir va d'un bord à l'autre de l'écran, même quand la page est plus étroite (tablette). */
+  /* La page prend toute la hauteur : la barre reste en bas même quand la question est courte. */
+  .page:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)){grid-template-rows:1fr}
   .ta-commande{position:sticky;bottom:0;z-index:5;margin-top:auto;margin-inline:calc(var(--marge)*-1);padding:calc(var(--e3) + 3px) var(--marge) 0;border-image:linear-gradient(var(--trait) 0 3px,#e7c977 3px,#dcbb63) fill 0 / 0 / 0 100vw}
   .ta-commande .bas-questions{width:100%;background:none;padding-top:0}
   .ta-commande .service.plateau{--l:15.5rem;margin-top:var(--e1)}
@@ -259,7 +261,10 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
   .questionnaire .titre-question{font-size:1.75rem}
   .avancement{gap:var(--e3)}
   /* Pas la place pour 44 px par segment à côté du nom : la barre prend toute la largeur qui reste, comme avant. */
-  .theme-en-cours{justify-content:stretch}
+  /* Le nom du thème a une largeur fixe (deux lignes au plus) : la barre commence toujours au même endroit. */
+  .theme-en-cours{display:grid;grid-template-columns:5.75rem minmax(0,1fr) auto;justify-content:stretch}
+  .theme-en-cours>p{white-space:normal;line-height:1.1;min-height:2.2em;display:flex;align-items:center}
+  .theme-en-cours>.petit{min-width:2.5em;text-align:right;font-variant-numeric:tabular-nums}
   .theme-en-cours .segments{flex:1 1 auto;gap:5px}
   .theme-en-cours .segments>button{flex:1 1 0;width:auto;min-width:0}
   .theme-en-cours .segments>button>i{width:100%}
@@ -268,8 +273,9 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
 @media (max-width:47.99rem) and (max-height:47.5rem){
   .animateur.titre{--h:6.75rem;width:5rem}
   /* L'assiette et les boutons sur une seule rangée. */
-  .ta-commande{grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:var(--e2);padding-top:calc(var(--e2) + 3px)}
-  .ta-commande:not(:has(.plateau)){grid-template-columns:minmax(0,1fr)}
+  /* Mêmes colonnes avec ou sans assiette : retour et Suivant ne bougent pas. */
+  .ta-commande{grid-template-columns:10.25rem minmax(0,1fr);align-items:end;column-gap:var(--e2);padding-top:calc(var(--e2) + 3px)}
+  .ta-commande .bas-questions{grid-column:2}
   .ta-commande .service.plateau{--l:10.25rem;margin-top:0}
   .ta-commande .places{gap:var(--e2)}
   .ta-commande .place{--w:2.875rem}
@@ -280,10 +286,21 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
   .ta-commande .bas-questions .erreur{position:absolute;left:var(--marge);right:var(--marge);bottom:calc(100% + var(--e2))}
   html:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)){scroll-padding-bottom:7rem}
 }
+/* Tablette et ordinateur : l'avancement centré sous la piste. */
+@media (min-width:48rem){
+  .avancement{justify-items:center}
+  /* Le nom à gauche, les segments au centre sur une largeur fixe, « 2 / 8 » à droite : rien ne bouge d'un thème à l'autre. */
+  .theme-en-cours{display:grid;grid-template-columns:minmax(0,1fr) 22rem minmax(0,1fr);width:min(100%,40rem)}
+  .theme-en-cours>p{justify-self:end}
+  .theme-en-cours>.petit{justify-self:start;font-variant-numeric:tabular-nums}
+  .theme-en-cours>p:only-child{grid-column:1 / -1;justify-self:center}
+  .theme-en-cours .segments{width:100%}
+  .theme-en-cours .segments>button{flex:1 1 0;width:auto;min-width:2.75rem}
+}
 /* Tablette : l'assiette et les boutons côte à côte dans la barre du bas. */
 @media (min-width:40rem) and (max-width:63.99rem){
-  .ta-commande{grid-template-columns:auto minmax(0,26rem);justify-content:center;align-items:end;column-gap:var(--e6)}
-  .ta-commande:not(:has(.plateau)){grid-template-columns:minmax(0,1fr)}
+  .ta-commande{grid-template-columns:15.5rem minmax(0,26rem);justify-content:center;align-items:end;column-gap:var(--e6)}
+  .ta-commande .bas-questions{grid-column:2}
   .ta-commande .bas-questions .bouton{flex:1;margin-left:0}
 }
 
@@ -301,6 +318,8 @@ body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none
   .ta-commande{grid-area:commande;position:sticky;top:var(--e4);margin-top:0;gap:0}
   .animateur.scene{--h:clamp(15rem,100dvh - 29.5rem,26rem);width:100%;height:var(--h);margin-top:2.75rem}
   .animateur.scene .animateur-bulle{left:50%;translate:-50% 0;bottom:calc(var(--h)*(1 - var(--tete)) + 12px)}
+  /* La place de l'assiette est gardée même sans assiette : retour et Suivant restent à la même hauteur. */
+  .commande-assiette{display:grid;justify-items:center;align-content:start;width:100%;min-height:7.5rem}
   .ta-commande .service.plateau{--l:20rem;margin-top:-1.25rem}
   .ta-commande .place{--w:5.5rem}
   .ta-commande .plateau.seul .place{--w:6rem}
