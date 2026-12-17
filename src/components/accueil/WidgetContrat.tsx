@@ -18,6 +18,7 @@ import {
 } from "@/server/contrat/actions";
 import { Mission } from "@/components/contrat/Carte";
 import { MessageErreur } from "@/components/ui/Erreur";
+import { Icone } from "@/components/ui/Icone";
 
 /** Le temps qui reste sur mon contrat, et à quoi il sert. */
 function delai(c: MonContratDTO): string | null {
@@ -190,13 +191,14 @@ export function WidgetContrat({ d }: { d: WidgetContratDTO }) {
             {d.nbMissions > 0 && (
               <button
                 type="button"
-                className="bouton second"
+                className="bouton second widget-ct-demander"
                 aria-busy={enCours || undefined}
                 onClick={() =>
                   agir(demanderContrat, () => router.push("/contrat"))
                 }
               >
-                <span>
+                <Icone nom="enveloppe" />
+                <span className="widget-mot">
                   Demander<span className="widget-ct-long"> un contrat</span>
                 </span>
               </button>

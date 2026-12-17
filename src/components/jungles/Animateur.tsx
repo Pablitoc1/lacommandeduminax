@@ -23,7 +23,7 @@ export function imageAnimateur(id: string, taille: "l" | "s"): string {
 }
 
 /** Le haut de la tête, en fraction de la hauteur de l'image : la bulle se pose juste au-dessus. */
-const HAUT_TETE: Record<string, number> = {
+export const HAUT_TETE: Record<string, number> = {
   nain: 0.423,
   gobelin: 0.152,
   chat: 0.077,
