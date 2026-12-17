@@ -179,9 +179,18 @@ test("membre : l'accueil en widgets, l'édition d'avant en petit sur l'affiche d
   }
   await sansDefilementHorizontal(page);
 
+  // Le numéro de l'édition : un tampon rond « II » sur le coin du titre, qui reste dans l'affiche (choix A du PO).
+  const tampon = page.locator(".affiche .nom-edition-tampon");
+  await expect(tampon).toHaveText("II");
+  const [t, a] = [(await tampon.boundingBox())!, (await page.locator(".affiche").boundingBox())!];
+  expect(t.x + t.width).toBeLessThanOrEqual(a.x + a.width);
+  expect(t.y).toBeGreaterThanOrEqual(a.y);
+
   // 2025 : un bouton dans le coin de l'affiche, qui mène au palmarès ; l'onglet Jungles reste allumé.
   await page.getByRole("link", { name: "Revoir 2025" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /The Jungles 2025/ })).toBeVisible();
+  // La 1re édition n'a pas de tampon (le PO, 17/12).
+  await expect(page.locator(".nom-edition-tampon").filter({ visible: true })).toHaveCount(0);
   await expect(menu.getByRole("link", { name: "Jungles" })).toHaveAttribute("aria-current", "page");
   await sansDefilementHorizontal(page);
 });

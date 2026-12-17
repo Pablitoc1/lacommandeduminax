@@ -21,9 +21,11 @@
 @font-face{font-family:Bungee;src:url(/polices/bungee.woff2) format("woff2");font-display:swap}
 .affiche-nom{font-weight:400;text-wrap:balance;overflow-wrap:anywhere;font-family:Bungee,var(--police);font-size:clamp(2.6rem,2rem + 3.4vw,4.25rem);line-height:.92}
 .nom-edition{display:grid;gap:var(--e3);justify-items:start}
-.nom-edition-fin{white-space:nowrap}
-/* Le numéro de l'édition en traits, juste à côté du titre : II pour la 2e (le PO, 17/12). */
-.nom-edition-traits{display:inline-block;width:calc(var(--traits)*.22em - .09em);height:.7em;margin-left:.16em;background:repeating-linear-gradient(90deg,currentColor 0 .13em,transparent .13em .22em)}
+/* Le numéro de l'édition : un tampon rond posé sur le coin du titre, II pour la 2e (choix A du PO, 17/12). */
+.nom-edition-fin{position:relative;white-space:nowrap}
+.nom-edition-fin:has(.nom-edition-tampon){margin-right:.4em}
+.nom-edition-tampon{position:absolute;top:-.3em;right:-.5em;display:grid;place-items:center;width:.66em;height:.66em;border-radius:50%;background:var(--texte);color:#f1d68c;box-shadow:0 0 0 .04em #f1d68c,0 .08em .16em -.06em rgb(29 23 8 / .55);font-family:Bungee,var(--police);font-size:1em;letter-spacing:0;line-height:1;rotate:12deg}
+.nom-edition-tampon span{font-size:.3em;letter-spacing:.02em;translate:.03em .04em}
 .affiche-annee{justify-self:start;padding:.12em .5em .02em;border-radius:var(--r-bouton);background:var(--texte);color:var(--fond);font-family:Bungee,var(--police);font-size:clamp(1.3rem,1rem + 1.7vw,2.1rem);line-height:.92;rotate:-3deg}
 /* L'édition d'avant : un vrai bouton, posé dans le coin haut de l'affiche (le PO, 17/12). */
 .affiche-passee-lien{position:absolute;z-index:3;top:var(--e4);right:var(--e4);display:inline-flex;align-items:center;gap:var(--e1);min-height:2.75rem;padding:0 var(--e3) 0 var(--e4);border-radius:var(--r-bouton);background:var(--surface);color:var(--texte);box-shadow:0 6px 14px -8px rgb(29 23 8 / .45),inset 0 0 0 var(--filet) var(--trait);font-weight:var(--fort);font-size:var(--t-petit);font-variant-numeric:tabular-nums;transition:transform var(--vite),background var(--vite)}
