@@ -8,6 +8,7 @@
 // toutes les têtes ont la même présence, quelle que soit la taille de la figurine. Un nouveau personnage
 // a son portrait dès que ses repères //@tete et //@corps sont posés. Les rendus bruts sont gardés dans le dossier
 // temporaire : relancer après un changement de cadrage ne redessine que les têtes dont le modèle a changé.
+// Un compagnon (lignes entre #ifdef PORTRAIT et #endif, après //@tete) vole à côté de la tête, sur les portraits seulement.
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
 import { createHash } from "node:crypto";
@@ -57,8 +58,9 @@ function cadre(data, l, h) {
 const bruts = path.join(os.tmpdir(), "portraits-bruts");
 
 /** La tête dessinée seule, depuis le dossier temporaire si son modèle n'a pas changé. */
-async function dessiner(b, zoom) {
-  const opts = { nom: b.id, src: tete(b.id), w: RENDU, h: RENDU, n: PASSES, angle: 0.28, zoom, vue: [0.55, 7.5, (b.boule ?? [1.42])[0]] };
+async function dessiner(b, zoom, { compagnon = false, passes = PASSES } = {}) {
+  const src = (compagnon ? "#define PORTRAIT\n" : "") + tete(b.id);
+  const opts = { nom: b.id + (compagnon ? "+" : ""), src, w: RENDU, h: RENDU, n: passes, angle: 0.28, zoom, vue: [0.55, 7.5, (b.boule ?? [1.42])[0]] };
   const f = path.join(bruts, `${b.id}-${createHash("sha256").update(JSON.stringify(opts)).digest("hex").slice(0, 12)}.png`);
   if (fs.existsSync(f)) return fs.readFileSync(f);
   const url = await page.evaluate((a) => globalThis.rendreTete(a), opts);
@@ -69,20 +71,35 @@ async function dessiner(b, zoom) {
 }
 
 async function portrait(b) {
+  const avecCompagnon = tete(b.id).includes("#ifdef PORTRAIT");
   // Si la tête touche un bord, on recule et on recommence (l'échelle change alors pour cette tête).
   for (let zoom = ZOOM; zoom > 2; zoom -= 0.5) {
-    const png = await dessiner(b, zoom);
+    // Avec un compagnon, ce premier rendu (la tête seule) ne sert qu'à trouver la tête : peu de passes suffisent.
+    const png = await dessiner(b, zoom, avecCompagnon ? { passes: 24 } : {});
     const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
     const c = cadre(data, info.width, info.height);
     if (c.x1 < 0) throw new Error(`${b.id} : rien n'est dessiné (repères //@tete et //@corps ?)`);
     if (c.x0 <= 1 || c.y0 <= 1 || c.x1 >= info.width - 2 || c.y1 >= info.height - 2) continue;
     const l = c.x1 - c.x0 + 1, h = c.y1 - c.y0 + 1;
     const echelle = (b.boule ?? [1.42, 0, 1])[2];
-    const cote = Math.max(Math.round(COTE * RENDU * echelle * (zoom / ZOOM)), Math.round(Math.max(l, h) / (1 - 2 * MARGE)));
-    console.log(`  ${b.id} : tête de ${l} × ${h} px, carré de ${cote}${zoom !== ZOOM ? `, zoom ${zoom}` : ""}`);
-    const seule = await sharp(png).extract({ left: c.x0, top: c.y0, width: l, height: h }).toBuffer();
+    let cote = Math.max(Math.round(COTE * RENDU * echelle * (zoom / ZOOM)), Math.round(Math.max(l, h) / (1 - 2 * MARGE)));
+    // Le carré est centré sur la tête. Un compagnon (#ifdef PORTRAIT dans le modèle) vole à côté : on le dessine
+    // avec la tête, et le carré grandit seulement s'il en sortait.
+    let image = png, cadreImage = c;
+    if (avecCompagnon) {
+      image = await dessiner(b, zoom, { compagnon: true });
+      const d = await sharp(image).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      cadreImage = cadre(d.data, d.info.width, d.info.height);
+      if (cadreImage.x0 <= 1 || cadreImage.y0 <= 1 || cadreImage.x1 >= d.info.width - 2 || cadreImage.y1 >= d.info.height - 2) continue;
+      const cx = (c.x0 + c.x1) / 2, cy = (c.y0 + c.y1) / 2;
+      const demi = Math.max(cx - cadreImage.x0, cadreImage.x1 - cx, cy - cadreImage.y0, cadreImage.y1 - cy) + 0.5;
+      cote = Math.max(cote, Math.round((2 * demi) / (1 - 2 * MARGE)));
+    }
+    console.log(`  ${b.id} : tête de ${l} × ${h} px, carré de ${cote}${zoom !== ZOOM ? `, zoom ${zoom}` : ""}${avecCompagnon ? ", avec son compagnon" : ""}`);
+    const lc = cadreImage.x1 - cadreImage.x0 + 1, hc = cadreImage.y1 - cadreImage.y0 + 1;
+    const seule = await sharp(image).extract({ left: cadreImage.x0, top: cadreImage.y0, width: lc, height: hc }).toBuffer();
     const carre = await sharp({ create: { width: cote, height: cote, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
-      .composite([{ input: seule, left: Math.round((cote - l) / 2), top: Math.round((cote - h) / 2) }])
+      .composite([{ input: seule, left: Math.round(cote / 2 - (c.x0 + c.x1 + 1) / 2 + cadreImage.x0), top: Math.round(cote / 2 - (c.y0 + c.y1 + 1) / 2 + cadreImage.y0) }])
       .png()
       .toBuffer();
     for (const t of TAILLES) await sharp(carre).resize(t, t, { kernel: "lanczos3" }).webp({ quality: t > 200 ? 84 : 88, alphaQuality: 90, effort: 6 }).toFile(path.join(sortie, `${b.id}-${t}.webp`));

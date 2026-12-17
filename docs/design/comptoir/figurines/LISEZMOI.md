@@ -36,6 +36,7 @@ Dans la Tierlist, chaque membre est représenté par sa tête seule, entière, a
 
 - `node portraits.mjs nain` refait un seul personnage, après un changement de son modèle. Un id hors de `bande.json` marche aussi, si son `<id>.glsl` existe.
 - Compter une demi-minute à six minutes par tête sans carte graphique (session cloud : `CHEMIN_CHROMIUM=/opt/pw-browsers/chromium`), quelques secondes sur un Mac. Les rendus bruts restent dans le dossier temporaire : relancer sans changer le modèle est immédiat.
+- Un compagnon peut voler à côté de la tête, seulement sur les portraits (le PO, 17/12 : l'IA du randonneur, maillet levé). Dans `map`, après `//@tete`, ses lignes vont entre `#ifdef PORTRAIT` et `#endif`, avec sa propre place (voir `versFee` dans `randonneur.glsl`). Ni la figurine entière ni le logo ne les voient. Le portrait reste centré sur la tête : le carré grandit juste assez pour garder le compagnon, et la tête est un peu plus petite.
 - Le rond derrière est dessiné par le site (`img.tl-tete`, `src/styles/tierlist.css`), centré, rayon 40 % du carré.
 
 ## Dans le site
