@@ -21,3 +21,5 @@
 - 2027 : film, jeu, série ou anime, album les plus attendus, flop annoncé, ta prédiction, sans indication. Retirée : « Qui va le plus surprendre ? ».
 
 Résultat : 42 questions, dont 19 trophées (18 catégories et la pire take).
+
+**Préproduction** (carte de décision, 17/12 20h12) : « Remettre la préprod à zéro ». En préproduction seulement, quand le fichier d'édition change la forme des questions d'une édition déjà ouverte, l'import la remet en préparation et efface ses réponses de test. La production garde sa protection : rien n'y est jamais effacé.

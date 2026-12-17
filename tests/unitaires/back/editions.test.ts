@@ -85,6 +85,24 @@ describe.skipIf(!avecBase)("import des éditions (base réelle)", async () => {
     expect(questions.some((q) => q.code === "nouvelle")).toBe(false);
   });
 
+  it("en préproduction, une édition ouverte suit le fichier : remise en préparation seulement si la forme change", async () => {
+    const [e] = await db().select().from(schema.edition).where(eq(schema.edition.groupeId, groupe.id));
+    const pareil = await importerEdition(db(), f2026, groupe.id, { recommencerSiOuverte: true });
+    expect(pareil.avertissements.join(" ")).not.toMatch(/remise en préparation/);
+    expect((await awards.lireEdition(e.id))!.phase).toBe("propositions");
+
+    const modifie = copie(f2026);
+    modifie.themes[0].questions[0].secrete = true;
+    const r = await importerEdition(db(), modifie, groupe.id, { recommencerSiOuverte: true });
+    expect(r.avertissements).toEqual(["forme des questions changée : édition remise en préparation, réponses de test effacées"]);
+    const apres = (await awards.lireEdition(e.id))!;
+    expect(apres.phase).toBe("preparation");
+    const questions = await awards.questionsEdition(apres);
+    expect(questions).toHaveLength(42);
+    expect(questions.find((q) => q.code === "note")?.secrete).toBe(true);
+    expect((await importerEdition(db(), f2026, groupe.id)).avertissements).toEqual([]);
+  });
+
   it("importe l'archive 2025 publiée avec ses résultats, et remplit « l'an dernier »", async () => {
     const r = await importerEdition(db(), f2025, groupe.id);
     const archive = (await awards.lireEdition(r.editionId))!;
