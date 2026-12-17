@@ -56,7 +56,7 @@ export async function seConnecter(page: Page, pseudo: string, motDePasse = MOT_D
 }
 
 export const PAGES_PUBLIQUES = ["/", "/connexion", "/inscription", "/reinitialiser", "/tierlist", "/tierlist/creer"] as const;
-export const PAGES_CONNECTEES = ["/", "/jungles", "/historique", "/profil"] as const;
+export const PAGES_CONNECTEES = ["/", "/jungles", "/historique", "/profil", "/contrat"] as const;
 
 export function npm(...args: string[]) {
   execFileSync("npm", ["run", "-s", ...args], { stdio: "pipe", env: process.env });

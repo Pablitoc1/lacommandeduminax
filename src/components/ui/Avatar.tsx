@@ -7,8 +7,9 @@ const LARGEUR = { petite: "32px", grande: "48px", xl: "4.5rem" } as const;
  * Une personne : le portrait de sa figurine dans son rond (`.tete`), la tête peut dépasser par le haut.
  * Le rond est un vrai cercle (anneau de sélection compris) ; l'image du portrait est calée sur lui.
  */
-export function Avatar({ membre, grande = false, taille }: { membre: Pick<MembreDTO, "figurine">; grande?: boolean; taille?: "xl" }) {
-  const classe = `tete avatar${grande ? " grande" : ""}${taille ? ` ${taille}` : ""}`;
+/** `tampon` : le contrat sur cette personne a été rempli il y a moins de 7 jours (docs/briefs/contrat.md). */
+export function Avatar({ membre, grande = false, taille, tampon = false }: { membre: Pick<MembreDTO, "figurine">; grande?: boolean; taille?: "xl"; tampon?: boolean }) {
+  const classe = `tete avatar${grande ? " grande" : ""}${taille ? ` ${taille}` : ""}${tampon ? " tamponne" : ""}`;
   return (
     <span className={classe} aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element -- petites images fixes servies par notre serveur */}
