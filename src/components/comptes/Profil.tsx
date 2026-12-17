@@ -5,6 +5,7 @@ import { useRef, useState, useTransition, type ReactNode, type RefObject } from 
 import type { MoiDTO } from "@/lib/types";
 import { changerMotDePasse, choisirFigurine, modifierProfil, seDeconnecter, supprimerPasskey } from "@/server/actions/comptes";
 import { ChoixFigurine } from "./ChoixFigurine";
+import { ChoixApparence } from "@/components/site/ChoixApparence";
 import { rechargerVers } from "@/components/rechargerVers";
 import { Avatar } from "@/components/ui/Avatar";
 import { Champ } from "@/components/ui/Champ";
@@ -182,6 +183,13 @@ export function Profil({ moi, noms }: { moi: MoiDTO; noms: Record<string, string
           </li>
         </ul>
         <Retour message={msgPasskey} />
+      </section>
+
+      <section className="pile-serree" aria-labelledby="titre-apparence">
+        <h2 id="titre-apparence" className="fort">
+          Apparence
+        </h2>
+        <ChoixApparence idTitre="titre-apparence" />
       </section>
 
       <ul className="lignes">

@@ -6,14 +6,14 @@
 
 /* L'affiche des Jungles */
 .affiche{
-  --fond:#f1d68c;--surface:#fcf3d8;--creux:#e2c36c;--texte:#1d1708;--texte-doux:#594817;--trait:#8d7430;
+  --fond:var(--jaune);--surface:var(--jaune-surface);--creux:var(--jaune-creux);--texte:var(--jaune-texte);--texte-doux:var(--jaune-texte-doux);--trait:var(--jaune-trait);
   position:relative;display:grid;gap:var(--e4);grid-template-columns:minmax(0,1fr);align-content:start;
   padding:var(--e5);border-radius:var(--r-feuille);
   background:var(--fond);color:var(--texte);box-shadow:var(--ombre-objet);
   overflow:hidden;isolation:isolate
 }
 /* Un rond plus clair derrière la figurine, comme un projecteur. */
-.affiche::before{content:"";position:absolute;z-index:-1;right:-6rem;top:0;width:20rem;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgb(255 248 222 / .9),rgb(255 248 222 / 0))}
+.affiche::before{content:"";position:absolute;z-index:-1;right:-6rem;top:0;width:20rem;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,var(--jaune-lumiere),transparent)}
 .affiche-texte{display:grid;gap:var(--e2);justify-items:start;align-content:start;text-align:left;z-index:1}
 
 /* Le nom de l'édition, en lettres d'enseigne (Bungee, choisie par le PO le 17/12), l'année sur une étiquette,
@@ -24,7 +24,7 @@
 /* Le numéro de l'édition : un tampon rond posé sur le coin du titre, II pour la 2e (choix A du PO, 17/12). */
 .nom-edition-fin{position:relative;white-space:nowrap}
 .nom-edition-fin:has(.nom-edition-tampon){margin-right:.4em}
-.nom-edition-tampon{position:absolute;top:-.3em;right:-.5em;display:grid;place-items:center;width:.66em;height:.66em;border-radius:50%;background:var(--texte);color:#f1d68c;box-shadow:0 0 0 .04em #f1d68c,0 .08em .16em -.06em rgb(29 23 8 / .55);font-family:Bungee,var(--police);font-size:1em;letter-spacing:0;line-height:1;rotate:12deg}
+.nom-edition-tampon{position:absolute;top:-.3em;right:-.5em;display:grid;place-items:center;width:.66em;height:.66em;border-radius:50%;background:var(--texte);color:var(--fond);box-shadow:0 0 0 .04em var(--fond),0 .08em .16em -.06em rgb(29 23 8 / .55);font-family:Bungee,var(--police);font-size:1em;letter-spacing:0;line-height:1;rotate:12deg}
 .nom-edition-tampon span{font-size:.3em;letter-spacing:.02em;translate:.03em .04em}
 .affiche-annee{justify-self:start;padding:.12em .5em .02em;border-radius:var(--r-bouton);background:var(--texte);color:var(--fond);font-family:Bungee,var(--police);font-size:clamp(1.3rem,1rem + 1.7vw,2.1rem);line-height:.92;rotate:-3deg}
 /* L'édition d'avant : un vrai bouton, posé dans le coin haut de l'affiche (le PO, 17/12). */
@@ -251,7 +251,7 @@
 .affiches-passees{display:grid;gap:var(--e5);grid-template-columns:minmax(0,1fr);padding-block:var(--e2)}
 @media (min-width:48rem){.affiches-passees{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .affiche-passee{
-  --fond:#f1d68c;--texte:#1d1708;--texte-doux:#594817;
+  --fond:var(--jaune);--texte:var(--jaune-texte);--texte-doux:var(--jaune-texte-doux);
   display:grid;gap:var(--e3);padding:var(--e5);border-radius:var(--r-feuille);
   background:var(--fond);color:var(--texte);box-shadow:var(--ombre-objet);
   transition:transform var(--pose) var(--courbe)

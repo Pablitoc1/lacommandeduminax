@@ -3,12 +3,12 @@
 /* Next garde les pages quittées dans le document, cachées par `style="display: none !important"` :
    une page des awards cachée ne doit pas colorer la page suivante (bug du 17/12, profil resté jaune ou sombre). */
 body:has(.awards:not([style*="display: none"]):not([style*="display: none"] *)),.ceremonie{
-  --fond:#f1d68c;
-  --surface:#fcf3d8;
-  --creux:#e2c36c;
-  --texte:#1d1708;
-  --texte-doux:#594817;
-  --trait:#8d7430;
+  --fond:var(--jaune);
+  --surface:var(--jaune-surface);
+  --creux:var(--jaune-creux);
+  --texte:var(--jaune-texte);
+  --texte-doux:var(--jaune-texte-doux);
+  --trait:var(--jaune-trait);
 }
 .awards{display:contents}
 

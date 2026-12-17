@@ -1,0 +1,69 @@
+import { expect, test, type Page } from "@playwright/test";
+import { adresseAuHasard, creerCompte } from "./aide";
+
+// L'apparence : Clair, Sombre ou Automatique (par défaut), réglée sur l'appareil, avec ou sans compte.
+// Le bon thème est posé avant le premier affichage : pas d'éclair clair quand on est en sombre.
+
+test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
+
+const theme = (page: Page) => page.locator("html");
+
+/** Le thème au moment où le HTML vient d'être lu, avant React : c'est ce que voit le premier affichage. */
+async function themeAvantReact(page: Page) {
+  await page.addInitScript(() => {
+    document.addEventListener("readystatechange", () => {
+      if (document.readyState === "interactive") (window as unknown as { premierTheme?: string }).premierTheme = document.documentElement.dataset.theme;
+    });
+  });
+}
+
+test("Automatique suit l'appareil dès le premier affichage, et change avec lui", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await themeAvantReact(page);
+  await page.goto("/");
+  expect(await page.evaluate(() => (window as unknown as { premierTheme?: string }).premierTheme)).toBe("sombre");
+  await expect(theme(page)).toHaveAttribute("data-theme", "sombre");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(20, 24, 26)");
+  // La barre du navigateur au téléphone prend le même fond (Next peut écrire la balise deux fois).
+  expect(await page.locator('meta[name="theme-color"]').evaluateAll((l) => [...new Set(l.map((m) => m.getAttribute("content")))])).toEqual(["#14181a"]);
+
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(theme(page)).toHaveAttribute("data-theme", "clair");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(228, 232, 234)");
+});
+
+test("sans compte : le choix se fait en haut du site et reste sur l'appareil", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Apparence" }).click();
+  const feuille = page.getByRole("dialog", { name: "Apparence" });
+  await expect(feuille.getByRole("radio", { name: "Automatique" })).toHaveAttribute("aria-checked", "true");
+  await feuille.getByRole("radio", { name: "Clair" }).click();
+  await expect(feuille.getByRole("radio", { name: "Clair" })).toHaveAttribute("aria-checked", "true");
+  await expect(theme(page)).toHaveAttribute("data-theme", "clair");
+
+  // L'appareil reste en sombre, le choix Clair l'emporte, dès le premier affichage.
+  await themeAvantReact(page);
+  await page.reload();
+  expect(await page.evaluate(() => (window as unknown as { premierTheme?: string }).premierTheme)).toBe("clair");
+  await expect(theme(page)).toHaveAttribute("data-theme", "clair");
+});
+
+test("avec un compte : le choix est dans le profil", async ({ page }) => {
+  await creerCompte(page, "apparence");
+  await page.goto("/profil");
+  const choix = page.getByRole("radiogroup", { name: "Apparence" });
+  await expect(choix.getByRole("radio", { name: "Automatique" })).toHaveAttribute("aria-checked", "true");
+  await choix.getByRole("radio", { name: "Sombre" }).click();
+  await expect(theme(page)).toHaveAttribute("data-theme", "sombre");
+  await expect(theme(page)).toHaveAttribute("data-apparence", "sombre");
+
+  // Sur les pages des Jungles, le jaune passe à la nuit ; la navigation garde le thème.
+  await page.getByRole("link", { name: "Jungles" }).first().click();
+  await expect(page).toHaveURL(/\/jungles/);
+  await expect(theme(page)).toHaveAttribute("data-theme", "sombre");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(35, 29, 14)");
+
+  await page.goto("/profil");
+  await expect(choix.getByRole("radio", { name: "Sombre" })).toHaveAttribute("aria-checked", "true");
+});
