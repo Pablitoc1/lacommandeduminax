@@ -9,6 +9,8 @@ export type EtatContrat = "propose" | "en_cours" | "preuve" | "vote" | "rempli" 
 
 /** Choix par défaut du brief (le PO peut les changer d'un mot). */
 export const JOURS_POUR_REMPLIR = 7;
+/** Les délais qu'un auteur peut choisir, en jours. */
+export const DELAIS = [1, 3, 7, 14, 30] as const;
 export const HEURES_POUR_REPONDRE = 24;
 export const HEURES_DE_VOTE = 24;
 export const JOURS_DE_TAMPON = 7;
@@ -26,7 +28,9 @@ export type MonContratDTO = {
   /** Déjà rédigée pour moi : « Fais-lui dire… ». */
   mission: string;
   cible: PersonneContrat;
-  /** Fin des 7 jours (après acceptation). */
+  /** Le délai choisi par l'auteur, en jours. */
+  jours: number;
+  /** Fin du délai (après acceptation). */
   echeance: string | null;
   /** Vraie vie : la cible a jusqu'à cette heure pour avouer ou nier. */
   reponseAvant: string | null;
@@ -87,10 +91,13 @@ export type WidgetContratDTO = {
 };
 
 /** Un contrat écrit par un membre : une mission de la vraie vie, visée ou pour n'importe qui. */
-export type NouvelleMission = { texte: string; cibleId: Id | null };
+export type NouvelleMission = { texte: string; cibleId: Id | null; jours: number };
 
 
-export type MissionPileDTO = { id: Id; texte: string; sorte: SorteContrat; depart: boolean; tirages: number; pour: string | null };
+export type MissionPileDTO = { id: Id; texte: string; sorte: SorteContrat; depart: boolean; tirages: number; pour: string | null; jours: number };
+
+/** « 1 jour », « 7 jours ». */
+export const texteJours = (n: number) => (n === 1 ? "1 jour" : `${n} jours`);
 
 /** « dans 3 jours », « dans 5 h », « dans 20 min ». */
 export function dans(iso: string | null, maintenant = Date.now()): string {

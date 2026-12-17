@@ -4,7 +4,7 @@
  * Le secret tient ici : seul le tueur lit son contrat tant qu'il est en cours ; l'auteur d'une mission n'est jamais montré.
  */
 import { sql } from "drizzle-orm";
-import { boolean, check, index, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
+import { boolean, check, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
 import { compte, fichier } from "./commun";
 
 const horodatage = (nom: string) => timestamp(nom, { withTimezone: true, mode: "date" });
@@ -19,7 +19,7 @@ export type RegleContrat =
   /** La cible crée une tierlist dont le titre contient ce mot. */
   | { type: "tierlist_creer"; mot: string };
 
-/** La pile du parrain : les missions, écrites en secret par les membres, plus la liste de départ. */
+/** La pile du parrain : les missions, écrites en secret par les membres. */
 export const missionContrat = pgTable(
   "mission_contrat",
   {
@@ -34,6 +34,8 @@ export const missionContrat = pgTable(
     auteurId: uuid("auteur_id").references(() => compte.id, { onDelete: "set null" }),
     /** Visée par son auteur : ce membre sera la cible. Vide : n'importe qui. */
     cibleId: uuid("cible_id").references(() => compte.id, { onDelete: "set null" }),
+    /** Le délai choisi par son auteur, en jours, à partir de l'acceptation. */
+    jours: integer("jours").notNull().default(7),
     /** Retirée par l'admin : plus jamais tirée. */
     retireeLe: horodatage("retiree_le"),
     creeLe: horodatage("cree_le").notNull().defaultNow(),
@@ -41,6 +43,7 @@ export const missionContrat = pgTable(
   (t) => [
     check("mission_texte_longueur", sql`char_length(${t.texte}) between 8 and 200`),
     check("mission_regle_site", sql`(${t.sorte} = 'site') = (${t.regle} is not null)`),
+    check("mission_jours", sql`${t.jours} between 1 and 30`),
   ],
 );
 
@@ -65,7 +68,9 @@ export const contrat = pgTable(
     remplaceId: uuid("remplace_id").references((): AnyPgColumn => contrat.id, { onDelete: "set null" }),
     creeLe: horodatage("cree_le").notNull().defaultNow(),
     accepteLe: horodatage("accepte_le"),
-    /** Fin des 7 jours, fixée à l'acceptation. */
+    /** Copie du délai de la mission, en jours. */
+    jours: integer("jours").notNull().default(7),
+    /** Fin du délai, fixée à l'acceptation. */
     echeance: horodatage("echeance"),
     /** Vraie vie : la preuve du tueur (une phrase, une photo ou une vidéo, ou rien). Le fichier est effacé après le vote. */
     preuveTexte: text("preuve_texte"),

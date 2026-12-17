@@ -3,7 +3,13 @@
 /* eslint-disable @next/next/no-img-element -- têtes de la bande, petites images fixes */
 import Link from "next/link";
 import { useState } from "react";
-import { LONGUEUR_MISSION, type PersonneContrat } from "@/lib/contrat";
+import {
+  DELAIS,
+  JOURS_POUR_REMPLIR,
+  LONGUEUR_MISSION,
+  texteJours,
+  type PersonneContrat,
+} from "@/lib/contrat";
 import { portraitFigurine } from "@/lib/figurines";
 import { ecrireMission } from "@/server/contrat/actions";
 import { MessageErreur } from "@/components/ui/Erreur";
@@ -14,26 +20,40 @@ export function Ecrire({ membres }: { membres: PersonneContrat[] }) {
   const { agir, erreur, occupe } = useAgir();
   const [texte, setTexte] = useState("");
   const [cibleId, setCibleId] = useState<string | null>(null);
+  const [jours, setJours] = useState<number>(JOURS_POUR_REMPLIR);
   const [glissee, setGlissee] = useState<number | null>(null);
   const pret = texte.trim().length >= LONGUEUR_MISSION.min;
 
   function glisser() {
     if (!pret) return;
-    agir("glisser", () => ecrireMission({ texte, cibleId }), ({ nbMissions }) => {
-      setGlissee(nbMissions);
-      setTexte("");
-      setCibleId(null);
-    });
+    agir(
+      "glisser",
+      () => ecrireMission({ texte, cibleId, jours }),
+      ({ nbMissions }) => {
+        setGlissee(nbMissions);
+        setTexte("");
+        setCibleId(null);
+        setJours(JOURS_POUR_REMPLIR);
+      },
+    );
   }
 
   if (glissee !== null) {
     return (
       <div className="ct-glissee">
-        <p className="ct-glissee-papier" role="img" aria-label={`${glissee} contrats dans la pile`}>
+        <p
+          className="ct-glissee-papier"
+          role="img"
+          aria-label={`${glissee} contrats dans la pile`}
+        >
           <b>{glissee}</b>
         </p>
         <h1 className="section">Glissé dans la pile.</h1>
-        <button type="button" className="bouton" onClick={() => setGlissee(null)}>
+        <button
+          type="button"
+          className="bouton"
+          onClick={() => setGlissee(null)}
+        >
           En écrire un autre
         </button>
         <Link href="/contrat" className="bouton texte">
@@ -58,25 +78,67 @@ export function Ecrire({ membres }: { membres: PersonneContrat[] }) {
             placeholder="Fais-lui dire « … » pendant une soirée."
           />
         </div>
-        <p className="petit doux">Rien de dangereux, de payant ni d&apos;humiliant.</p>
+        <p className="petit doux">
+          Rien de dangereux, de payant ni d&apos;humiliant.
+        </p>
       </div>
       <fieldset className="champ">
         <legend className="ct-legende">Pour qui ?</legend>
         <div className="ct-membres">
-          <button type="button" className="ct-membre ct-membre-tous" aria-pressed={cibleId === null} onClick={() => setCibleId(null)}>
-            <span className="ct-membre-tous-rond" aria-hidden="true">?</span>
+          <button
+            type="button"
+            className="ct-membre ct-membre-tous"
+            aria-pressed={cibleId === null}
+            onClick={() => setCibleId(null)}
+          >
+            <span className="ct-membre-tous-rond" aria-hidden="true">
+              ?
+            </span>
             <span>Au hasard</span>
           </button>
           {membres.map((m) => (
-            <button key={m.id} type="button" className="ct-membre" aria-pressed={cibleId === m.id} onClick={() => setCibleId(m.id)}>
-              <img src={portraitFigurine(m.figurine, 128)} alt="" width={48} height={48} />
+            <button
+              key={m.id}
+              type="button"
+              className="ct-membre"
+              aria-pressed={cibleId === m.id}
+              onClick={() => setCibleId(m.id)}
+            >
+              <img
+                src={portraitFigurine(m.figurine, 128)}
+                alt=""
+                width={48}
+                height={48}
+              />
               <span>{m.nom}</span>
             </button>
           ))}
         </div>
       </fieldset>
+      <fieldset className="champ">
+        <legend className="ct-legende">Délai</legend>
+        <div className="ct-delais" role="radiogroup" aria-label="Délai">
+          {DELAIS.map((d) => (
+            <button
+              key={d}
+              type="button"
+              role="radio"
+              aria-checked={jours === d}
+              onClick={() => setJours(d)}
+            >
+              {texteJours(d)}
+            </button>
+          ))}
+        </div>
+      </fieldset>
       <MessageErreur texte={erreur} />
-      <button type="button" className="bouton large ct-glisser" disabled={!pret} onClick={glisser} aria-busy={occupe("glisser")}>
+      <button
+        type="button"
+        className="bouton large ct-glisser"
+        disabled={!pret}
+        onClick={glisser}
+        aria-busy={occupe("glisser")}
+      >
         Glisser dans la pile
       </button>
     </div>

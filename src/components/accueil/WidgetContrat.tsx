@@ -4,7 +4,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { dans, type MonContratDTO, type WidgetContratDTO } from "@/lib/contrat";
+import {
+  dans,
+  texteJours,
+  type MonContratDTO,
+  type WidgetContratDTO,
+} from "@/lib/contrat";
 import { portraitFigurine } from "@/lib/figurines";
 import {
   demanderContrat,
@@ -16,7 +21,7 @@ import { MessageErreur } from "@/components/ui/Erreur";
 
 /** Le temps qui reste sur mon contrat, et à quoi il sert. */
 function delai(c: MonContratDTO): string | null {
-  if (c.etat === "propose") return "7 jours";
+  if (c.etat === "propose") return texteJours(c.jours);
   if (c.etat === "en_cours") return dans(c.echeance);
   if (c.etat === "preuve") return dans(c.reponseAvant);
   if (c.etat === "vote") return dans(c.voteFinLe);
@@ -176,26 +181,27 @@ export function WidgetContrat({ d }: { d: WidgetContratDTO }) {
       ) : libre ? (
         <>
           {c && <span className="widget-ct-tampon">{TAMPON[c.etat]}</span>}
-          {d.nbMissions > 0 ? (
-            <button
-              type="button"
-              className="bouton"
-              aria-busy={enCours || undefined}
-              onClick={() =>
-                agir(demanderContrat, () => router.push("/contrat"))
-              }
-            >
-              <span>
-                Demander<span className="widget-ct-long"> un contrat</span>
-              </span>
-            </button>
-          ) : (
+          <div className="widget-ct-actions">
             <Link href="/contrat/ecrire" prefetch={false} className="bouton">
               <span>
                 Écrire<span className="widget-ct-long"> un contrat</span>
               </span>
             </Link>
-          )}
+            {d.nbMissions > 0 && (
+              <button
+                type="button"
+                className="bouton second"
+                aria-busy={enCours || undefined}
+                onClick={() =>
+                  agir(demanderContrat, () => router.push("/contrat"))
+                }
+              >
+                <span>
+                  Demander<span className="widget-ct-long"> un contrat</span>
+                </span>
+              </button>
+            )}
+          </div>
         </>
       ) : (
         <>
