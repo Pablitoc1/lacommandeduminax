@@ -1,6 +1,6 @@
 ---
 responsable: claude (designer)
-statut: en cours
+statut: fini
 dépend de: —
 branche: claude/project-thread-fho9rk
 pr: 10
