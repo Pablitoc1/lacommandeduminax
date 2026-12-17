@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import type { CandidatDTO, CandidatEntree, Id, MembreDTO, PropositionsDTO, QuestionDTO, RechercheCatalogueDTO, Resultat } from "@/lib/types";
 import { chargerPropositions } from "@/app/(site)/jungles/aide";
 import { classeImage, detailCandidat, imageCandidat, nomCandidat } from "@/components/libelles";
@@ -12,6 +13,7 @@ import { classeTitre, teinteDe } from "../couverture";
 import { BoutonExtrait, morceauDe } from "@/components/ui/Extrait";
 import { ecouter } from "@/components/ui/lecteur";
 import { Danse } from "@/components/ui/Danse";
+import { volerVersAssiette } from "../vol";
 
 export function versEntree(c: CandidatDTO): CandidatEntree {
   return c.genre === "membre" ? { cle: c.cle } : { cle: c.cle, titre: c.oeuvre.titre };
@@ -49,6 +51,7 @@ export function ChoixCandidats({
   participants,
   moiId,
   ferme,
+  assietteDans,
   onChange,
 }: {
   question: QuestionDTO;
@@ -57,12 +60,19 @@ export function ChoixCandidats({
   moiId: Id;
   /** La cloche se pose sur les choix au moment de passer à la suite. */
   ferme: boolean;
+  /** Où poser l'assiette : sous la figurine (ordinateur) ou dans la barre du bas (téléphone). Absent : ici même. */
+  assietteDans?: HTMLElement | null;
   onChange: (entrees: CandidatEntree[]) => void;
 }) {
   const max = Math.max(1, question.maxChoix);
   const plein = choisis.length >= max;
   const forme = formeDe(question);
   const estChoisi = (cle: string) => choisis.some((c) => c.cle === cle);
+  // Le numéro d'un choix (1, 2, 3) affiché sur sa tuile ; une coche s'il n'y a qu'un choix possible.
+  const marque = (cle: string) => {
+    const i = choisis.findIndex((c) => c.cle === cle);
+    return i < 0 ? null : max > 1 ? i + 1 : 0;
+  };
   const [secoue, setSecoue] = useState(0);
   const [nouveau, setNouveau] = useState<string | null>(null);
 
@@ -83,18 +93,12 @@ export function ChoixCandidats({
     onChange(choisis.filter((c) => c.cle !== cle).map(versEntree));
   }
 
+  const assiette = (
+    <Assiette key={secoue} choisis={choisis} max={max} forme={forme} ferme={ferme} nouveau={nouveau} secoue={secoue > 0} onRetirer={retirer} />
+  );
   return (
     <div className="pile">
-      <Assiette
-        key={secoue}
-        choisis={choisis}
-        max={max}
-        forme={forme}
-        ferme={ferme}
-        nouveau={nouveau}
-        secoue={secoue > 0}
-        onRetirer={retirer}
-      />
+      {assietteDans === undefined ? assiette : assietteDans && createPortal(assiette, assietteDans)}
       <p className="cache" aria-live="polite">
         {plein && max > 1 ? `C'est complet : ${max} sur ${max}. Touche un choix pour le retirer.` : `${choisis.length} sur ${max}`}
       </p>
@@ -102,12 +106,12 @@ export function ChoixCandidats({
       {question.source === "membre" ? (
         <ListeMembres
           participants={participants.filter((p) => p.compteId !== moiId)}
-          estChoisi={estChoisi}
+          marque={marque}
           plein={plein && max > 1}
           onBasculer={basculer}
         />
       ) : (
-        <RechercheOeuvre key={question.id} question={question} forme={forme} estChoisi={estChoisi} plein={plein && max > 1} onBasculer={basculer} />
+        <RechercheOeuvre key={question.id} question={question} forme={forme} estChoisi={estChoisi} marque={marque} plein={plein && max > 1} onBasculer={basculer} />
       )}
     </div>
   );
@@ -179,12 +183,12 @@ export function Visuel({ candidat }: { candidat: CandidatDTO }) {
 
 function ListeMembres({
   participants,
-  estChoisi,
+  marque,
   plein,
   onBasculer,
 }: {
   participants: MembreDTO[];
-  estChoisi: (cle: string) => boolean;
+  marque: (cle: string) => number | null;
   plein: boolean;
   onBasculer: (e: CandidatEntree) => void;
 }) {
@@ -192,7 +196,8 @@ function ListeMembres({
     <ul className="bande" aria-label="Membres de la bande">
       {participants.map((p) => {
         const cle = `membre:${p.compteId}`;
-        const choisi = estChoisi(cle);
+        const numero = marque(cle);
+        const choisi = numero !== null;
         return (
           <li key={p.compteId}>
             <button
@@ -200,13 +205,16 @@ function ListeMembres({
               className="membre"
               aria-pressed={choisi}
               aria-disabled={(plein && !choisi) || undefined}
-              onClick={() => onBasculer({ cle })}
+              onClick={(e) => {
+                if (!choisi && !plein) volerVersAssiette(e.currentTarget.querySelector(".membre-tete .tete"));
+                onBasculer({ cle });
+              }}
             >
               <span className="membre-tete">
                 <Avatar membre={p} taille="xl" />
                 {choisi && (
                   <span className="tuile-coche" aria-hidden="true">
-                    <Icone nom="coche" />
+                    {numero ? <b>{numero}</b> : <Icone nom="coche" />}
                   </span>
                 )}
               </span>
@@ -223,12 +231,14 @@ function RechercheOeuvre({
   question,
   forme,
   estChoisi,
+  marque,
   plein,
   onBasculer,
 }: {
   question: QuestionDTO;
   forme: Forme;
   estChoisi: (cle: string) => boolean;
+  marque: (cle: string) => number | null;
   plein: boolean;
   onBasculer: (e: CandidatEntree) => void;
 }) {
@@ -315,20 +325,20 @@ function RechercheOeuvre({
       </form>
 
       {trouves.length > 0 && (
-        <Mur titre="Résultats" forme={forme} plein={plein} estChoisi={estChoisi} onBasculer={onBasculer} candidats={trouves.map((c) => ({ c }))} />
+        <Mur titre="Résultats" forme={forme} plein={plein} marque={marque} onBasculer={onBasculer} candidats={trouves.map((c) => ({ c }))} />
       )}
       {proposees.length > 0 && (
         <Mur
           titre="Déjà proposés"
           forme={forme}
           plein={plein}
-          estChoisi={estChoisi}
+          marque={marque}
           onBasculer={onBasculer}
           candidats={proposees.map((p) => ({ c: p.candidat, nb: p.nb }))}
         />
       )}
       {succes.length > 0 && (
-        <Mur titre="Idées" forme={forme} plein={plein} estChoisi={estChoisi} onBasculer={onBasculer} candidats={succes.map((c) => ({ c }))} />
+        <Mur titre="Idées" forme={forme} plein={plein} marque={marque} onBasculer={onBasculer} candidats={succes.map((c) => ({ c }))} />
       )}
       {(rien || (rechercheEnCours && trouves.length === 0)) && <Danse petite libelle={rien ? "Chargement des idées" : "Recherche"} />}
       {aideEchouee && !filtre && (
@@ -393,14 +403,14 @@ function Mur({
   candidats,
   forme,
   plein,
-  estChoisi,
+  marque,
   onBasculer,
 }: {
   titre: string;
   candidats: { c: CandidatDTO; nb?: number }[];
   forme: Forme;
   plein: boolean;
-  estChoisi: (cle: string) => boolean;
+  marque: (cle: string) => number | null;
   onBasculer: (e: CandidatEntree) => void;
 }) {
   return (
@@ -408,7 +418,8 @@ function Mur({
       <h2 className="petit doux fort">{titre}</h2>
       <ul className="mur">
         {candidats.map(({ c, nb }) => {
-          const choisi = estChoisi(c.cle);
+          const numero = marque(c.cle);
+          const choisi = numero !== null;
           const detail = detailCandidat(c);
           const morceau = morceauDe(c);
           return (
@@ -418,7 +429,8 @@ function Mur({
                 className="tuile"
                 aria-pressed={choisi}
                 aria-disabled={(plein && !choisi) || undefined}
-                onClick={() => {
+                onClick={(e) => {
+                  if (!choisi && !plein) volerVersAssiette(e.currentTarget.querySelector(".tuile-image"));
                   // Choisir un artiste fait entendre son titre le plus connu.
                   if (!choisi && !plein && morceau && c.genre === "oeuvre" && c.oeuvre.type === "artiste") ecouter(morceau);
                   onBasculer(versEntree(c));
@@ -429,7 +441,7 @@ function Mur({
                   <Visuel candidat={c} />
                   {nb !== undefined && nb > 1 && <span className="tuile-nb">{nb} fois</span>}
                   <span className="tuile-coche" aria-hidden="true">
-                    <Icone nom={choisi ? "coche" : "plus"} />
+                    {numero ? <b>{numero}</b> : <Icone nom={choisi ? "coche" : "plus"} />}
                   </span>
                 </span>
                 <b>{nomCandidat(c)}</b>

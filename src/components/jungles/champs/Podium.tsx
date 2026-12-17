@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import type { CandidatDTO, Id, QuestionDTO } from "@/lib/types";
 import { NOM_POINTS, detailCandidat, nomCandidat } from "@/components/libelles";
 import { Icone } from "@/components/ui/Icone";
 import { Infobulle } from "@/components/ui/Infobulle";
 import { BoutonExtrait, morceauDe } from "@/components/ui/Extrait";
 import { Assiette, Visuel, formeDe } from "./ChoixCandidats";
+import { volerVersAssiette } from "../vol";
 
 /**
  * Vote d'une catégorie parmi les nommés : on touche les affiches dans l'ordre (1er, 2e, 3e),
@@ -19,6 +21,7 @@ export function Podium({
   vote,
   moiId,
   ferme,
+  assietteDans,
   onChange,
 }: {
   question: QuestionDTO;
@@ -26,6 +29,8 @@ export function Podium({
   vote: CandidatDTO[];
   moiId: Id;
   ferme: boolean;
+  /** Où poser l'assiette (voir ChoixCandidats). Absent : ici même. */
+  assietteDans?: HTMLElement | null;
   onChange: (cles: string[]) => void;
 }) {
   const places = Math.max(1, question.maxVote);
@@ -48,19 +53,22 @@ export function Podium({
       ? "Un seul choix."
       : `Touche dans l'ordre. ${Array.from({ length: places }, (_, i) => `${NOM_POINTS[i]} : ${places - i} pt${places - i > 1 ? "s" : ""}`).join(", ")}.`;
 
+  const assiette = (
+    <Assiette
+      key={secoue}
+      choisis={vote}
+      max={places}
+      forme={forme}
+      ferme={ferme}
+      nouveau={nouveau}
+      secoue={secoue > 0}
+      rangs
+      onRetirer={(cle) => onChange(cles.filter((c) => c !== cle))}
+    />
+  );
   return (
     <div className="pile">
-      <Assiette
-        key={secoue}
-        choisis={vote}
-        max={places}
-        forme={forme}
-        ferme={ferme}
-        nouveau={nouveau}
-        secoue={secoue > 0}
-        rangs
-        onRetirer={(cle) => onChange(cles.filter((c) => c !== cle))}
-      />
+      {assietteDans === undefined ? assiette : assietteDans && createPortal(assiette, assietteDans)}
       <p className="cache" aria-live="polite">
         {cles.length} sur {places}
       </p>
@@ -84,7 +92,11 @@ export function Podium({
                   aria-pressed={rang >= 0}
                   aria-disabled={bloque || undefined}
                   aria-label={`${nomCandidat(c)}${detail ? `, ${detail}` : ""}${rang >= 0 ? `, ${NOM_POINTS[rang]}` : ""}${soiMeme ? ", c'est toi" : ""}`}
-                  onClick={() => !soiMeme && toucher(c.cle)}
+                  onClick={(e) => {
+                    if (soiMeme) return;
+                    if (rang < 0 && !bloque) volerVersAssiette(e.currentTarget.querySelector(".tuile-image"));
+                    toucher(c.cle);
+                  }}
                 >
                   <span className={`tuile-image forme-${forme}`}>
                     <Visuel candidat={c} />
