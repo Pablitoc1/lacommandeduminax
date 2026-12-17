@@ -4,7 +4,7 @@ import { cheminSuite, lienAvecSuite } from "@/components/comptes/suite";
 describe("retour à la page demandée après la connexion", () => {
   test("un chemin du site est gardé, avec sa recherche", () => {
     expect(cheminSuite("/historique/abc")).toBe("/historique/abc");
-    expect(cheminSuite("/jungles?q=c-brainrot")).toBe("/jungles?q=c-brainrot");
+    expect(cheminSuite("/jungles?q=c-meme")).toBe("/jungles?q=c-meme");
     expect(cheminSuite("/ceremonie?edition=x&pas=3")).toBe("/ceremonie?edition=x&pas=3");
   });
 

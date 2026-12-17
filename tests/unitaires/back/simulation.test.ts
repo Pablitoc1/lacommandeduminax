@@ -42,7 +42,7 @@ describe("simulation : propositions", () => {
     expect(e.phase).toBe("propositions");
     expect(e.nommes).toEqual({});
     expect(e.progression.faites).toBe(0);
-    expect(e.progression.total).toBe(37);
+    expect(e.progression.total).toBe(41);
   });
 
   it("montre les succès et ce que les autres ont proposé", async () => {
@@ -81,12 +81,15 @@ describe("simulation : propositions", () => {
     expect(hors.ok === false && hors.erreur).toBe("MAUVAISE_PHASE");
   });
 
-  it("vérifie les réponses simples, et interdit de se choisir soi-même", async () => {
+  // « Se choisir soi-même » ne se pose plus ici : le contenu 2026 n'a plus de question sur les membres (17/12).
+  // La règle reste testée sur la vraie base (reponses.test.ts, qui-voit-quoi.test.ts).
+  it("vérifie les réponses simples, et garde la pire take pour le vote", async () => {
     expect((await repondre("q-note", { type: "note", note: 8 })).ok).toBe(true);
     expect((await repondre("q-note", { type: "note", note: 11 })).ok).toBe(false);
-    expect((await repondre("q-cine", { type: "choix", option: "Inconnu" })).ok).toBe(false);
-    const soi = await repondre("q-p-surprise", { type: "membre", compteId: "c-nain" });
-    expect(soi.ok === false && soi.erreur).toBe("INTERDIT");
+    expect((await repondre("q-f-nombre", { type: "choix", option: "Inconnu" })).ok).toBe(false);
+    expect((await repondre("q-f-nombre", { type: "choix", option: "10 à 30" })).ok).toBe(true);
+    const take = await repondre("q-take", { type: "choix", option: "GTA VI = flop" });
+    expect(take.ok === false && take.erreur).toBe("MAUVAISE_PHASE");
     expect((await repondre("q-note", null)).ok).toBe(true);
   });
 });

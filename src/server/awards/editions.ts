@@ -89,6 +89,7 @@ export async function questionsEdition(e: LigneEdition): Promise<QuestionDTO[]> 
       .orderBy(asc(theme.ordre), asc(question.ordre)),
     lAnDernier(e),
   ]);
+  const prenoms = prenomsBande();
   return lignes.map(({ q, theme: nomTheme }) => ({
     id: q.id,
     code: q.code,
@@ -100,7 +101,8 @@ export async function questionsEdition(e: LigneEdition): Promise<QuestionDTO[]> 
     etape: q.etape,
     maxChoix: q.maxChoix,
     maxVote: q.maxVote,
-    options: q.options ?? null,
+    // Une option peut citer la bande (« Le mariage de {gobelin} ») : le prénom vient du serveur.
+    options: q.options?.map((o) => avecPrenoms(prenoms, o)) ?? null,
     secrete: q.secrete,
     lAnDernier: precedents.get(q.code) ?? null,
   }));

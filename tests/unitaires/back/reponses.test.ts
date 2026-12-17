@@ -1,8 +1,7 @@
 /** Phases de l'édition sur une vraie base (B4) : propositions, nominations, vote secret, fin du vote. */
 import { randomBytes } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { afterAll, describe, expect, it, vi } from "vitest";
-import { formatEdition } from "../../../db/editions/format";
+import { edition2026DeTest } from "./edition-de-test";
 import { avecBase } from "./outils-base";
 
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Headers() }));
@@ -23,7 +22,7 @@ describe.skipIf(!avecBase)("phases et réponses (base réelle)", async () => {
 
   const s = randomBytes(3).toString("hex");
   const [groupe] = await db().insert(schema.groupe).values({ nom: `Groupe de test (réponses ${s})` }).returning();
-  const fichier = formatEdition.parse(JSON.parse(readFileSync("db/editions/2026-the-jungles.json", "utf8")));
+  const fichier = edition2026DeTest();
   const { editionId } = await importerEdition(db(), fichier, groupe.id);
 
   async function membreDeTest(nom: string, admin = false) {
@@ -90,7 +89,7 @@ describe.skipIf(!avecBase)("phases et réponses (base réelle)", async () => {
   });
 
   it("refuse de se choisir soi-même", async () => {
-    const surprise = q("p-surprise");
+    const surprise = q("t-membre");
     expect((await r.repondre(ana, groupe.id, surprise.id, { type: "membre", compteId: ana.id })).ok).toBe(false);
     expect((await r.repondre(ana, groupe.id, surprise.id, { type: "membre", compteId: ben.id })).ok).toBe(true);
   });
@@ -100,8 +99,8 @@ describe.skipIf(!avecBase)("phases et réponses (base réelle)", async () => {
     await r.repondre(ben, groupe.id, q("note").id, { type: "note", note: 6 });
     await r.repondre(ana, groupe.id, q("mot").id, { type: "mot", texte: "Intense" });
     await r.repondre(ben, groupe.id, q("mot").id, { type: "mot", texte: "Calme" });
-    await r.repondre(ana, groupe.id, q("cine").id, { type: "choix", option: "Streaming" });
-    expect((await r.repondre(ana, groupe.id, q("cine").id, { type: "choix", option: "Nulle part" })).ok).toBe(false);
+    await r.repondre(ana, groupe.id, q("f-nombre").id, { type: "choix", option: "10 à 30" });
+    expect((await r.repondre(ana, groupe.id, q("f-nombre").id, { type: "choix", option: "Nulle part" })).ok).toBe(false);
     const secretes = await db().select().from(schema.reponseSecrete).where(eq(schema.reponseSecrete.questionId, q("mot").id));
     expect(secretes).toHaveLength(2);
     const brut = JSON.stringify(secretes.map((l) => [l.cle, Buffer.from(l.valeurChiffree).toString("latin1")]));
@@ -126,7 +125,7 @@ describe.skipIf(!avecBase)("phases et réponses (base réelle)", async () => {
     expect(e.mesPropositions[artiste.id].map((c) => c.cle)).toEqual([s1.cle, s2.cle, "libre:le-groupe-du-quartier"]);
     expect(e.mesReponses[q("mot").id]).toEqual({ type: "mot", texte: "Intense" });
     expect(e.mesReponses[q("note").id]).toEqual({ type: "note", note: 8 });
-    expect(e.progression).toEqual({ faites: 5, total: 37 });
+    expect(e.progression).toEqual({ faites: 5, total: 43 });
     expect(e.nommes).toEqual({});
     const autre = await r.editionPourCompte(await edition(), cam, groupe.id);
     expect(autre.mesReponses).toEqual({});
@@ -184,16 +183,26 @@ describe.skipIf(!avecBase)("phases et réponses (base réelle)", async () => {
     await r.voter(cam, groupe.id, artiste.id, [s1.cle, s3.cle]);
     const e = await r.editionPourCompte(await edition(), ana, groupe.id);
     expect(e.mesVotes[artiste.id].map((c) => c.cle)).toEqual([s2.cle, s1.cle, s3.cle]);
-    expect(e.progression).toEqual({ faites: 1, total: 15 });
+    expect(e.progression).toEqual({ faites: 1, total: 19 });
     const lignes = await db().select().from(schema.reponseSecrete).where(eq(schema.reponseSecrete.questionId, artiste.id));
     expect(lignes).toHaveLength(3);
+  });
+
+  it("pendant le vote, la pire take se choisit parmi les prédictions de l'an dernier, prénoms compris", async () => {
+    const take = q("take");
+    expect(take.etape).toBe("vote");
+    const mariage = take.options!.find((o) => o.startsWith("Le mariage"))!;
+    expect(mariage).not.toContain("{");
+    expect((await r.repondre(ana, groupe.id, take.id, { type: "choix", option: "Le mariage de {gobelin}" })).ok).toBe(false);
+    expect((await r.repondre(ana, groupe.id, take.id, { type: "choix", option: mariage })).ok).toBe(true);
+    expect((await r.editionPourCompte(await edition(), ana, groupe.id)).progression).toEqual({ faites: 2, total: 19 });
   });
 
   it("montre à l'organisation qui a participé, sans le contenu", async () => {
     const p = await r.participationEdition(await edition(), groupe.id);
     const faites = Object.fromEntries(p.participants.map((x) => [x.membre.compteId, x.faites]));
-    expect(p.total).toBe(15);
-    expect(faites[ana.id]).toBe(1);
+    expect(p.total).toBe(19);
+    expect(faites[ana.id]).toBe(2);
     expect(faites[dan.id]).toBe(0);
   });
 
@@ -231,10 +240,12 @@ describe.skipIf(!avecBase)("phases et réponses (base réelle)", async () => {
     const mot = p.resultats.find((x) => x.question.code === "mot")!;
     expect(mot.reponses?.map((x) => x.membre)).toEqual([null, null]);
     expect(mot.reponses?.map((x) => (x.valeur.type === "mot" ? x.valeur.texte : "")).sort()).toEqual(["Calme", "Intense"]);
-    const cine = p.resultats.find((x) => x.question.code === "cine")!;
-    expect(cine.totaux).toEqual([{ libelle: "Streaming", candidat: undefined, nb: 1 }]);
-    expect(cine.reponses).toBeUndefined();
-    const surprise = p.resultats.find((x) => x.question.code === "p-surprise")!;
+    const films = p.resultats.find((x) => x.question.code === "f-nombre")!;
+    expect(films.totaux).toEqual([{ libelle: "10 à 30", candidat: undefined, nb: 1 }]);
+    expect(films.reponses).toBeUndefined();
+    const take = p.resultats.find((x) => x.question.code === "take")!;
+    expect(take.totaux).toEqual([{ libelle: q("take").options!.find((o) => o.startsWith("Le mariage")), candidat: undefined, nb: 1 }]);
+    const surprise = p.resultats.find((x) => x.question.code === "t-membre")!;
     expect(surprise.totaux?.[0]).toMatchObject({ nb: 1, candidat: { cle: `membre:${ben.id}` } });
     const moment = p.resultats.find((x) => x.question.code === "moment")!;
     expect(moment.reponses?.[0]).toMatchObject({ membre: { compteId: ben.id }, valeur: { texte: "Le concert", media: { type: "image" } } });

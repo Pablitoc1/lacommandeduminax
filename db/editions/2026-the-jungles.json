@@ -9,7 +9,7 @@
    "questions": [
     {
      "code": "note",
-     "titre": "Ton année 2026",
+     "titre": "Note de ton année",
      "aide": null,
      "type": "note",
      "source": null,
@@ -22,7 +22,7 @@
     },
     {
      "code": "mot",
-     "titre": "En un mot ?",
+     "titre": "Ton année en un mot",
      "aide": null,
      "type": "mot",
      "source": null,
@@ -31,6 +31,46 @@
      "options": null,
      "secrete": true,
      "etape": "propositions",
+     "suggestions": []
+    },
+    {
+     "code": "moment",
+     "titre": "Ton moment de l'année",
+     "aide": "Une photo, une vidéo, quelques mots",
+     "type": "moment",
+     "source": null,
+     "maxChoix": 1,
+     "maxVote": 0,
+     "options": null,
+     "secrete": false,
+     "etape": "propositions",
+     "suggestions": []
+    },
+    {
+     "code": "take",
+     "titre": "Pire take de 2025",
+     "aide": "Parmi les prédictions de l'an dernier",
+     "type": "choix",
+     "source": null,
+     "maxChoix": 1,
+     "maxVote": 0,
+     "options": [
+      "GTA VI = flop",
+      "Une série Warhammer",
+      "La France décroche sa 3e étoile",
+      "Elder Scrolls VI",
+      "Le Maroc champion du monde",
+      "Le mariage de {gobelin}",
+      "Avengers: Doomsday va tout casser",
+      "L'Odyssée de Nolan va tout casser",
+      "GTA VI, jeu de 2026",
+      "Total War: Warhammer 40k, jeu de 2026",
+      "Wolverine, jeu de 2026",
+      "Jujutsu Kaisen S3, la plus attendue",
+      "Frieren S2, la plus attendue"
+     ],
+     "secrete": true,
+     "etape": "vote",
      "suggestions": []
     }
    ]
@@ -52,13 +92,7 @@
      "suggestions": [
       {
        "type": "artiste",
-       "titre": "PLK",
-       "sousTitre": null,
-       "annee": null
-      },
-      {
-       "type": "artiste",
-       "titre": "Gims",
+       "titre": "Jul",
        "sousTitre": null,
        "annee": null
       },
@@ -76,7 +110,19 @@
       },
       {
        "type": "artiste",
-       "titre": "La Rvfleuze",
+       "titre": "Gims",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "artiste",
+       "titre": "PLK",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "artiste",
+       "titre": "Tiakola",
        "sousTitre": null,
        "annee": null
       },
@@ -88,25 +134,31 @@
       },
       {
        "type": "artiste",
-       "titre": "Gazo",
+       "titre": "SDM",
        "sousTitre": null,
        "annee": null
       },
       {
        "type": "artiste",
-       "titre": "Ino Casablanca",
+       "titre": "PNL",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "artiste",
+       "titre": "La Rvfleuze",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "artiste",
+       "titre": "Nono La Grinta",
        "sousTitre": null,
        "annee": null
       },
       {
        "type": "artiste",
        "titre": "Bad Bunny",
-       "sousTitre": null,
-       "annee": null
-      },
-      {
-       "type": "artiste",
-       "titre": "Angèle",
        "sousTitre": null,
        "annee": null
       }
@@ -126,39 +178,57 @@
      "suggestions": [
       {
        "type": "son",
-       "titre": "The Fate of Ophelia",
-       "sousTitre": "Taylor Swift",
-       "annee": "2026"
+       "titre": "melodrama",
+       "sousTitre": "Theodora & Disiz",
+       "annee": null
       },
       {
        "type": "son",
-       "titre": "Tant pis pour elle",
-       "sousTitre": "Charlotte Cardin",
-       "annee": "2026"
+       "titre": "LOVE YOU",
+       "sousTitre": "Nono La Grinta",
+       "annee": null
       },
       {
        "type": "son",
-       "titre": "What You Want",
-       "sousTitre": "Angèle & Justice",
-       "annee": "2026"
+       "titre": "Pocahontas",
+       "sousTitre": "PLK",
+       "annee": null
       },
       {
        "type": "son",
-       "titre": "I Just Might",
-       "sousTitre": "Bruno Mars",
-       "annee": "2026"
+       "titre": "MON BÉBÉ",
+       "sousTitre": "RnBoi",
+       "annee": null
+      },
+      {
+       "type": "son",
+       "titre": "Pilé",
+       "sousTitre": "Mauvais djo",
+       "annee": null
+      },
+      {
+       "type": "son",
+       "titre": "Sexy Nana",
+       "sousTitre": "Aya Nakamura & La Rvfleuze",
+       "annee": null
+      },
+      {
+       "type": "son",
+       "titre": "Pineapple",
+       "sousTitre": "Leto",
+       "annee": null
+      },
+      {
+       "type": "son",
+       "titre": "RÉNÉ CAOVILLA",
+       "sousTitre": "Gambi",
+       "annee": null
       },
       {
        "type": "son",
        "titre": "Dai Dai",
        "sousTitre": "Shakira & Burna Boy",
-       "annee": "2026"
-      },
-      {
-       "type": "son",
-       "titre": "Mourir sur scène",
-       "sousTitre": "Bon Entendeur & Dalida",
-       "annee": "2026"
+       "annee": null
       }
      ]
     },
@@ -176,14 +246,20 @@
      "suggestions": [
       {
        "type": "album",
-       "titre": "Grand garçon",
+       "titre": "Pyramide 2",
+       "sousTitre": "Werenoi",
+       "annee": "2026"
+      },
+      {
+       "type": "album",
+       "titre": "Grand Garçon",
        "sousTitre": "PLK",
        "annee": "2026"
       },
       {
        "type": "album",
-       "titre": "Le Nord se souvient",
-       "sousTitre": "Gims",
+       "titre": "Numéro d'écrou",
+       "sousTitre": "La Rvfleuze",
        "annee": "2026"
       },
       {
@@ -194,27 +270,115 @@
       },
       {
        "type": "album",
-       "titre": "Mega BBL",
-       "sousTitre": "Theodora",
+       "titre": "WpointM",
+       "sousTitre": "Tiakola",
        "annee": "2026"
       },
       {
        "type": "album",
-       "titre": "Pyramide 2",
-       "sousTitre": "Werenoi",
+       "titre": "In Infinitum",
+       "sousTitre": "SDM",
        "annee": "2026"
       },
       {
        "type": "album",
-       "titre": "Numéro d’écrou",
-       "sousTitre": "La Rvfleuze",
+       "titre": "Oubliez-moi",
+       "sousTitre": "Jul",
+       "annee": "2026"
+      },
+      {
+       "type": "album",
+       "titre": "Karma",
+       "sousTitre": "Bigflo & Oli",
        "annee": "2026"
       }
      ]
     },
     {
+     "code": "m-pire",
+     "titre": "Pire son",
+     "aide": null,
+     "type": "categorie",
+     "source": "son",
+     "maxChoix": 3,
+     "maxVote": 3,
+     "options": null,
+     "secrete": true,
+     "etape": "propositions",
+     "suggestions": [
+      {
+       "type": "son",
+       "titre": "The Fate of Ophelia",
+       "sousTitre": "Taylor Swift",
+       "annee": null
+      },
+      {
+       "type": "son",
+       "titre": "Dai Dai",
+       "sousTitre": "Shakira & Burna Boy",
+       "annee": null
+      },
+      {
+       "type": "son",
+       "titre": "MON BÉBÉ",
+       "sousTitre": "RnBoi",
+       "annee": null
+      },
+      {
+       "type": "son",
+       "titre": "Pilé",
+       "sousTitre": "Mauvais djo",
+       "annee": null
+      },
+      {
+       "type": "son",
+       "titre": "Sexy Nana",
+       "sousTitre": "Aya Nakamura & La Rvfleuze",
+       "annee": null
+      }
+     ]
+    },
+    {
+     "code": "m-boucle",
+     "titre": "Ton son en boucle",
+     "aide": null,
+     "type": "oeuvre",
+     "source": "son",
+     "maxChoix": 1,
+     "maxVote": 0,
+     "options": null,
+     "secrete": false,
+     "etape": "propositions",
+     "suggestions": [
+      {
+       "type": "son",
+       "titre": "melodrama",
+       "sousTitre": "Theodora & Disiz",
+       "annee": null
+      },
+      {
+       "type": "son",
+       "titre": "Pocahontas",
+       "sousTitre": "PLK",
+       "annee": null
+      },
+      {
+       "type": "son",
+       "titre": "LOVE YOU",
+       "sousTitre": "Nono La Grinta",
+       "annee": null
+      },
+      {
+       "type": "son",
+       "titre": "Pineapple",
+       "sousTitre": "Leto",
+       "annee": null
+      }
+     ]
+    },
+    {
      "code": "m-decouverte",
-     "titre": "Ta découverte musicale",
+     "titre": "Ta découverte",
      "aide": "Sortie avant 2026",
      "type": "oeuvre",
      "source": "son",
@@ -227,7 +391,7 @@
       {
        "type": "son",
        "titre": "Mas que nada",
-       "sousTitre": "Jorge Ben",
+       "sousTitre": "Jorge Ben Jor",
        "annee": "1963"
       },
       {
@@ -251,74 +415,91 @@
      ]
     },
     {
-     "code": "m-saoule",
-     "titre": "Le son qui t'a le plus saoulé",
-     "aide": null,
-     "type": "oeuvre",
-     "source": "son",
+     "code": "m-concert",
+     "titre": "Ton concert ou événement",
+     "aide": "L'artiste, le lieu, une photo",
+     "type": "moment",
+     "source": null,
      "maxChoix": 1,
      "maxVote": 0,
      "options": null,
      "secrete": false,
      "etape": "propositions",
-     "suggestions": [
-      {
-       "type": "son",
-       "titre": "The Fate of Ophelia",
-       "sousTitre": "Taylor Swift",
-       "annee": "2026"
-      },
-      {
-       "type": "son",
-       "titre": "Tant pis pour elle",
-       "sousTitre": "Charlotte Cardin",
-       "annee": "2026"
-      },
-      {
-       "type": "son",
-       "titre": "What You Want",
-       "sousTitre": "Angèle & Justice",
-       "annee": "2026"
-      },
-      {
-       "type": "son",
-       "titre": "I Just Might",
-       "sousTitre": "Bruno Mars",
-       "annee": "2026"
-      },
-      {
-       "type": "son",
-       "titre": "Dai Dai",
-       "sousTitre": "Shakira & Burna Boy",
-       "annee": "2026"
-      },
-      {
-       "type": "son",
-       "titre": "Mourir sur scène",
-       "sousTitre": "Bon Entendeur & Dalida",
-       "annee": "2026"
-      }
-     ]
+     "suggestions": []
     },
     {
      "code": "mood",
-     "titre": "Ton mood musical",
-     "aide": null,
-     "type": "choix_multiple",
-     "source": null,
-     "maxChoix": 6,
+     "titre": "Ton mood",
+     "aide": "Jusqu'à 3",
+     "type": "oeuvre",
+     "source": "libre",
+     "maxChoix": 3,
      "maxVote": 0,
-     "options": [
-      "Mélancolique",
-      "Chill",
-      "Drill / trap",
-      "Exotic",
-      "Mainstream",
-      "Bad bitch"
-     ],
+     "options": null,
      "secrete": true,
      "etape": "propositions",
-     "suggestions": []
+     "suggestions": [
+      {
+       "type": "libre",
+       "titre": "Mélancolique",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "libre",
+       "titre": "Chill",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "libre",
+       "titre": "Drill / trap",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "libre",
+       "titre": "Rap FR",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "libre",
+       "titre": "Afro",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "libre",
+       "titre": "Exotic",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "libre",
+       "titre": "Mainstream",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "libre",
+       "titre": "Bad bitch",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "libre",
+       "titre": "Rock",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "libre",
+       "titre": "OST motivation",
+       "sousTitre": null,
+       "annee": null
+      }
+     ]
     }
    ]
   },
@@ -345,7 +526,7 @@
       },
       {
        "type": "serie",
-       "titre": "House of the Dragon",
+       "titre": "The Boys",
        "sousTitre": null,
        "annee": "2026"
       },
@@ -357,7 +538,37 @@
       },
       {
        "type": "serie",
-       "titre": "The Boys",
+       "titre": "House of the Dragon",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "serie",
+       "titre": "Stranger Things",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "serie",
+       "titre": "Pluribus",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "serie",
+       "titre": "The Pitt",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "serie",
+       "titre": "Industry",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "serie",
+       "titre": "Beef",
        "sousTitre": null,
        "annee": "2026"
       },
@@ -366,30 +577,106 @@
        "titre": "Fallout",
        "sousTitre": null,
        "annee": "2026"
-      },
+      }
+     ]
+    },
+    {
+     "code": "s-pire",
+     "titre": "Pire série",
+     "aide": null,
+     "type": "categorie",
+     "source": "serie",
+     "maxChoix": 3,
+     "maxVote": 3,
+     "options": null,
+     "secrete": true,
+     "etape": "propositions",
+     "suggestions": [
       {
        "type": "serie",
-       "titre": "Slow Horses",
+       "titre": "Euphoria",
        "sousTitre": null,
        "annee": "2026"
       },
       {
        "type": "serie",
-       "titre": "Silo",
+       "titre": "Stranger Things",
        "sousTitre": null,
        "annee": "2026"
       },
       {
        "type": "serie",
-       "titre": "The Gentlemen",
+       "titre": "House of the Dragon",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "serie",
+       "titre": "The Boys",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "serie",
+       "titre": "The Beauty",
        "sousTitre": null,
        "annee": "2026"
       }
      ]
     },
     {
+     "code": "s-lachee",
+     "titre": "Série lâchée",
+     "aide": null,
+     "type": "oeuvre",
+     "source": "serie",
+     "maxChoix": 1,
+     "maxVote": 0,
+     "options": null,
+     "secrete": false,
+     "etape": "propositions",
+     "suggestions": [
+      {
+       "type": "serie",
+       "titre": "House of the Dragon",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "serie",
+       "titre": "The Last of Us",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "serie",
+       "titre": "Squid Game",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "serie",
+       "titre": "Les Anneaux de pouvoir",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "serie",
+       "titre": "Mercredi",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "serie",
+       "titre": "Severance",
+       "sousTitre": null,
+       "annee": null
+      }
+     ]
+    },
+    {
      "code": "s-decouverte",
-     "titre": "Ta découverte série",
+     "titre": "Ta découverte",
      "aide": "Sortie avant 2026",
      "type": "oeuvre",
      "source": "serie",
@@ -401,7 +688,7 @@
      "suggestions": [
       {
        "type": "serie",
-       "titre": "The Sopranos",
+       "titre": "Les Soprano",
        "sousTitre": null,
        "annee": "1999"
       },
@@ -422,168 +709,12 @@
        "titre": "Twin Peaks",
        "sousTitre": null,
        "annee": "1990"
-      }
-     ]
-    },
-    {
-     "code": "s-surcotee",
-     "titre": "La plus surcotée",
-     "aide": null,
-     "type": "categorie",
-     "source": "serie",
-     "maxChoix": 3,
-     "maxVote": 3,
-     "options": null,
-     "secrete": true,
-     "etape": "propositions",
-     "suggestions": [
-      {
-       "type": "serie",
-       "titre": "A Knight of the Seven Kingdoms",
-       "sousTitre": null,
-       "annee": "2026"
       },
       {
        "type": "serie",
-       "titre": "House of the Dragon",
+       "titre": "Peaky Blinders",
        "sousTitre": null,
-       "annee": "2026"
-      },
-      {
-       "type": "serie",
-       "titre": "Euphoria",
-       "sousTitre": null,
-       "annee": "2026"
-      },
-      {
-       "type": "serie",
-       "titre": "The Boys",
-       "sousTitre": null,
-       "annee": "2026"
-      },
-      {
-       "type": "serie",
-       "titre": "Fallout",
-       "sousTitre": null,
-       "annee": "2026"
-      },
-      {
-       "type": "serie",
-       "titre": "Slow Horses",
-       "sousTitre": null,
-       "annee": "2026"
-      },
-      {
-       "type": "serie",
-       "titre": "Silo",
-       "sousTitre": null,
-       "annee": "2026"
-      },
-      {
-       "type": "serie",
-       "titre": "The Gentlemen",
-       "sousTitre": null,
-       "annee": "2026"
-      }
-     ]
-    },
-    {
-     "code": "s-souscotee",
-     "titre": "La plus sous-cotée",
-     "aide": null,
-     "type": "categorie",
-     "source": "serie",
-     "maxChoix": 3,
-     "maxVote": 3,
-     "options": null,
-     "secrete": true,
-     "etape": "propositions",
-     "suggestions": [
-      {
-       "type": "serie",
-       "titre": "A Knight of the Seven Kingdoms",
-       "sousTitre": null,
-       "annee": "2026"
-      },
-      {
-       "type": "serie",
-       "titre": "House of the Dragon",
-       "sousTitre": null,
-       "annee": "2026"
-      },
-      {
-       "type": "serie",
-       "titre": "Euphoria",
-       "sousTitre": null,
-       "annee": "2026"
-      },
-      {
-       "type": "serie",
-       "titre": "The Boys",
-       "sousTitre": null,
-       "annee": "2026"
-      },
-      {
-       "type": "serie",
-       "titre": "Fallout",
-       "sousTitre": null,
-       "annee": "2026"
-      },
-      {
-       "type": "serie",
-       "titre": "Slow Horses",
-       "sousTitre": null,
-       "annee": "2026"
-      },
-      {
-       "type": "serie",
-       "titre": "Silo",
-       "sousTitre": null,
-       "annee": "2026"
-      },
-      {
-       "type": "serie",
-       "titre": "The Gentlemen",
-       "sousTitre": null,
-       "annee": "2026"
-      }
-     ]
-    },
-    {
-     "code": "s-fin",
-     "titre": "La meilleure fin",
-     "aide": "Série ou anime",
-     "type": "categorie",
-     "source": "ecran",
-     "maxChoix": 3,
-     "maxVote": 3,
-     "options": null,
-     "secrete": true,
-     "etape": "propositions",
-     "suggestions": [
-      {
-       "type": "serie",
-       "titre": "A Knight of the Seven Kingdoms",
-       "sousTitre": null,
-       "annee": "2026"
-      },
-      {
-       "type": "serie",
-       "titre": "The Boys",
-       "sousTitre": null,
-       "annee": "2026"
-      },
-      {
-       "type": "serie",
-       "titre": "Euphoria",
-       "sousTitre": null,
-       "annee": "2026"
-      },
-      {
-       "type": "serie",
-       "titre": "Fallout",
-       "sousTitre": null,
-       "annee": "2026"
+       "annee": "2013"
       }
      ]
     }
@@ -612,13 +743,13 @@
       },
       {
        "type": "anime",
-       "titre": "Jujutsu Kaisen: Culling Game",
+       "titre": "JoJo's Bizarre Adventure: Steel Ball Run",
        "sousTitre": null,
        "annee": "2026"
       },
       {
        "type": "anime",
-       "titre": "Oshi no Ko S3",
+       "titre": "Jujutsu Kaisen: Culling Game",
        "sousTitre": null,
        "annee": "2026"
       },
@@ -636,7 +767,57 @@
       },
       {
        "type": "anime",
+       "titre": "Golden Kamuy saison finale",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "anime",
+       "titre": "Dorohedoro S2",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "anime",
        "titre": "Sakamoto Days",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "anime",
+       "titre": "Oshi no Ko S3",
+       "sousTitre": null,
+       "annee": "2026"
+      }
+     ]
+    },
+    {
+     "code": "a-pire",
+     "titre": "Pire anime / manga",
+     "aide": null,
+     "type": "categorie",
+     "source": "anime",
+     "maxChoix": 3,
+     "maxVote": 3,
+     "options": null,
+     "secrete": true,
+     "etape": "propositions",
+     "suggestions": [
+      {
+       "type": "anime",
+       "titre": "Sakamoto Days",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "anime",
+       "titre": "Oshi no Ko S3",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "anime",
+       "titre": "The Ghost in the Shell",
        "sousTitre": null,
        "annee": "2026"
       }
@@ -644,7 +825,7 @@
     },
     {
      "code": "a-decouverte",
-     "titre": "Ton coup de cœur",
+     "titre": "Ta découverte",
      "aide": "Sorti avant 2026",
      "type": "oeuvre",
      "source": "anime",
@@ -699,25 +880,43 @@
      "suggestions": [
       {
        "type": "film",
-       "titre": "L’Odyssée",
-       "sousTitre": null,
-       "annee": "2026"
-      },
-      {
-       "type": "film",
-       "titre": "Avengers: Doomsday",
-       "sousTitre": null,
-       "annee": "2026"
-      },
-      {
-       "type": "film",
        "titre": "Michael",
        "sousTitre": null,
        "annee": "2026"
       },
       {
        "type": "film",
-       "titre": "Dune: Part Three",
+       "titre": "Super Mario Galaxy le film",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "film",
+       "titre": "Marsupilami",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "film",
+       "titre": "Le Diable s'habille en Prada 2",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "film",
+       "titre": "Toy Story 5",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "film",
+       "titre": "Spider-Man: Brand New Day",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "film",
+       "titre": "L'Odyssée",
        "sousTitre": null,
        "annee": "2026"
       },
@@ -729,7 +928,57 @@
       },
       {
        "type": "film",
+       "titre": "Dune: Part Three",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "film",
+       "titre": "Avengers: Doomsday",
+       "sousTitre": null,
+       "annee": "2026"
+      }
+     ]
+    },
+    {
+     "code": "f-pire",
+     "titre": "Pire film",
+     "aide": null,
+     "type": "categorie",
+     "source": "film",
+     "maxChoix": 3,
+     "maxVote": 3,
+     "options": null,
+     "secrete": true,
+     "etape": "propositions",
+     "suggestions": [
+      {
+       "type": "film",
        "titre": "Supergirl",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "film",
+       "titre": "The Mandalorian and Grogu",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "film",
+       "titre": "Masters of the Universe",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "film",
+       "titre": "Vaiana",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "film",
+       "titre": "The Bride!",
        "sousTitre": null,
        "annee": "2026"
       }
@@ -737,7 +986,7 @@
     },
     {
      "code": "f-revu",
-     "titre": "Le film que t'as le plus revu",
+     "titre": "Film le plus revu",
      "aide": null,
      "type": "oeuvre",
      "source": "film",
@@ -749,45 +998,33 @@
      "suggestions": [
       {
        "type": "film",
-       "titre": "L’Odyssée",
+       "titre": "Interstellar",
        "sousTitre": null,
-       "annee": "2026"
+       "annee": "2014"
       },
       {
        "type": "film",
-       "titre": "Avengers: Doomsday",
+       "titre": "Le Seigneur des anneaux",
        "sousTitre": null,
-       "annee": "2026"
+       "annee": "2001"
       },
       {
        "type": "film",
-       "titre": "Michael",
+       "titre": "Spider-Man: Across the Spider-Verse",
        "sousTitre": null,
-       "annee": "2026"
+       "annee": "2023"
       },
       {
        "type": "film",
-       "titre": "Dune: Part Three",
+       "titre": "Shrek",
        "sousTitre": null,
-       "annee": "2026"
-      },
-      {
-       "type": "film",
-       "titre": "Project Hail Mary",
-       "sousTitre": null,
-       "annee": "2026"
-      },
-      {
-       "type": "film",
-       "titre": "Supergirl",
-       "sousTitre": null,
-       "annee": "2026"
+       "annee": "2001"
       }
      ]
     },
     {
      "code": "f-classique",
-     "titre": "Le classique découvert",
+     "titre": "Ta découverte",
      "aide": "Sorti avant 2026",
      "type": "oeuvre",
      "source": "film",
@@ -811,7 +1048,7 @@
       },
       {
        "type": "film",
-       "titre": "Oldboy",
+       "titre": "Old Boy",
        "sousTitre": null,
        "annee": "2003"
       },
@@ -824,17 +1061,18 @@
      ]
     },
     {
-     "code": "cine",
-     "titre": "Cinéma ou streaming ?",
+     "code": "f-nombre",
+     "titre": "Films vus",
      "aide": null,
      "type": "choix",
      "source": null,
      "maxChoix": 1,
      "maxVote": 0,
      "options": [
-      "Cinéma",
-      "Streaming",
-      "Les deux"
+      "Moins de 10",
+      "10 à 30",
+      "30 à 60",
+      "Plus de 60"
      ],
      "secrete": true,
      "etape": "propositions",
@@ -877,7 +1115,19 @@
       },
       {
        "type": "jeu",
-       "titre": "Pragmata",
+       "titre": "Phantom Blade Zero",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "jeu",
+       "titre": "Control Resonant",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "jeu",
+       "titre": "Pokémon Pokopia",
        "sousTitre": null,
        "annee": "2026"
       },
@@ -895,7 +1145,51 @@
       },
       {
        "type": "jeu",
-       "titre": "Marvel’s Wolverine",
+       "titre": "Mina the Hollower",
+       "sousTitre": null,
+       "annee": "2026"
+      }
+     ]
+    },
+    {
+     "code": "j-pire",
+     "titre": "Pire jeu",
+     "aide": null,
+     "type": "categorie",
+     "source": "jeu",
+     "maxChoix": 3,
+     "maxVote": 3,
+     "options": null,
+     "secrete": true,
+     "etape": "propositions",
+     "suggestions": [
+      {
+       "type": "jeu",
+       "titre": "Highguard",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "jeu",
+       "titre": "Starfield: Terran Armada",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "jeu",
+       "titre": "Romeo is a Dead Man",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "jeu",
+       "titre": "Code Violet",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "jeu",
+       "titre": "EA Sports FC 27",
        "sousTitre": null,
        "annee": "2026"
       }
@@ -903,7 +1197,7 @@
     },
     {
      "code": "j-temps",
-     "titre": "Le jeu le plus poncé",
+     "titre": "Jeu le plus poncé",
      "aide": null,
      "type": "oeuvre",
      "source": "jeu",
@@ -916,6 +1210,12 @@
       {
        "type": "jeu",
        "titre": "League of Legends",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "jeu",
+       "titre": "Grand Theft Auto VI",
        "sousTitre": null,
        "annee": null
       },
@@ -946,16 +1246,62 @@
      ]
     },
     {
-     "code": "multisolo",
-     "titre": "Multi ou solo ?",
+     "code": "j-decouverte",
+     "titre": "Ta découverte",
+     "aide": "Sorti avant 2026",
+     "type": "oeuvre",
+     "source": "jeu",
+     "maxChoix": 1,
+     "maxVote": 0,
+     "options": null,
+     "secrete": false,
+     "etape": "propositions",
+     "suggestions": [
+      {
+       "type": "jeu",
+       "titre": "Red Dead Redemption 2",
+       "sousTitre": null,
+       "annee": "2018"
+      },
+      {
+       "type": "jeu",
+       "titre": "The Witcher 3",
+       "sousTitre": null,
+       "annee": "2015"
+      },
+      {
+       "type": "jeu",
+       "titre": "Elden Ring",
+       "sousTitre": null,
+       "annee": "2022"
+      },
+      {
+       "type": "jeu",
+       "titre": "Hades",
+       "sousTitre": null,
+       "annee": "2020"
+      },
+      {
+       "type": "jeu",
+       "titre": "Outer Wilds",
+       "sousTitre": null,
+       "annee": "2019"
+      }
+     ]
+    },
+    {
+     "code": "j-heures",
+     "titre": "Heures de jeu",
      "aide": null,
      "type": "choix",
      "source": null,
      "maxChoix": 1,
      "maxVote": 0,
      "options": [
-      "Multi",
-      "Solo"
+      "Moins de 50 h",
+      "50 à 200 h",
+      "200 à 500 h",
+      "Plus de 500 h"
      ],
      "secrete": true,
      "etape": "propositions",
@@ -980,8 +1326,26 @@
      "suggestions": [
       {
        "type": "livre",
-       "titre": "La Prof",
+       "titre": "Le Dîner",
        "sousTitre": "Freida McFadden",
+       "annee": "2026"
+      },
+      {
+       "type": "livre",
+       "titre": "Le Boyfriend",
+       "sousTitre": "Freida McFadden",
+       "annee": "2026"
+      },
+      {
+       "type": "livre",
+       "titre": "Les Heures fragiles",
+       "sousTitre": "Virginie Grimaldi",
+       "annee": "2026"
+      },
+      {
+       "type": "livre",
+       "titre": "Le Crime du paradis",
+       "sousTitre": "Guillaume Musso",
        "annee": "2026"
       },
       {
@@ -992,12 +1356,6 @@
       },
       {
        "type": "livre",
-       "titre": "Dune",
-       "sousTitre": "Frank Herbert",
-       "annee": "1965"
-      },
-      {
-       "type": "livre",
        "titre": "Le Comte de Monte-Cristo",
        "sousTitre": "Alexandre Dumas",
        "annee": "1844"
@@ -1005,8 +1363,8 @@
      ]
     },
     {
-     "code": "c-brainrot",
-     "titre": "Brainrot de l'année",
+     "code": "c-meme",
+     "titre": "Meme de l'année",
      "aide": "Colle un lien ou tape un nom",
      "type": "categorie",
      "source": "libre",
@@ -1016,6 +1374,30 @@
      "secrete": true,
      "etape": "propositions",
      "suggestions": [
+      {
+       "type": "libre",
+       "titre": "Punch le macaque",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "libre",
+       "titre": "2026 is the new 2016",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "libre",
+       "titre": "La mi-temps de Bad Bunny",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "libre",
+       "titre": "Veronika la vache",
+       "sousTitre": null,
+       "annee": null
+      },
       {
        "type": "libre",
        "titre": "Skyrim Skeleton",
@@ -1037,42 +1419,111 @@
      ]
     },
     {
+     "code": "c-createur",
+     "titre": "Créateur de l'année",
+     "aide": "YouTube, stream, TikTok",
+     "type": "categorie",
+     "source": "libre",
+     "maxChoix": 3,
+     "maxVote": 3,
+     "options": null,
+     "secrete": true,
+     "etape": "propositions",
+     "suggestions": [
+      {
+       "type": "libre",
+       "titre": "Squeezie",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "libre",
+       "titre": "Inoxtag",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "libre",
+       "titre": "Amixem",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "libre",
+       "titre": "Tibo InShape",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "libre",
+       "titre": "Michou",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "libre",
+       "titre": "Kameto",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "libre",
+       "titre": "iShowSpeed",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "libre",
+       "titre": "MrBeast",
+       "sousTitre": null,
+       "annee": null
+      }
+     ]
+    },
+    {
+     "code": "c-video",
+     "titre": "Vidéo, podcast ou documentaire de l'année",
+     "aide": "Colle un lien ou tape un nom",
+     "type": "categorie",
+     "source": "libre",
+     "maxChoix": 3,
+     "maxVote": 3,
+     "options": null,
+     "secrete": true,
+     "etape": "propositions",
+     "suggestions": [
+      {
+       "type": "libre",
+       "titre": "GP Explorer",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "libre",
+       "titre": "Popcorn",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "libre",
+       "titre": "Zack en Roue Libre",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "libre",
+       "titre": "Legend",
+       "sousTitre": null,
+       "annee": null
+      }
+     ]
+    },
+    {
      "code": "c-decouverte",
      "titre": "Ta découverte",
      "aide": "Créateur, podcast, sport, resto…",
      "type": "oeuvre",
      "source": "libre",
-     "maxChoix": 1,
-     "maxVote": 0,
-     "options": null,
-     "secrete": false,
-     "etape": "propositions",
-     "suggestions": []
-    },
-    {
-     "code": "c-meme",
-     "titre": "Le meme qui t'a le plus marqué",
-     "aide": "Importe-le ou colle un lien",
-     "type": "moment",
-     "source": null,
-     "maxChoix": 1,
-     "maxVote": 0,
-     "options": null,
-     "secrete": false,
-     "etape": "propositions",
-     "suggestions": []
-    }
-   ]
-  },
-  {
-   "nom": "Ton moment",
-   "questions": [
-    {
-     "code": "moment",
-     "titre": "Le moment qui t'a le plus marqué",
-     "aide": "Une photo, une vidéo, quelques mots",
-     "type": "moment",
-     "source": null,
      "maxChoix": 1,
      "maxVote": 0,
      "options": null,
@@ -1087,7 +1538,7 @@
    "questions": [
     {
      "code": "b-oeuvre",
-     "titre": "L'œuvre de ton année",
+     "titre": "Œuvre de l'année",
      "aide": "Tous médias confondus",
      "type": "categorie",
      "source": "tout",
@@ -1098,14 +1549,20 @@
      "etape": "propositions",
      "suggestions": [
       {
-       "type": "film",
-       "titre": "L’Odyssée",
+       "type": "jeu",
+       "titre": "Grand Theft Auto VI",
        "sousTitre": null,
        "annee": "2026"
       },
       {
-       "type": "jeu",
-       "titre": "Grand Theft Auto VI",
+       "type": "film",
+       "titre": "Michael",
+       "sousTitre": null,
+       "annee": "2026"
+      },
+      {
+       "type": "serie",
+       "titre": "A Knight of the Seven Kingdoms",
        "sousTitre": null,
        "annee": "2026"
       },
@@ -1116,9 +1573,9 @@
        "annee": "2026"
       },
       {
-       "type": "serie",
-       "titre": "A Knight of the Seven Kingdoms",
-       "sousTitre": null,
+       "type": "album",
+       "titre": "Pyramide 2",
+       "sousTitre": "Werenoi",
        "annee": "2026"
       }
      ]
@@ -1149,70 +1606,38 @@
       },
       {
        "type": "personnage",
-       "titre": "Monkey D. Luffy",
-       "sousTitre": "One Piece",
-       "annee": null
-      },
-      {
-       "type": "personnage",
        "titre": "Homelander",
        "sousTitre": "The Boys",
        "annee": null
       },
       {
        "type": "personnage",
-       "titre": "Lucy MacLean",
-       "sousTitre": "Fallout",
+       "titre": "Dunk",
+       "sousTitre": "A Knight of the Seven Kingdoms",
        "annee": null
-      }
-     ]
-    },
-    {
-     "code": "b-decu",
-     "titre": "La plus grosse déception",
-     "aide": "Tous médias confondus",
-     "type": "categorie",
-     "source": "tout",
-     "maxChoix": 3,
-     "maxVote": 3,
-     "options": null,
-     "secrete": true,
-     "etape": "propositions",
-     "suggestions": [
-      {
-       "type": "film",
-       "titre": "L’Odyssée",
-       "sousTitre": null,
-       "annee": "2026"
       },
       {
-       "type": "jeu",
-       "titre": "Grand Theft Auto VI",
-       "sousTitre": null,
-       "annee": "2026"
+       "type": "personnage",
+       "titre": "Lucia",
+       "sousTitre": "Grand Theft Auto VI",
+       "annee": null
       },
       {
-       "type": "anime",
-       "titre": "Frieren S2",
-       "sousTitre": null,
-       "annee": "2026"
-      },
-      {
-       "type": "serie",
-       "titre": "A Knight of the Seven Kingdoms",
-       "sousTitre": null,
-       "annee": "2026"
+       "type": "personnage",
+       "titre": "Monkey D. Luffy",
+       "sousTitre": "One Piece",
+       "annee": null
       }
      ]
     }
    ]
   },
   {
-   "nom": "Et 2027 ?",
+   "nom": "2027",
    "questions": [
     {
      "code": "p-film",
-     "titre": "Le film qui va tout casser",
+     "titre": "Film le plus attendu",
      "aide": null,
      "type": "oeuvre",
      "source": "film",
@@ -1230,19 +1655,25 @@
       },
       {
        "type": "film",
-       "titre": "The Batman Part II",
-       "sousTitre": null,
-       "annee": "2027"
-      },
-      {
-       "type": "film",
        "titre": "Spider-Man: Beyond the Spider-Verse",
        "sousTitre": null,
        "annee": "2027"
       },
       {
        "type": "film",
-       "titre": "Shrek 5",
+       "titre": "Star Wars: Starfighter",
+       "sousTitre": null,
+       "annee": "2027"
+      },
+      {
+       "type": "film",
+       "titre": "Le Seigneur des anneaux : La Chasse à Gollum",
+       "sousTitre": null,
+       "annee": "2027"
+      },
+      {
+       "type": "film",
+       "titre": "Man of Tomorrow",
        "sousTitre": null,
        "annee": "2027"
       }
@@ -1250,7 +1681,7 @@
     },
     {
      "code": "p-jeu",
-     "titre": "Le jeu de 2027",
+     "titre": "Jeu le plus attendu",
      "aide": null,
      "type": "oeuvre",
      "source": "jeu",
@@ -1263,6 +1694,12 @@
       {
        "type": "jeu",
        "titre": "Fable",
+       "sousTitre": null,
+       "annee": "2027"
+      },
+      {
+       "type": "jeu",
+       "titre": "The Witcher IV",
        "sousTitre": null,
        "annee": "2027"
       },
@@ -1288,7 +1725,7 @@
     },
     {
      "code": "p-serie",
-     "titre": "La série ou l’anime le plus attendu",
+     "titre": "Série ou anime le plus attendu",
      "aide": null,
      "type": "oeuvre",
      "source": "ecran",
@@ -1300,58 +1737,46 @@
      "suggestions": [
       {
        "type": "serie",
+       "titre": "Harry Potter",
+       "sousTitre": null,
+       "annee": "2027"
+      },
+      {
+       "type": "serie",
+       "titre": "The Last of Us",
+       "sousTitre": null,
+       "annee": "2027"
+      },
+      {
+       "type": "serie",
        "titre": "A Knight of the Seven Kingdoms",
        "sousTitre": null,
-       "annee": "2026"
+       "annee": "2027"
       },
       {
-       "type": "serie",
-       "titre": "House of the Dragon",
+       "type": "anime",
+       "titre": "THE ONE PIECE",
        "sousTitre": null,
-       "annee": "2026"
+       "annee": "2027"
       },
       {
-       "type": "serie",
-       "titre": "Euphoria",
+       "type": "anime",
+       "titre": "Frieren S3",
        "sousTitre": null,
-       "annee": "2026"
+       "annee": "2027"
       },
       {
-       "type": "serie",
-       "titre": "The Boys",
+       "type": "anime",
+       "titre": "Jujutsu Kaisen S4",
        "sousTitre": null,
-       "annee": "2026"
-      },
-      {
-       "type": "serie",
-       "titre": "Fallout",
-       "sousTitre": null,
-       "annee": "2026"
-      },
-      {
-       "type": "serie",
-       "titre": "Slow Horses",
-       "sousTitre": null,
-       "annee": "2026"
-      },
-      {
-       "type": "serie",
-       "titre": "Silo",
-       "sousTitre": null,
-       "annee": "2026"
-      },
-      {
-       "type": "serie",
-       "titre": "The Gentlemen",
-       "sousTitre": null,
-       "annee": "2026"
+       "annee": "2027"
       }
      ]
     },
     {
      "code": "p-album",
-     "titre": "L'artiste qui sortira l'album de 2027",
-     "aide": null,
+     "titre": "Album le plus attendu",
+     "aide": "L'artiste",
      "type": "oeuvre",
      "source": "artiste",
      "maxChoix": 1,
@@ -1362,13 +1787,37 @@
      "suggestions": [
       {
        "type": "artiste",
-       "titre": "PLK",
+       "titre": "PNL",
        "sousTitre": null,
        "annee": null
       },
       {
        "type": "artiste",
-       "titre": "Gims",
+       "titre": "Damso",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "artiste",
+       "titre": "Booba",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "artiste",
+       "titre": "SCH",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "artiste",
+       "titre": "Aya Nakamura",
+       "sousTitre": null,
+       "annee": null
+      },
+      {
+       "type": "artiste",
+       "titre": "Jul",
        "sousTitre": null,
        "annee": null
       },
@@ -1380,43 +1829,7 @@
       },
       {
        "type": "artiste",
-       "titre": "Werenoi",
-       "sousTitre": null,
-       "annee": null
-      },
-      {
-       "type": "artiste",
-       "titre": "La Rvfleuze",
-       "sousTitre": null,
-       "annee": null
-      },
-      {
-       "type": "artiste",
-       "titre": "Theodora",
-       "sousTitre": null,
-       "annee": null
-      },
-      {
-       "type": "artiste",
        "titre": "Gazo",
-       "sousTitre": null,
-       "annee": null
-      },
-      {
-       "type": "artiste",
-       "titre": "Ino Casablanca",
-       "sousTitre": null,
-       "annee": null
-      },
-      {
-       "type": "artiste",
-       "titre": "Bad Bunny",
-       "sousTitre": null,
-       "annee": null
-      },
-      {
-       "type": "artiste",
-       "titre": "Angèle",
        "sousTitre": null,
        "annee": null
       }
@@ -1424,7 +1837,7 @@
     },
     {
      "code": "p-flop",
-     "titre": "Le flop annoncé",
+     "titre": "Flop annoncé",
      "aide": null,
      "type": "oeuvre",
      "source": "tout",
@@ -1435,47 +1848,34 @@
      "etape": "propositions",
      "suggestions": [
       {
-       "type": "film",
-       "titre": "Avengers: Secret Wars",
+       "type": "serie",
+       "titre": "Harry Potter",
        "sousTitre": null,
        "annee": "2027"
       },
       {
        "type": "film",
-       "titre": "The Batman Part II",
+       "titre": "Star Wars: Starfighter",
        "sousTitre": null,
        "annee": "2027"
       },
       {
        "type": "film",
-       "titre": "Spider-Man: Beyond the Spider-Verse",
+       "titre": "Man of Tomorrow",
        "sousTitre": null,
        "annee": "2027"
       },
       {
        "type": "film",
-       "titre": "Shrek 5",
+       "titre": "Sonic 4",
        "sousTitre": null,
        "annee": "2027"
       }
      ]
     },
     {
-     "code": "p-surprise",
-     "titre": "Qui va le plus surprendre ?",
-     "aide": null,
-     "type": "membre",
-     "source": "membre",
-     "maxChoix": 1,
-     "maxVote": 0,
-     "options": null,
-     "secrete": true,
-     "etape": "propositions",
-     "suggestions": []
-    },
-    {
      "code": "pred",
-     "titre": "Ta prédiction la plus folle",
+     "titre": "Ta prédiction",
      "aide": null,
      "type": "mot",
      "source": null,
