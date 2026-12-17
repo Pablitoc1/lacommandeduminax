@@ -1,6 +1,6 @@
 ---
 responsable: claude (dev-front)
-statut: fini (v2 : tête seule, PR à venir)
+statut: fini (v2 : tête seule, PR 11)
 dépend de: —
 branche: claude/project-thread-69n1ip
 pr: 7
