@@ -1,7 +1,12 @@
 /* Tierlist : ajouter des cartes (créer, changer les cartes). Chargé par Choix.tsx. */
 .tl-resultats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e3)}
 .tl-resultats .oeuvre .pochette,.tl-resultats .oeuvre .tl-mot{margin-bottom:var(--e2);aspect-ratio:1;height:auto}
-.tl-resultats .oeuvre .pochette.tl-tete{object-fit:contain;background:var(--surface);border-radius:50%}
+.tl-resultats .oeuvre .pochette.tl-tete{border-radius:0;filter:drop-shadow(0 6px 8px rgb(26 38 44/.18))}
+/* Membre choisi : un anneau autour de son rond, derrière la tête qui dépasse (rond : centre à 57 %, rayon 43 % du portrait). */
+.tl-membres .oeuvre{container-type:inline-size}
+.tl-membres .oeuvre .pochette.tl-tete{position:relative;z-index:1}
+.tl-membres .oeuvre[aria-pressed=true] .pochette.tl-tete{outline:0}
+.tl-membres .oeuvre[aria-pressed=true]::before{content:"";position:absolute;left:calc(50% - 43cqw - 6px);top:calc(14cqw - 6px);width:calc(86cqw + 12px);aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 3px var(--texte)}
 .tl-resultats .oeuvre b{font-size:var(--t-petit);line-height:1.2;overflow-wrap:anywhere}
 .tl-resultats .oeuvre .coche{width:30px;height:30px;top:4px;right:4px}
 .tl-resultats .oeuvre .coche .ic{width:18px;height:18px}
@@ -9,6 +14,6 @@
 .tl-choisies{display:flex;flex-wrap:wrap;gap:6px}
 .tl-choisies button{position:relative;width:52px;height:52px}
 .tl-choisies button img,.tl-choisies button .tl-mot{width:100%;height:100%;object-fit:cover;border-radius:5px}
-.tl-choisies button img.tl-tete{object-fit:contain;background:var(--surface);border-radius:50%}
+.tl-choisies button img.tl-tete{object-fit:contain;border-radius:0}
 .tl-choisies button .tl-pastille{background:var(--texte);color:var(--fond)}
 @media (min-width:60rem){.tl-creation .tl-resultats,.tl-feuille .tl-resultats{grid-template-columns:repeat(4,minmax(0,1fr))}.tl-creation .tl-resultats.tl-membres,.tl-feuille .tl-resultats.tl-membres{grid-template-columns:repeat(5,minmax(0,1fr))}}

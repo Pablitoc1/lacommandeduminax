@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { FIGURINES_BANDE, JEUX_DE_LIGNES, LONGUEUR_TITRE, MAX_CARTES, MIN_CARTES, teteFigurine } from "@/lib/tierlist";
+import { FIGURINES_BANDE, JEUX_DE_LIGNES, LONGUEUR_TITRE, MAX_CARTES, MIN_CARTES } from "@/lib/tierlist";
 import { creerTierlist } from "@/server/tierlist/actions";
 import { Icone } from "@/components/ui/Icone";
 import { MessageErreur } from "@/components/ui/Erreur";
@@ -12,6 +12,7 @@ import { Choix, choisieMembre, type Choisie } from "./Choix";
 import { useNomFigurine } from "./noms";
 import { garderCle } from "./cle";
 import { Visuel } from "./Visuel";
+import { portrait } from "./portrait";
 import "@/styles/tierlist-creer.css";
 
 type Modele = "jungle" | "vierge";
@@ -68,8 +69,8 @@ export function Creer() {
           <button type="button" role="radio" className="tl-modele" aria-checked={modele === "jungle"} onClick={() => choisirModele("jungle")}>
             <span className="tl-mini" aria-hidden="true">
               {FIGURINES_BANDE.map((f) => (
-                // eslint-disable-next-line @next/next/no-img-element -- tête de 96 px
-                <img key={f} src={teteFigurine(f)} alt="" width={30} height={30} />
+                // eslint-disable-next-line @next/next/no-img-element -- portrait déjà à la bonne taille
+                <img key={f} className="tl-tete" {...portrait(f)} sizes="30px" alt="" width={30} height={30} />
               ))}
             </span>
             <b>Jungle</b>

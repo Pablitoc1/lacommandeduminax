@@ -17,25 +17,30 @@ button.tl-lettre{align-self:stretch;min-height:var(--cible);border-radius:4px}
 .tl-cartes{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0;min-height:3rem;align-items:center}
 .tl-vignette{position:relative;width:46px;height:46px;flex:none;border-radius:5px;display:block}
 .tl-vignette img{width:100%;height:100%;object-fit:cover;border-radius:5px}
-.tl-vignette.est-tete img{object-fit:contain;border-radius:0;filter:drop-shadow(0 3px 3px rgb(0 0 0/.35))}
+.tl-vignette.est-tete img{filter:drop-shadow(0 3px 3px rgb(0 0 0/.35))}
 button.tl-vignette[aria-pressed=true]{outline:3px solid var(--craie);outline-offset:2px}
 .tl-pastille{position:absolute;right:-6px;top:-6px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:var(--craie);color:var(--ardoise);font-size:11px;font-weight:var(--fort);display:grid;place-items:center;font-style:normal}
 .tl-mot{container-type:size;width:100%;height:100%;border-radius:5px;display:grid;place-items:center;text-align:center;font-weight:var(--fort);line-height:1.05;padding:6%;overflow:hidden;overflow-wrap:break-word;hyphens:auto}
 /* Une carte sans image : son titre en gros au milieu (règle du PO pour tout le site). --t vient de la longueur du titre. */
 .tl-mot>span{font-size:max(7px,var(--t,18cqmin));letter-spacing:var(--ajuste)}
 
+/* Le portrait d'un membre : un rond, dont la tête, la couronne ou les oreilles dépassent par le haut.
+   Le rond touche le bas de l'image, centre à 57 %, rayon 43 % (mêmes mesures que docs/design/comptoir/figurines/portraits.mjs).
+   Sur l'ardoise, le rond est d'ardoise plus claire. Choisi : un contour qui suit le rond et la tête. */
+img.tl-tete{--disque:var(--surface);object-fit:contain;border-radius:0;background:radial-gradient(43% 43% at 50% 57%,var(--disque) calc(100% - 1px),#0000 100%)}
+.tl-ardoise img.tl-tete,.tl-mosaique img.tl-tete,.tl-mini img.tl-tete{--disque:#3a4a51}
+
 /* La liste */
 .tl-du-jour{display:grid;gap:var(--e4);padding:var(--e5);border-radius:var(--r-feuille);background:var(--surface)}
 .tl-du-jour h2{font-size:var(--t-section);font-weight:var(--fort);letter-spacing:var(--ajuste);line-height:1.15;overflow-wrap:anywhere}
 .tl-foule{display:flex;flex-wrap:wrap;margin-left:6px}
-.tl-foule img{width:38px;height:38px;margin-left:-6px;object-fit:contain;filter:drop-shadow(0 3px 3px rgb(26 38 44/.25))}
+.tl-foule img{width:38px;height:38px;margin-left:-6px;filter:drop-shadow(0 3px 3px rgb(26 38 44/.25))}
 .tl-rayon{display:grid;gap:var(--e3)}
 .tl-planches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e4) var(--e3)}
 @media (min-width:48rem){.tl-planches{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .tl-planche{display:grid;gap:var(--e2);align-content:start;text-align:left}
 .tl-mosaique{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:8px;border-radius:var(--r-champ);background:#243034;box-shadow:inset 0 0 0 4px #5b4a36;aspect-ratio:1.25;align-content:center;transition:transform var(--vite)}
 .tl-mosaique img,.tl-mosaique .tl-mot{width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px}
-.tl-mosaique img.tl-tete{object-fit:contain}
 .tl-planche b{font-weight:var(--fort);line-height:1.2;letter-spacing:var(--ajuste);overflow-wrap:anywhere}
 .tl-planche .doux{font-size:var(--t-petit);margin-top:-4px}
 @media (hover:hover){.tl-planche:hover .tl-mosaique{transform:translateY(-2px)}}

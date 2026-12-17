@@ -1,9 +1,10 @@
-/* eslint-disable @next/next/no-img-element -- têtes de 96 px */
+/* eslint-disable @next/next/no-img-element -- portraits et pochettes déjà à la bonne taille */
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { FIGURINES_BANDE, teteFigurine, type Famille, type ResumeTierlistDTO } from "@/lib/tierlist";
+import { FIGURINES_BANDE, type Famille, type ResumeTierlistDTO } from "@/lib/tierlist";
 import { Visuel } from "@/components/tierlist/Visuel";
+import { portrait } from "@/components/tierlist/portrait";
 import { Chargement } from "@/components/ui/Chargement";
 import { Erreur } from "@/components/ui/Erreur";
 import { Icone } from "@/components/ui/Icone";
@@ -54,7 +55,7 @@ async function Liste() {
           <h2 id="tl-jour">{duJour.titre}</h2>
           <div className="tl-foule" aria-hidden="true">
             {FIGURINES_BANDE.map((f) => (
-              <img key={f} src={teteFigurine(f)} alt="" width={38} height={38} />
+              <img key={f} className="tl-tete" {...portrait(f)} sizes="38px" alt="" width={38} height={38} />
             ))}
           </div>
           <p className="doux petit">{personnes(duJour.nbClassements)}</p>

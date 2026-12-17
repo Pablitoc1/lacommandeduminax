@@ -1,10 +1,16 @@
-/* eslint-disable @next/next/no-img-element -- petites images déjà réduites (têtes 96 px, pochettes relayées par notre serveur) */
-import { TEINTES_MOTS, grandeFigurine, teteFigurine, type CarteDTO } from "@/lib/tierlist";
+/* eslint-disable @next/next/no-img-element -- images déjà à la bonne taille (portraits en 3 tailles, pochettes relayées par notre serveur) */
+import { TEINTES_MOTS, type CarteDTO } from "@/lib/tierlist";
+import { portrait } from "./portrait";
 
-/** L'image d'une carte : la tête de la figurine, la pochette, ou le titre en gros sur sa couleur. */
-export function Visuel({ carte, grand = false, className = "" }: { carte: Pick<CarteDTO, "genre" | "titre" | "figurine" | "image" | "teinte">; grand?: boolean; className?: string }) {
+/**
+ * L'image d'une carte : le portrait de la figurine, la pochette, ou le titre en gros sur sa couleur.
+ * `affiche` : la largeur à l'écran du portrait (attribut sizes), pour charger la bonne taille.
+ * `tot` : chargé tout de suite (portrait visible dès l'arrivée sur la page), sinon à l'approche.
+ */
+export function Visuel({ carte, grand = false, affiche, tot = false, className = "" }: { carte: Pick<CarteDTO, "genre" | "titre" | "figurine" | "image" | "teinte">; grand?: boolean; affiche?: string; tot?: boolean; className?: string }) {
   if (carte.genre === "bande" && carte.figurine) {
-    return <img className={`tl-tete ${className}`} src={grand ? grandeFigurine(carte.figurine) : teteFigurine(carte.figurine)} alt="" width={grand ? 176 : 96} height={grand ? 176 : 96} loading="lazy" decoding="async" />;
+    const taille = grand ? 176 : 96;
+    return <img className={`tl-tete ${className}`} {...portrait(carte.figurine)} sizes={affiche ?? (grand ? "10rem" : "3rem")} alt="" width={taille} height={taille} loading={tot ? "eager" : "lazy"} decoding="async" />;
   }
   if (carte.genre === "oeuvre" && carte.image) {
     return <img className={className} src={carte.image} alt="" width={grand ? 300 : 100} height={grand ? 300 : 100} loading="lazy" decoding="async" />;
