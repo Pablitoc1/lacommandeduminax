@@ -6,6 +6,9 @@
  * sur <html> avant le premier affichage (pas d'éclair). Le décor est déjà dans la page, caché
  * hors de sa période : aucun code ni image en plus à télécharger.
  *
+ * Chacun peut couper le décor (Réglages, « Décor de saison », allumé par défaut, gardé sur l'appareil) :
+ * `data-saison` dit la période du jour, `data-periode` celle qu'on montre (rien si le décor est coupé).
+ *
  * Pour voir une période à l'avance : `?periode=noel` dans l'adresse (gardé le temps de l'onglet),
  * `?periode=aucune` pour revenir au comptoir, `?periode=auto` pour suivre la date.
  */
@@ -44,6 +47,9 @@ export function jourAParis(date = new Date()): Jour {
 
 export const estPeriode = (v: unknown): v is Periode => PERIODES.includes(v as Periode);
 
+const CLE_DECOR = "minax:decor";
+const CHANGEMENT = "minax:periode";
+
 /** La période affichée maintenant par la page (posée par le script du <head>). */
 export function periodeAffichee(): Periode | null {
   if (typeof document === "undefined") return null;
@@ -51,5 +57,48 @@ export function periodeAffichee(): Periode | null {
   return estPeriode(p) ? p : null;
 }
 
+/** La période du jour, que le décor soit montré ou coupé. */
+export function periodeDuMoment(): Periode | null {
+  if (typeof document === "undefined") return null;
+  const p = document.documentElement.dataset.saison;
+  return estPeriode(p) ? p : null;
+}
+
+/** Le décor de saison est-il montré sur cet appareil ? (Oui, sauf si on l'a coupé.) */
+export function decorAllume(): boolean {
+  try {
+    return localStorage.getItem(CLE_DECOR) !== "non";
+  } catch {
+    return true;
+  }
+}
+
+/** Montre ou coupe le décor de saison, tout de suite et pour les prochaines visites. */
+export function changerDecor(allume: boolean) {
+  try {
+    if (allume) localStorage.removeItem(CLE_DECOR);
+    else localStorage.setItem(CLE_DECOR, "non");
+  } catch {}
+  const d = document.documentElement;
+  const p = periodeDuMoment();
+  if (allume && p) d.dataset.periode = p;
+  else delete d.dataset.periode;
+  window.dispatchEvent(new Event(CHANGEMENT));
+}
+
+/** Prévient quand le décor est montré ou coupé. Rend de quoi arrêter. */
+export function suivrePeriode(rappel: () => void): () => void {
+  window.addEventListener(CHANGEMENT, rappel);
+  return () => window.removeEventListener(CHANGEMENT, rappel);
+}
+
+/**
+ * Les modèles 3D et les portraits des figurines ont une version de Noël, avec le bonnet (docs/design/comptoir/figurines/noel.mjs) :
+ * le suffixe à ajouter au nom du fichier, selon ce que montre la page.
+ */
+export function habitDeSaison(): "" | "-noel" {
+  return periodeAffichee() === "noel" ? "-noel" : "";
+}
+
 /** Le même calcul, en script autonome pour le <head> : il tourne avant React. */
-export const SCRIPT_PERIODE = `(function(){try{var d=document.documentElement,c=${JSON.stringify(CALENDRIER)},k="minax:periode",q=new URLSearchParams(location.search).get("periode");if(q){if(q==="auto")sessionStorage.removeItem(k);else sessionStorage.setItem(k,q)}var f=sessionStorage.getItem(k);if(f){if(f!=="aucune")d.dataset.periode=f;return}var p=new Intl.DateTimeFormat("fr-FR",{timeZone:"Europe/Paris",month:"numeric",day:"numeric"}).formatToParts(new Date()),m=0,j=0;for(var i=0;i<p.length;i++){if(p[i].type==="month")m=+p[i].value;if(p[i].type==="day")j=+p[i].value}var v=m*100+j;for(i=0;i<c.length;i++){var a=c[i].du[0]*100+c[i].du[1],b=c[i].au[0]*100+c[i].au[1];if(a<=b?v>=a&&v<=b:v>=a||v<=b){d.dataset.periode=c[i].periode;return}}}catch(e){}})()`;
+export const SCRIPT_PERIODE = `(function(){try{var d=document.documentElement,c=${JSON.stringify(CALENDRIER)},k="minax:periode",o=localStorage.getItem("${CLE_DECOR}")!=="non",poser=function(x){d.dataset.saison=x;if(o)d.dataset.periode=x},q=new URLSearchParams(location.search).get("periode");if(q){if(q==="auto")sessionStorage.removeItem(k);else sessionStorage.setItem(k,q)}var f=sessionStorage.getItem(k);if(f){if(f!=="aucune")poser(f);return}var p=new Intl.DateTimeFormat("fr-FR",{timeZone:"Europe/Paris",month:"numeric",day:"numeric"}).formatToParts(new Date()),m=0,j=0;for(var i=0;i<p.length;i++){if(p[i].type==="month")m=+p[i].value;if(p[i].type==="day")j=+p[i].value}var v=m*100+j;for(i=0;i<c.length;i++){var a=c[i].du[0]*100+c[i].du[1],b=c[i].au[0]*100+c[i].au[1];if(a<=b?v>=a&&v<=b:v>=a||v<=b){poser(c[i].periode);return}}}catch(e){}})()`;

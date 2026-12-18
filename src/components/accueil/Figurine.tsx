@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Scene, Tete } from "@/components/site/tetes3d";
 import corps from "./corps.json";
 import phrases from "./phrases.json";
+import { habitDeSaison } from "@/components/site/periode";
 import { imageBande } from "@/lib/figurines";
 
 /** Une phrase culte et le membre qui la dit. La liste est dans `phrases.json` : un membre (id de la bande) et sa phrase. */
@@ -115,8 +116,13 @@ export function Figurine() {
       }
       const modeles = scene3d.current!.modeles;
       try {
-        modele = modeles.get(replique.membre) ?? (await scene.charger(`/bande/corps/${replique.membre}.corps?v=${corps.version}`, arret.signal));
-        modeles.set(replique.membre, modele);
+        const adresse = (habit: string) => `/bande/corps/${replique.membre}${habit}.corps?v=${corps.version}`;
+        // Sans version de saison (une figurine pas encore habillée), celle de tous les jours.
+        const s = scene;
+        const habit = habitDeSaison();
+        const m: Tete = modeles.get(replique.membre) ?? (await s.charger(adresse(habit), arret.signal).catch((e: unknown) => (habit && !arret.signal.aborted ? s.charger(adresse(""), arret.signal) : Promise.reject(e))));
+        modele = m;
+        modeles.set(replique.membre, m);
       } catch {
         return rate();
       }

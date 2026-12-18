@@ -1,7 +1,9 @@
+/* eslint-disable @next/next/no-img-element -- objets du décor, petites images fixes chargées seulement pendant la période */
 /**
  * Le décor de saison (src/components/site/periode.ts) : posé dans la page, caché hors de sa période par
- * src/styles/periodes.css. Aucune image à télécharger, aucun code dans le navigateur : quelques formes,
- * animées par la feuille de style seulement (coupées en mode « mouvements réduits »).
+ * src/styles/periodes.css. Aucun code dans le navigateur : quelques formes, animées par la feuille de style
+ * seulement (coupées en mode « mouvements réduits »), et les objets de la scène du bas, dessinés par le moteur
+ * des figurines (docs/design/comptoir/decor-noel/), téléchargés seulement pendant la période (loading="lazy").
  */
 
 const COULEURS = ["rouge", "or", "vert", "bleu"] as const;
@@ -50,4 +52,18 @@ export function Guirlande() {
 /** La neige qui tombe derrière le contenu (deux voiles de flocons, l'un plus lent). */
 export function Neige() {
   return <div className="neige" aria-hidden="true" />;
+}
+
+/** Les objets de la scène, de gauche à droite (images de public/decor/noel/, dans l'ordre d'affichage). */
+const OBJETS = ["sapin", "cadeaux", "bonhomme", "pere-noel", "petit-sapin"] as const;
+
+/** Au bas des pages, sur un banc de neige : un sapin, des cadeaux, un bonhomme de neige et le Père Noël. */
+export function SceneDeSaison() {
+  return (
+    <div className="scene-saison" aria-hidden="true">
+      {OBJETS.map((o) => (
+        <img key={o} className={o} src={`/decor/noel/${o === "petit-sapin" ? "sapin" : o}.webp`} alt="" loading="lazy" decoding="async" draggable={false} />
+      ))}
+    </div>
+  );
 }

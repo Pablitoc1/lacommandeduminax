@@ -6,6 +6,7 @@ import { TempsPasse } from "@/components/site/TempsPasse";
 import { ReposerApparence } from "@/components/site/ReposerApparence";
 import { COULEUR_BARRE, SCRIPT_APPARENCE } from "@/components/site/apparence";
 import { SCRIPT_PERIODE } from "@/components/site/periode";
+import { HabitsDeSaison } from "@/components/site/HabitsDeSaison";
 
 const DESCRIPTION = "The Jungles 2026, tierlists et jeux entre nous.";
 
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-full flex-col">
         <ReposerApparence />
+        <HabitsDeSaison />
         {/* Le son du site (musique, effets) : l'adresse de la page choisit l'ambiance. */}
         <Suspense fallback={null}>
           <Son />

@@ -1,5 +1,5 @@
 // La figurine de l'accueil : transforme un personnage entier (pas seulement la tête) en modèle 3D léger pour le site.
-// node cuire-corps.mjs [id…]   Sans nom : les membres qui ont une phrase dans src/components/accueil/phrases.json.
+// node cuire-corps.mjs [id…]   NOEL=1 : avec le bonnet de Noël (noel.mjs), dans <id>-noel.corps. Sans nom : les membres qui ont une phrase dans src/components/accueil/phrases.json.
 // Sur un Mac, la carte graphique calcule en une minute ou deux ; sans carte graphique (serveur, session cloud), compter 3 à 5 minutes par personnage, 18 pour le randonneur.
 // CHEMIN_CHROMIUM=/chemin/vers/chromium pour utiliser un Chromium déjà installé.
 import { chromium } from "@playwright/test";
@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
+import { avecNoel, habiller, suffixeNoel } from "./noel.mjs";
 
 const ici = import.meta.dirname, racine = path.join(ici, "../../../.."), sortie = path.join(racine, "public/bande/corps");
 const phrases = JSON.parse(fs.readFileSync(path.join(racine, "src/components/accueil/phrases.json"), "utf8"));
@@ -39,11 +40,11 @@ await page.addScriptTag({ path: path.join(ici, "cuisson.js") });
 fs.mkdirSync(sortie, { recursive: true });
 for (const id of ids) {
   const t = Date.now();
-  const src = fs.readFileSync(path.join(ici, id + ".glsl"), "utf8").replace(/\/\/.*$/gm, "");
+  const src = (avecNoel() ? habiller(id) : fs.readFileSync(path.join(ici, id + ".glsl"), "utf8")).replace(/\/\/.*$/gm, "");
   const r = await page.evaluate((o) => globalThis.cuireTete(o), { id, src, boule: [CENTRE, COUPE, K], tolerance: TOLERANCE, nettete: NETTETE, maxArete: MAX_ARETE, couleur: COULEUR, matieres: MATIERES, passes: PASSES });
   for (const s of r.sommets) s[2] += COUPE / K; // le cuiseur compte la profondeur depuis la coupe : on la remet au centre
   const o = emballer(r);
-  fs.writeFileSync(path.join(sortie, `${id}.corps`), o);
+  fs.writeFileSync(path.join(sortie, `${id}${suffixeNoel()}.corps`), o);
   console.log(id, r.sommets.length, "points,", r.triangles.length / 3, "triangles,", Math.round(o.length / 1024), "Ko,", Math.round((Date.now() - t) / 1000), "s");
 }
 await nav.close();
