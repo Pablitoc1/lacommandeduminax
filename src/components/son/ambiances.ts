@@ -1,3 +1,4 @@
+import { periodeAffichee } from "@/components/site/periode";
 import type { Ambiance } from "./musique";
 
 /**
@@ -14,5 +15,6 @@ export function ambiancePour(chemin: string): Ambiance | null {
   if (/^\/jouer(\/|$)/.test(chemin)) return "balance";
   if (/^\/jeux\/course-du-rat(\/|$)/.test(chemin)) return "course";
   if (/^\/(jungles|historique)(\/|$)/.test(chemin)) return "jungles";
-  return "comptoir";
+  // Le reste du site suit la période : à Noël, le comptoir joue sa version de Noël.
+  return periodeAffichee() === "noel" ? "noel" : "comptoir";
 }
