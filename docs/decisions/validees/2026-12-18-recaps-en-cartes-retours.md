@@ -9,3 +9,5 @@ Sur la maquette `docs/design/recap/v3/` (le PO, 18/12, 0 h 44, ses mots) :
 - « la navigation par thème je trouve ça ultra moche et pas pratique » : remplacée par la main (les cartes en petit).
 
 Le feu vert pour construire n'est pas encore donné.
+
+1 h 02 (le PO) : « pas besoin de réécrire les indicateurs de dates et de thème en doublon et garde la DA même dans les footers [...] on ne fait pas des paris mais des prédictions ». Donc : l'édition n'apparaît qu'une fois par carte (en haut, The Jungles et son année comme sur l'affiche), le titre ne répète ni le thème ni l'année, le pied garde la DA (pseudo, « La Commande du Minax » en lettres d'enseigne), et « Prédictions » partout à la place de « paris ».

@@ -43,7 +43,9 @@ button{font:inherit;color:inherit;cursor:pointer}
   box-shadow:0 26px 44px -22px rgb(26 38 44/.55),0 2px 3px rgb(26 38 44/.2)}
 .c-creme{--f:#fcf3d8}.c-ocre{--f:#e2c36c;--d:#4a3a10}.c-nuit{--f:#1d1708;--e:#f1d68c;--d:#cdb877;--t:#8d7430}
 .carte .in{position:absolute;inset:2.6cqw;border:.4cqw solid color-mix(in srgb,var(--t) 55%,transparent);border-radius:3cqw;padding:4.6cqw 5.4cqw 3.6cqw;display:flex;flex-direction:column;gap:3cqw}
-.c-haut{display:flex;justify-content:space-between;align-items:center;font-size:3.4cqw;font-weight:600;color:var(--d)}
+.c-haut{display:flex;align-items:center;min-height:6cqw}
+.jungles.c-marque{--ji:var(--e);--jf:var(--f);font-size:4.2cqw;grid-auto-flow:column;align-items:center;gap:.7em}
+.c-marque .j-nom{white-space:nowrap}.c-marque .j-annee{font-size:.62em}
 .tampon{width:8.4cqw;height:8.4cqw;border-radius:50%;background:var(--e);color:var(--f);display:grid;place-items:center;font:3.4cqw/1 var(--titre);transform:rotate(12deg);box-shadow:0 .6cqw 1.2cqw -.6cqw rgb(0 0 0/.5)}
 .corps{flex:1;min-height:0;display:flex;flex-direction:column;gap:3cqw;overflow:hidden}
 .annee-txt{font:3.6cqw/1 var(--titre);color:var(--e)}
@@ -51,7 +53,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .c-bas{margin-top:auto;display:flex;align-items:center;gap:2.4cqw;font-size:3cqw;color:var(--d);padding-top:2.6cqw;border-top:.3cqw solid color-mix(in srgb,var(--t) 50%,transparent)}
 .c-bas img{width:7.4cqw;height:7.4cqw;border-radius:50%;background:color-mix(in srgb,var(--e) 12%,transparent)}
 .c-bas .tetes{display:flex}.c-bas .tetes img{width:5.6cqw;height:5.6cqw;margin-right:-1.4cqw}
-.c-bas .num{margin-left:auto;font-weight:600}
+.c-bas .qui{font-size:3.6cqw;font-weight:600;color:var(--e);white-space:nowrap}
+.c-bas .marque{margin-left:auto;font:400 2.9cqw/1 var(--titre);color:var(--d);white-space:nowrap}
 
 /* Les couvertures : la vraie affiche sur le site, ici une couleur et le titre au milieu */
 .cov{container-type:inline-size;position:relative;display:grid;place-items:center;text-align:center;overflow:hidden;border-radius:1.6cqw;
@@ -400,11 +403,11 @@ const THEMES_PERSO = [
     {lib:"Créateur de l'année", items:[O("Kurzgesagt","","r",null,0)]},
     {lib:"Vidéo de l'année", items:[O("Kaizen","Documentaire","c","Nommé",3)]},
   ]},
-  {id:"top", nom:"Top 2026", titre:"Mon top 2026", c:"jaune", q:[
+  {id:"top", nom:"Top", titre:"Mon top", c:"jaune", q:[
     {lib:"Œuvre de l'année", items:[O("Hollow Knight: Silksong","","p","2e",3)]},
     {lib:"Personnage de l'année", items:[O("Homelander","The Boys","r","Gagnant",4)]},
   ]},
-  {id:"paris", nom:"2027", titre:"Mes paris 2027", c:"creme", secret:true, q:[
+  {id:"paris", nom:"Prédictions", titre:"Mes prédictions", c:"creme", secret:true, q:[
     {lib:"Film le plus attendu", items:[O("Avengers: Secret Wars","","p")]},
     {lib:"Jeu le plus attendu", items:[O("The Witcher 4","","p")]},
     {lib:"Série ou anime", items:[O("Frieren S3","","p")]},
@@ -415,7 +418,7 @@ const THEMES_PERSO = [
 
 function cartesPerso(apres) {
   const cartes = [];
-  const pied = {img:MOI.img, txt:`${MOI.pseudo} · The Jungles 2026`};
+  const pied = {img:MOI.img, qui:MOI.pseudo};
   cartes.push({id:"annee", nom:"L'année", titre:"Mon année", c:"jaune", pied,
     heros:{type:"chiffre", n:"6", sur:"/10", lib:"Ta note de 2026", sous: apres ? "Tout le monde : 6,4 en moyenne" : null},
     lignes:[{lib:"En un mot", texte:"Résilience", secret:true},{lib:"Ton moment", texte:"Le concert sous la pluie"},{lib:"Pire take de 2025", texte:"« Le cinéma est mort »", st: apres ? "Élu" : null}],
@@ -433,7 +436,7 @@ function cartesPerso(apres) {
       details: t.q.map(q => ({lib:q.lib, items:q.items, texte:q.texte, secret:t.secret}))});
   }
   if (!apres) cartes.push({id:"ferme", nom:"Après la cérémonie", ferme:true, c:"nuit"});
-  cartes.push({id:"global", nom:"Carte de l'année", titre:"Mon année 2026", c:"jaune", global:true, pied,
+  cartes.push({id:"global", nom:"Mon récap", titre:"Mon récap", c:"jaune", global:true, pied,
     note:"6", sur:"/10", mot:"Résilience", motLib:"En un mot", secretMot:true,
     tuiles: THEMES_PERSO.slice(0, 6).map(t => ({nom:t.nom, o:t.q[0].items[0]})),
     stats: apres ? ["38 propositions","21 nommées","6 gagnantes"] : ["38 propositions","6 thèmes","19 catégories"],
@@ -446,8 +449,8 @@ function ticketPerso(apres) {
     {nom:"L'année", lignes:[["Note","6/10"],["En un mot","Résilience",true],["Moment","Le concert sous la pluie"],["Pire take 2025","« Le cinéma est mort »"]]},
     ...THEMES_PERSO.map(t => ({nom:t.nom, lignes:t.q.flatMap(q => q.texte ? [[q.lib, q.texte, t.secret]] : q.items.map((o, i) => [i ? "" : q.lib, o.t, t.secret, o.s, apres ? o.st : null]))})),
   ];
-  return {titre:"Mon année 2026", sous:"The Jungles · 2e édition",
-    meta:[["Pour", MOI.pseudo],["Édition","The Jungles II"],["Thèmes","8"]],
+  return {titre:"Mon récap",
+    meta:[["Pour", MOI.pseudo],["Édition","The Jungles 2026"],["Thèmes","8"]],
     sections,
     totaux: apres ? [["Propositions","38"],["Nommées","21"],["Gagnantes","6"],["Jumeau de goûts","Chat"]] : [["Propositions","38"],["Catégories remplies","19 sur 19"]],
     gros:["Note de l'année","6/10"]};
@@ -455,13 +458,13 @@ function ticketPerso(apres) {
 
 /* ---------- 2025, tout le monde (la vraie archive) ---------- */
 const POUR_TOUS = t => t.replace(/^Ta /, "La ").replace(/^Ton /, "Le ").replace(/^Tes /, "Les ").replace(/ \?$/, "");
-const COURT = {"Anime & manga":"Anime","Jeux vidéo":"Jeux","Culture & internet":"Culture","Et 2026 ?":"Paris 2026"};
+const COURT = {"Anime & manga":"Anime","Jeux vidéo":"Jeux","Culture & internet":"Culture","Et 2026 ?":"Prédictions","Top 2025":"Top"};
 const COULEUR = ["jaune","nuit","creme","ocre","nuit","creme","ocre","jaune","creme"];
 const forme = code => /artiste/.test(code) ? "r" : /son|decouverte$|brainrot/.test(code) && code.startsWith("m") || /brainrot/.test(code) ? "c" : "p";
 
 function cartes2025() {
   const R = ARCHIVE.resultats, cartes = [];
-  const pied = {tetes:true, txt:"Tout le monde · The Jungles 2025"};
+  const pied = {tetes:true, qui:"Tout le monde"};
   let total = 0, nbq = 0;
   const tuiles = [];
   ARCHIVE.themes.forEach((th, i) => {
@@ -479,17 +482,17 @@ function cartes2025() {
     const q0 = oeuvres[0];
     const items0 = q0.liste.map(t => O(t, "", forme(q0.code)));
     tuiles.push({nom: COURT[th.nom] || th.nom, o: items0[0]});
-    cartes.push({id:"t" + i, nom: COURT[th.nom] || th.nom, titre: th.nom === "Et 2026 ?" ? "Paris 2026" : `${th.nom} 2025`, c: COULEUR[i % COULEUR.length], pied,
+    cartes.push({id:"t" + i, nom: COURT[th.nom] || th.nom, titre: COURT[th.nom] === "Prédictions" || COURT[th.nom] === "Top" ? COURT[th.nom] : th.nom, c: COULEUR[i % COULEUR.length], pied,
       heros:{type:"eventail", items:items0, lib:POUR_TOUS(q0.titre), n:items0.length},
       lignes: qs.filter(q => q !== q0).slice(0, 3).map(q => ({lib:POUR_TOUS(q.titre), texte: q.liste.slice(0, 2).join(", ") + (q.liste.length > 2 ? ` +${q.liste.length - 2}` : ""), o: (q.type === "categorie" || q.type === "oeuvre") ? O(q.liste[0], "", forme(q.code)) : null})),
       details: qs.map(q => (q.type === "categorie" || q.type === "oeuvre") ? {lib:`${POUR_TOUS(q.titre)} · ${q.liste.length}`, items:q.liste.map(t => O(t, "", forme(q.code)))} : {lib:POUR_TOUS(q.titre), puces:q.liste})});
   });
-  cartes.push({id:"global", nom:"Carte de l'année", titre:"The Jungles 2025", c:"jaune", global:true, pied,
+  cartes.push({id:"global", nom:"Le récap", titre:"Notre récap", c:"jaune", global:true, pied,
     note:"6,8", sur:"/10", mot:(R.mot || [])[0], motLib:"Le premier mot", tuiles: tuiles.slice(0, 6),
-    stats:[`${total} propositions`, `${nbq} questions`, "1re édition"],
-    ticket:{titre:"The Jungles 2025", sous:"Tout le monde · 1re édition",
-      meta:[["Pour","Tout le monde"],["Édition","The Jungles I"],["Questions", String(nbq)]],
-      sections: ARCHIVE.themes.map(th => ({nom: th.nom === "Ton année" ? "L'année" : th.nom, lignes: th.questions.flatMap(q => (R[q.code] || []).map((v, k) => [k ? "" : POUR_TOUS(q.titre), v]))})),
+    stats:[`${total} propositions`, `${nbq} questions`],
+    ticket:{titre:"Notre récap",
+      meta:[["Pour","Tout le monde"],["Édition","The Jungles 2025"],["Questions", String(nbq)]],
+      sections: ARCHIVE.themes.map(th => ({nom: th.nom === "Ton année" ? "L'année" : COURT[th.nom] === "Prédictions" || COURT[th.nom] === "Top" ? COURT[th.nom] : th.nom, lignes: th.questions.flatMap(q => (R[q.code] || []).map((v, k) => [k ? "" : POUR_TOUS(q.titre), v]))})),
       totaux:[["Propositions", String(total)],["Questions", String(nbq)]], gros:["Note de l'année","6,8/10"]}});
   return cartes;
 }
@@ -513,11 +516,11 @@ function rendreHeros(h, apres) {
   return `<div class="heros f-${h.o.f}">${cov(h.o)}<div><div class="lib">${esc(h.lib)}</div><p class="h-nom">${esc(h.o.t)}</p>${h.o.s && !h.sous ? `<div class="h-sous">${esc(h.o.s)}</div>` : ""}${h.sous ? `<div class="h-sous">${esc(h.sous)}</div>` : ""}${h.o.st === "Gagnant" ? "" : badgeDe(h.o, apres)}</div></div>`;
 }
 function piedDe(c, i, n) {
-  const qui = c.pied?.tetes ? `<span class="tetes">${TETES.slice(0, 5).map(t => `<img src="${t}" alt="">`).join("")}</span>` : `<img src="${c.pied?.img}" alt="">`;
-  return `<div class="c-bas">${qui}<span>${esc(c.pied?.txt)}</span><span class="num">${i + 1}/${n}</span></div>`;
+  const qui = c.pied?.tetes ? `<span class="tetes">${TETES.slice(0, 4).map(t => `<img src="${t}" alt="">`).join("")}</span>` : `<img src="${c.pied?.img}" alt="">`;
+  return `<div class="c-bas">${qui}<b class="qui">${esc(c.pied?.qui)}</b><span class="marque">La Commande du Minax</span></div>`;
 }
 function rendreCarte(c, i, n, apres, annee) {
-  const haut = `<div class="c-haut"><span>${esc(c.nom)}</span>${annee === 2026 ? '<span class="tampon">II</span>' : '<span class="annee-txt">2025</span>'}</div>`;
+  const haut = `<div class="c-haut">${nomJungles(annee, "c-marque", false)}</div>`;
   if (c.ferme) return `<article class="carte c-nuit ferme"><div class="in">${haut}<img src="${IMG.cloche}" alt=""><h3 class="c-titre">La suite</h3><p>Les gagnants et tes points communs avec les autres arrivent après la cérémonie.</p></div></article>`;
   if (c.global) return `<article class="carte c-jaune"><div class="in">${haut}<div class="corps"><h3 class="c-titre">${esc(c.titre)}</h3>
     <div class="g-ligne"><div class="chiffre">${esc(c.note)}<small>${esc(c.sur)}</small></div><div class="g-mot"><span class="lib">${esc(c.motLib)}${c.secretMot ? " " + I.verrou : ""}</span>${esc(c.mot)}</div></div>
@@ -538,7 +541,7 @@ function rendreDetail(c, apres) {
     : `<div class="n">${esc(d.texte)}</div>`}`).join("")}</div>`;
 }
 function rendreTicket(t) {
-  return `<div class="ticket"><div class="t-tete"><b>La Commande du Minax</b><span>${esc(t.titre)} · ${esc(t.sous)}</span></div>
+  return `<div class="ticket"><div class="t-tete"><b>La Commande du Minax</b><span>${esc(t.titre)}</span></div>
     <div class="t-meta">${t.meta.map(([k, v]) => `<span>${esc(k)}</span><b>${esc(v)}</b>`).join("")}</div>
     ${t.sections.map(s => `<h4>${esc(s.nom)}<span>${s.lignes.length}</span></h4>${s.lignes.map(([k, v, secret, sous, st]) => `<div class="tl"><span class="k">${esc(k)}</span><span class="pts"></span><span class="v">${secret ? I.verrou + " " : ""}${esc(v)}${sous ? ` <em>${esc(sous)}</em>` : ""}${st ? `<span class="m${st === "Gagnant" ? "" : " l"}">${esc(st)}</span>` : ""}</span></div>`).join("")}`).join("")}
     <div class="tot">${t.totaux.map(([k, v]) => `<div class="tl"><span class="k">${esc(k)}</span><span class="pts"></span><span class="v">${esc(v)}</span></div>`).join("")}
@@ -649,7 +652,7 @@ function feuille() {
       <button data-m="Le ticket entier est prêt : une image longue avec toutes les réponses.">${'<span class="ic">' + I.ticket + "</span>"}<div><b>Le ticket entier</b><span>Toutes les réponses, une image longue</span></div>${I.fl}</button>
       <button data-m="Le PDF est prêt : une page par carte, puis le ticket.">${'<span class="ic">' + I.pdf + "</span>"}<div><b>Tout en PDF</b><span>Les cartes et le ticket, à garder ou imprimer</span></div>${I.fl}</button>
     </div>
-    ${perso ? `<label class="bascule"><div>Montrer mes réponses secrètes<span>Ton mot, tes paris et ta prédiction. Cachés sur les images si c'est éteint.</span></div><input type="checkbox" id="f-secrets" ${S.secrets ? "checked" : ""}></label>` : ""}
+    ${perso ? `<label class="bascule"><div>Montrer mes réponses secrètes<span>Ton mot et tes prédictions. Cachés sur les images si c'est éteint.</span></div><input type="checkbox" id="f-secrets" ${S.secrets ? "checked" : ""}></label>` : ""}
     <div class="pied"><button class="btn doux" id="f-carte">${I.partager}Partager seulement « ${esc(c.nom)} »</button></div>`;
   d.showModal();
   d.querySelector("#f-fermer").addEventListener("click", () => d.close());

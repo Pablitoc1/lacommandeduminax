@@ -20,13 +20,13 @@ Un récap n'est plus une story qu'on subit écran par écran : c'est **un paquet
 ## Les trois récaps
 | Récap | Cartes |
 |---|---|
-| Mon année, avant la cérémonie | L'année, Musique, Séries, Anime, Cinéma, Jeux, Culture, Top, Paris 2027, « La suite » (fermée jusqu'à la cérémonie), Carte de l'année |
+| Mon année, avant la cérémonie | L'année, Musique, Séries, Anime, Cinéma, Jeux, Culture, Top, Prédictions, « La suite » (fermée jusqu'à la cérémonie), Carte de l'année |
 | Mon année, après la cérémonie | Le même paquet, la carte « La suite » devient « Toi et les autres » (jumeau de goûts, reprises, rien qu'à toi, gagnants), face cachée la première fois ; badges Gagnant, 2e, Nommé sur les cartes |
-| 2025, tout le monde | L'année (note, tous les mots), une carte par thème (éventail des propositions de la catégorie phare, puis les autres questions), Top 2025, Paris 2026, Carte de l'année avec le ticket de toutes les propositions (115) |
+| 2025, tout le monde | L'année (note, tous les mots), une carte par thème (éventail des propositions de la catégorie phare, puis les autres questions), Top, Prédictions, le récap avec le ticket de toutes les propositions (115) |
 
 ## Le secret
 - Le récap ne montre que ses propres réponses et, après la cérémonie, les résultats publics. Jamais un vote.
-- Les réponses secrètes (le mot, les paris, la prédiction) portent un cadenas. Sur les images exportées, elles sont **cachées par défaut** ; un interrupteur « Montrer mes réponses secrètes » dans « Tout exporter » les remet.
+- Les réponses secrètes (le mot, les prédictions) portent un cadenas. Sur les images exportées, elles sont **cachées par défaut** ; un interrupteur « Montrer mes réponses secrètes » dans « Tout exporter » les remet.
 
 ## Les écrans
 | Écran | Téléphone (390 px) | Ordinateur |
