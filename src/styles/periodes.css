@@ -101,7 +101,7 @@
 /* La scène du bas des pages : un banc de neige, un sapin, des cadeaux, un bonhomme de neige, le Père Noël. */
 .scene-saison{display:none}
 :root[data-periode=noel] .scene-saison{
-  display:block;position:relative;width:100%;max-width:72rem;margin:var(--e4) auto 0;height:128px;pointer-events:none;overflow-x:clip;
+  display:block;position:absolute;z-index:-1;inset:auto 0 0;height:128px;pointer-events:none;overflow-x:clip;
   --sol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 40' preserveAspectRatio='none'%3E%3Cpath fill='rgb(120 146 160 / .28)' d='M0 14C40 6 80 6 120 12S200 22 250 12 340 2 400 10V40H0Z'/%3E%3Cpath fill='%23fff' d='M0 18C40 10 80 10 120 16S200 26 250 16 340 6 400 14V40H0Z'/%3E%3C/svg%3E")
 }
 :root[data-periode=noel][data-theme=sombre] .scene-saison{
@@ -116,17 +116,24 @@
 .scene-saison .petit-sapin{display:none}
 :root[data-theme=sombre] .scene-saison img{filter:brightness(.88)}
 @media (min-width:48rem){
-  :root[data-periode=noel] .scene-saison{height:170px;margin-top:var(--e6)}
-  :root[data-periode=noel] .scene-saison::before{height:52px}
-  .scene-saison .sapin{left:6%;height:150px;bottom:16px}
-  .scene-saison .cadeaux{left:calc(6% + 88px);height:60px;bottom:20px}
-  .scene-saison .petit-sapin{display:block;left:calc(6% + 190px);height:90px;bottom:26px}
-  .scene-saison .bonhomme{right:calc(8% + 110px);height:96px;bottom:24px}
-  .scene-saison .pere-noel{right:8%;height:120px;bottom:20px}
+  :root[data-periode=noel] .scene-saison{height:140px}
+  :root[data-periode=noel] .scene-saison::before{height:44px}
+  .scene-saison .sapin{left:2%;height:124px;bottom:12px}
+  .scene-saison .cadeaux{left:calc(2% + 72px);height:50px;bottom:16px}
+  .scene-saison .petit-sapin{display:block;left:calc(2% + 156px);height:76px;bottom:22px}
+  .scene-saison .bonhomme{right:calc(2% + 92px);height:80px;bottom:20px}
+  .scene-saison .pere-noel{right:2%;height:100px;bottom:16px}
 }
-/* Au téléphone, la scène se pose juste au-dessus du menu du bas. Pendant les questions, rien d'autre que la question. */
+/* La scène est posée au bas de la page, derrière le contenu : elle n'allonge jamais une page qui tient dans l'écran.
+   Au téléphone, elle se pose juste au-dessus du menu du bas, et le bas des pages lui laisse sa place.
+   Pendant les questions, rien d'autre que la question.
+   La place est choisie par PlacerScene.tsx (data-scene) : « fond », « cache » ou « pied ». */
+:root[data-periode=noel] body{position:relative}
+:root[data-periode=noel]:not([data-scene=fond],[data-scene=pied]) .scene-saison{visibility:hidden}
+:root[data-periode=noel][data-scene=pied] main.contenu{padding-bottom:calc(2.5rem + 140px)}
 @media (max-width:47.99rem){
-  :root[data-periode=noel] body:has(.barre.fixe):has(.scene-saison) main{padding-bottom:var(--e3)}
-  :root[data-periode=noel] body:has(.barre.fixe) .scene-saison{margin-bottom:calc(4.3rem + env(safe-area-inset-bottom))}
+  :root[data-periode=noel][data-scene=pied] main.contenu{padding-bottom:calc(2.5rem + 128px)}
+  :root[data-periode=noel][data-scene=pied] body:has(.barre.fixe) main{padding-bottom:calc(5.5rem + 128px + env(safe-area-inset-bottom))}
+  :root[data-periode=noel] body:has(.barre.fixe) .scene-saison{bottom:calc(4.3rem + env(safe-area-inset-bottom))}
 }
 body:has(.questionnaire:not([style*="display: none"]):not([style*="display: none"] *)) .scene-saison{display:none!important}

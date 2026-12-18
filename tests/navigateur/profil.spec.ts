@@ -10,6 +10,7 @@ test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
 const avatarProfil = (page: Page) => page.getByRole("link", { name: /^Mon profil/ }).locator("img");
 const vitrine = (page: Page) => page.getByRole("region", { name: "Ma figurine" });
 
+// Pendant Noël (les tests tournent à la vraie date), les portraits portent le bonnet : <id>-noel-128.webp.
 test("figurine : choisie à l'inscription, changée dans le profil ; deux comptes peuvent avoir la même", async ({ page, browser }) => {
   // À l'inscription : la figurine neutre est prise d'office, on en choisit une autre (par sa tête, puis par les flèches).
   const pseudo = pseudoNeuf("figurine");
@@ -33,11 +34,12 @@ test("figurine : choisie à l'inscription, changée dans le profil ; deux compte
   await page.getByRole("button", { name: "Créer mon compte", exact: true }).click();
   await expect(connecteEnTantQue(page, pseudo)).toBeVisible();
   await page.goto("/profil");
-  await expect(avatarProfil(page)).toHaveAttribute("src", /^\/bande\/portraits\/chat-128\.webp(\?v=[0-9a-f]+)?$/);
+  await expect(avatarProfil(page)).toHaveAttribute("src", /^\/bande\/portraits\/chat(-noel)?-128\.webp(\?v=[0-9a-f]+)?$/);
   await expect(page.locator("input[type=file]")).toHaveCount(0);
 
   // La vitrine : la figurine entière en 3D, son surnom sur la plaque.
-  const modele = page.waitForResponse((r) => /\/bande\/corps\/chat\.corps/.test(r.url()) && r.ok());
+  // À Noël (les tests tournent à la vraie date), la figurine porte son bonnet : chat-noel.corps.
+  const modele = page.waitForResponse((r) => /\/bande\/corps\/chat(-noel)?\.corps/.test(r.url()) && r.ok());
   await page.reload();
   await modele;
   await expect(vitrine(page).getByText("Le Chat", { exact: true })).toBeVisible();
@@ -60,20 +62,20 @@ test("figurine : choisie à l'inscription, changée dans le profil ; deux compte
   await vitrine(page).getByRole("button", { name: "Prendre" }).click();
   await expect(choixProfil).toBeHidden();
   await expect(vitrine(page).getByText("Le Roi gobelin", { exact: true })).toBeVisible();
-  await expect(avatarProfil(page)).toHaveAttribute("src", /^\/bande\/portraits\/gobelin-128\.webp(\?v=[0-9a-f]+)?$/);
+  await expect(avatarProfil(page)).toHaveAttribute("src", /^\/bande\/portraits\/gobelin(-noel)?-128\.webp(\?v=[0-9a-f]+)?$/);
   await page.reload();
   await expect(vitrine(page).getByText("Le Roi gobelin", { exact: true })).toBeVisible();
-  await expect(avatarProfil(page)).toHaveAttribute("src", /^\/bande\/portraits\/gobelin-128\.webp(\?v=[0-9a-f]+)?$/);
+  await expect(avatarProfil(page)).toHaveAttribute("src", /^\/bande\/portraits\/gobelin(-noel)?-128\.webp(\?v=[0-9a-f]+)?$/);
 
   // Un autre compte : la base par défaut, puis la même figurine que le premier.
   const { contexte, page: autre } = await nouvelAppareil(browser);
   await creerCompte(autre, "pareil");
   await autre.goto("/profil");
-  await expect(avatarProfil(autre)).toHaveAttribute("src", /^\/bande\/portraits\/base-128\.webp(\?v=[0-9a-f]+)?$/);
+  await expect(avatarProfil(autre)).toHaveAttribute("src", /^\/bande\/portraits\/base(-noel)?-128\.webp(\?v=[0-9a-f]+)?$/);
   await vitrine(autre).getByRole("button", { name: "Changer de figurine" }).click();
   await vitrine(autre).getByRole("list", { name: "Les figurines" }).getByRole("button", { name: "Le Roi gobelin" }).click();
   await vitrine(autre).getByRole("button", { name: "Prendre" }).click();
-  await expect(avatarProfil(autre)).toHaveAttribute("src", /^\/bande\/portraits\/gobelin-128\.webp(\?v=[0-9a-f]+)?$/);
+  await expect(avatarProfil(autre)).toHaveAttribute("src", /^\/bande\/portraits\/gobelin(-noel)?-128\.webp(\?v=[0-9a-f]+)?$/);
   await contexte.close();
 });
 

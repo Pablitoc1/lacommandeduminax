@@ -6,6 +6,8 @@
  * des figurines (docs/design/comptoir/decor-noel/), téléchargés seulement pendant la période (loading="lazy").
  */
 
+import { PlacerScene } from "./PlacerScene";
+
 const COULEURS = ["rouge", "or", "vert", "bleu"] as const;
 const ATTACHES = [
   { x: 33, y: 13.5, penche: -7 },
@@ -45,6 +47,7 @@ export function Guirlande() {
           })}
         </svg>
       ))}
+      <PlacerScene />
     </div>
   );
 }
@@ -64,6 +67,7 @@ export function SceneDeSaison() {
       {OBJETS.map((o) => (
         <img key={o} className={o} src={`/decor/noel/${o === "petit-sapin" ? "sapin" : o}.webp`} alt="" loading="lazy" decoding="async" draggable={false} />
       ))}
+      <PlacerScene />
     </div>
   );
 }

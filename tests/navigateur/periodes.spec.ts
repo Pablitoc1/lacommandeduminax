@@ -10,8 +10,16 @@ test("à Noël : guirlande, neige et scène du bas ; ?periode=aucune rend le com
   await page.goto("/?periode=noel");
   await expect(page.locator("html")).toHaveAttribute("data-periode", "noel");
   await expect(page.locator(".guirlande")).toBeVisible();
+  // La scène du bas ne fait jamais défiler une page qui tient dans l'écran : montrée dans le vide du bas, sinon cachée.
+  await expect(page.locator("html")).toHaveAttribute("data-scene", /^(fond|cache|pied)$/);
+  if ((await page.locator("html").getAttribute("data-scene")) !== "pied") expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+  // Sur un écran trop bas pour la page, elle vient tout en bas, après le contenu.
+  const ecran = page.viewportSize()!;
+  await page.setViewportSize({ width: ecran.width, height: 420 });
+  await expect(page.locator("html")).toHaveAttribute("data-scene", "pied");
   await expect(page.locator(".scene-saison")).toBeVisible();
   await expect(page.locator(".scene-saison img.pere-noel")).toHaveJSProperty("complete", true);
+  await page.setViewportSize(ecran);
   // Rien ne dépasse de l'écran du téléphone.
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 
