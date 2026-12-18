@@ -4,7 +4,9 @@ import { adresseAuHasard, creerCompte, sansDefilementHorizontal } from "./aide";
 // L'atelier de la figurine (maquette choisie par le PO le 18/12, docs/design/atelier/) : on part de la figurine neutre,
 // on la peint étape par étape, on l'enregistre ; elle devient l'avatar du compte et se modifie ensuite depuis le profil.
 
-test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
+// Au format téléphone, mouvements réduits : la figurine est dessinée sans glissement de caméra. Sur les machines de GitHub,
+// sans carte graphique, c'est le processeur qui dessine : on lui épargne les grandes toiles et les images de transition.
+test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() }, viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
 
 const avatarProfil = (page: Page) => page.getByRole("link", { name: /^Mon profil/ }).locator("img");
 const rangee = (page: Page, nom: string) => page.getByRole("group", { name: nom, exact: true });
@@ -46,7 +48,7 @@ test("créer sa figurine pas à pas, la porter, puis la modifier", async ({ page
   await portrait;
 
   // De retour au profil : l'avatar est le portrait de la nouvelle figurine, servi par notre serveur.
-  await expect(page).toHaveURL(/\/profil$/);
+  await expect(page).toHaveURL(/\/profil$/, { timeout: 60_000 });
   await expect(avatarProfil(page)).toHaveAttribute("src", /^\/api\/figurines\/[0-9a-f-]{36}\/[0-9a-f]{8}-128\.webp$/);
   const src = (await avatarProfil(page).getAttribute("src"))!;
   const image = await page.request.get(src.replace("-128.", "-512."));
@@ -61,6 +63,6 @@ test("créer sa figurine pas à pas, la porter, puis la modifier", async ({ page
   await expect(page.getByRole("button", { name: "Enregistrer" })).toBeDisabled();
   await rangee(page, "Baskets").getByRole("button", { name: "Rouge" }).click();
   await page.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(page).toHaveURL(/\/profil$/);
+  await expect(page).toHaveURL(/\/profil$/, { timeout: 60_000 });
   await expect(avatarProfil(page)).not.toHaveAttribute("src", src);
 });
