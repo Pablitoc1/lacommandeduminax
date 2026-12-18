@@ -1,0 +1,26 @@
+/* Le son : le bouton du haut, la feuille de réglage (musique, effets) et ses curseurs. */
+
+/* Le bouton, en haut du site : juste avant le compte (ou avant « Connexion »). */
+.haut .bouton-son{margin-left:auto;margin-right:var(--e1)}
+.haut .bouton-apparence{margin-right:0}
+.haut .bouton-apparence~.bouton-son{margin-left:0}
+@media (min-width:48rem){.haut .menu~.bouton-son{margin-left:0}.haut .menu~.bouton-apparence~.bouton-son{margin-left:0}}
+@media (max-width:23.75rem){.haut .bouton-son{margin-right:0}.haut .bouton-apparence~.bouton-son{margin-left:calc(var(--e2)*-1)}}
+
+/* La feuille : deux lignes, l'interrupteur puis le volume. */
+.reglage-son{display:grid;gap:var(--e5);padding-bottom:var(--e3)}
+.ligne-son{display:grid;gap:var(--e2)}
+.ligne-son .bascule{font-weight:var(--fort)}
+.ligne-son[data-eteint] input[type=range]{opacity:.45}
+
+/* Le curseur de volume : un rail qui se remplit, un rond assez gros pour le pouce. */
+.ligne-son input[type=range]{--part:50%;appearance:none;-webkit-appearance:none;width:100%;height:var(--cible);background:none;cursor:pointer;touch-action:pan-y}
+.ligne-son input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(to right,var(--texte) var(--part),var(--trait) var(--part))}
+.ligne-son input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--trait)}
+.ligne-son input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:var(--texte)}
+.ligne-son input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--surface);box-shadow:0 0 0 var(--filet) var(--texte),0 2px 6px rgb(0 0 0 / .18);transition:transform var(--vite)}
+.ligne-son input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:var(--surface);box-shadow:0 0 0 var(--filet) var(--texte),0 2px 6px rgb(0 0 0 / .18)}
+.ligne-son input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}
+.ligne-son input[type=range]:focus-visible{outline:none}
+.ligne-son input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--texte);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.ligne-son input[type=range]::-webkit-slider-thumb{transition:none}}

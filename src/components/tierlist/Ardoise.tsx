@@ -20,7 +20,7 @@ type Proprietes = {
 /** L'ardoise : une ligne par rang, les cartes posées dessus. */
 export function Ardoise({ lignes, cartes, places, titre, pied, surLigne, surCarte, choisie, pastilles }: Proprietes) {
   return (
-    <section className="tl-ardoise" aria-label={titre ?? "Tierlist"}>
+    <section className="tl-ardoise" aria-label={titre ?? "Tierlist"} data-son={surLigne ? "aucun" : undefined}>
       {titre && <h2>{titre}</h2>}
       <div>
         {lignes.map((l, n) => {

@@ -11,6 +11,7 @@
 
 /* Le haut : toujours la même ligne */
 .bl-haut{grid-area:haut;display:flex;align-items:center;justify-content:space-between;gap:var(--e2);min-height:var(--cible)}
+.bl-coin{display:flex;flex:none;gap:var(--e1)}
 .bl-rond{display:grid;place-items:center;flex:none;width:var(--cible);height:var(--cible);border-radius:50%;background:var(--surface);color:var(--texte)}
 .bl-rond .ic{width:20px;height:20px}
 .bl-rond:active{background:var(--creux)}
@@ -151,9 +152,9 @@
 .bl-ajoutees small{color:var(--texte-doux);font-size:var(--t-mini)}
 
 /* Rejoindre sans compte */
-.bl-rejoindre{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:var(--e4);width:100%;max-width:30rem;height:100%}
+.bl-rejoindre{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-columns:minmax(0,1fr);grid-template-areas:"haut" "." "." "." "bas";gap:var(--e4);width:100%;max-width:30rem;height:100%}
 .bl-code-petit{font-family:Bungee,var(--police);font-size:var(--t-section);letter-spacing:.06em}
-.bl-champ .saisie{font-size:var(--t-sous-titre);font-weight:var(--fort);text-align:center}
+.bl-champ .saisie{width:100%;font-size:var(--t-sous-titre);font-weight:var(--fort);text-align:center}
 .bl-figurines{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-content:center;gap:var(--e3)}
 .bl-figurines button{aspect-ratio:1;border-radius:50%;padding:0}
 .bl-figurines img{width:100%;height:100%;border-radius:50%;background:var(--surface);transition:transform var(--vite)}
