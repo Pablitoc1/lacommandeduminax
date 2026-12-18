@@ -49,7 +49,7 @@ async function Liste() {
         </section>
       ) : (
         <section className="tl-du-jour">
-          <h2>Classe tes potes, tes sons, tes animes, ta food</h2>
+          <h2>Classe tes amis, tes sons, tes animes, ta food</h2>
           <p className="doux">De S à D, puis partage l&apos;image.</p>
           <Link href="/tierlist/creer" className="bouton large">
             Créer une tierlist

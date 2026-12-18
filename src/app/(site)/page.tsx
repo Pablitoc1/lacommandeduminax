@@ -30,8 +30,7 @@ async function Contenu() {
       <div className="accueil">
         <h1 className="cache">La Commande du Minax</h1>
         <Affiche edition={edition} perso={null} connecte={false} figurine />
-        <RangeeJeux cartes={cartesJeux({ connecte: false, contrat: null, tierlists })} />
-        <CarteInviter />
+        <RangeeJeux cartes={cartesJeux({ connecte: false, contrat: null, tierlists })} avant={<CarteInviter />} />
       </div>
     );
   }
@@ -40,8 +39,7 @@ async function Contenu() {
     <div className="accueil">
       <h1 className="cache">La Commande du Minax</h1>
       <Affiche edition={edition} perso={r.ok ? r.donnees : null} connecte admin={m.adminSite} figurine />
-      <RangeeJeux cartes={cartesJeux({ connecte: true, contrat, tierlists })} />
-      <CarteInviter />
+      <RangeeJeux cartes={cartesJeux({ connecte: true, contrat, tierlists })} avant={<CarteInviter />} />
     </div>
   );
 }
