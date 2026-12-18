@@ -296,7 +296,7 @@ function Lobby({ vue, agir }: { vue: VueSalon; agir: (g: Geste) => Promise<Repon
           </li>
         ))}
       </ul>
-      <section className="bl-reglages" aria-label="Réglages">
+      <section className="bl-reglages" aria-label="Réglages de la partie">
         <Choix nom="Tours" options={CHOIX_TOURS} valeur={r.tours} libelle={(v) => `${v}`} actif={hote} onChoisir={(v) => regler({ tours: v })} />
         <Choix nom="Indice" options={CHOIX_INDICE} valeur={r.tempsIndice} libelle={SECONDES} actif={hote} onChoisir={(v) => regler({ tempsIndice: v })} />
         <Choix nom="Poser" options={CHOIX_POSE} valeur={r.tempsPose} libelle={SECONDES} actif={hote} onChoisir={(v) => regler({ tempsPose: v })} />

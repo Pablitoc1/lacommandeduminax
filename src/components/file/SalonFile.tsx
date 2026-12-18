@@ -257,7 +257,7 @@ function Lobby({ vue, agir }: { vue: VueFile; agir: Agir }) {
           </li>
         ))}
       </ul>
-      <button type="button" className="lf-resume" onClick={() => setFeuille("reglages")} aria-label="Réglages">
+      <button type="button" className="lf-resume" onClick={() => setFeuille("reglages")} aria-label="Réglages de la partie">
         <Icone nom="reglages" />
         <span>
           {r.manches} manches · 1 à {r.plage}
