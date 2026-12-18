@@ -9,3 +9,5 @@ Décidé :
 - L'accueil ne défile pas, ni au téléphone (390 x 664) ni sur ordinateur.
 
 Remplace, pour l'emplacement de la carte, le choix « Les deux » du 18/12 (2026-12-18-apercu-et-inviter.md).
+
+Le PO, 18/12 15h52 (autre fil) : « n'utilise pas le mot pote c'est nul ». Plus aucun « pote » dans les textes visibles : la carte dit « Inviter » et « Partager le site », les aperçus disent « entre nous ».

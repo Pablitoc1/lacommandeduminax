@@ -1,5 +1,5 @@
 /* Inviter des amis : la carte de l'accueil et la fenêtre du partage (src/components/partage/). */
-/* La carte Inviter du carrousel de l'accueil : au format des cartes de jeux (accueil.css), les potes qui débordent un peu. */
+/* La carte Inviter du carrousel de l'accueil : au format des cartes de jeux (accueil.css), les figurines qui débordent un peu. */
 .carte-jeu[data-jeu=inviter]{cursor:pointer;font:inherit}
 @media (hover:hover){.carte-jeu[data-jeu=inviter]:hover{transform:translateY(-3px) rotate(-.5deg)}}
 .carte-jeu[data-jeu=inviter]:active{transform:scale(.96)}

@@ -14,7 +14,7 @@ export function CarteInviter() {
         <img className="cj-potes" src="/partage/potes.webp" alt="" width={362} height={300} loading="lazy" />
       </span>
       <b className="carte-jeu-nom">Inviter</b>
-      <span className="carte-jeu-etat">Tes potes</span>
+      <span className="carte-jeu-etat">Partager le site</span>
     </Inviter>
   );
 }
