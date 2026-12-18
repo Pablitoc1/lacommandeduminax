@@ -1,5 +1,5 @@
 # Proposition de page de profil centrée sur la figurine
-- Qui : claude (designer) · PR : à venir
+- Qui : claude (designer) · PR : 58
 - Fait : maquette cliquable `docs/design/profil/maquette.html` (téléphone et ordinateur, clair et sombre, tampon « Eu », admin). La figurine entière en 3D sur le comptoir (moteur du site empaqueté), qu'on fait tourner et sauter ; changement de figurine dans la vitrine ; nom en Bungee ; Mes récaps en affichettes, Mes Tierlists en ardoises, Mon compte regroupé avec une ligne « Réglages » vers le réglage unique son et apparence (conçu dans un autre fil). Rien de changé sur le site.
 - Fichiers : `docs/design/profil/` (README, maquette.src.html, construire.py, maquette.html), `docs/taches/T-design-profil.md`.
 - Pour reprendre : la maquette contient les modèles 3D des 10 personnages entiers, calculés pour l'occasion avec `cuire-corps.mjs` (seuls le gobelin et le chat sont dans `public/bande/corps/`). Si le PO valide, la construction devra les recalculer dans `public/` (ou les reprendre de la maquette) et vérifier deux toiles 3D sur iPhone (logo et vitrine). « Mes Tierlists » demande une lecture serveur par auteur.
