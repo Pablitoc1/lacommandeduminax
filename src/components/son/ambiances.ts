@@ -12,7 +12,7 @@ export function ambiancePour(chemin: string): Ambiance | null {
   if (/^\/jouer\/file(\/|$)/.test(chemin)) return "file";
   if (/^\/jouer\/nain(\/|$)/.test(chemin)) return "nain";
   // Dernier étage : pas de musique tant que le PO n'a pas écouté la sienne sur la planche.
-  if (/^\/jouer\/etage(\/|$)/.test(chemin)) return null;
+  if (/^\/jouer\/etage(\/|$)/.test(chemin)) return "etage";
   if (/^\/jouer(\/|$)/.test(chemin)) return "balance";
   if (/^\/jeux\/course-du-rat(\/|$)/.test(chemin)) return "course";
   if (/^\/(jungles|historique)(\/|$)/.test(chemin)) return "jungles";
