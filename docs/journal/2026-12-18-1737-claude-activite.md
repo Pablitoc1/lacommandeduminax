@@ -1,0 +1,5 @@
+# Parties jouées et temps passé gardés en base
+- Qui : claude (dev-back, dev-front, testeur) · Tâche : T-activite · PR : à venir
+- Fait : tables `partie`, `partie_joueur`, `temps_passe` (migration 0018) ; service `src/server/activite/` (une écriture par partie, temps passé groupé par minute) ; signal de présence `/api/presence` et composant `Presence` dans le layout racine ; La course du rat notée (avec et sans compte). Mesures avant/après dans la tâche : aucun écart de vitesse au-delà du bruit.
+- Fichiers : `db/schema/activite.ts`, `db/migrations/0018_activite.sql`, `src/lib/activite.ts`, `src/server/activite/`, `src/app/api/presence/route.ts`, `src/components/site/Presence.tsx`, `src/app/layout.tsx`, `src/server/course-du-rat/actions.ts`, `src/components/course-du-rat/CourseDuRat.tsx`, tests `tests/unitaires/back/activite.test.ts`, `tests/navigateur/presence.spec.ts`.
+- Pour reprendre : brancher `noterPartie` dans La balance et La file (fin de partie dans `src/server/salons/`) une fois le nain fusionné ; une migration ajoutée en même temps par un autre fil doit être renumérotée après 0018.

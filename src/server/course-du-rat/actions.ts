@@ -5,6 +5,8 @@ import { scorePlausible, type ClassementCourse } from "@/lib/course-du-rat";
 import type { Resultat } from "@/lib/types";
 import { enResultat, ErreurAcces, exigerSession } from "@/server/acces";
 import { consommer } from "@/server/auth/limiteur";
+import { adresseIp } from "@/server/auth/requete";
+import { noterPartie } from "@/server/activite/service";
 import { verifier } from "@/server/schemas";
 import * as service from "./service";
 
@@ -20,6 +22,27 @@ export async function enregistrerCourse(course: { magot: number; billets: number
     if (!consommer(`course:${moi.id}`, 120, 3_600_000)) throw new ErreurAcces("TROP_DE_TENTATIVES", "Beaucoup de courses d'un coup. Réessaie dans un moment.");
     if (!scorePlausible(e.donnees)) throw new ErreurAcces("INVALIDE", "Ce score n'a pas l'air possible.");
     const record = await service.enregistrer(moi.id, e.donnees);
+    noterPartie(partieCourse(e.donnees, { compteId: moi.id, nom: moi.nomAffiche }, record));
     return { record, classement: await service.classement(moi.id) };
   });
+}
+
+/** La course dans l'historique des parties (src/server/activite/). */
+function partieCourse(c: { magot: number; billets: number; duree: number }, joueur: { compteId: string | null; nom: string }, record: boolean | null) {
+  const fin = new Date();
+  return {
+    jeu: "course" as const,
+    debut: new Date(fin.getTime() - c.duree * 1000),
+    fin,
+    resultat: { magot: c.magot, billets: c.billets, ...(record === null ? {} : { record }) },
+    joueurs: [{ ...joueur, score: c.magot }],
+  };
+}
+
+/** Une course finie sans compte : seulement notée dans l'historique des parties (le record reste sur l'appareil). */
+export async function noterCourseSansCompte(course: { magot: number; billets: number; duree: number }): Promise<void> {
+  const e = verifier(schemaCourse, course);
+  if (!e.ok || !scorePlausible(e.donnees)) return;
+  if (!consommer(`course:visiteur:${await adresseIp()}`, 120, 3_600_000)) return;
+  noterPartie(partieCourse(e.donnees, { compteId: null, nom: "Sans compte" }, null));
 }

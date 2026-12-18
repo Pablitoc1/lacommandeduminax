@@ -6,3 +6,4 @@ export * from "./tierlist";
 export * from "./contrat";
 export * from "./balance";
 export * from "./course";
+export * from "./activite";
