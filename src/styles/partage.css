@@ -15,4 +15,4 @@
 /* L'icône du haut, juste avant Réglages (src/styles/son.css porte le même jeu de marges pour Réglages). */
 .haut .bouton-inviter{margin-left:auto}
 .haut .bouton-inviter~.bouton-reglages{margin-left:0}
-.haut .menu~.bouton-inviter{margin-left:0}
+@media (min-width:48rem){.haut .menu~.bouton-inviter{margin-left:0}}
