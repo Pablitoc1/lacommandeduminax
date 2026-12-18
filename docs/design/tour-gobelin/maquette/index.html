@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>La tour du Roi gobelin</title>
-<meta name="claude:search" content="Maquette jouable d'un jeu de gestion : on fait monter la tour du Roi gobelin étage par étage, on y installe des salles (forge, cuisine, dortoir, trésor, catapulte, cage à dragon), les gobelins produisent de l'or même en son absence, et la tour penche si les salles lourdes sont mal placées. Classement en horizon de tours côte à côte. Jeu incrémental, gestion verticale, tower builder.">
+<meta name="claude:search" content="Maquette jouable d'un jeu idle : la tour du Roi gobelin, où chaque étage est un métier (décharge, fonderie, forge, brasserie, marché noir, alchimie, banque, nid du dragon). On recrute des gobelins, on améliore leurs outils, on embauche des chefs pour produire de l'or même absent, on repousse les héros qui attaquent, on répare les pannes, puis on rebâtit une nouvelle tour contre des couronnes. Classement en horizon de tours. Jeu incrémental, clicker, gestion.">
 <style>
 @font-face{font-family:Geologica;src:url(polices/geologica-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Geologica;src:url(polices/geologica-600.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:Bungee;src:url(polices/bungee.woff2) format("woff2");font-display:swap}
 :root{color-scheme:light;
-  --fond:#f3e6c9;--surface:#fffaf0;--creux:#e6d6b4;--texte:#1f2416;--doux:#5d634f;
-  --or:#f2b632;--or-fonce:#a8730c;--action:#c8321e;--action-presse:#a02615;--sur-action:#fff;
-  --mousse:#4f7d2c;--voile:rgb(20 24 14/.55);
+  --fond:#f3e6c9;--surface:#fffaf0;--creux:#ecdfc2;--texte:#1f2416;--doux:#5d634f;
+  --or:#f2b632;--or-fonce:#a8730c;--action:#c8321e;--action-presse:#a02615;--sur-action:#fff;--vert:#4f9a2e;
+  --voile:rgb(20 24 14/.55);
   --police:Geologica,ui-sans-serif,system-ui,sans-serif;--titre:Bungee,var(--police)}
 :root[data-theme=dark]{color-scheme:dark;--fond:#141a22;--surface:#1f2630;--creux:#2c3542;--texte:#eef0e6;--doux:#a9b0a0;--voile:rgb(0 0 0/.62)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--fond:#141a22;--surface:#1f2630;--creux:#2c3542;--texte:#eef0e6;--doux:#a9b0a0;--voile:rgb(0 0 0/.62)}}
@@ -25,84 +25,88 @@ button:disabled{cursor:default}
 canvas#jeu{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
 
 /* Haut */
-#hud{position:fixed;top:0;left:0;right:0;padding:max(10px,env(safe-area-inset-top)) 12px 0;display:grid;gap:8px;pointer-events:none}
-#hud .ligne{display:flex;gap:8px;align-items:center}
+#hud{position:fixed;top:0;left:0;right:0;padding:max(10px,env(safe-area-inset-top)) 12px 0;display:grid;gap:6px;pointer-events:none}
+#hud .ligne{display:flex;gap:6px;align-items:center}
 .pastille{pointer-events:auto;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,var(--surface) 92%,transparent);box-shadow:0 6px 18px -8px rgb(0 0 0/.35);font-weight:600;white-space:nowrap}
-.pastille b{font:400 1.05rem var(--titre)}
+.pastille b{font:400 1.1rem var(--titre)}
 .pastille small{font-weight:400;color:var(--doux);font-size:.78rem}
-.piece{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe38a,var(--or) 55%,var(--or-fonce));box-shadow:inset 0 0 0 1.5px var(--or-fonce)}
-.cour{width:20px;height:14px;background:var(--or);clip-path:polygon(0 100%,0 20%,25% 55%,50% 0,75% 55%,100% 20%,100% 100%)}
-#or .jauge{width:46px;height:6px;border-radius:3px;background:var(--creux);overflow:hidden}
-#or .jauge i{display:block;height:100%;background:var(--or);width:0}
-#or.plein .jauge i{background:var(--action)}
+.piece{flex:none;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe38a,var(--or) 55%,var(--or-fonce));box-shadow:inset 0 0 0 1.5px var(--or-fonce)}
+.cour{flex:none;width:20px;height:14px;background:var(--or);clip-path:polygon(0 100%,0 20%,25% 55%,50% 0,75% 55%,100% 20%,100% 100%)}
 #hud .esp{flex:1}
-.rond{pointer-events:auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--surface) 92%,transparent);box-shadow:0 6px 18px -8px rgb(0 0 0/.35)}
+.rond{pointer-events:auto;flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--surface) 92%,transparent);box-shadow:0 6px 18px -8px rgb(0 0 0/.35)}
 .rond svg{width:20px;height:20px}
 #son.coupe .ondes{display:none}
-#prochain{pointer-events:auto;justify-self:start;display:flex;align-items:center;gap:8px;min-height:34px;padding:0 12px 0 4px;border-radius:999px;background:color-mix(in srgb,var(--surface) 85%,transparent);font-size:.85rem}
-#prochain img{width:26px;height:26px;border-radius:50%;background:var(--creux)}
-#prochain b{font-weight:600}
+.puce{pointer-events:auto;min-height:32px;padding:0 12px;border-radius:999px;font-size:.8rem;font-weight:600;background:color-mix(in srgb,var(--surface) 85%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--texte) 25%,transparent);white-space:nowrap}
+.puce.or{background:var(--or);color:#2a1d02;box-shadow:0 6px 16px -8px rgb(120 80 0/.8)}
+.puce[hidden]{display:none}
+#frenesie{pointer-events:none;background:var(--action);color:#fff;box-shadow:none}
 
 /* Bulle du roi */
-#bulle{position:fixed;left:0;top:0;max-width:min(17rem,70vw);padding:9px 13px;border-radius:16px;background:var(--surface);color:var(--texte);font-weight:600;font-size:.92rem;line-height:1.3;box-shadow:0 10px 28px -10px rgb(0 0 0/.45);opacity:0;transform:translate(-50%,-100%) scale(.9);transform-origin:50% 100%;transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.3,1);pointer-events:none}
+#bulle{position:fixed;left:0;top:0;width:max-content;max-width:min(17rem,72vw);padding:9px 13px;border-radius:16px;background:var(--surface);color:var(--texte);font-weight:600;font-size:.9rem;line-height:1.3;box-shadow:0 10px 28px -10px rgb(0 0 0/.45);opacity:0;transform:translate(-50%,-100%) scale(.9);transform-origin:50% 100%;transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.3,1);pointer-events:none}
 #bulle.vu{opacity:1;transform:translate(-50%,-100%) scale(1)}
-#bulle::after{content:"";position:absolute;left:50%;bottom:-7px;width:14px;height:14px;background:inherit;transform:translateX(-50%) rotate(45deg);border-radius:2px}
+#bulle::after{content:"";position:absolute;left:var(--q,50%);bottom:-7px;width:14px;height:14px;background:inherit;transform:translateX(-50%) rotate(45deg);border-radius:2px}
 
-/* Bas */
-#bas{position:fixed;left:0;right:0;bottom:0;padding:0 16px max(14px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:8px;pointer-events:none}
-#bas>*{pointer-events:auto}
-.bouton{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 26px;border-radius:999px;font-weight:600;background:var(--action);color:var(--sur-action);box-shadow:0 10px 24px -10px rgb(120 20 10/.7);transition:transform .12s,background .12s,opacity .2s}
-.bouton:active:not(:disabled){transform:scale(.97);background:var(--action-presse)}
-.bouton:disabled{opacity:.55;box-shadow:none}
-.bouton .prix{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 5px;border-radius:999px;background:rgb(0 0 0/.22);font-weight:600}
-.bouton .prix .piece{width:16px;height:16px}
-#monter{width:min(100%,22rem)}
-#petits{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.lien{min-height:36px;padding:0 14px;border-radius:999px;font-size:.85rem;font-weight:600;background:color-mix(in srgb,var(--surface) 88%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--texte) 30%,transparent)}
-.lien.or{background:var(--or);color:#2a1d02;box-shadow:none}
-.lien[hidden]{display:none}
+/* Carte de l'étage */
+#carte{position:fixed;left:0;right:0;bottom:0;margin:0 auto;width:min(100%,28rem);padding:12px 14px max(12px,env(safe-area-inset-bottom));background:var(--surface);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px -16px rgb(0 0 0/.45);display:grid;gap:8px}
+#carte .tete{display:flex;align-items:baseline;gap:8px}
+#carte h2{margin:0;font:400 1.05rem/1.1 var(--titre)}
+#carte .prod{margin-left:auto;font-weight:600;font-size:.88rem;white-space:nowrap;display:flex;align-items:center;gap:5px}
+#carte .prod .piece{width:14px;height:14px}
+#carte .quoi{margin:-4px 0 0;font-size:.82rem;color:var(--doux)}
+.palier{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;font-size:.78rem;color:var(--doux)}
+.palier .barre{grid-column:1/-1;height:7px;border-radius:4px;background:var(--creux);overflow:hidden}
+.palier .barre i{display:block;height:100%;background:var(--vert);border-radius:4px;transition:width .3s}
+.achats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.achat{display:grid;align-content:center;justify-items:center;gap:2px;min-height:68px;padding:6px 4px;border-radius:16px;background:var(--creux);text-align:center;transition:transform .1s,background .15s}
+.achat:active:not(:disabled){transform:scale(.96)}
+.achat.fort{background:var(--action);color:#fff}
+.achat:disabled{opacity:.45}
+.achat .nom{font-weight:600;font-size:.86rem;line-height:1.15}
+.achat .det{font-size:.72rem;opacity:.8;line-height:1.1}
+.achat .cout{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:.82rem}
+.achat .cout .piece{width:13px;height:13px}
+.achat.fait{background:transparent;box-shadow:inset 0 0 0 2px var(--creux);opacity:1}
+.qte{display:flex;gap:4px;justify-self:start}
+.qte button{min-width:44px;min-height:30px;padding:0 8px;border-radius:999px;font-size:.78rem;font-weight:600;background:var(--creux)}
+.qte button[aria-pressed=true]{background:var(--texte);color:var(--surface)}
+.ligne2{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#bConstruire{width:100%;min-height:54px;border-radius:999px;font-weight:600;background:var(--action);color:#fff;display:flex;align-items:center;justify-content:center;gap:10px}
+#bConstruire:disabled{opacity:.5}
+#bConstruire .prix,.bouton .prix{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 5px;border-radius:999px;background:rgb(0 0 0/.22)}
+#bReparer{width:100%;min-height:54px;border-radius:999px;font-weight:600;background:var(--texte);color:var(--surface)}
 
 /* Feuilles */
 .voile{position:fixed;inset:0;background:var(--voile);display:none;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
 .voile.vu{display:flex}
-.feuille{width:min(100%,26rem);max-height:calc(100% - 20px);overflow:auto;background:var(--surface);border-radius:24px;padding:16px;box-shadow:0 24px 60px -18px rgb(0 0 0/.5);animation:monte .25s cubic-bezier(.2,.8,.3,1)}
+.feuille{width:min(100%,27rem);max-height:calc(100% - 20px);overflow:auto;background:var(--surface);border-radius:24px;padding:16px;box-shadow:0 24px 60px -18px rgb(0 0 0/.5);animation:monte .25s cubic-bezier(.2,.8,.3,1)}
 @keyframes monte{from{transform:translateY(30px);opacity:0}}
-.feuille h2{margin:0 0 2px;font:400 1.25rem/1.1 var(--titre)}
-.feuille .sous{margin:0 0 12px;color:var(--doux);font-size:.88rem}
-.choix{display:grid;gap:8px}
-.salle{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;text-align:left;padding:8px 10px 8px 8px;border-radius:16px;background:var(--creux);min-height:58px}
-.salle:disabled{opacity:.5}
-.salle canvas{width:44px;height:44px;border-radius:10px}
-.salle .nom{font-weight:600;display:block}
-.salle .eff{font-size:.8rem;color:var(--doux);display:block}
-.salle .alerte{font-size:.78rem;color:var(--action);font-weight:600;display:block}
-.salle .droite{display:grid;justify-items:end;gap:3px}
-.poids{display:flex;gap:2px}
-.poids i{width:7px;height:7px;border-radius:2px;background:var(--texte);opacity:.75}
-.cout{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:.9rem}
-.cout .piece{width:14px;height:14px}
-.fermer{display:block;width:100%;min-height:46px;margin-top:10px;border-radius:999px;font-weight:600;box-shadow:inset 0 0 0 2px var(--texte)}
-.actions{display:grid;gap:8px}
-.actions .bouton{width:100%}
+.feuille h2{margin:0 0 4px;font:400 1.25rem/1.1 var(--titre)}
+.feuille .sous{margin:0 0 12px;color:var(--doux);font-size:.9rem}
+.bouton{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;padding:0 20px;border-radius:999px;font-weight:600;background:var(--action);color:var(--sur-action)}
+.bouton:disabled{opacity:.5}
+.bouton.second{background:transparent;color:var(--texte);box-shadow:inset 0 0 0 2px var(--texte)}
+.pile{display:grid;gap:8px}
+.decrets{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.decrets li{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--creux);font-size:.86rem}
+.decrets li b{font:400 .9rem var(--titre);display:flex;align-items:center;gap:4px}
+.decrets li.ok{background:color-mix(in srgb,var(--or) 35%,var(--surface))}
 
-/* Ecrans */
+/* Ecran de départ */
 .ecran{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:max(28px,env(safe-area-inset-top)) 18px max(20px,env(safe-area-inset-bottom));background:linear-gradient(color-mix(in srgb,var(--fond) 96%,transparent),color-mix(in srgb,var(--fond) 55%,transparent) 55%,transparent 80%)}
 .ecran.vu{display:flex}
 .grand{font:400 clamp(2rem,1.3rem + 4vw,3.4rem)/.95 var(--titre);margin:0;text-align:center}
 .etapes{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px;width:min(100%,22rem)}
 .etapes li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;padding:8px 12px;border-radius:14px;background:color-mix(in srgb,var(--surface) 90%,transparent);font-size:.92rem}
 .etapes svg{width:34px;height:34px}
-.note{font-size:.78rem;color:var(--doux);text-align:center;margin:6px 0 0}
-#debut .note{padding:3px 12px;border-radius:999px;background:color-mix(in srgb,var(--surface) 90%,transparent);color:var(--texte)}
+.note{font-size:.78rem;text-align:center;margin:6px 0 0;padding:3px 12px;border-radius:999px;background:color-mix(in srgb,var(--surface) 90%,transparent)}
 #debut .bas{display:grid;gap:6px;justify-items:center;width:min(100%,22rem)}
-#debut .bouton{width:100%}
 
-/* Classement en horizon */
+/* Classement */
 #horizon .feuille{width:min(100%,34rem)}
 .onglets{display:flex;gap:6px;margin:0 0 12px;padding:4px;border-radius:999px;background:var(--creux)}
 .onglets button{flex:1;min-height:38px;border-radius:999px;font-weight:600;font-size:.9rem}
 .onglets button[aria-pressed=true]{background:var(--surface);box-shadow:0 2px 8px -3px rgb(0 0 0/.3)}
-.ciel{position:relative;display:flex;align-items:flex-end;gap:4px;height:min(48vh,300px);padding:0 4px;border-radius:16px;background:linear-gradient(#f6c98a,#f3e0b5 70%,#cdbf8a);overflow:hidden}
+.ciel{display:flex;align-items:flex-end;gap:4px;height:min(46vh,290px);padding:0 4px;border-radius:16px;background:linear-gradient(#f6c98a,#f3e0b5 70%,#cdbf8a);overflow:hidden}
 :root[data-theme=dark] .ciel{background:linear-gradient(#0d1424,#263149 70%,#2b3328)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ciel{background:linear-gradient(#0d1424,#263149 70%,#2b3328)}}
 .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}
@@ -113,13 +117,12 @@ canvas#jeu{position:fixed;inset:0;width:100%;height:100%;display:block;touch-act
 .col .t{width:76%;background:repeating-linear-gradient(#8e949b 0 9px,#7a8087 9px 10px);clip-path:polygon(0 6px,16% 6px,16% 0,34% 0,34% 6px,66% 6px,66% 0,84% 0,84% 6px,100% 6px,100% 100%,0 100%);transition:height .6s cubic-bezier(.2,.8,.3,1)}
 .col.toi .t{background:repeating-linear-gradient(#e0a92a 0 9px,#b98512 9px 10px)}
 .noms{display:flex;gap:4px;padding:6px 4px 0}
-.noms span{flex:1;text-align:center;font-size:.68rem;line-height:1.15;color:var(--doux);overflow-wrap:anywhere}
-.noms span.toi{color:var(--texte);font-weight:600}
+.noms span{flex:1;text-align:center;font-size:.72rem;font-weight:600}
 
 /* Ordinateur */
 #cote{display:none}
 @media (min-width:900px){
-  #cote{display:block;position:fixed;left:16px;top:112px;width:280px;padding:14px;border-radius:20px;background:color-mix(in srgb,var(--surface) 92%,transparent);box-shadow:0 12px 30px -14px rgb(0 0 0/.4)}
+  #cote{display:block;position:fixed;left:16px;top:112px;width:270px;padding:14px;border-radius:20px;background:color-mix(in srgb,var(--surface) 92%,transparent);box-shadow:0 12px 30px -14px rgb(0 0 0/.4);cursor:pointer}
   #cote h3{margin:0 0 8px;font:400 1rem var(--titre)}
   #cote ol{list-style:none;margin:0;padding:0;display:grid}
   #cote li{display:grid;grid-template-columns:1.4rem 30px 1fr auto;gap:8px;align-items:center;min-height:36px;font-size:.9rem}
@@ -129,8 +132,9 @@ canvas#jeu{position:fixed;inset:0;width:100%;height:100%;display:block;touch-act
   #cote li b{font:400 .95rem var(--titre)}
   #cote li.toi{background:var(--or);color:#2a1d02;border-radius:10px;padding-right:6px}
   #cote li.toi .r{color:#2a1d02}
-  #cote .note{text-align:left}
+  #cote .note{text-align:left;padding:0;background:none;color:var(--doux)}
   #bclass{display:none}
+  #carte{left:auto;right:16px;bottom:16px;border-radius:22px;width:25rem}
 }
 @media (prefers-reduced-motion:reduce){.feuille{animation:none}#bulle{transition:none}}
 </style>
@@ -140,14 +144,18 @@ canvas#jeu{position:fixed;inset:0;width:100%;height:100%;display:block;touch-act
 
 <header id="hud">
   <div class="ligne">
-    <div class="pastille" id="or" title="Or et réserve"><span class="piece"></span><b id="vOr">0</b><span class="jauge"><i id="jOr"></i></span></div>
-    <div class="pastille" title="Hauteur de la tour"><b id="vEt">0</b><small>étages</small></div>
-    <div class="pastille" id="pCour" title="Couronnes : chacune donne +25 % d'or pour toujours"><span class="cour"></span><b id="vCour">0</b></div>
+    <div class="pastille" title="Or"><span class="piece"></span><b id="vOr">0</b><small id="vPs">0/s</small></div>
+    <div class="pastille" id="pCour" title="Couronnes : +10 % d'or chacune, pour toujours"><span class="cour"></span><b id="vCour">0</b></div>
     <span class="esp"></span>
     <button class="rond" id="son" aria-label="Son" title="Son"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><g class="ondes"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></g></svg></button>
     <button class="rond" id="bclass" aria-label="Classement" title="Classement"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="12" width="5" height="9" rx="1"/><rect x="9.5" y="5" width="5" height="16" rx="1"/><rect x="16" y="9" width="5" height="12" rx="1"/></svg></button>
   </div>
-  <div class="ligne"><button id="prochain"><img id="pTete" alt=""><span>À dépasser : <b id="pNom"></b><span id="pH"></span></span></button></div>
+  <div class="ligne">
+    <button class="puce or" id="bNouvelle" hidden>Nouvelle tour : +<span id="nCour">1</span> couronne</button>
+    <span class="puce" id="frenesie" hidden>Frénésie ×3 · <span id="fT">30</span> s</span>
+    <span class="esp"></span>
+    <button class="puce" id="avancer">Maquette : 8 h plus tard</button>
+  </div>
 </header>
 
 <aside id="cote" aria-label="Classement">
@@ -158,48 +166,26 @@ canvas#jeu{position:fixed;inset:0;width:100%;height:100%;display:block;touch-act
 
 <div id="bulle" role="status" aria-live="polite"></div>
 
-<footer id="bas">
-  <button class="bouton" id="monter">Monter d'un étage <span class="prix"><span class="piece"></span><span id="pxEt">20</span></span></button>
-  <div id="petits">
-    <button class="lien or" id="raser" hidden>Raser pour <span id="nbCour">3</span> couronnes</button>
-    <button class="lien" id="avancer">Maquette : revenir dans 8 h</button>
-  </div>
-</footer>
+<section id="carte" aria-live="polite"></section>
 
-<div class="voile" id="vSalle"><div class="feuille" role="dialog" aria-modal="true" aria-labelledby="tSalle">
-  <h2 id="tSalle">Étage 1</h2><p class="sous" id="sSalle"></p>
-  <div id="corpsSalle"></div>
-  <button class="fermer" data-fermer>Fermer</button>
-</div></div>
-
-<div class="voile" id="vAbs"><div class="feuille" role="dialog" aria-modal="true" aria-labelledby="tAbs">
-  <h2 id="tAbs">Pendant ton absence</h2><p class="sous" id="sAbs"></p>
-  <div class="actions"><button class="bouton" id="ramasser">Ramasser</button></div>
-</div></div>
-
-<div class="voile" id="vRaser"><div class="feuille" role="dialog" aria-modal="true" aria-labelledby="tRaser">
-  <h2 id="tRaser">Raser la tour ?</h2>
-  <p class="sous" id="sRaser"></p>
-  <div class="actions"><button class="bouton" id="okRaser">Raser et repartir</button></div>
-  <button class="fermer" data-fermer>Garder ma tour</button>
-</div></div>
+<div class="voile" id="vFeuille"><div class="feuille" role="dialog" aria-modal="true" id="feuille"></div></div>
 
 <div class="voile" id="horizon"><div class="feuille" role="dialog" aria-modal="true" aria-labelledby="tHor">
   <h2 id="tHor">Est-ce que tu as une tour ?</h2>
-  <p class="sous">Classement d'exemple</p>
-  <div class="onglets" role="group" aria-label="Période"><button id="oRec" aria-pressed="true">Record</button><button id="oSem" aria-pressed="false">Cette semaine</button></div>
+  <p class="sous" id="sHor">Classement d'exemple</p>
+  <div class="onglets" role="group" aria-label="Classement"><button id="oRec" aria-pressed="true">Plus haute tour</button><button id="oCour" aria-pressed="false">Couronnes</button></div>
   <div class="ciel" id="ciel"></div>
   <div class="noms" id="noms"></div>
-  <button class="fermer" data-fermer>Fermer</button>
+  <button class="bouton second" data-fermer style="margin-top:12px">Fermer</button>
 </div></div>
 
 <section class="ecran" id="debut">
   <div style="display:grid;justify-items:center">
     <h1 class="grand">La tour<br>du Roi gobelin</h1>
     <ol class="etapes">
-      <li><svg viewBox="0 0 34 34"><rect x="5" y="8" width="24" height="20" rx="3" fill="#8e949b"/><rect x="9" y="12" width="7" height="12" rx="2" fill="#3a2a22"/><rect x="18" y="12" width="7" height="12" rx="2" fill="#f2b632"/></svg><span>Mets des salles dans les étages : elles font de l'or, même quand tu n'es pas là.</span></li>
-      <li><svg viewBox="0 0 34 34"><g transform="rotate(-9 17 30)"><rect x="9" y="4" width="16" height="26" rx="2" fill="#8e949b"/></g><path d="M4 30h26" stroke="#4f7d2c" stroke-width="3" stroke-linecap="round"/></svg><span>Salles lourdes d'un seul côté : la tour penche, puis le haut s'écroule.</span></li>
-      <li><svg viewBox="0 0 34 34"><path d="M7 26V8l5 5 5-8 5 8 5-5v18z" fill="#f2b632"/></svg><span>Monte le plus haut possible. Tu peux raser ta tour contre des couronnes : plus d'or pour toujours.</span></li>
+      <li><svg viewBox="0 0 34 34"><circle cx="17" cy="13" r="7" fill="#62b843"/><path d="M10 12 3 8l6 7zM24 12l7-4-6 7z" fill="#62b843"/><rect x="12" y="19" width="10" height="10" rx="2" fill="#7a4a2a"/></svg><span>Recrute des gobelins. Chaque étage est un métier qui rapporte de l'or.</span></li>
+      <li><svg viewBox="0 0 34 34"><path d="M8 26 22 12" stroke="#6b4a2c" stroke-width="3.5" stroke-linecap="round"/><path d="M18 8l8 8 3-3-8-8z" fill="#9aa0a6"/></svg><span>Améliore leurs outils, embauche un chef : il fait tourner l'étage même quand tu n'es pas là.</span></li>
+      <li><svg viewBox="0 0 34 34"><path d="M7 26V8l5 5 5-8 5 8 5-5v18z" fill="#f2b632"/></svg><span>Monte, repousse les héros, puis rebâtis une tour neuve contre des couronnes : tout produit plus.</span></li>
     </ol>
   </div>
   <div class="bas">
@@ -212,62 +198,85 @@ canvas#jeu{position:fixed;inset:0;width:100%;height:100%;display:block;touch-act
 {
 /* ---------- Réglages ---------- */
 const R={
-  hEtage:62, hBase:78, largeur:214, escalier:40,
-  penchePrevenir:4, pencheChute:8, parDegre:.8, parEtage:.1,
-  prixEtage:n=>Math.round(20*Math.pow(1.3,n)),
-  reserveBase:100, cuisineSec:7, raserDes:15, bonusCouronne:.25,
-  catapulteRecharge:15, impot:.5
+  hEtage:60,hBase:76,largeur:232,
+  croissance:1.12,                // chaque gobelin coûte 12 % de plus que le précédent
+  paliers:[10,25,50,100,200],     // à chaque palier, l'étage produit ×2
+  caisseSec:20,                   // sans chef, la caisse se remplit en 20 s puis l'étage s'arrête
+  bonusCouronne:.1,bonusRoyal:.25,
+  couronnes:or=>Math.floor(Math.cbrt(or/1e6)),
+  evenement:[35,65],              // un événement toutes les 35 à 65 s (maquette)
+  heros:{coups:4,duree:22,butin:30,vol:.15},
+  frenesie:{mult:3,duree:30}
 };
-const SALLES={
-  dortoir:{nom:"Dortoir",poids:1,prix:10,palier:0,effet:n=>`+${3*n} lits`},
-  cuisine:{nom:"Cuisine",poids:1,prix:15,palier:0,effet:n=>n>1?`Attire un gobelin, ${n} fois plus vite`:"Attire un gobelin"},
-  forge:{nom:"Forge",poids:3,prix:25,palier:0,effet:n=>`${n} or par seconde, avec 2 gobelins`},
-  tresor:{nom:"Trésor",poids:2,prix:30,palier:0,effet:n=>`+${150*n} or de réserve`},
-  catapulte:{nom:"Catapulte",poids:3,prix:150,palier:6,effet:()=>"Touche-la : un gobelin revient avec de l'or"},
-  dragon:{nom:"Cage à dragon",poids:5,prix:500,palier:12,effet:n=>`Toutes les forges +${50*n} %`},
-  balcon:{nom:"Balcon royal",poids:2,prix:1200,palier:20,effet:()=>"+1 couronne quand tu rases"}
-};
-const ORDRE=Object.keys(SALLES);
-const AUTRES=[ // classement d'exemple
-  {r:"gobelin",nom:"Le Roi gobelin",rec:64,sem:11},{r:"parrain",nom:"Le Parrain",rec:37,sem:6},
-  {r:"coureur",nom:"Le Roi du mercato",rec:33,sem:14},{r:"ours",nom:"L'Ours",rec:29,sem:4},
-  {r:"gorille",nom:"Le Gorille",rec:23,sem:9},{r:"chat",nom:"Le Chat",rec:18,sem:3},
-  {r:"randonneur",nom:"Le Randonneur",rec:12,sem:7},{r:"durag",nom:"Le Dealer",rec:9,sem:2}
+/* Les métiers, du bas vers le haut. prod = or par seconde et par gobelin. */
+const METIERS=[
+  {nom:"La décharge",quoi:"Les gobelins fouillent les ordures et trouvent des piécettes.",prod:1,gob:6,etage:0},
+  {nom:"La fonderie",quoi:"Ils fondent la ferraille en lingots.",prod:6,gob:54,etage:60},
+  {nom:"La forge",quoi:"Ils forgent des épées pour les vendre aux héros.",prod:36,gob:486,etage:660},
+  {nom:"La brasserie",quoi:"Ils brassent une bière verte qui fait fureur.",prod:216,gob:4374,etage:7260},
+  {nom:"Le marché noir",quoi:"Ils revendent tout ce qui a été volé.",prod:1296,gob:39366,etage:79860},
+  {nom:"L'alchimie",quoi:"Ils changent le plomb en or. Parfois.",prod:7776,gob:354294,etage:878460},
+  {nom:"La banque",quoi:"Ils prêtent de l'or avec des intérêts honteux.",prod:46656,gob:3188646,etage:9663060},
+  {nom:"Le nid du dragon",quoi:"Le dragon couve un tas d'or qui grossit.",prod:279936,gob:28697814,etage:106293660}
 ];
-const PHRASES=["Est-ce que tu as une tour ?","Plus haut. Toujours plus haut.","Une tour, c'est un mode de vie.","Le Parrain ? Il a un pavillon."];
-const CLE="tour-gobelin-v1";
+const OUTILS=["mains nues","bois","fer","acier","or","diamant","mithril","étoile"];
+const DECRETS=[
+  {c:1,txt:"Tu repars avec 5 gobelins à la décharge"},
+  {c:3,txt:"Le chef de la décharge est offert"},
+  {c:5,txt:"Un mécano répare les pannes tout seul"},
+  {c:10,txt:"Une tour de garde repousse les héros toute seule"},
+  {c:20,txt:"Recruter coûte 25 % de moins"},
+  {c:40,txt:"Le marchand passe deux fois plus souvent"}
+];
+const AUTRES=[ // classement d'exemple
+  {r:"gobelin",nom:"Le Roi gobelin",rec:14,cour:61},{r:"parrain",nom:"Le Parrain",rec:11,cour:22},
+  {r:"coureur",nom:"Le Roi du mercato",rec:9,cour:35},{r:"ours",nom:"L'Ours",rec:8,cour:9},
+  {r:"gorille",nom:"Le Gorille",rec:7,cour:14},{r:"chat",nom:"Le Chat",rec:5,cour:4},
+  {r:"randonneur",nom:"Le Randonneur",rec:4,cour:6},{r:"durag",nom:"Le Dealer",rec:3,cour:1}
+];
+const CLE="tour-gobelin-v2";
 const reduit=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $=i=>document.getElementById(i);
 
 /* ---------- État ---------- */
-const neuf=()=>({or:0,gob:2,etages:[],record:0,semaine:0,cour:0,vu:Date.now(),tCuis:0,astuces:{},cata:{},rasee:0});
+const etageNeuf=()=>({n:0,outil:0,chef:false,caisse:0,panne:false,coups:0});
+function neuf(cour=0){
+  const e=[etageNeuf()];e[0].n=cour>=1?5:1;if(cour>=3)e[0].chef=true;
+  return{or:0,orTour:0,etages:e,royaux:0,cour,record:1,vu:Date.now(),sel:0,qte:1,astuces:{},prochain:45,tours:1};
+}
 let S;
 function charger(d){
-  S=Object.assign(neuf(),d&&d.etages?d:{});
-  if(!d||!d.etages){try{const x=JSON.parse(localStorage.getItem(CLE)||"null");if(x&&x.etages)S=Object.assign(neuf(),x)}catch(e){}}
+  if(d&&d.etages){S=d;return}
+  try{const x=JSON.parse(localStorage.getItem(CLE)||"null");if(x&&x.etages){S=Object.assign(neuf(),x);return}}catch(e){}
+  S=neuf();
 }
 function sauver(){S.vu=Date.now();try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}}
 
 /* ---------- Calculs ---------- */
-const salles=()=>{const l=[];S.etages.forEach((e,i)=>{for(const c of["g","d"])if(e[c])l.push({...e[c],i,c})});return l};
-const nb=t=>salles().filter(s=>s.t===t).length;
-const somme=t=>salles().filter(s=>s.t===t).reduce((a,s)=>a+s.niv,0);
-const lits=()=>3+3*somme("dortoir");
-const reserve=()=>R.reserveBase+150*somme("tresor");
-const besoin=()=>2*nb("forge");
-function production(){ // l'impôt du roi (salle du trône) + les forges
-  const b=besoin(),ratio=b?Math.min(1,S.gob/b):0;
-  const mult=(1+R.bonusCouronne*S.cour)*(1+.5*somme("dragon"));
-  return (R.impot+somme("forge")*ratio)*mult;
+const decret=c=>S.cour>=c;
+const multPalier=n=>2**R.paliers.filter(p=>n>=p).length;
+const prochainPalier=n=>R.paliers.find(p=>n<p);
+let frenesie=0;
+const global=()=>(1+R.bonusCouronne*S.cour)*(1+R.bonusRoyal*S.royaux)*(frenesie>0?R.frenesie.mult:1);
+function prodEtage(i,avecPanne=true){const e=S.etages[i];if(!e||!e.n||(avecPanne&&e.panne))return 0;return e.n*METIERS[i].prod*2**e.outil*multPalier(e.n)*global()}
+const prodTotale=()=>S.etages.reduce((a,_,i)=>a+prodEtage(i),0);
+const caisseMax=i=>Math.max(10,prodEtage(i,false)*R.caisseSec);
+const reduc=()=>decret(20)?.75:1;
+function prixGob(i,k=1){const e=S.etages[i],b=METIERS[i].gob*reduc();let t=0;for(let j=0;j<k;j++)t+=b*R.croissance**(e.n+j);return t}
+function combien(i){ // quantité choisie (1, 10 ou max)
+  if(S.qte!=="max")return S.qte;
+  const e=S.etages[i],b=METIERS[i].gob*reduc(),r=R.croissance,base=b*r**e.n;
+  return Math.max(1,Math.floor(Math.log(S.or*(r-1)/base+1)/Math.log(r)));
 }
-const prixSalle=t=>Math.round(SALLES[t].prix*Math.pow(1.18,nb(t)));
-const prixNiveau=s=>Math.round(SALLES[s.t].prix*Math.pow(1.7,s.niv));
-const poidsSalle=s=>SALLES[s.t].poids+(s.niv-1)*.5;
-function penche(etages=S.etages){
-  let c=0;etages.forEach((e,k)=>{const f=1+(k+1)*R.parEtage;c+=((e.d?poidsSalle(e.d):0)-(e.g?poidsSalle(e.g):0))*f});
-  return c*R.parDegre;
-}
-const couronnesSiRase=()=>Math.floor(S.etages.length/5)+nb("balcon");
+const prixOutil=i=>METIERS[i].gob*40*12**S.etages[i].outil;
+const prixChef=i=>METIERS[i].gob*15;
+const prixEtage=()=>{const k=S.etages.length;return k<METIERS.length?METIERS[k].etage:METIERS[7].etage*3*4**S.royaux};
+const hauteur=()=>S.etages.length+S.royaux;
+const couronnesGagnees=()=>R.couronnes(S.orTour);
+
+/* ---------- Format ---------- */
+const SUF=[""," k"," M"," Md"," T"," Qa"," Qi"];
+function fmt(n){if(n<1000)return n<10&&n%1?n.toFixed(1).replace(".",","):Math.floor(n).toString();let k=0;while(n>=1000&&k<SUF.length-1){n/=1000;k++}return(n<10?n.toFixed(2):n<100?n.toFixed(1):Math.floor(n).toString()).replace(".",",")+SUF[k]}
 
 /* ---------- Son ---------- */
 let AC=null,maitre=null,musique=false,prochaineNote=0,pas=0,minuterie=null;
@@ -336,24 +345,27 @@ function effet(n){
   if(n==="cour"){[62,66,69,74,78,81].forEach((m,i)=>kazoo(m,t+i*.09,.3))}
 }
 
+
+
 /* ---------- Dessin ---------- */
 const cv=$("jeu");let cx=cv.getContext("2d");
-let W=0,H=0,DPR=1,echelle=1,echelleVue=1,angle=0,angleVu=0,pivot={x:0,y:0},secousse=0,tps=0;
+let W=0,H=0,DPR=1,echelle=1,echelleVue=1,pivot={x:0,y:0},secousse=0,tps=0;
 const roi=new Image();roi.src="img/roi.webp";
+const tetes={};for(const a of[...AUTRES.map(a=>a.r),"nain"]){const im=new Image();im.src=`img/tete-${a}.webp`;tetes[a]=im}
 const etoiles=Array.from({length:70},(_,i)=>({x:(i*97%100)/100,y:(i*53%61)/100,r:.6+(i%3)*.5}));
 const nuages=Array.from({length:5},(_,i)=>({x:i*.23,y:.12+(i%3)*.08,s:.7+(i%2)*.5}));
-let debris=[],flottants=[],tirs=[];
+let flottants=[],heros=null,marchand=null,visite=null;
 const nuit=()=>{const t=document.documentElement.dataset.theme;if(t==="dark")return true;if(t==="light")return false;return matchMedia("(prefers-color-scheme: dark)").matches};
 function taille(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR}
 addEventListener("resize",taille);taille();
 
-function hauteurMonde(){return R.hBase+S.etages.length*R.hEtage+40+110}
+const hautMonde=()=>R.hBase+(hauteur()+1)*R.hEtage+20+110;
 function cadrer(){
-  const large=W>=900,haut=104,bas=S.etages.length>=R.raserDes?150:134;
-  const gauche=large?310:0;
-  pivot.x=gauche+(W-gauche)/2;pivot.y=H-bas-6;
-  const dispo=Math.max(120,pivot.y-haut);
-  echelle=Math.min(dispo/hauteurMonde(),(W-gauche-24)/(R.largeur*1.6),1.35);
+  const large=W>=900,carte=$("carte").offsetHeight||240;
+  const gauche=large?300:0,droite=large?430:0;
+  pivot.x=gauche+(W-gauche-droite)/2;pivot.y=large?H-60:H-carte-10;
+  const dispo=Math.max(120,pivot.y-(large?70:96));
+  echelle=Math.min(dispo/hautMonde(),(W-gauche-droite-30)/(R.largeur*1.5),1.25);
 }
 function ciel(){
   const n=nuit(),g=cx.createLinearGradient(0,0,0,H);
@@ -361,334 +373,346 @@ function ciel(){
   else{g.addColorStop(0,"#f5b979");g.addColorStop(.55,"#f6dcaa");g.addColorStop(1,"#efe3bf")}
   cx.fillStyle=g;cx.fillRect(0,0,W,H);
   if(n){cx.fillStyle="#fff";for(const e of etoiles){cx.globalAlpha=.4+.4*Math.sin(tps*1.3+e.x*20);cx.beginPath();cx.arc(e.x*W,e.y*H*.7,e.r,0,7);cx.fill()}cx.globalAlpha=1;
-    cx.fillStyle="#f4ecd0";cx.beginPath();cx.arc(W*.82,H*.16,26,0,7);cx.fill();cx.fillStyle="#22304a";cx.beginPath();cx.arc(W*.82+11,H*.16-6,23,0,7);cx.fill()}
-  else{cx.fillStyle="rgba(255,236,190,.9)";cx.beginPath();cx.arc(W*.8,H*.2,34,0,7);cx.fill();
+    cx.fillStyle="#f4ecd0";cx.beginPath();cx.arc(W*.84,H*.14,24,0,7);cx.fill();cx.fillStyle="#1a2436";cx.beginPath();cx.arc(W*.84+10,H*.14-6,21,0,7);cx.fill()}
+  else{cx.fillStyle="rgba(255,236,190,.9)";cx.beginPath();cx.arc(W*.82,H*.18,32,0,7);cx.fill();
     cx.fillStyle="rgba(255,250,235,.75)";for(const c of nuages){const x=((c.x+tps*.006*c.s)%1.3-.15)*W,y=c.y*H;cx.beginPath();cx.ellipse(x,y,46*c.s,13*c.s,0,0,7);cx.ellipse(x+24*c.s,y-8*c.s,26*c.s,13*c.s,0,0,7);cx.fill()}}
-  // montagnes
   const sol=pivot.y;
   cx.fillStyle=n?"#1c2633":"#c79a6b";cx.beginPath();cx.moveTo(0,sol);
   for(let x=0;x<=W+40;x+=40){const h=60+40*Math.sin(x*.011)+30*Math.sin(x*.027+1);cx.lineTo(x,sol-h-30)}cx.lineTo(W,sol);cx.fill();
   cx.fillStyle=n?"#24331f":"#6f8f3a";cx.beginPath();cx.moveTo(0,sol);
-  for(let x=0;x<=W+30;x+=30){cx.lineTo(x,sol-26-14*Math.sin(x*.02+2))}cx.lineTo(W,sol);cx.fill();
-  // marais
+  for(let x=0;x<=W+30;x+=30)cx.lineTo(x,sol-26-14*Math.sin(x*.02+2));cx.lineTo(W,sol);cx.fill();
   cx.fillStyle=n?"#18221a":"#4f7d2c";cx.fillRect(0,sol,W,H-sol);
-  cx.fillStyle=n?"#1d2f36":"#6e9c86";cx.beginPath();cx.ellipse(pivot.x-R.largeur*echelle*1.4,sol+26,90*Math.max(.6,echelle),12,0,0,7);cx.ellipse(pivot.x+R.largeur*echelle*1.6,sol+40,70*Math.max(.6,echelle),10,0,0,7);cx.fill();
-  cx.strokeStyle=n?"#2f4a26":"#3d6421";cx.lineWidth=2;
-  for(let i=0;i<26;i++){const x=(i*71%W),y=sol+8+(i*37%Math.max(20,H-sol-10));cx.beginPath();cx.moveTo(x,y);cx.quadraticCurveTo(x+3,y-10,x+2+Math.sin(tps+i)*2,y-18);cx.stroke()}
 }
-function pierre(x,y,w,h,n){
-  cx.fillStyle=n?"#4d535c":"#9aa0a6";cx.fillRect(x,y,w,h);
-  cx.strokeStyle=n?"#3a3f47":"#80868d";cx.lineWidth=1.2;
+function pierre(x,y,w,h,n,royal){
+  cx.fillStyle=royal?(n?"#5b5140":"#b9a77a"):(n?"#4d535c":"#9aa0a6");cx.fillRect(x,y,w,h);
+  cx.strokeStyle=royal?(n?"#463e30":"#9c8b5f"):(n?"#3a3f47":"#80868d");cx.lineWidth=1.2;
   for(let r=0;r<h;r+=12){cx.beginPath();cx.moveTo(x,y+r);cx.lineTo(x+w,y+r);cx.stroke();
     for(let c=((r/12)%2)*14;c<w;c+=28){cx.beginPath();cx.moveTo(x+c,y+r);cx.lineTo(x+c,y+Math.min(h,r+12));cx.stroke()}}
 }
-function gobelin(x,y,s,flip,porte){
+const COUL_OUTIL=["#d9c3a0","#8a5a33","#8e949b","#c7d0d8","#f2b632","#7fe0f0","#b8f0d0","#fff3a0"];
+function gobelin(x,y,s,flip,o={}){
   cx.save();cx.translate(x,y);cx.scale(flip?-s:s,s);
-  cx.fillStyle="#7a4a2a";cx.fillRect(-3,-7,6,7);
+  if(o.chef){cx.fillStyle="#2a2a2a";cx.fillRect(-4,-21,8,5);cx.fillRect(-6,-17,12,2)}
+  cx.fillStyle=o.tunique||"#7a4a2a";cx.fillRect(-3,-7,6,7);
   cx.fillStyle="#62b843";cx.beginPath();cx.arc(0,-11,5,0,7);cx.fill();
   cx.beginPath();cx.moveTo(-4,-12);cx.lineTo(-10,-15);cx.lineTo(-4,-9);cx.fill();cx.beginPath();cx.moveTo(4,-12);cx.lineTo(10,-15);cx.lineTo(4,-9);cx.fill();
   cx.fillStyle="#1b1b1b";cx.fillRect(1,-13,1.6,1.8);
-  if(porte){cx.fillStyle="#f2b632";cx.beginPath();cx.arc(5,-4,3,0,7);cx.fill()}
+  if(o.outil!==undefined){const a=-.6+Math.abs(Math.sin(tps*6+(o.ph||0)))*1.3;cx.save();cx.translate(3,-5);cx.rotate(a);cx.fillStyle="#6b4a2c";cx.fillRect(-1,-12,2,12);cx.fillStyle=COUL_OUTIL[Math.min(7,o.outil)];cx.fillRect(-3.5,-14,7,4);cx.restore()}
+  if(o.porte){cx.fillStyle="#f2b632";cx.beginPath();cx.arc(5,-4,3,0,7);cx.fill()}
   cx.restore();
 }
-function interieur(s,x,y,w,h,n,i,c){
-  const allume=n;
-  cx.save();cx.beginPath();cx.moveTo(x,y+h);cx.lineTo(x,y+10);cx.quadraticCurveTo(x,y,x+10,y);cx.lineTo(x+w-10,y);cx.quadraticCurveTo(x+w,y,x+w,y+10);cx.lineTo(x+w,y+h);cx.closePath();
-  cx.fillStyle=s?(allume?"#5a3d26":"#3a2a22"):(n?"#1d1f24":"#5b5148");cx.fill();cx.clip();
-  const bx=x+w/2,by=y+h;
-  if(!s){cx.strokeStyle=n?"rgba(255,255,255,.35)":"rgba(255,248,230,.6)";cx.setLineDash([4,4]);cx.lineWidth=2;cx.strokeRect(x+6,y+6,w-12,h-12);cx.setLineDash([]);
-    const pulse=1+.08*Math.sin(tps*4);cx.lineWidth=3;cx.beginPath();cx.moveTo(bx-8*pulse,y+h/2);cx.lineTo(bx+8*pulse,y+h/2);cx.moveTo(bx,y+h/2-8*pulse);cx.lineTo(bx,y+h/2+8*pulse);cx.stroke();cx.restore();return}
-  const t=s.t;
-  if(t==="dortoir"){cx.fillStyle="#8a5a33";cx.fillRect(x+8,by-30,w-16,4);cx.fillRect(x+8,by-12,w-16,4);cx.fillRect(x+8,by-34,4,30);cx.fillRect(x+w-12,by-34,4,30);
-    cx.fillStyle="#efe6d6";cx.fillRect(x+12,by-36,w-24,6);cx.fillRect(x+12,by-18,w-24,6);
-    gobelin(x+20,by-28,.7,false);gobelin(x+20,by-10,.7,false);
-    cx.fillStyle="rgba(255,255,255,.8)";cx.font="600 10px Geologica,sans-serif";const z=(tps*.6+i*.3)%1;cx.globalAlpha=1-z;cx.fillText("z",x+w-22+z*6,by-38-z*12);cx.globalAlpha=1}
-  if(t==="cuisine"){for(let k=0;k<3;k++){const fl=Math.sin(tps*12+k*2)*2;cx.fillStyle=k%2?"#ffb020":"#ff6a1a";cx.beginPath();cx.moveTo(bx-12+k*12,by-2);cx.lineTo(bx-7+k*12,by-14-fl);cx.lineTo(bx-2+k*12,by-2);cx.fill()}
-    cx.fillStyle="#1f1f1f";cx.beginPath();cx.arc(bx,by-18,15,0,Math.PI);cx.fill();cx.fillRect(bx-17,by-20,34,4);
-    cx.fillStyle="#8fd14f";cx.fillRect(bx-14,by-21,28,3);
-    cx.fillStyle="rgba(255,255,255,.55)";for(let k=0;k<3;k++){const z=(tps*.5+k/3)%1;cx.globalAlpha=.7*(1-z);cx.beginPath();cx.arc(bx-6+k*6+Math.sin(tps+k)*3,by-26-z*22,3+z*4,0,7);cx.fill()}cx.globalAlpha=1;
-    gobelin(x+12,by,.8,false)}
-  if(t==="forge"){const gl=cx.createRadialGradient(bx,by-10,2,bx,by-10,w*.6);gl.addColorStop(0,"rgba(255,140,40,.85)");gl.addColorStop(1,"rgba(255,90,20,0)");cx.fillStyle=gl;cx.fillRect(x,y,w,h);
-    cx.fillStyle="#3b3f45";cx.fillRect(bx-14,by-20,28,7);cx.beginPath();cx.moveTo(bx+14,by-20);cx.lineTo(bx+22,by-18);cx.lineTo(bx+14,by-15);cx.fill();cx.fillRect(bx-6,by-13,12,13);
-    const frappe=Math.abs(Math.sin(tps*5+i));cx.save();cx.translate(bx-18,by-22);cx.rotate(-1.1*frappe);cx.fillStyle="#6b4a2c";cx.fillRect(-1.5,-14,3,14);cx.fillStyle="#555";cx.fillRect(-5,-17,10,5);cx.restore();
-    if(frappe<.12){cx.fillStyle="#ffd36b";for(let k=0;k<5;k++){cx.fillRect(bx-8+k*4,by-24-k%3*4,2,2)}}
-    gobelin(bx-22,by,.85,false);gobelin(bx+24,by,.85,true,true)}
-  if(t==="tresor"){const r=Math.min(1,S.or/reserve());cx.fillStyle="#f2b632";const ph=8+r*(h-26);cx.beginPath();cx.moveTo(x+6,by);cx.quadraticCurveTo(bx,by-ph*2,x+w-6,by);cx.fill();
-    cx.fillStyle="#7a4a1f";cx.fillRect(bx-14,by-16,28,16);cx.fillStyle="#f2b632";cx.fillRect(bx-14,by-19,28,5);cx.fillRect(bx-2,by-12,4,5);
-    gobelin(x+w-14,by,.8,true)}
-  if(t==="catapulte"){const k=S.cata[i+c]||0,charge=Math.min(1,(Date.now()-k)/(R.catapulteRecharge*1000));
-    cx.fillStyle="#6b4a2c";cx.fillRect(x+10,by-8,w-20,6);cx.save();cx.translate(bx,by-8);cx.rotate(-.3-1.0*charge);cx.fillRect(-2,-34,4,34);cx.fillStyle="#4a3220";cx.beginPath();cx.arc(0,-34,6,0,7);cx.fill();cx.restore();
-    if(charge>=1){cx.strokeStyle="#ffd36b";cx.lineWidth=2;cx.globalAlpha=.5+.5*Math.sin(tps*6);cx.strokeRect(x+3,y+3,w-6,h-6);cx.globalAlpha=1;gobelin(bx+12,by-40,.75,true)}}
-  if(t==="dragon"){cx.fillStyle="#b3261e";cx.beginPath();cx.ellipse(bx,by-16,18,13,0,0,7);cx.fill();cx.beginPath();cx.moveTo(bx-10,by-26);cx.lineTo(bx-14,by-36);cx.lineTo(bx-4,by-28);cx.moveTo(bx+10,by-26);cx.lineTo(bx+14,by-36);cx.lineTo(bx+4,by-28);cx.fill();
-    cx.fillStyle="#ffd36b";cx.fillRect(bx-8,by-20,4,3);cx.fillRect(bx+4,by-20,4,3);
-    cx.fillStyle="rgba(120,120,120,.6)";const z=(tps*.7)%1;cx.globalAlpha=1-z;cx.beginPath();cx.arc(bx+16+z*10,by-14-z*16,3+z*5,0,7);cx.fill();cx.globalAlpha=1;
-    cx.strokeStyle="#d8a62a";cx.lineWidth=2.5;for(let k=x+8;k<x+w;k+=10){cx.beginPath();cx.moveTo(k,y);cx.lineTo(k,by);cx.stroke()}}
-  if(t==="balcon"){cx.fillStyle="#c8321e";cx.fillRect(x+8,y+4,10,h-14);cx.fillRect(x+w-18,y+4,10,h-14);cx.fillStyle="#f2b632";cx.fillRect(x+8,y+h-14,10,4);cx.fillRect(x+w-18,y+h-14,10,4);
-    gobelin(bx,by-4,.95,false)}
-  if(s.niv>1){cx.fillStyle="#f2b632";for(let k=0;k<s.niv-1;k++){cx.beginPath();cx.arc(x+8+k*7,y+8,2.6,0,7);cx.fill()}}
+function decor(i,x,y,w,h,n){ // décor du métier, dessiné dans la pièce
+  const by=y+h,bx=x+w*.55;
+  if(i===0){cx.fillStyle="#6e6455";cx.beginPath();cx.moveTo(x+w*.3,by);cx.quadraticCurveTo(bx,by-34,x+w*.85,by);cx.fill();cx.fillStyle="#8b7b63";cx.fillRect(bx-10,by-20,8,6);cx.fillStyle="#a33";cx.fillRect(bx+6,by-16,6,5);cx.fillStyle="#f2b632";cx.beginPath();cx.arc(bx-2,by-12,2.5,0,7);cx.fill()}
+  if(i===1){const gl=cx.createRadialGradient(bx,by-8,2,bx,by-8,40);gl.addColorStop(0,"rgba(255,140,40,.8)");gl.addColorStop(1,"rgba(255,90,20,0)");cx.fillStyle=gl;cx.fillRect(x,y,w,h);cx.fillStyle="#3b3f45";cx.beginPath();cx.moveTo(bx-14,by-26);cx.lineTo(bx+14,by-26);cx.lineTo(bx+9,by-4);cx.lineTo(bx-9,by-4);cx.fill();cx.fillStyle="#ff9a2a";cx.fillRect(bx-12,by-26,24,4);cx.fillStyle="#f2b632";cx.fillRect(x+w*.82,by-6,12,5);cx.fillRect(x+w*.82+3,by-10,12,4)}
+  if(i===2){const gl=cx.createRadialGradient(bx,by-10,2,bx,by-10,36);gl.addColorStop(0,"rgba(255,120,30,.6)");gl.addColorStop(1,"rgba(255,90,20,0)");cx.fillStyle=gl;cx.fillRect(x,y,w,h);cx.fillStyle="#3b3f45";cx.fillRect(bx-14,by-18,28,6);cx.beginPath();cx.moveTo(bx+14,by-18);cx.lineTo(bx+22,by-16);cx.lineTo(bx+14,by-13);cx.fill();cx.fillRect(bx-5,by-12,10,12);cx.strokeStyle="#c7d0d8";cx.lineWidth=2;for(let k=0;k<3;k++){cx.beginPath();cx.moveTo(x+w*.86+k*5,by);cx.lineTo(x+w*.86+k*5,by-24);cx.stroke()}}
+  if(i===3){for(let k=0;k<3;k++){cx.fillStyle="#8a5a33";cx.beginPath();cx.ellipse(x+w*.4+k*20,by-12,9,12,0,0,7);cx.fill();cx.strokeStyle="#5a3a1f";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x+w*.4+k*20-9,by-12);cx.lineTo(x+w*.4+k*20+9,by-12);cx.stroke()}cx.fillStyle="#8fd14f";const z=(tps*.8)%1;cx.globalAlpha=1-z;cx.beginPath();cx.arc(x+w*.6,by-26-z*12,3,0,7);cx.fill();cx.globalAlpha=1}
+  if(i===4){cx.fillStyle="#3a2440";cx.fillRect(x+w*.38,by-26,w*.5,4);cx.fillStyle="#5a3a1f";cx.fillRect(x+w*.4,by-12,w*.46,12);["#c7d0d8","#f2b632","#b3261e","#7fe0f0"].forEach((c,k)=>{cx.fillStyle=c;cx.fillRect(x+w*.43+k*12,by-17,7,5)})}
+  if(i===5){["#8fd14f","#b07be0","#ff9a2a"].forEach((c,k)=>{const fx=x+w*.45+k*18;cx.fillStyle="rgba(255,255,255,.35)";cx.beginPath();cx.arc(fx,by-10,8,0,7);cx.fill();cx.fillStyle=c;cx.beginPath();cx.arc(fx,by-9,6,0,7);cx.fill();cx.fillRect(fx-2,by-24,4,8);const z=(tps*.9+k*.3)%1;cx.globalAlpha=1-z;cx.beginPath();cx.arc(fx,by-26-z*12,2.5,0,7);cx.fill();cx.globalAlpha=1})}
+  if(i===6){cx.fillStyle="#6d7279";cx.beginPath();cx.arc(x+w*.78,by-18,16,0,7);cx.fill();cx.fillStyle="#4a4f55";cx.beginPath();cx.arc(x+w*.78,by-18,11,0,7);cx.fill();cx.strokeStyle="#c7d0d8";cx.lineWidth=2;cx.beginPath();cx.moveTo(x+w*.78-6,by-18);cx.lineTo(x+w*.78+6,by-18);cx.moveTo(x+w*.78,by-24);cx.lineTo(x+w*.78,by-12);cx.stroke();for(let k=0;k<4;k++){cx.fillStyle="#f2b632";cx.fillRect(x+w*.4,by-4-k*4,16,3)}}
+  if(i===7){cx.fillStyle="#f2b632";cx.beginPath();cx.moveTo(x+w*.3,by);cx.quadraticCurveTo(x+w*.6,by-30,x+w*.92,by);cx.fill();const r=Math.sin(tps*1.5)*2;cx.fillStyle="#b3261e";cx.beginPath();cx.ellipse(x+w*.62,by-20+r,20,10,0,0,7);cx.fill();cx.beginPath();cx.arc(x+w*.8,by-26+r,7,0,7);cx.fill();cx.fillStyle="#ffd36b";cx.fillRect(x+w*.82,by-28+r,3,2)}
+}
+function piece(i,x,y,w,h,n,sel){
+  const e=S.etages[i];
+  cx.save();cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,8):cx.rect(x,y,w,h);
+  cx.fillStyle=e.panne?(n?"#3a1f1c":"#4a2a24"):(n?"#4e3a28":"#3a2a22");cx.fill();cx.clip();
+  if(n){cx.fillStyle="rgba(255,190,90,.16)";cx.fillRect(x,y,w,h)}
+  decor(i,x,y,w,h,n);
+  const vis=Math.min(e.n,6);
+  for(let k=0;k<vis;k++){const pas=(w*.75)/Math.max(1,vis),gx=x+12+k*pas+(e.panne?0:Math.sin(tps*1.4+k*1.7)*3);gobelin(gx,y+h-1,.95,k%2===1,{outil:e.panne?undefined:e.outil,ph:k*1.3})}
+  if(e.n>6){cx.fillStyle="#fff";cx.font="600 11px Geologica,sans-serif";cx.textAlign="left";cx.fillText("×"+e.n,x+6,y+13)}
+  if(e.panne){cx.fillStyle="rgba(120,120,120,.6)";for(let k=0;k<4;k++){const z=(tps*.6+k/4)%1;cx.globalAlpha=.8*(1-z);cx.beginPath();cx.arc(x+w*.5+Math.sin(k*2+tps)*10,y+h-10-z*h,4+z*8,0,7);cx.fill()}cx.globalAlpha=1;
+    cx.fillStyle="#fff";cx.font="400 12px Bungee,sans-serif";cx.textAlign="center";cx.fillText("EN PANNE",x+w/2,y+16)}
   cx.restore();
+  if(sel){cx.strokeStyle="#f2b632";cx.lineWidth=3;cx.beginPath();cx.roundRect?cx.roundRect(x-2,y-2,w+4,h+4,10):cx.rect(x-2,y-2,w+4,h+4);cx.stroke()}
+}
+function caisse(i,x,y,w,h,n){
+  const e=S.etages[i];
+  if(e.chef){gobelin(x+w/2,y+h,.95,true,{chef:true});return}
+  const max=caisseMax(i),r=Math.min(1,e.caisse/max);
+  cx.fillStyle="#7a4a1f";cx.fillRect(x+2,y+h-16,w-4,16);cx.fillStyle="#5a3416";cx.fillRect(x+2,y+h-16,w-4,3);
+  if(r>0){cx.fillStyle="#f2b632";const ph=4+r*14;cx.beginPath();cx.moveTo(x+4,y+h-15);cx.quadraticCurveTo(x+w/2,y+h-15-ph*1.6,x+w-4,y+h-15);cx.fill()}
+  if(r>=1){const b=reduit?0:Math.abs(Math.sin(tps*5))*4;cx.fillStyle="#c8321e";cx.beginPath();cx.arc(x+w/2,y+8-b,8,0,7);cx.fill();cx.fillStyle="#fff";cx.font="400 11px Bungee,sans-serif";cx.textAlign="center";cx.fillText("!",x+w/2,y+12-b)}
 }
 function tour(){
-  const n=nuit(),L=R.largeur,hb=R.hBase,he=R.hEtage,N=S.etages.length,a=reduit?angle:angleVu;
-  const danger=Math.abs(angle)>R.penchePrevenir;
-  const tremble=danger&&!reduit?Math.sin(tps*18)*.004:0;
-  cx.save();
-  const sx=secousse&&!reduit?(Math.random()-.5)*secousse:0;
-  cx.translate(pivot.x+sx,pivot.y);cx.rotate((a*Math.PI/180)+tremble);cx.scale(echelleVue,echelleVue);
-  // base : salle du trône
-  pierre(-L/2-10,-hb,L+20,hb,n);
-  cx.fillStyle=n?"#2a2017":"#3a2a22";cx.beginPath();cx.moveTo(-22,0);cx.lineTo(-22,-42);cx.arc(0,-42,22,Math.PI,0);cx.lineTo(22,0);cx.fill();
-  cx.strokeStyle="#6b5540";cx.lineWidth=2.5;for(let k=-16;k<=16;k+=8){cx.beginPath();cx.moveTo(k,-60);cx.lineTo(k,0);cx.stroke()}
-  cx.beginPath();cx.moveTo(-22,-30);cx.lineTo(22,-30);cx.moveTo(-22,-14);cx.lineTo(22,-14);cx.stroke();
-  for(const sgn of[-1,1]){cx.fillStyle=n?"#ffcf6a":"#3a2a22";cx.fillRect(sgn*70-9,-56,18,26);if(n){cx.globalAlpha=.25;cx.beginPath();cx.arc(sgn*70,-43,26,0,7);cx.fill();cx.globalAlpha=1}}
+  const n=nuit(),L=R.largeur,hb=R.hBase,he=R.hEtage,N=S.etages.length,NR=S.royaux;
+  cx.save();const sx=secousse&&!reduit?(Math.random()-.5)*secousse:0;
+  cx.translate(pivot.x+sx,pivot.y);cx.scale(echelleVue,echelleVue);
+  // base
+  pierre(-L/2-12,-hb,L+24,hb,n);
+  cx.fillStyle=n?"#2a2017":"#3a2a22";cx.beginPath();cx.moveTo(-22,0);cx.lineTo(-22,-40);cx.arc(0,-40,22,Math.PI,0);cx.lineTo(22,0);cx.fill();
+  cx.strokeStyle="#6b5540";cx.lineWidth=2.5;for(let k=-16;k<=16;k+=8){cx.beginPath();cx.moveTo(k,-58);cx.lineTo(k,0);cx.stroke()}
+  for(const sgn of[-1,1]){cx.fillStyle=n?"#ffcf6a":"#3a2a22";cx.fillRect(sgn*74-9,-54,18,24)}
   // étages
-  for(let k=0;k<N;k++){
-    const y0=-hb-(k+1)*he,e=S.etages[k];
-    pierre(-L/2,y0,L,he,n);
+  for(let i=0;i<N;i++){
+    const y0=-hb-(i+1)*he;pierre(-L/2,y0,L,he,n);
     cx.fillStyle=n?"#5d646e":"#b0b6bb";cx.fillRect(-L/2-4,y0+he-5,L+8,5);
-    const lw=(L-R.escalier)/2-8;
-    interieur(e.g,-L/2+6,y0+8,lw,he-14,n,k,"g");
-    interieur(e.d,R.escalier/2+2,y0+8,lw,he-14,n,k,"d");
-    // escalier
-    cx.fillStyle=n?"#2a2d33":"#6d7279";cx.fillRect(-R.escalier/2+3,y0+4,R.escalier-6,he-4);
-    cx.strokeStyle=n?"#454a52":"#8c9198";cx.lineWidth=2;for(let m=0;m<5;m++){const yy=y0+he-6-m*11,xx=(k%2?1:-1)*(m*3-6);cx.beginPath();cx.moveTo(xx-8,yy);cx.lineTo(xx+8,yy);cx.stroke()}
-    if(danger&&k>=N-3){cx.strokeStyle="rgba(30,20,10,.6)";cx.lineWidth=1.5;cx.beginPath();const sx2=(angle>0?-1:1)*(L/2-12);cx.moveTo(sx2,y0+4);cx.lineTo(sx2+8,y0+20);cx.lineTo(sx2-3,y0+34);cx.lineTo(sx2+6,y0+he);cx.stroke()}
-    if(n){for(const sgn of[-1,1]){const fl=.6+.4*Math.sin(tps*9+k+sgn);cx.fillStyle=`rgba(255,170,50,${.55*fl})`;cx.beginPath();cx.arc(sgn*(L/2+6),y0+20,10,0,7);cx.fill();cx.fillStyle="#ffcf6a";cx.fillRect(sgn*(L/2+6)-1.5,y0+16,3,6)}}
+    piece(i,-L/2+8,y0+7,L-58,he-14,n,S.sel===i);
+    // escalier et caisse
+    cx.fillStyle=n?"#2a2d33":"#6d7279";cx.fillRect(L/2-46,y0+4,38,he-4);
+    caisse(i,L/2-44,y0+8,34,he-14,n);
+    if(n){const fl=.6+.4*Math.sin(tps*9+i);cx.fillStyle=`rgba(255,170,50,${.5*fl})`;cx.beginPath();cx.arc(-L/2-6,y0+20,9,0,7);cx.fill();cx.fillStyle="#ffcf6a";cx.fillRect(-L/2-7.5,y0+16,3,6)}
   }
-  // porteurs
-  const prod=production();
-  if(nb("forge")&&N>1){const nbp=Math.min(4,1+Math.floor(N/4));for(let j=0;j<nbp;j++){const p=(tps*.08+j/nbp)%1,yy=-hb-p*N*he,et=Math.floor(p*N);gobelin((et%2?1:-1)*((p*N%1)*12-6),yy+he-10,.8,et%2===1,true)}}
-  // toit
-  const yt=-hb-N*he;
-  pierre(-L/2-6,yt-14,L+12,14,n);
-  cx.fillStyle=n?"#4d535c":"#9aa0a6";for(let x=-L/2-6;x<L/2;x+=28){cx.fillRect(x,yt-28,16,14)}
-  cx.strokeStyle="#3a2a22";cx.lineWidth=3;cx.beginPath();cx.moveTo(L/2-14,yt-28);cx.lineTo(L/2-14,yt-92);cx.stroke();
-  const ond=Math.sin(tps*3)*4;cx.fillStyle="#4f9a2e";cx.beginPath();cx.moveTo(L/2-14,yt-92);cx.quadraticCurveTo(L/2+12,yt-90+ond,L/2+34,yt-84);cx.lineTo(L/2+30,yt-70+ond);cx.quadraticCurveTo(L/2+10,yt-74-ond,L/2-14,yt-70);cx.fill();
-  cx.fillStyle="#f2b632";cx.beginPath();cx.moveTo(L/2-2,yt-74);cx.lineTo(L/2-2,yt-84);cx.lineTo(L/2+4,yt-79);cx.lineTo(L/2+9,yt-86);cx.lineTo(L/2+14,yt-79);cx.lineTo(L/2+20,yt-84);cx.lineTo(L/2+20,yt-74);cx.fill();
-  // le roi
-  if(roi.complete&&roi.naturalWidth){const rh=104,rw=rh*roi.naturalWidth/roi.naturalHeight,b=reduit?0:Math.abs(Math.sin(tps*2.2))*3;cx.drawImage(roi,-rw/2,yt-14-rh-b,rw,rh)}
+  // étages royaux
+  for(let k=0;k<NR;k++){const y0=-hb-(N+k+1)*he;pierre(-L/2,y0,L,he,n,true);
+    cx.fillStyle="#c8321e";for(let b=-2;b<=2;b++){cx.fillRect(b*40-7,y0+8,14,he-22);cx.fillStyle="#f2b632";cx.fillRect(b*40-7,y0+he-16,14,4);cx.fillStyle="#c8321e"}}
+  // étage à construire (fantôme)
+  const yf=-hb-(N+NR+1)*he;
+  cx.save();cx.globalAlpha=.85;cx.setLineDash([6,5]);cx.strokeStyle=n?"rgba(255,255,255,.55)":"rgba(60,50,30,.55)";cx.lineWidth=2;cx.strokeRect(-L/2+2,yf+4,L-4,he-6);cx.setLineDash([]);
+  const ok=S.or>=prixEtage();cx.fillStyle=ok?"#c8321e":(n?"rgba(255,255,255,.6)":"rgba(60,50,30,.6)");
+  const p=1+(ok&&!reduit?.06*Math.sin(tps*5):0);cx.lineWidth=4;cx.strokeStyle=cx.fillStyle;cx.beginPath();cx.moveTo(-10*p,yf+he/2);cx.lineTo(10*p,yf+he/2);cx.moveTo(0,yf+he/2-10*p);cx.lineTo(0,yf+he/2+10*p);cx.stroke();cx.restore();
+  if(S.sel==="neuf"){cx.strokeStyle="#f2b632";cx.lineWidth=3;cx.strokeRect(-L/2,yf+2,L,he-2)}
+  // porteurs (étages avec chef)
+  const chefs=S.etages.filter(e=>e.chef&&e.n&&!e.panne).length;
+  for(let j=0;j<Math.min(4,chefs);j++){const pp=(tps*.07+j/Math.max(1,Math.min(4,chefs)))%1;gobelin(L/2-27+Math.sin(pp*40)*6,-hb-pp*N*he,.8,false,{porte:true})}
+  // toit et roi
+  const yt=yf;
   cx.restore();
   return yt;
 }
-function lieu(px,py){ // écran -> tour
-  const a=(reduit?angle:angleVu)*Math.PI/180,dx=px-pivot.x,dy=py-pivot.y;
-  return{x:(dx*Math.cos(a)+dy*Math.sin(a))/echelleVue,y:(-dx*Math.sin(a)+dy*Math.cos(a))/echelleVue};
+
+function roiEtDrapeau(){
+  const L=R.largeur,N=hauteur(),yt=-R.hBase-N*R.hEtage,n=nuit();
+  cx.save();cx.translate(pivot.x,pivot.y);cx.scale(echelleVue,echelleVue);
+  cx.fillStyle=n?"#4d535c":"#9aa0a6";cx.fillRect(-L/2-6,yt-6,L+12,8);
+  cx.strokeStyle="#3a2a22";cx.lineWidth=3;cx.beginPath();cx.moveTo(-L/2+10,yt);cx.lineTo(-L/2+10,yt-R.hEtage-70);cx.stroke();
+  const ond=Math.sin(tps*3)*4,fy=yt-R.hEtage-70;cx.fillStyle="#4f9a2e";cx.beginPath();cx.moveTo(-L/2+10,fy);cx.quadraticCurveTo(-L/2-14,fy+2+ond,-L/2-36,fy+8);cx.lineTo(-L/2-32,fy+22+ond);cx.quadraticCurveTo(-L/2-12,fy+18-ond,-L/2+10,fy+22);cx.fill();
+  if(roi.complete&&roi.naturalWidth){const rh=96,rw=rh*roi.naturalWidth/roi.naturalHeight,b=reduit?0:Math.abs(Math.sin(tps*2.2))*3;cx.drawImage(roi,L/2-rw+6,yt-R.hEtage-rh+4-b,rw,rh)}
+  cx.restore();
+  return{x:pivot.x+(L/2-30)*echelleVue,y:pivot.y+(yt-R.hEtage-100)*echelleVue};
 }
-function versEcran(lx,ly){const a=(reduit?angle:angleVu)*Math.PI/180;return{x:pivot.x+(lx*Math.cos(a)-ly*Math.sin(a))*echelleVue,y:pivot.y+(lx*Math.sin(a)+ly*Math.cos(a))*echelleVue}}
+const versEcran=(lx,ly)=>({x:pivot.x+lx*echelleVue,y:pivot.y+ly*echelleVue});
+const versTour=(px,py)=>({x:(px-pivot.x)/echelleVue,y:(py-pivot.y)/echelleVue});
+function chevalier(x,y,s,flip){
+  cx.save();cx.translate(x,y);cx.scale(flip?-s:s,s);
+  cx.fillStyle="#c7d0d8";cx.fillRect(-5,-14,10,14);cx.fillStyle="#8e949b";cx.beginPath();cx.arc(0,-19,6,0,7);cx.fill();cx.fillStyle="#1b1b1b";cx.fillRect(-1,-20,6,2);
+  cx.fillStyle="#c8321e";cx.beginPath();cx.moveTo(0,-25);cx.quadraticCurveTo(-8,-30,-10,-22);cx.lineTo(-2,-23);cx.fill();
+  cx.fillStyle="#3b5bd6";cx.fillRect(-7,-12,4,10);cx.fillStyle="#e8e8e8";cx.fillRect(6,-24,2,16);cx.fillStyle="#a8730c";cx.fillRect(4,-10,6,2);
+  cx.restore();
+}
 
 /* ---------- Boucle ---------- */
-let dernier=performance.now(),acc=0,bulleT=0,bulleCle="";
+let dernier=performance.now(),acc=0,bulleT=0,bulleCle="",posRoi={x:0,y:0};
 function boucle(now){
   const dt=Math.min(.1,(now-dernier)/1000);dernier=now;tps+=dt;
   if(enJeu)avancer(dt);
-  cadrer();
-  echelleVue+=(echelle-echelleVue)*Math.min(1,dt*4);
-  angle=penche();angleVu+=(angle-angleVu)*Math.min(1,dt*3);
-  secousse=Math.max(0,secousse-dt*30);
+  cadrer();echelleVue+=(echelle-echelleVue)*Math.min(1,dt*4);secousse=Math.max(0,secousse-dt*30);
   cx.setTransform(DPR,0,0,DPR,0,0);
-  ciel();
-  const yt=tour();
-  // débris
-  for(const d of debris){d.vy+=900*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.r+=d.vr*dt;cx.save();cx.translate(d.x,d.y);cx.rotate(d.r);cx.fillStyle=d.c;cx.fillRect(-d.w/2,-d.h/2,d.w,d.h);if(d.g)gobelin(0,0,1.2,false);cx.restore()}
-  debris=debris.filter(d=>d.y<H+80);
-  for(const t of tirs){t.p+=dt/1.6;const p=t.p,x=t.x0+t.dx*p,y=t.y0-Math.sin(p*Math.PI)*t.h;gobelin(x,y,1.1,t.dx<0,p>.5);if(p>=1&&!t.fait){t.fait=1;gagner(t.gain,x,y)}}
-  tirs=tirs.filter(t=>t.p<1);
-  cx.font="400 18px Bungee,sans-serif";cx.textAlign="center";
-  for(const f of flottants){f.t+=dt;cx.globalAlpha=Math.max(0,1-f.t/1.2);cx.fillStyle=nuit()?"#ffd36b":"#8a5a00";cx.fillText(f.txt,f.x,f.y-f.t*40)}cx.globalAlpha=1;
-  flottants=flottants.filter(f=>f.t<1.2);
-  // bulle au-dessus du roi
-  const p=versEcran(0,yt-130);const b=$("bulle");
-  const dm=b.offsetWidth/2+8;b.style.left=Math.max(dm,Math.min(W-dm,p.x))+"px";b.style.top=Math.max(118,p.y)+"px";
-  if(bulleT>0){bulleT-=dt;if(bulleT<=0)b.classList.remove("vu")}
+  ciel();tour();posRoi=roiEtDrapeau();
+  // événements dans le décor
+  if(heros){const p=heros.p,N=hauteur(),y=-R.hBase-p*N*R.hEtage,x=-R.largeur/2-16,e=versEcran(x,y);heros.ecran=e;
+    if(heros.tombe){heros.vy+=900*dt;heros.tx+=-120*dt;heros.ty+=heros.vy*dt;chevalier(heros.tx,heros.ty,1.6*Math.max(.7,echelleVue),false);if(heros.ty>H+60)heros=null}
+    else{chevalier(e.x+(reduit?0:Math.sin(tps*10)*1.5),e.y,1.6*Math.max(.7,echelleVue),true);
+      cx.fillStyle="#fff";cx.font="400 11px Bungee,sans-serif";cx.textAlign="center";cx.fillText("●".repeat(heros.pv),e.x,e.y-44*Math.max(.7,echelleVue))}}
+  if(marchand){const x=Math.min(W-64,pivot.x+R.largeur*echelleVue*.62+30),y=pivot.y-4;marchand.ecran={x,y};
+    cx.fillStyle="#8a5a33";cx.fillRect(x-26,y-26,52,20);cx.fillStyle="#c8321e";cx.beginPath();cx.moveTo(x-30,y-26);cx.quadraticCurveTo(x,y-50,x+30,y-26);cx.fill();
+    cx.fillStyle="#3a2a22";cx.beginPath();cx.arc(x-16,y-4,6,0,7);cx.arc(x+16,y-4,6,0,7);cx.fill();gobelin(x+38,y,1.4,true,{tunique:"#5a3a7a"});
+    const b=reduit?0:Math.abs(Math.sin(tps*4))*4;cx.fillStyle="#f2b632";cx.beginPath();cx.arc(x,y-62-b,10,0,7);cx.fill();cx.fillStyle="#2a1d02";cx.font="400 12px Bungee,sans-serif";cx.textAlign="center";cx.fillText("?",x,y-58-b)}
+  if(visite){const x=Math.max(40,pivot.x-R.largeur*echelleVue*.62-34),y=pivot.y-30,im=tetes[visite.r];if(im&&im.complete)cx.drawImage(im,x-26,y-26,52,52)}
+  cx.font="400 17px Bungee,sans-serif";cx.textAlign="center";
+  for(const f of flottants){f.t+=dt;cx.globalAlpha=Math.max(0,1-f.t/1.3);cx.fillStyle=f.c||(nuit()?"#ffd36b":"#8a5a00");cx.fillText(f.txt,f.x,f.y-f.t*40)}cx.globalAlpha=1;
+  flottants=flottants.filter(f=>f.t<1.3);
+  placerBulle();
+  if(bulleT>0){bulleT-=dt;if(bulleT<=0)$("bulle").classList.remove("vu")}
   requestAnimationFrame(boucle);
 }
+function placerBulle(){const b=$("bulle"),dm=b.offsetWidth/2+8,x=Math.max(dm,Math.min(W-dm,posRoi.x));b.style.left=x+"px";b.style.top=Math.max(110,posRoi.y)+"px";b.style.setProperty("--q",(50+(posRoi.x-x)/b.offsetWidth*100)+"%")}
 function avancer(dt){
-  const prod=production(),res=reserve();
-  S.or=Math.min(res,S.or+prod*dt);
-  const c=somme("cuisine");
-  if(c&&S.gob<lits()){S.tCuis+=dt*c/R.cuisineSec;while(S.tCuis>=1&&S.gob<lits()){S.tCuis-=1;S.gob++;flottant("+1 gobelin",pivot.x,pivot.y-40)}}else S.tCuis=0;
-  acc+=dt;if(acc>.25){acc=0;interface();astuces()}
+  let gagne=0;
+  S.etages.forEach((e,i)=>{const p=prodEtage(i)*dt;if(!p)return;if(e.chef){gagne+=p}else{e.caisse=Math.min(caisseMax(i),e.caisse+p)}});
+  S.or+=gagne;S.orTour+=gagne;
+  if(frenesie>0){frenesie-=dt;if(frenesie<=0)frenesie=0}
+  // événements
+  S.prochain-=dt;if(S.prochain<=0&&!heros&&!marchand&&!visite)lancerEvenement();
+  if(heros&&!heros.tombe){heros.p+=dt/R.heros.duree;if(decret(10)&&heros.p>.25)frapperHeros(true);else if(heros.p>=1)volHeros()}
+  for(const e of S.etages)if(e.panne&&decret(5)){e.panneT=(e.panneT||0)+dt;if(e.panneT>5){e.panne=false;e.panneT=0}}
+  if(marchand){marchand.t-=dt;if(marchand.t<=0)marchand=null}
+  acc+=dt;if(acc>.2){acc=0;interfaceHaut();carte();astuces()}
+}
+
+/* ---------- Événements ---------- */
+function lancerEvenement(){
+  const [a,b]=R.evenement;S.prochain=a+Math.random()*(b-a);
+  const possibles=["heros"];
+  if(S.etages.filter(e=>e.n).length>=2)possibles.push("panne");
+  if(S.etages.length>=3)possibles.push("marchand"),decret(40)&&possibles.push("marchand");
+  if(S.etages.length>=2)possibles.push("visite");
+  const ev=possibles[Math.floor(Math.random()*possibles.length)];
+  if(ev==="heros"){heros={p:0,pv:R.heros.coups};parler("Un héros attaque ! Touche-le pour le faire tomber.",3.2,"heros");effet("cata")}
+  if(ev==="panne"){const ok=S.etages.map((e,i)=>e.n&&!e.panne?i:-1).filter(i=>i>=0),i=ok[Math.floor(Math.random()*ok.length)];S.etages[i].panne=true;S.etages[i].coups=0;S.sel=i;parler(`${METIERS[i].nom} est en panne : touche-la pour réparer.`,3.4,"panne");carte(true)}
+  if(ev==="marchand"){marchand={t:25};parler("Un marchand passe en bas. Touche sa charrette.",3,"marchand")}
+  if(ev==="visite"){const r=AUTRES[Math.floor(Math.random()*AUTRES.length)],h=hauteur();visite=r;
+    parler(`${r.nom} passe : « Est-ce que tu as une tour ? »`,2.6,"visite");
+    setTimeout(()=>{if(h>r.rec){const g=prodTotale()*45+50;S.or+=g;S.orTour+=g;flottant("+"+fmt(g),posRoi.x,posRoi.y+40);effet("piece");parler(`Ta tour est plus haute que la sienne : il te paie un tribut.`,3.2,"tribut")}
+      else parler(`Sa tour fait ${r.rec} étages. Il repart en riant.`,3,"rire");setTimeout(()=>visite=null,2600)},2700)}
+}
+function frapperHeros(auto){
+  if(!heros||heros.tombe)return;heros.pv=auto?0:heros.pv-1;effet("pose");flottant("Bam",heros.ecran.x,heros.ecran.y-30,"#c8321e");
+  if(heros.pv<=0){const g=prodTotale()*R.heros.butin+20;S.or+=g;S.orTour+=g;heros.tombe=true;heros.tx=heros.ecran.x;heros.ty=heros.ecran.y;heros.vy=-260;
+    flottant("+"+fmt(g),heros.ecran.x+30,heros.ecran.y-10);setTimeout(()=>effet("piece"),200);parler(auto?"La tour de garde l'a eu.":"Le héros est tombé. Butin récupéré !",2.6,"herosok")}
+}
+function volHeros(){const v=S.or*R.heros.vol;S.or-=v;flottant("-"+fmt(v),posRoi.x,posRoi.y+40,"#c8321e");secousse=10;effet("chute");parler(`Le héros a volé ${fmt(v)} or et s'enfuit.`,3,"vol");heros=null}
+function ouvrirMarchand(){
+  const prix=Math.max(30,S.or*.1);
+  feuille(`<h2>Le marchand</h2><p class="sous">Un seul achat, il repart vite.</p><div class="pile">
+    <button class="bouton" id="m1">Frénésie : tout ×3 pendant 30 s <span class="prix"><span class="piece"></span>${fmt(prix)}</span></button>
+    <button class="bouton second" id="m2">5 gobelins gratuits pour ${METIERS[S.etages.length-1].nom.toLowerCase()}</button>
+    <button class="bouton second" data-fermer>Rien, merci</button></div>`);
+  $("m1").disabled=S.or<prix;
+  $("m1").addEventListener("click",()=>{if(S.or<prix)return;S.or-=prix;frenesie=R.frenesie.duree;marchand=null;fermer();effet("cour");parler("Frénésie ! Tout produit trois fois plus.",2.6,"fr")});
+  $("m2").addEventListener("click",()=>{S.etages[S.etages.length-1].n+=5;marchand=null;fermer();effet("piece");parler("Cinq gobelins de plus au travail.",2.4,"m2")});
 }
 
 /* ---------- Interface ---------- */
-const fmt=n=>n>=10000?Math.round(n/1000)+" k":Math.floor(n).toLocaleString("fr-FR");
-function interface(){
-  const res=reserve();$("vOr").textContent=fmt(S.or);$("jOr").style.width=Math.min(100,S.or/res*100)+"%";$("or").classList.toggle("plein",S.or>=res-.5);
-  $("or").title=`${fmt(S.or)} / ${fmt(res)} or · ${production().toFixed(1)} par seconde · ${S.gob}/${lits()} gobelins`;
-  $("vEt").textContent=S.etages.length;$("vCour").textContent=S.cour;$("pCour").style.display=S.cour?"":"none";
-  const px=R.prixEtage(S.etages.length);$("pxEt").textContent=fmt(px);$("monter").disabled=S.or<px;
-  $("monter").title=px>res?"Il faut plus de réserve : construis un trésor":"";
-  const r=$("raser");r.hidden=S.etages.length<R.raserDes;$("nbCour").textContent=couronnesSiRase();
-  const mon=Math.max(S.record,S.etages.length),devant=AUTRES.filter(a=>a.rec>mon).sort((a,b)=>a.rec-b.rec)[0];
-  $("prochain").style.display=devant?"":"none";
-  if(devant){$("pTete").src=`img/tete-${devant.r}.webp`;$("pNom").textContent=devant.nom;$("pH").textContent=`, ${devant.rec} étages`}
+function interfaceHaut(){
+  $("vOr").textContent=fmt(S.or);$("vPs").textContent=fmt(prodTotale())+"/s";
+  $("vCour").textContent=S.cour;$("pCour").style.display=S.cour?"":"none";
+  const c=couronnesGagnees();$("bNouvelle").hidden=c<1;$("nCour").textContent=c;$("bNouvelle").lastChild.textContent=c>1?" couronnes":" couronne";
+  $("frenesie").hidden=frenesie<=0;$("fT").textContent=Math.ceil(frenesie);
   liste();
 }
 function liste(){
-  const mon=Math.max(S.record,S.etages.length),tous=[...AUTRES.map(a=>({...a,h:a.rec})),{r:"nain",nom:"Toi",h:mon,toi:1}].sort((a,b)=>b.h-a.h);
+  const tous=[...AUTRES.map(a=>({...a,h:a.rec})),{r:"nain",nom:"Toi",h:Math.max(S.record,hauteur()),toi:1}].sort((a,b)=>b.h-a.h);
   $("liste").innerHTML=tous.map((a,k)=>`<li class="${a.toi?"toi":""}"><span class="r">${k+1}</span><img src="img/tete-${a.r}.webp" alt=""><span>${a.nom}</span><b>${a.h}</b></li>`).join("");
 }
-function parler(txt,duree=3.2,cle){if(cle&&bulleCle===cle&&bulleT>0)return;bulleCle=cle||txt;const b=$("bulle");b.textContent=txt;b.classList.add("vu");bulleT=duree}
-function astuce(cle,txt,cond){if(S.astuces[cle]||!cond)return false;S.astuces[cle]=1;parler(txt,4.2,cle);return true}
+let carteCle="";
+function carte(force){
+  const el=$("carte");
+  if(S.sel==="neuf"){
+    const k=S.etages.length,px=prixEtage(),royal=k>=METIERS.length;
+    const cle=`neuf${k}${S.royaux}${S.or>=px}`;if(!force&&cle===carteCle)return;carteCle=cle;
+    el.innerHTML=`<div class="tete"><h2>${royal?"Étage royal":METIERS[k].nom}</h2></div><p class="quoi">${royal?`Toute la tour produit 25 % de plus.`:`Nouveau métier : ${METIERS[k].quoi.charAt(0).toLowerCase()+METIERS[k].quoi.slice(1)} Chaque gobelin y rapporte ${fmt(METIERS[k].prod)} or par seconde.`}</p>
+      <button id="bConstruire" ${S.or<px?"disabled":""}>Construire <span class="prix"><span class="piece"></span>${fmt(px)}</span></button>`;
+    $("bConstruire").addEventListener("click",construire);return;
+  }
+  const i=S.sel,e=S.etages[i],m=METIERS[i];if(!e)return;
+  if(e.panne){const cle=`panne${i}${e.coups}`;if(!force&&cle===carteCle)return;carteCle=cle;
+    el.innerHTML=`<div class="tete"><h2>${m.nom}</h2></div><p class="quoi">En panne : plus rien ne sort. Touche l'étage ou le bouton pour réparer.</p><button id="bReparer">Réparer (${3-e.coups} coups)</button>`;
+    $("bReparer").addEventListener("click",()=>reparer(i));return}
+  const q=combien(i),pg=prixGob(i,q),po=prixOutil(i),pc=prixChef(i),pp=prochainPalier(e.n),avant=R.paliers.filter(p=>p<=e.n).pop()||0;
+  const cle=[i,e.n,e.outil,e.chef,S.qte,Math.floor(Math.log10(S.or+1)*20),S.or>=pg,S.or>=po,S.or>=pc,frenesie>0,S.cour].join();
+  if(!force&&cle===carteCle)return;carteCle=cle;
+  const gainGob=m.prod*2**e.outil*global()*((multPalier(e.n+q)*(e.n+q))-multPalier(e.n)*e.n);
+  el.innerHTML=`<div class="tete"><h2>${m.nom}</h2><span class="prod"><span class="piece"></span>${fmt(prodEtage(i))}/s</span></div>
+    <p class="quoi">${e.n} gobelin${e.n>1?"s":""}, outils en ${OUTILS[Math.min(7,e.outil)]}${e.chef?", un chef":". Sans chef, l'étage s'arrête quand la caisse est pleine."}</p>
+    ${pp?`<div class="palier"><span>${pp} gobelins : production ×2</span><span>${e.n}/${pp}</span><span class="barre"><i style="width:${(e.n-avant)/(pp-avant)*100}%"></i></span></div>`:""}
+    <div class="ligne2"><div class="qte" role="group" aria-label="Combien">${[1,10,"max"].map(v=>`<button data-q="${v}" aria-pressed="${S.qte===v}">${v==="max"?"Max":"×"+v}</button>`).join("")}</div></div>
+    <div class="achats">
+      <button class="achat fort" id="aGob" ${S.or<pg?"disabled":""}><span class="nom">Recruter${q>1?" "+q:""}</span><span class="det">+${fmt(gainGob)}/s</span><span class="cout"><span class="piece"></span>${fmt(pg)}</span></button>
+      <button class="achat" id="aOut" ${S.or<po?"disabled":""}><span class="nom">Outils en ${OUTILS[Math.min(7,e.outil+1)]}</span><span class="det">production ×2</span><span class="cout"><span class="piece"></span>${fmt(po)}</span></button>
+      ${e.chef?`<div class="achat fait"><span class="nom">Chef</span><span class="det">ramasse tout seul</span></div>`:`<button class="achat" id="aChef" ${S.or<pc?"disabled":""}><span class="nom">Chef</span><span class="det">ramasse tout seul, même absent</span><span class="cout"><span class="piece"></span>${fmt(pc)}</span></button>`}
+    </div>`;
+  el.querySelectorAll("[data-q]").forEach(b=>b.addEventListener("click",()=>{S.qte=b.dataset.q==="max"?"max":+b.dataset.q;carte(true)}));
+  $("aGob").addEventListener("click",()=>recruter(i));$("aOut").addEventListener("click",()=>outil(i));const ac=$("aChef");if(ac)ac.addEventListener("click",()=>chef(i));
+}
+function parler(txt,duree=3,cle){if(cle&&bulleCle===cle&&bulleT>0)return;bulleCle=cle||txt;const b=$("bulle");b.textContent=txt;b.classList.add("vu");bulleT=duree}
+function astuce(cle,txt,cond){if(S.astuces[cle]||!cond)return false;S.astuces[cle]=1;parler(txt,4,cle);return true}
 function astuces(){
   if(!enJeu||bulleT>0)return;
-  const vides=S.etages.some(e=>!e.g||!e.d);
-  astuce("monter","Monte d'un étage.",S.etages.length===0&&S.or>=R.prixEtage(0))||
-  astuce("salle","Touche une case vide pour y mettre une salle.",S.etages.length>0&&vides&&salles().length===0)||
-  astuce("forge","Une forge fait de l'or. Il lui faut 2 gobelins.",salles().length>0&&!nb("forge"))||
-  astuce("cuisine","Plus de gobelins ? Une cuisine les attire.",nb("forge")>=1&&!nb("cuisine")&&S.gob>=besoin())||
-  astuce("lits","Plus de lits : construis un dortoir.",nb("cuisine")&&S.gob>=lits()&&!nb("dortoir"))||
-  astuce("plein","Coffres pleins. Un trésor agrandit la réserve.",S.or>=reserve()-.5&&!nb("tresor"))||
-  astuce("cher","Pas assez de réserve pour cet étage : un trésor de plus.",R.prixEtage(S.etages.length)>reserve())||
-  astuce("raser","Ça ralentit ? Rase la tour contre des couronnes.",S.etages.length>=R.raserDes);
-  if(Math.abs(angle)>R.penchePrevenir)parler(angle>0?"Ça penche à droite ! Du poids à gauche.":"Ça penche à gauche ! Du poids à droite.",2.5,"penche");
+  const e0=S.etages[0];
+  astuce("recruter","Recrute des gobelins pour la décharge.",S.or>=prixGob(0))||
+  astuce("caisse","La caisse est pleine : touche l'étage pour ramasser.",!e0.chef&&e0.caisse>=caisseMax(0))||
+  astuce("chef","Un chef ramasse tout seul, même quand tu n'es pas là.",!e0.chef&&S.or>=prixChef(0)*.8)||
+  astuce("etage","Construis l'étage suivant : touche le carré en haut de la tour.",S.or>=prixEtage()&&S.etages.length===1)||
+  astuce("outil","De meilleurs outils doublent la production d'un étage.",S.or>=prixOutil(0)&&e0.outil===0)||
+  astuce("nouvelle","Une nouvelle tour est possible : tes gobelins reviendront plus forts.",couronnesGagnees()>=1&&S.tours===1);
 }
-function flottant(txt,x,y){flottants.push({txt,x,y,t:0})}
-function gagner(n,x,y){S.or=Math.min(reserve(),S.or+n);flottant("+"+fmt(n),x,y);effet("piece");interface()}
+function flottant(txt,x,y,c){flottants.push({txt,x,y,t:0,c})}
 
 /* ---------- Actions ---------- */
-function monter(){
-  const px=R.prixEtage(S.etages.length);if(S.or<px)return;
-  S.or-=px;S.etages.push({g:null,d:null});S.semaine++;S.record=Math.max(S.record,S.etages.length);
-  effet("etage");
-  const paliers={6:"catapulte",12:"dragon",20:"balcon"};const nv=paliers[S.etages.length];
-  if(nv)parler(`${S.etages.length} étages ! Nouvelle salle : ${SALLES[nv].nom.toLowerCase()}.`,4);
-  else if(S.etages.length%5===0)parler(PHRASES[(S.etages.length/5)%PHRASES.length],3);
-  interface();sauver();
+function recruter(i){const q=combien(i),p=prixGob(i,q);if(S.or<p)return;const avant=S.etages[i].n;S.or-=p;S.etages[i].n+=q;effet("piece");
+  const pal=R.paliers.find(x=>avant<x&&S.etages[i].n>=x);if(pal){parler(`${pal} gobelins : ${METIERS[i].nom.toLowerCase()} produit deux fois plus !`,3,"pal"+pal+i);effet("etage")}
+  carte(true);interfaceHaut();sauver()}
+function outil(i){const p=prixOutil(i);if(S.or<p)return;S.or-=p;S.etages[i].outil++;effet("pose");parler(`Outils en ${OUTILS[Math.min(7,S.etages[i].outil)]} : production ×2.`,2.4,"out"+i);carte(true);sauver()}
+function chef(i){const p=prixChef(i);if(S.or<p)return;S.or-=p;const e=S.etages[i];e.chef=true;S.or+=e.caisse;S.orTour+=e.caisse;e.caisse=0;effet("etage");parler("Le chef ramasse tout seul, même quand tu n'es pas là.",3,"chefok");carte(true);sauver()}
+function ramasser(i){const e=S.etages[i];if(e.chef||e.caisse<1)return;const g=e.caisse;e.caisse=0;S.or+=g;S.orTour+=g;const p=versEcran(R.largeur/2-27,-R.hBase-(i+.5)*R.hEtage);flottant("+"+fmt(g),p.x,p.y);effet("piece")}
+function reparer(i){const e=S.etages[i];e.coups++;effet("pose");const p=versEcran(0,-R.hBase-(i+.5)*R.hEtage);flottant("Clang",p.x,p.y,"#5d634f");if(e.coups>=3){e.panne=false;e.coups=0;parler("Réparé. Au travail !",2,"rep")}carte(true)}
+function construire(){
+  const px=prixEtage();if(S.or<px)return;S.or-=px;
+  if(S.etages.length<METIERS.length){S.etages.push(etageNeuf());S.etages[S.etages.length-1].n=1;S.sel=S.etages.length-1;parler(`Nouvel étage : ${METIERS[S.sel].nom.toLowerCase()}.`,2.8,"et")}
+  else{S.royaux++;parler("Un étage royal : toute la tour produit plus.",2.8,"roy")}
+  S.record=Math.max(S.record,hauteur());effet("etage");carte(true);interfaceHaut();sauver();
 }
-function ouvrir(id){$(id).classList.add("vu")}
+function feuille(html){$("feuille").innerHTML=html;$("feuille").querySelectorAll("[data-fermer]").forEach(b=>b.addEventListener("click",fermer));$("vFeuille").classList.add("vu")}
 function fermer(){document.querySelectorAll(".voile.vu").forEach(v=>v.classList.remove("vu"))}
 document.querySelectorAll("[data-fermer]").forEach(b=>b.addEventListener("click",fermer));
 document.querySelectorAll(".voile").forEach(v=>v.addEventListener("click",e=>{if(e.target===v)fermer()}));
 addEventListener("keydown",e=>{if(e.key==="Escape")fermer()});
 
-
-
-function ouvrirCase(i,c){
-  const e=S.etages[i],s=e[c],cote=c==="g"?"à gauche":"à droite";
-  $("tSalle").textContent=s?`${SALLES[s.t].nom}, niveau ${s.niv}`:`Étage ${i+1}, ${cote}`;
-  const corps=$("corpsSalle");
-  if(!s){
-    $("sSalle").textContent="Choisis une salle. Les carrés noirs, c'est son poids.";
-    corps.innerHTML=`<div class="choix">${ORDRE.map(t=>{
-      const d=SALLES[t],px=prixSalle(t),bloque=S.etages.length<d.palier;
-      const essai=S.etages.map((x,k)=>k===i?{...x,[c]:{t,niv:1}}:x),apres=penche(essai);
-      const chute=Math.abs(apres)>R.pencheChute,risque=!chute&&Math.abs(apres)>R.penchePrevenir;
-      return `<button class="salle" data-t="${t}" ${bloque||S.or<px?"disabled":""}><canvas data-v="${t}" width="88" height="88"></canvas><span><span class="nom">${d.nom}</span><span class="eff">${bloque?`À ${d.palier} étages`:d.effet(1)}</span>${!bloque&&chute?'<span class="alerte">Fera tomber le haut</span>':!bloque&&risque?'<span class="alerte">La tour va pencher</span>':""}</span><span class="droite"><span class="poids">${"<i></i>".repeat(d.poids)}</span><span class="cout"><span class="piece"></span>${fmt(px)}</span></span></button>`}).join("")}</div>`;
-    corps.querySelectorAll("button.salle").forEach(b=>b.addEventListener("click",()=>poser(i,c,b.dataset.t)));
-  }else{
-    const d=SALLES[s.t],px=prixNiveau(s),max=s.niv>=5;
-    $("sSalle").textContent=`${d.effet(s.niv)}. Poids ${poidsSalle(s)}.`;
-    corps.innerHTML=`<div class="actions">${max?'<p class="sous">Niveau maximum.</p>':`<button class="bouton" id="ameliorer" ${S.or<px?"disabled":""}>Niveau ${s.niv+1} : ${d.effet(s.niv+1).toLowerCase()} <span class="prix"><span class="piece"></span>${fmt(px)}</span></button>`}<button class="lien" id="demolir">Démolir (rend ${fmt(Math.round(prixSalle(s.t)/2/1.18))} or)</button></div>`;
-    const am=$("ameliorer");if(am)am.addEventListener("click",()=>{if(S.or<px)return;S.or-=px;s.niv++;effet("pose");fermer();interface();sauver();verifierChute()});
-    $("demolir").addEventListener("click",()=>{const rend=Math.round(prixSalle(s.t)/2/1.18);e[c]=null;S.or=Math.min(reserve(),S.or+rend);S.gob=Math.min(S.gob,lits());effet("pose");fermer();interface();sauver()});
-  }
-  corps.querySelectorAll("canvas[data-v]").forEach(k=>mini(k,k.dataset.v));
-  ouvrir("vSalle");
-}
-function mini(k,t){
-  const g=k.getContext("2d");
-  // dessine l'intérieur de la salle dans la vignette en empruntant la fonction de la tour
-  ctxSwap(g,()=>{g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,88,88);g.scale(88/60,88/56);interieur({t,niv:1},0,0,60,56,nuit(),0,"v")});
-}
-function poser(i,c,t){
-  const px=prixSalle(t);if(S.or<px)return;
-  S.or-=px;S.etages[i][c]={t,niv:1};if(t==="catapulte")S.cata[i+c]=Date.now()-R.catapulteRecharge*1000;
-  effet("pose");fermer();interface();sauver();verifierChute();
-}
-function verifierChute(){
-  if(Math.abs(penche())<=R.pencheChute)return;
-  parler("Ça va tomber !",1.4,"chute");
-  setTimeout(()=>{
-    if(Math.abs(penche())<=R.pencheChute)return;
-    const avant=S.etages.length;
-    while(S.etages.length&&Math.abs(penche())>R.penchePrevenir){
-      const k=S.etages.length-1,top=versEcran(0,-R.hBase-(k+.5)*R.hEtage);
-      for(let m=0;m<6;m++)debris.push({x:top.x+(Math.random()-.5)*R.largeur*echelleVue,y:top.y,vx:(angle>0?1:-1)*(80+Math.random()*220),vy:-150-Math.random()*200,r:0,vr:(Math.random()-.5)*8,w:14+Math.random()*20,h:10+Math.random()*12,c:nuit()?"#4d535c":"#9aa0a6",g:m===0});
-      S.etages.pop();
-    }
-    S.gob=Math.max(2,Math.min(S.gob,lits()));secousse=14;effet("chute");
-    parler(`Le haut s'est écroulé : ${avant-S.etages.length} étage${avant-S.etages.length>1?"s":""} en moins.`,4,"tombe");
-    interface();sauver();
-  },1300);
-}
-function ctxSwap(g,f){const vrai=cx;cx=g;try{f()}finally{cx=vrai}}
-
-/* clics sur la tour */
-cv.addEventListener("click",e=>{
+/* clics dans la scène */
+cv.addEventListener("click",ev=>{
   if(!enJeu)return;
-  const p=lieu(e.clientX,e.clientY),N=S.etages.length,yt=-R.hBase-N*R.hEtage;
-  if(p.y<yt-14&&p.y>yt-130&&Math.abs(p.x)<50){parler(PHRASES[Math.floor(Math.random()*PHRASES.length)],2.6,"roi"+Math.random());return}
-  if(p.y>-R.hBase||p.y<yt||Math.abs(p.x)>R.largeur/2)return;
-  const i=Math.floor((-p.y-R.hBase)/R.hEtage);if(i<0||i>=N)return;
-  if(Math.abs(p.x)<R.escalier/2)return;
-  const c=p.x<0?"g":"d",s=S.etages[i][c];
-  if(s&&s.t==="catapulte"){const k=S.cata[i+c]||0;if(Date.now()-k>=R.catapulteRecharge*1000){S.cata[i+c]=Date.now();const o=versEcran(c==="g"?-R.largeur/2:R.largeur/2,-R.hBase-(i+.5)*R.hEtage),dir=c==="g"?-1:1;
-    tirs.push({x0:o.x,y0:o.y,dx:dir*Math.min(W*.35,220),h:120,p:0,gain:Math.round(production()*25+30*s.niv)});effet("cata");return}}
-  ouvrirCase(i,c);
+  const px=ev.clientX,py=ev.clientY;
+  if(heros&&!heros.tombe&&heros.ecran&&Math.hypot(px-heros.ecran.x,py-(heros.ecran.y-18))<44){frapperHeros(false);return}
+  if(marchand&&marchand.ecran&&Math.hypot(px-marchand.ecran.x,py-(marchand.ecran.y-30))<60){ouvrirMarchand();return}
+  if(Math.hypot(px-posRoi.x,py-(posRoi.y+50))<45){parler(["Est-ce que tu as une tour ?","Plus haut. Toujours plus haut.","Le Parrain ? Il a un pavillon."][Math.floor(Math.random()*3)],2.4,"roi"+Math.random());return}
+  const p=versTour(px,py),N=S.etages.length;
+  if(Math.abs(p.x)>R.largeur/2+8||p.y>0)return;
+  const k=Math.floor((-p.y-R.hBase)/R.hEtage);
+  if(k===hauteur()){S.sel="neuf";carte(true);return}
+  if(k<0||k>=N)return;
+  S.sel=k;const e=S.etages[k];
+  if(e.panne)reparer(k);else ramasser(k);
+  carte(true);
 });
 
 /* absence */
-let gainsAbs=null;
 function absence(sec,force){
-  const prod=production(),res=reserve(),or=Math.max(0,Math.min(res-S.or,prod*sec));
-  const c=somme("cuisine"),g=c?Math.max(0,Math.min(lits()-S.gob,Math.floor(sec*c/R.cuisineSec))):0;
-  if(!force&&(sec<20||(or<1&&g<1)))return;
-  gainsAbs={or,g};
+  let or=0;const arrets=[];
+  S.etages.forEach((e,i)=>{const p=prodEtage(i);if(!p)return;if(e.chef)or+=p*sec;else{const av=e.caisse;e.caisse=Math.min(caisseMax(i),e.caisse+p*sec);if(e.caisse>=caisseMax(i)&&p*sec>caisseMax(i)-av)arrets.push(METIERS[i].nom.toLowerCase())}});
+  if(!force&&sec<20)return;
+  if(!force&&or<1&&!arrets.length)return;
+  S.or+=or;S.orTour+=or;
   const h=sec>=3600?`${Math.round(sec/3600)} h`:sec>=60?`${Math.round(sec/60)} min`:`${Math.round(sec)} s`;
-  $("sAbs").textContent=or<1&&g<1?`Parti ${h}. Rien de neuf : construis une forge pour gagner de l'or en ton absence.`:`Parti ${h}. Tes gobelins ont travaillé : +${fmt(or)} or${g?`, +${g} gobelin${g>1?"s":""}`:""}.${S.or+or>=res-.5?" Coffres pleins : un trésor de plus garderait davantage.":""}`;
-  ouvrir("vAbs");
+  feuille(`<h2>Pendant ton absence</h2><p class="sous">Parti ${h}. ${or>=1?`Les chefs ont fait tourner leurs étages : +${fmt(or)} or.`:"Aucun chef : personne n'a ramassé l'or."}${arrets.length?` Sans chef, ${arrets.join(", ")} s'est arrêté${arrets.length>1?"s":""} quand la caisse était pleine.`:""}</p><button class="bouton" data-fermer>Ramasser</button>`);
+  effet("piece");interfaceHaut();carte(true);sauver();
 }
-$("ramasser").addEventListener("click",()=>{if(gainsAbs){S.or+=gainsAbs.or;S.gob+=gainsAbs.g;effet("piece");flottant("+"+fmt(gainsAbs.or),W/2,120);gainsAbs=null}fermer();interface();sauver()});
 $("avancer").addEventListener("click",()=>absence(8*3600,true));
 
-/* raser */
-$("raser").addEventListener("click",()=>{const n=couronnesSiRase();$("sRaser").textContent=`Tu gagnes ${n} couronne${n>1?"s":""} : +${Math.round(n*R.bonusCouronne*100)} % d'or pour toujours. Ton record de ${Math.max(S.record,S.etages.length)} étages reste au classement.`;ouvrir("vRaser")});
-$("okRaser").addEventListener("click",()=>{
-  const n=couronnesSiRase(),N=S.etages.length;
-  for(let k=0;k<N;k++){const p=versEcran(0,-R.hBase-(k+.5)*R.hEtage);for(let m=0;m<3;m++)debris.push({x:p.x+(Math.random()-.5)*R.largeur*echelleVue,y:p.y,vx:(Math.random()-.5)*400,vy:-100-Math.random()*250,r:0,vr:(Math.random()-.5)*8,w:14+Math.random()*18,h:10+Math.random()*12,c:nuit()?"#4d535c":"#9aa0a6",g:m===0&&k%3===0})}
-  S.record=Math.max(S.record,N);S.cour+=n;S.etages=[];S.or=0;S.gob=2;S.cata={};S.rasee++;secousse=18;
-  fermer();effet("chute");setTimeout(()=>effet("cour"),700);parler(`${n} couronne${n>1?"s":""} de plus. On remonte, et plus vite.`,4,"cour");interface();sauver();
+/* nouvelle tour */
+$("bNouvelle").addEventListener("click",()=>{
+  const c=couronnesGagnees(),apres=S.cour+c;
+  feuille(`<h2>Rebâtir une tour neuve ?</h2><p class="sous">Tes gobelins démolissent tout et repartent de zéro, plus forts. Tu gagnes ${c} couronne${c>1?"s":""} : chacune donne +10 % d'or, pour toujours. Ton record de ${Math.max(S.record,hauteur())} étages reste au classement.</p>
+   <ul class="decrets">${DECRETS.map(d=>`<li class="${apres>=d.c?"ok":""}"><b><span class="cour"></span>${d.c}</b><span>${d.txt}</span></li>`).join("")}</ul>
+   <div class="pile"><button class="bouton" id="okNouv">Rebâtir avec ${apres} couronne${apres>1?"s":""}</button><button class="bouton second" data-fermer>Pas encore</button></div>`);
+  $("okNouv").addEventListener("click",()=>{const rec=Math.max(S.record,hauteur()),t=S.tours+1,ast=S.astuces,vol=S.qte;S=neuf(apres);S.record=rec;S.tours=t;S.astuces=ast;S.qte=vol;heros=null;marchand=null;visite=null;frenesie=0;
+    fermer();secousse=16;effet("chute");setTimeout(()=>effet("cour"),700);parler(`Tour neuve, ${apres} couronne${apres>1?"s":""} : tout produit ${Math.round(apres*10)} % de plus.`,4,"neuve");carte(true);interfaceHaut();sauver()});
 });
 
-/* classement en horizon */
+/* classement */
 let periode="rec";
 function horizon(){
-  const mon=periode==="rec"?Math.max(S.record,S.etages.length):S.semaine;
-  const tous=[...AUTRES.map(a=>({...a,h:periode==="rec"?a.rec:a.sem})),{r:"nain",nom:"Toi",h:mon,toi:1}].sort((a,b)=>b.h-a.h);
+  const mon=periode==="rec"?Math.max(S.record,hauteur()):S.cour;
+  const tous=[...AUTRES.map(a=>({...a,h:periode==="rec"?a.rec:a.cour})),{r:"nain",nom:"Toi",h:mon,toi:1}].sort((a,b)=>b.h-a.h);
   const max=Math.max(...tous.map(a=>a.h),1);
-  $("ciel").innerHTML=tous.map(a=>`<div class="col ${a.toi?"toi":""}" title="${a.nom}"><img src="img/tete-${a.r}.webp" alt=""><span class="n">${a.h}</span><div class="t" style="height:${Math.max(4,a.h/max*72)}%"></div></div>`).join("");
-  $("noms").innerHTML=tous.map(a=>`<span class="${a.toi?"toi":""}">${a.toi?"Toi":""}</span>`).join("");
-  $("oRec").setAttribute("aria-pressed",periode==="rec");$("oSem").setAttribute("aria-pressed",periode==="sem");
-  document.querySelector("#horizon .sous").textContent=periode==="rec"?"La plus haute tour de chacun. Classement d'exemple.":"Étages construits depuis lundi. Classement d'exemple.";
+  $("ciel").innerHTML=tous.map(a=>`<div class="col ${a.toi?"toi":""}" title="${a.nom}"><img src="img/tete-${a.r}.webp" alt="${a.nom}"><span class="n">${a.h}</span><div class="t" style="height:${Math.max(4,a.h/max*72)}%"></div></div>`).join("");
+  $("noms").innerHTML=tous.map(a=>`<span>${a.toi?"Toi":""}</span>`).join("");
+  $("oRec").setAttribute("aria-pressed",periode==="rec");$("oCour").setAttribute("aria-pressed",periode==="cour");
+  $("sHor").textContent=periode==="rec"?"La plus haute tour de chacun. Classement d'exemple.":"Couronnes gagnées depuis le début. Classement d'exemple.";
 }
-$("oRec").addEventListener("click",()=>{periode="rec";horizon()});$("oSem").addEventListener("click",()=>{periode="sem";horizon()});
-const ouvrirHorizon=()=>{horizon();ouvrir("horizon")};
-$("bclass").addEventListener("click",ouvrirHorizon);$("prochain").addEventListener("click",ouvrirHorizon);$("cote").addEventListener("click",ouvrirHorizon);
-
-$("monter").addEventListener("click",monter);
+$("oRec").addEventListener("click",()=>{periode="rec";horizon()});$("oCour").addEventListener("click",()=>{periode="cour";horizon()});
+const ouvrirHorizon=()=>{horizon();$("horizon").classList.add("vu")};
+$("bclass").addEventListener("click",ouvrirHorizon);$("cote").addEventListener("click",ouvrirHorizon);
 $("son").addEventListener("click",()=>{musique?couperMusique():lancerMusique()});
 
 /* départ */
 let enJeu=false;
 function demarrer(){
-  $("debut").classList.remove("vu");enJeu=true;$("hud").style.visibility="";$("bas").style.visibility="";
-  if(!S.astuces.debut){S.astuces.debut=1;S.or=Math.max(S.or,50);parler("Est-ce que tu as une tour ?",3.4,"debut")}
-  interface();
+  $("debut").classList.remove("vu");enJeu=true;["hud","carte"].forEach(i=>$(i).style.visibility="");
+  if(!S.astuces.debut){S.astuces.debut=1;S.or=Math.max(S.or,10);parler("Est-ce que tu as une tour ? Pas encore. Recrute des gobelins.",4,"debut")}
+  carte(true);interfaceHaut();
 }
 $("jouer").addEventListener("click",()=>{lancerMusique();demarrer();absence((Date.now()-S.vu)/1000,false)});
-
 const h=window.claude?.hot;
 function start(d){
-  charger(d);
-  h?.snapshot?.(()=>S);
-  if(d&&d.etages&&d.enJeu){$("debut").classList.remove("vu");demarrer()}
-  else{$("debut").classList.add("vu");$("hud").style.visibility="hidden";$("bas").style.visibility="hidden"}
-  interface();requestAnimationFrame(boucle);
+  charger(d);h?.snapshot?.(()=>({...S,enJeu}));
+  if(d&&d.etages&&d.enJeu)demarrer();
+  else{$("debut").classList.add("vu");["hud","carte"].forEach(i=>$(i).style.visibility="hidden")}
+  interfaceHaut();requestAnimationFrame(boucle);
 }
-setInterval(()=>{if(enJeu){S.enJeu=true;sauver()}},2000);
+setInterval(()=>{if(enJeu)sauver()},2000);
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&enJeu)sauver();else if(!document.hidden&&enJeu)absence((Date.now()-S.vu)/1000,false)});
-if(location.search.includes("test"))window.__tour={S:()=>S,ecran:versEcran,R};
+if(location.search.includes("test"))window.__tour={S:()=>S,R,ev:lancerEvenement,set:o=>Object.assign(S,o),versEcran};
 h?.ready?h.ready(start):start(h?.data??null);
 }
 </script>
