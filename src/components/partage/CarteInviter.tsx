@@ -11,8 +11,6 @@ export function CarteInviter() {
         <IconeInviter />
         Inviter
       </Inviter>
-      {/* eslint-disable-next-line @next/next/no-img-element -- image fixe, déjà réduite */}
-      <img className="carte-inviter-potes" src="/partage/potes.webp" width={362} height={300} alt="" loading="lazy" decoding="async" />
     </section>
   );
 }
