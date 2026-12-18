@@ -19,7 +19,7 @@ import {
   type TableauDTO,
   type WidgetContratDTO,
 } from "@/lib/contrat";
-import { prenomDe, sansAccents } from "@/lib/bande";
+import { sansAccents, surnomDansPhrase } from "@/lib/bande";
 import { FIGURINES, figurineDuCompte } from "@/lib/figurines";
 import type { Id } from "@/lib/types";
 import { compte, contrat, fichier, missionContrat, session, voteContrat, type RegleContrat } from "../../../db/schema";
@@ -151,10 +151,10 @@ async function ciblesPossibles(sauf: Id, maintenant: Date): Promise<{ id: Id; fi
   return lignes.map((l) => ({ id: l.id, figurine: figurineDuCompte(prenoms, l.figurine, l.identifiant) }));
 }
 
-/** La mission telle que le tueur la lit : « {membre} » devient le nom du membre. */
+/** La mission telle que le tueur la lit : « {membre} » devient le surnom du membre (« le Roi gobelin »). */
 function rediger(texte: string, regle: RegleContrat | null): string {
   if (regle?.type !== "tierlist_place") return texte;
-  return texte.replace("{membre}", prenomDe(prenomsBande(), regle.figurine));
+  return texte.replace(/(?:\b([Dd]e ))?\{membre\}/, (_, de: "de " | "De " | undefined, position: number) => surnomDansPhrase(regle.figurine, { de, debut: position === 0 }));
 }
 
 // --- Le temps qui passe -------------------------------------------------------------------

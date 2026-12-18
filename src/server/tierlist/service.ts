@@ -18,7 +18,7 @@ import {
   type ResumeTierlistDTO,
   type TierlistDTO,
 } from "@/lib/tierlist";
-import { figurineActuelle, figurineDuNom, prenomDe } from "@/lib/bande";
+import { figurineActuelle, figurineDuNom, surnomDe } from "@/lib/bande";
 import type { Id } from "@/lib/types";
 import { carteTierlist, classementTierlist, compte, oeuvre, tierlist } from "../../../db/schema";
 import { ErreurAcces } from "../acces";
@@ -72,12 +72,14 @@ export const schemaPlaces = z.record(z.string().max(40), z.number().int().min(0)
 type LigneCarte = typeof carteTierlist.$inferSelect & { image: string | null; type: string | null };
 
 function carteDTO(c: LigneCarte): CarteDTO {
+  const figurine = c.genre === "bande" ? figurineActuelle(prenomsBande(), c.figurine) : null;
   return {
     id: c.id,
     genre: c.genre,
-    titre: c.titre,
+    // Le surnom d'aujourd'hui, pas le nom enregistré à la création (les anciennes cartes portaient un prénom).
+    titre: figurine ? surnomDe(figurine) : c.titre,
     sousTitre: c.sousTitre,
-    figurine: c.genre === "bande" ? figurineActuelle(prenomsBande(), c.figurine) : null,
+    figurine,
     image: c.genre === "oeuvre" ? imageCarte(c.image) : null,
     teinte: c.ordre % TEINTES_MOTS.length,
   };
@@ -131,7 +133,7 @@ async function preparer(entrees: z.infer<typeof schemaCarte>[]): Promise<Nouvell
   const cartes: NouvelleCarte[] = [];
   for (const c of entrees) {
     let carte: NouvelleCarte;
-    if (c.genre === "bande") carte = { genre: "bande", titre: prenomDe(prenomsBande(), c.figurine), figurine: c.figurine };
+    if (c.genre === "bande") carte = { genre: "bande", titre: surnomDe(c.figurine), figurine: c.figurine };
     else if (c.genre === "mot") carte = { genre: "mot", titre: c.titre };
     else {
       const o = parCle.get(c.cle);

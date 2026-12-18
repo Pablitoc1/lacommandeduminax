@@ -40,8 +40,10 @@
   .tl-creation .choix,.tl-creation .tl-resultats{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*var(--marge));padding:4px var(--marge);scroll-snap-type:x proximity}
   .tl-creation .choix>*,.tl-creation .tl-resultats>*{flex:none;scroll-snap-align:start}
   .tl-creation .tl-resultats>*{width:5.5rem}
-  .tl-creation .tl-resultats.tl-membres>*{width:3.75rem}
+  .tl-creation .tl-resultats.tl-membres>*{width:4.5rem}
   .tl-creation .tl-resultats>* b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* Les surnoms (« Le Roi du mercato ») passent sur deux lignes plutôt que d'être coupés. */
+  .tl-creation .tl-resultats.tl-membres>* b{white-space:normal;overflow-wrap:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
   /* Modèle Jungle : les 9 membres d'un coup d'œil, sur deux lignes. */
   .tl-creation .tl-seulement-membres .tl-resultats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible;margin-inline:0;padding:0}
   .tl-creation .tl-seulement-membres .tl-resultats.tl-membres>*{width:auto}

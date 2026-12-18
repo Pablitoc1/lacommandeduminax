@@ -6,7 +6,6 @@ import { nomsFigurines } from "@/lib/bande";
 import { Salon } from "@/components/balance/Salon";
 import { SalonFile } from "@/components/file/SalonFile";
 import { Chargement } from "@/components/ui/Chargement";
-import { prenomsBande } from "@/server/bande";
 import { modeSimulation } from "@/server/mode";
 import * as file from "@/server/salons/file/service";
 import { identiteDuCompte, jetonAppareil } from "@/server/salons/joueur";
@@ -31,7 +30,7 @@ async function Contenu({ params }: { params: PageProps<"/jouer/[code]">["params"
   const code = lireCode((await params).code) ?? "";
   const [compte, jeton] = await Promise.all([modeSimulation() ? null : identiteDuCompte(), jetonAppareil()]);
   const identite = compte ? { nom: compte.nom, figurine: compte.figurine } : null;
-  const noms = nomsFigurines(prenomsBande());
+  const noms = nomsFigurines();
   if (code && file.existe(code))
     return <SalonFile key={code} code={code} compte={identite} present={!!jeton && file.joueurPresent(code, jeton)} ferme={false} noms={noms} />;
   const ouvert = code !== "" && existe(code);

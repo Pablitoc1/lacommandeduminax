@@ -6,7 +6,7 @@ import type { SourceQuestion, TypeOeuvre, TypeQuestion } from "@/lib/types";
 import fichier2025 from "../../../db/editions/2025-the-jungles.json";
 import fichier2026 from "../../../db/editions/2026-the-jungles.json";
 import { formatEdition } from "../../../db/editions/format";
-import { avecPrenoms } from "@/lib/bande";
+import { avecSurnoms } from "@/lib/bande";
 
 const edition2025 = formatEdition.parse(fichier2025);
 const edition2026 = formatEdition.parse(fichier2026);
@@ -50,7 +50,7 @@ export const QUESTIONS_2026: DefinitionQuestion[] = edition2026.themes.flatMap((
     etape: q.etape,
     maxChoix: q.maxChoix,
     maxVote: q.maxVote,
-    options: q.options?.map((o) => avecPrenoms({}, o)) ?? null,
+    options: q.options?.map((o) => avecSurnoms(o)) ?? null,
     secrete: q.secrete,
   })),
 );
@@ -67,8 +67,8 @@ export const SUCCES: Record<string, { type: TypeOeuvre; oeuvres: O[] }> = Object
 );
 
 const { pred, ...resultats2025 } = edition2025.resultats ?? {};
-// La simulation ne connaît pas les prénoms de la bande : « {gobelin} » devient « Gobelin » (`src/lib/bande.ts`).
-const textes = (l: string[]) => l.map((x) => avecPrenoms({}, x));
+// « {gobelin} » devient le surnom de la figurine (`src/lib/bande.ts`).
+const textes = (l: string[]) => l.map((x) => avecSurnoms(x));
 export const RESULTATS_2025: Record<string, string[]> = Object.fromEntries(Object.entries(resultats2025).map(([k, v]) => [k, textes(v)]));
 export const PREDICTIONS_2025: string[] = textes(pred ?? []);
 

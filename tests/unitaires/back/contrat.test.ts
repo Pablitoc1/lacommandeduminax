@@ -172,7 +172,7 @@ describe.skipIf(!avecBase)("contrat (base réelle)", async () => {
     const c = await sien(ana);
     await viser(c.id, cleo, { sorte: "site", regle: { type: "tierlist_place", figurine: "ours", ligne: "haut" }, texte: "Fais-lui mettre {membre} tout en haut d'une tierlist." });
     await service.accepter(ana, c.id, t);
-    expect((await service.page(ana, false, t)).contrat?.mission).toBe("Fais-lui mettre Ours tout en haut d'une tierlist.");
+    expect((await service.page(ana, false, t)).contrat?.mission).toBe("Fais-lui mettre l'Ours tout en haut d'une tierlist.");
     const { id } = await tierlist.creer(
       tierlist.schemaTierlist.parse({ titre: `Test ${s}`, lignes: 0, cartes: [{ genre: "bande", figurine: "parrain" }, { genre: "bande", figurine: "ours" }, { genre: "mot", titre: "Tacos" }, { genre: "mot", titre: "Grec" }] }),
       dan,

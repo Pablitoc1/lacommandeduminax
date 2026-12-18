@@ -23,8 +23,7 @@ import { garderRecapsPrives } from "./recap-prive";
 import { ErreurAcces } from "../acces";
 import * as awards from "../awards/editions";
 import { chiffrer, cleRangement, clesEdition, dechiffrer, empreintesEgales, type ClesEdition } from "../chiffrement";
-import { avecPrenoms } from "@/lib/bande";
-import { prenomsBande } from "../bande";
+import { avecSurnoms } from "@/lib/bande";
 import { db } from "../db";
 import { fichierDe, medias } from "../fichiers/service";
 import { calculerClassement } from "../regles/classement";
@@ -155,8 +154,8 @@ export async function repondre(compte: CompteConnecte, groupeId: Id, questionId:
   });
 }
 
-/** Les options telles qu'on les montre (avec les prénoms de la bande) : c'est ce texte qui est enregistré. */
-const optionsAffichees = (q: LigneQuestion) => (q.options ?? []).map((o) => avecPrenoms(prenomsBande(), o));
+/** Les options telles qu'on les montre (avec les surnoms des figurines) : c'est ce texte qui est enregistré. */
+const optionsAffichees = (q: LigneQuestion) => (q.options ?? []).map((o) => avecSurnoms(o));
 
 async function valider(q: LigneQuestion, entree: ValeurEntree, compte: CompteConnecte, groupeId: Id): Promise<Resultat<Stockee>> {
   if (entree.type !== q.type) return echec("INVALIDE", "Réponse d'un autre type.");
@@ -548,7 +547,7 @@ async function predictionsPrecedentes(e: LigneEdition): Promise<string[] | null>
   const [q] = await db().select().from(question).where(and(eq(question.editionId, precedente.id), eq(question.code, "pred")));
   if (!q) return null;
   const lignes = await db().select({ libelle: resultat.libelle }).from(resultat).where(eq(resultat.questionId, q.id)).orderBy(asc(resultat.ordre));
-  if (lignes.length) return lignes.map((l) => avecPrenoms(prenomsBande(), l.libelle));
+  if (lignes.length) return lignes.map((l) => avecSurnoms(l.libelle));
   const signees = await db().select({ valeur: reponseSignee.valeur }).from(reponseSignee).where(eq(reponseSignee.questionId, q.id));
   const textes = signees.flatMap((s) => ((s.valeur as Stockee).type === "mot" ? [(s.valeur as { texte: string }).texte] : []));
   return textes.length ? textes : null;

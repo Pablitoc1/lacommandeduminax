@@ -16,8 +16,8 @@ test("figurine : choisie à l'inscription, changée dans le profil ; deux compte
   const choix = page.getByRole("list", { name: "Les figurines" });
   await expect(choix.getByRole("button")).toHaveCount(10);
   await expect(choix.getByRole("button", { name: "Base" })).toHaveAttribute("aria-pressed", "true");
-  await choix.getByRole("button", { name: "Chat" }).click();
-  await expect(choix.getByRole("button", { name: "Chat" })).toHaveAttribute("aria-pressed", "true");
+  await choix.getByRole("button", { name: "Le Chat" }).click();
+  await expect(choix.getByRole("button", { name: "Le Chat" })).toHaveAttribute("aria-pressed", "true");
   const motDePasse = page.getByLabel("Mot de passe").filter({ visible: true });
   await expect(async () => {
     const bouton = page.getByRole("button", { name: "Plutôt un mot de passe" });
@@ -34,8 +34,8 @@ test("figurine : choisie à l'inscription, changée dans le profil ; deux compte
   // Dans le profil : une autre, qui reste après un rechargement.
   await page.getByRole("button", { name: "Changer de figurine" }).click();
   const feuille = page.getByRole("dialog", { name: "Ta figurine" });
-  await expect(feuille.getByRole("button", { name: "Chat" })).toHaveAttribute("aria-pressed", "true");
-  await feuille.getByRole("button", { name: "Gobelin" }).click();
+  await expect(feuille.getByRole("button", { name: "Le Chat" })).toHaveAttribute("aria-pressed", "true");
+  await feuille.getByRole("button", { name: "Le Roi gobelin" }).click();
   await expect(feuille).toBeHidden();
   await expect(avatarProfil(page)).toHaveAttribute("src", /^\/bande\/portraits\/gobelin-128\.webp(\?v=[0-9a-f]+)?$/);
   await page.reload();
@@ -47,7 +47,7 @@ test("figurine : choisie à l'inscription, changée dans le profil ; deux compte
   await autre.goto("/profil");
   await expect(avatarProfil(autre)).toHaveAttribute("src", /^\/bande\/portraits\/base-128\.webp(\?v=[0-9a-f]+)?$/);
   await autre.getByRole("button", { name: "Changer de figurine" }).click();
-  await autre.getByRole("dialog", { name: "Ta figurine" }).getByRole("button", { name: "Gobelin" }).click();
+  await autre.getByRole("dialog", { name: "Ta figurine" }).getByRole("button", { name: "Le Roi gobelin" }).click();
   await expect(avatarProfil(autre)).toHaveAttribute("src", /^\/bande\/portraits\/gobelin-128\.webp(\?v=[0-9a-f]+)?$/);
   await contexte.close();
 });

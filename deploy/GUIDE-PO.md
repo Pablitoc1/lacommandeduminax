@@ -75,4 +75,4 @@ Suis `deploy/MISE-EN-PRODUCTION.md` : la répétition (une fois), le jour J, et 
 
 **Restaurer une sauvegarde** : voir `deploy/RESTAURER.md`.
 
-**Prénoms de la bande** : ils ne sont jamais dans le dépôt (public). Le site les lit dans le réglage `BANDE_PRENOMS` du serveur, qui relie chaque figurine à un prénom : `nain=Prénom;gobelin=Prénom;randonneur=Prénom/Surnom`. Même chemin : `sudo minax-secret preprod BANDE_PRENOMS`, puis `production`. Claude te donne la valeur exacte dans la conversation.
+**Prénoms de la bande** : ils ne sont jamais dans le dépôt (public) et ne s'affichent plus : les figurines portent leur surnom (« Le Roi gobelin »). Le réglage `BANDE_PRENOMS` du serveur (`nain=Prénom;gobelin=Prénom;randonneur=Prénom/Autre`) sert seulement à reconnaître la figurine d'un pseudo. Même chemin : `sudo minax-secret preprod BANDE_PRENOMS`, puis `production`.
