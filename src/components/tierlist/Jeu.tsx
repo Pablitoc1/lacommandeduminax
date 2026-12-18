@@ -6,6 +6,8 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { coder, comparer, listeNoms, type ClassementDTO, type PageTierlistDTO, type Places } from "@/lib/tierlist";
 import { classerTierlist, retirerTierlist } from "@/server/tierlist/actions";
 import { LienEntree } from "@/components/comptes/LienEntree";
+import { BoutonSon } from "@/components/son/BoutonSon";
+import { jouerEffet } from "@/components/son/effets";
 import { Icone } from "@/components/ui/Icone";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { Ardoise } from "./Ardoise";
@@ -110,6 +112,7 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
     setPlaces(p);
     setHisto([...histo, id]);
     setFile(reste);
+    jouerEffet(reste.length ? "pose" : "valider");
     if (!reste.length) {
       garder(p, aveugle);
       setEtape("fini");
@@ -264,6 +267,7 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
               </span>
             </div>
             <div className="tl-actions-jeu">
+              <BoutonSon className="rond" />
               {peutModifier && (
                 <button type="button" className="rond" aria-label="Modifier les cartes" onClick={() => setModif(true)}>
                   <Icone nom="crayon" />

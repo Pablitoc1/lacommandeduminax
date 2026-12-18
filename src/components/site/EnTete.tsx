@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { monTampon } from "@/server/contrat/lecture";
 import { moi } from "@/server/lecture/comptes";
 import { LienEntree } from "@/components/comptes/LienEntree";
+import { BoutonSon } from "@/components/son/BoutonSon";
 import { Avatar } from "@/components/ui/Avatar";
 import { BoutonApparence } from "./BoutonApparence";
 import { LiensNavigation } from "./LiensNavigation";
@@ -35,6 +36,7 @@ async function Compte() {
       <>
         <LiensNavigation />
         <BoutonApparence />
+        <BoutonSon />
         <LienEntree vers="/connexion" className="bouton second">
           Connexion
         </LienEntree>
@@ -44,6 +46,7 @@ async function Compte() {
   return (
     <>
       <LiensNavigation />
+      <BoutonSon />
       <Link href="/profil" className="rond" aria-label={`Mon profil (${m.nomAffiche})`}>
         <Avatar membre={m} grande tampon={tampon} />
       </Link>

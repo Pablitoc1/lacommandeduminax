@@ -203,6 +203,7 @@ function ListeMembres({
               type="button"
               className="membre"
               aria-pressed={choisi}
+              data-son="pose"
               aria-disabled={(plein && !choisi) || undefined}
               onClick={(e) => {
                 if (!choisi && !plein) volerVersAssiette(e.currentTarget.querySelector(".membre-tete .tete"));
@@ -427,6 +428,7 @@ function Mur({
                 type="button"
                 className="tuile"
                 aria-pressed={choisi}
+                data-son="pose"
                 aria-disabled={(plein && !choisi) || undefined}
                 onClick={(e) => {
                   if (!choisi && !plein) volerVersAssiette(e.currentTarget.querySelector(".tuile-image"));

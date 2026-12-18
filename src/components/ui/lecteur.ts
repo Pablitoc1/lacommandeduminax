@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { attenuer } from "@/components/son/moteur";
 
 /**
  * Le lecteur des extraits musicaux, commun à tout le site : un seul son à la fois.
@@ -18,6 +19,7 @@ const ARRET: EtatLecture = { morceau: null, etat: "arret", progres: 0, joue: nul
 
 function changer(suite: Partial<EtatLecture>) {
   etat = { ...etat, ...suite };
+  attenuer("extrait", etat.morceau !== null && etat.etat !== "erreur");
   abonnes.forEach((f) => f());
 }
 
