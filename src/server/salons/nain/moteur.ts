@@ -17,6 +17,7 @@ import {
   type VueNain,
 } from "@/lib/nain";
 import type { CodeErreur } from "@/lib/types";
+import { noterPartie, rangs } from "../../activite/service";
 import { codeLibre, declarerCodes } from "../codes";
 import type { Identite } from "../moteur";
 import type { QuestionNain } from "./questions";
@@ -69,6 +70,8 @@ type Salon = {
   /** Ceux qui jouent la partie en cours (présents au lancement). */
   duel: string[];
   question: Question | null;
+  /** Début de la partie en cours (pour l'historique des parties). */
+  debutLe: number | null;
   invite: Invite | null;
   ecouteurs: Map<string, Set<(vue: VueNain) => void>>;
   minuteur: ReturnType<typeof setTimeout> | null;
@@ -234,6 +237,7 @@ export function creerSalon(invite: Invite | null = null, maintenant = Date.now()
     reglages: { ...REGLAGES_NAIN_DEFAUT },
     tirage: [],
     duel: [],
+    debutLe: null,
     question: null,
     invite,
     ecouteurs: new Map(),
@@ -277,6 +281,8 @@ export function rejoindre(code: string, jeton: string, identite: Identite): stri
 export function quitter(code: string, jeton: string) {
   const s = salonDe(code);
   const j = joueurDe(s, jeton);
+  // Parti en pleine partie : la partie est notée avant qu'il disparaisse du salon, il la perd.
+  if (s.phase === "question" || s.phase === "revele") noterFin(s, j);
   s.joueurs.delete(j.id);
   s.ecouteurs.delete(j.id);
   if (!s.joueurs.size) return fermer(code);
@@ -376,6 +382,7 @@ export function lancer(code: string, jeton: string, maintenant = Date.now()) {
   if (presents.length < 2) throw new ErreurNain("INVALIDE", "Il faut un adversaire.");
   s.tirage = tirer();
   s.duel = presents.map((j) => j.id);
+  s.debutLe = maintenant;
   s.invite = null;
   for (const j of s.joueurs.values()) {
     j.score = 0;
@@ -442,8 +449,34 @@ function reveler(s: Salon) {
 }
 
 function finir(s: Salon) {
+  noterFin(s);
   arreterMinuteur(s);
   s.phase = "fin";
+}
+
+/** La partie dans l'historique (src/server/activite/) : une seule écriture, sans faire attendre le salon. Jamais les questions ni les réponses. */
+function noterFin(s: Salon, parti?: Joueur) {
+  if (s.debutLe === null) return;
+  const joueurs = s.duel.map((id) => (parti?.id === id ? parti : s.joueurs.get(id))).filter((j): j is Joueur => !!j);
+  const restants = joueurs.filter((j) => j !== parti);
+  const r = rangs(restants.map((j) => j.score));
+  noterPartie({
+    jeu: "nain",
+    debut: new Date(s.debutLe),
+    reglages: { ...s.reglages },
+    resultat: {
+      questions: s.question ? s.question.index + 1 : 0,
+      prevues: s.tirage.length,
+      justesParJoueur: joueurs.map((j) => j.resultats.filter((x) => x.juste).length),
+      ...(parti ? { abandon: true } : {}),
+    },
+    joueurs: joueurs.map((j) => {
+      if (j === parti) return { compteId: j.compteId, nom: j.nom, figurine: j.figurine, score: j.score, rang: joueurs.length, gagnant: false };
+      const rang = r[restants.indexOf(j)];
+      return { compteId: j.compteId, nom: j.nom, figurine: j.figurine, score: j.score, rang, gagnant: rang === 1 };
+    }),
+  });
+  s.debutLe = null;
 }
 
 /** Pour les tests : la vue d'un joueur, et forcer la fin du chrono. */

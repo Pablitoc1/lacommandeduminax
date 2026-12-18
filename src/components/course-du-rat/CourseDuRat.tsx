@@ -10,7 +10,7 @@ import { Icone } from "@/components/ui/Icone";
 import { enEuros, type ClassementCourse } from "@/lib/course-du-rat";
 import { FIGURINE_BASE, portraitFigurine } from "@/lib/figurines";
 import { teteFigurine } from "@/lib/tierlist";
-import { enregistrerCourse } from "@/server/course-du-rat/actions";
+import { enregistrerCourse, noterCourseSansCompte } from "@/server/course-du-rat/actions";
 import { demarrerMoteur, type Ecran, type FinDeCourse, type Moteur } from "./moteur";
 
 const IMAGES = { rat: "/jeux/course-du-rat/rat.webp", controleur: "/jeux/course-du-rat/controleur.webp", teteControleur: "/jeux/course-du-rat/controleur-tete.webp" };
@@ -104,6 +104,7 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
     setEcran("fin");
     if (!connecte) {
       if (record) changerMemo({ record: f.magot });
+      void noterCourseSansCompte({ magot: f.magot, billets: f.billets, duree: f.duree }).catch(() => {});
       return;
     }
     void enregistrerCourse({ magot: f.magot, billets: f.billets, duree: f.duree }).then(

@@ -18,6 +18,7 @@ import {
   type VueSalon,
 } from "@/lib/balance";
 import type { CodeErreur } from "@/lib/types";
+import { noterPartie, rangs } from "../activite/service";
 import { codeLibre, declarerCodes } from "./codes";
 
 /**
@@ -77,6 +78,8 @@ type Salon = {
   pioche: Carte[];
   ordre: string[];
   manche: Manche | null;
+  /** Début de la partie en cours (pour l'historique des parties). */
+  debutLe: number | null;
   ajoutees: Ajoutee[];
   nbNosCartes: number;
   ecouteurs: Map<string, Set<(vue: VueSalon) => void>>;
@@ -266,6 +269,7 @@ export function creerSalon(nbNosCartes: number, maintenant = Date.now()): string
     pioche: [],
     ordre: [],
     manche: null,
+    debutLe: null,
     ajoutees: [],
     nbNosCartes,
     ecouteurs: new Map(),
@@ -445,6 +449,7 @@ export function lancer(code: string, jeton: string, nosCartes: Carte[]) {
   s.ordre = Array.from({ length: s.reglages.tours }, () => tour).flat();
   s.pioche = paquet;
   s.manche = null;
+  s.debutLe = Date.now();
   nouvelleManche(s, 0);
   diffuser(s);
 }
@@ -467,7 +472,10 @@ function nouvelleManche(s: Salon, index: number) {
   // Une balance partie entre-temps : on passe à la suivante qui est encore là.
   let i = index;
   while (i < s.ordre.length && !s.joueurs.has(s.ordre[i])) i++;
-  if (i >= s.ordre.length) return finir(s);
+  if (i >= s.ordre.length) {
+    noterFin(s, false);
+    return finir(s);
+  }
   const balanceId = s.ordre[i];
   const carte = s.pioche[i % s.pioche.length];
   const devins = [...s.joueurs.values()].filter((j) => j.id !== balanceId && j.enLigne).map((j) => j.id);
@@ -490,6 +498,21 @@ function nouvelleManche(s: Salon, index: number) {
     s.manche.passee = true;
     reveler(s);
   });
+}
+
+/** La partie dans l'historique (src/server/activite/) : une seule écriture, sans faire attendre le salon. */
+function noterFin(s: Salon, interrompue: boolean) {
+  if (s.debutLe === null) return;
+  const joueurs = [...s.joueurs.values()];
+  const r = rangs(joueurs.map((j) => j.score));
+  noterPartie({
+    jeu: "balance",
+    debut: new Date(s.debutLe),
+    reglages: { ...s.reglages },
+    resultat: { manches: s.manche?.numero ?? 0, prevues: s.ordre.length, ...(interrompue ? { interrompue } : {}) },
+    joueurs: joueurs.map((j, i) => ({ compteId: j.compteId, nom: j.nom, figurine: j.figurine, score: j.score, rang: r[i], gagnant: r[i] === 1 })),
+  });
+  s.debutLe = null;
 }
 
 function finir(s: Salon) {
@@ -595,6 +618,7 @@ export function rejouer(code: string, jeton: string) {
   const s = salonDe(code);
   exigerHote(s, joueurDe(s, jeton));
   exigerPhase(s, "fin", "revele");
+  if (s.phase === "revele") noterFin(s, true);
   finir(s);
   s.phase = "attente";
   s.manche = null;

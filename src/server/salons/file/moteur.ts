@@ -1,5 +1,6 @@
 import "server-only";
 import { randomInt } from "node:crypto";
+import { noterPartie } from "../../activite/service";
 import {
   CHOIX_ECRIRE,
   CHOIX_MANCHES,
@@ -81,6 +82,8 @@ type Salon = {
   patience: number;
   historique: { numero: number; question: string; nuls: number }[];
   issue: "ferme" | "termine" | null;
+  /** Début de la partie en cours (pour l'historique des parties). */
+  debutLe: number | null;
   perso: Perso[];
   ecouteurs: Map<string, Set<(vue: VueFile) => void>>;
   minuteur: ReturnType<typeof setTimeout> | null;
@@ -298,6 +301,7 @@ export function creerSalon(maintenant = Date.now()): string {
     manche: null,
     patience: REGLAGES_FILE_DEFAUT.patience,
     historique: [],
+    debutLe: null,
     issue: null,
     perso: [],
     ecouteurs: new Map(),
@@ -352,6 +356,7 @@ export function quitter(code: string, jeton: string) {
     m.valides.delete(j.id);
     m.prets.delete(j.id);
     if (m.joueurs.length < MIN_JOUEURS) {
+      noterFin(s);
       s.phase = "attente";
       s.manche = null;
       arreterMinuteur(s);
@@ -495,6 +500,7 @@ export function lancer(code: string, jeton: string) {
   s.historique = [];
   s.issue = null;
   for (const j of s.joueurs.values()) j.nuls = 0;
+  s.debutLe = Date.now();
   nouvelleManche(s, 1);
   diffuser(s);
 }
@@ -621,11 +627,34 @@ export function suivante(code: string, jeton: string, maintenant = Date.now()) {
     s.phase = "fin";
     s.issue = s.patience <= 0 ? "ferme" : "termine";
     s.manche = null;
+    noterFin(s);
   } else if ([...s.joueurs.values()].filter((j) => j.enLigne).length < MIN_JOUEURS) {
+    noterFin(s);
     s.phase = "attente";
     s.manche = null;
   } else nouvelleManche(s, m.numero + 1);
   diffuser(s);
+}
+
+/** La partie dans l'historique (src/server/activite/) : une seule écriture, sans faire attendre le salon. Jeu en équipe : gagné si le comptoir n'a pas fermé. */
+function noterFin(s: Salon) {
+  if (s.debutLe === null) return;
+  const joueurs = [...s.joueurs.values()];
+  const gagne = s.issue === "termine";
+  noterPartie({
+    jeu: "file",
+    debut: new Date(s.debutLe),
+    reglages: { ...s.reglages },
+    resultat: {
+      issue: s.issue ?? "interrompue",
+      manches: s.historique.length,
+      parfaites: s.historique.filter((h) => !h.nuls).length,
+      patience: s.patience,
+      nulsParJoueur: joueurs.map((j) => j.nuls),
+    },
+    joueurs: joueurs.map((j) => ({ compteId: j.compteId, nom: j.nom, figurine: j.figurine, gagnant: s.issue ? gagne : null })),
+  });
+  s.debutLe = null;
 }
 
 /** Retour au salon (réglages, cartes) après une partie. */
