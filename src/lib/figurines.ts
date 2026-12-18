@@ -4,9 +4,10 @@
  * Partout (profil, en-tête, awards, récap), on montre le même portrait standard de sa tête
  * (public/bande/portraits/, fait par docs/design/comptoir/figurines/portraits.mjs).
  *
- * Personnalisation (plus tard) : couleurs, accessoires ajoutés ou retirés. Elle s'ajoutera à la figurine du compte
- * sans changer ce contrat : seules `portraitFigurine` et `imageFigurine` sauront alors trouver le portrait
- * personnalisé. Voir docs/architecture/avatar-figurine.md.
+ * Figurine personnalisée (l'atelier, 18/12) : son id est `perso.<compte>.<empreinte>` ; `portraitFigurine` et `imageFigurine`
+ * donnent alors le portrait que le compte a enregistré (servi par /api/figurines/). Les écrans ne changent pas.
+ * Ailleurs (images de la bande en pied, animateurs…), une figurine personnalisée compte comme la base (`figurineDeLaBande`).
+ * Voir docs/architecture/avatar-figurine.md.
  */
 import type { ImageRef } from "./types";
 import bande from "../components/site/bande.json";
@@ -37,11 +38,31 @@ export function sansVersion(url: string): string {
   return url.replace(/\?v=[0-9a-f]+$/, "");
 }
 
-const TAILLES = [128, 256, 512] as const;
-type Taille = (typeof TAILLES)[number];
+export const TAILLES_PORTRAIT = [128, 256, 512] as const;
+const TAILLES = TAILLES_PORTRAIT;
+export type TaillePortrait = (typeof TAILLES)[number];
+type Taille = TaillePortrait;
+
+const PERSO = /^perso\.([0-9a-z_-]{1,64})\.([0-9a-f]{8})$/;
+
+/** L'id d'une figurine personnalisée : le compte qui l'a faite et l'empreinte de son apparence (src/lib/atelier.ts). */
+export function idPerso(compteId: string, empreinte: string): string {
+  return `perso.${compteId}.${empreinte}`;
+}
+/** Une figurine faite dans l'atelier ? Renvoie son compte et son empreinte. */
+export function lirePerso(id: string | null | undefined): { compteId: string; empreinte: string } | null {
+  const m = id ? PERSO.exec(id) : null;
+  return m ? { compteId: m[1], empreinte: m[2] } : null;
+}
+/** La figurine de la bande à montrer quand il faut une image de la bande (en pied, animateur…) : la base pour une figurine personnalisée. */
+export function figurineDeLaBande(id: string): string {
+  return lirePerso(id) ? FIGURINE_BASE : id;
+}
 
 /** Le portrait rond d'une figurine, à une taille (128, 256 ou 512 px de côté). La tête peut dépasser du rond par le haut. */
 export function portraitFigurine(id: string, taille: Taille = 256): string {
+  const p = lirePerso(id);
+  if (p) return `/api/figurines/${p.compteId}/${p.empreinte}-${taille}.webp`;
   return imageBande(`/bande/portraits/${id}-${taille}.webp`);
 }
 
@@ -60,6 +81,6 @@ export function imageFigurine(id: string): ImageRef {
  * sinon celle de la bande qui porte son pseudo (rôle ou prénom de BANDE_PRENOMS), sinon la base.
  */
 export function figurineDuCompte(prenoms: Prenoms, choisie: string | null | undefined, identifiant: string | null | undefined): string {
-  if (choisie === FIGURINE_BASE) return FIGURINE_BASE;
+  if (choisie === FIGURINE_BASE || lirePerso(choisie)) return choisie as string;
   return figurineActuelle(prenoms, choisie) ?? figurineDuNom(prenoms, identifiant) ?? FIGURINE_BASE;
 }

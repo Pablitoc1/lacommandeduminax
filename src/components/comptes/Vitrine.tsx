@@ -8,7 +8,10 @@ import {
 } from "react";
 import type { Scene, Tete } from "@/components/site/tetes3d";
 import corps from "@/components/accueil/corps.json";
-import { FIGURINE_BASE, FIGURINES, portraitFigurine } from "@/lib/figurines";
+import Link from "next/link";
+import type { Apparence } from "@/lib/atelier";
+import { FIGURINE_BASE, FIGURINES, figurineDeLaBande, lirePerso, portraitFigurine } from "@/lib/figurines";
+import { FigurinePerso } from "@/components/atelier/FigurinePerso";
 import { surnomDe } from "@/lib/bande";
 import { Icone } from "@/components/ui/Icone";
 
@@ -29,6 +32,7 @@ const PAR_PIXEL = 0.013; // rad de rotation par pixel glissé
  */
 export function Vitrine({
   figurine,
+  perso,
   nom,
   identifiant,
   tampon,
@@ -38,6 +42,8 @@ export function Vitrine({
   onModifierNom,
 }: {
   figurine: string;
+  /** La figurine faite dans l'atelier par ce compte, s'il en a fait une (portée ou non). */
+  perso: { id: string; apparence: Apparence } | null;
   nom: string;
   identifiant: string;
   tampon: boolean;
@@ -52,15 +58,18 @@ export function Vitrine({
   const [saut, setSaut] = useState(0);
   const rangee = useRef<HTMLUListElement>(null);
   const montree = enChoix ? vue : figurine;
+  // La sienne d'abord (l'atelier, 18/12), puis la base et la bande.
+  const toutes = perso ? [perso.id, ...TOUTES] : TOUTES;
   const surnom = (f: string) =>
-    f === FIGURINE_BASE ? "Figurine neutre" : (noms[f] ?? surnomDe(f));
+    lirePerso(f) ? nom : f === FIGURINE_BASE ? "Figurine neutre" : (noms[f] ?? surnomDe(f));
+  const persoMontree = perso && montree === perso.id ? perso : null;
 
   function voir(f: string) {
     setVue(f);
   }
   function avancer(pas: number) {
-    const i = TOUTES.indexOf(vue);
-    voir(TOUTES[(i + pas + TOUTES.length) % TOUTES.length]);
+    const i = toutes.indexOf(vue);
+    voir(toutes[(i + pas + toutes.length) % toutes.length]);
   }
   function ouvrirChoix() {
     setVue(figurine);
@@ -94,12 +103,22 @@ export function Vitrine({
       aria-label="Ma figurine"
     >
       <div className="pf-plateau" aria-hidden="true" />
-      <Figurine3d
-        id={montree}
-        saut={saut}
-        precharger={enChoix}
-        onGlisser={enChoix ? avancer : undefined}
-      />
+      {persoMontree ? (
+        <FigurinePerso id={persoMontree.id} apparence={persoMontree.apparence} saut={saut} />
+      ) : (
+        <Figurine3d
+          id={figurineDeLaBande(montree)}
+          saut={saut}
+          precharger={enChoix}
+          onGlisser={enChoix ? avancer : undefined}
+        />
+      )}
+      {!enChoix && (
+        <Link href="/profil/figurine" className="pf-pinceau">
+          <Icone nom="pinceau" />
+          {perso ? "Modifier ma figurine" : "Créer ma figurine"}
+        </Link>
+      )}
       {enChoix && (
         <>
           <button
@@ -134,7 +153,14 @@ export function Vitrine({
       {enChoix ? (
         <>
           <ul ref={rangee} className="pf-tetes" aria-label="Les figurines">
-            {TOUTES.map((f) => (
+            {!perso && (
+              <li>
+                <Link href="/profil/figurine" className="pf-creer" aria-label="Créer ma figurine">
+                  <Icone nom="plus" />
+                </Link>
+              </li>
+            )}
+            {toutes.map((f) => (
               <li key={f}>
                 <button
                   type="button"
@@ -155,7 +181,7 @@ export function Vitrine({
             ))}
           </ul>
           <p className="pf-compteur" aria-live="polite">
-            {TOUTES.indexOf(vue) + 1} sur {TOUTES.length}
+            {toutes.indexOf(vue) + 1} sur {toutes.length}
           </p>
           <div className="pf-actions">
             <button

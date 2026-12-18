@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier de la figurine</title>
+<meta name="claude:search" content="Maquette jouable de l'atelier où chacun crée et modifie sa figurine 3D : peau, cheveux, barbe, lunettes, accessoires, tenue et silhouette. La figurine est dessinée en direct sur un comptoir, tourne au doigt et change dès qu'on touche une option. Style jouet peint, fond gris clair, bouton rouge.">
+<style>
+@font-face{font-family:Geologica;src:url(polices/geologica-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Geologica;src:url(polices/geologica-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Bungee;src:url(polices/bungee.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light dark;
+ --fond:light-dark(#e4e8ea,#14181a);--surface:light-dark(#f6f8f8,#1f2528);--creux:light-dark(#d3dadd,#2c3437);
+ --texte:light-dark(#16191b,#edf0f0);--texte-doux:light-dark(#525c61,#a5afb3);--trait:light-dark(#78858d,#6d7a80);
+ --action:light-dark(#c62a1b,#d23a2a);--action-presse:light-dark(#a32014,#b32b1d);
+ --ombre-objet:26px 26px 44px -18px light-dark(rgb(26 38 44/.35),rgb(0 0 0/.6)),0 2px 3px light-dark(rgb(26 38 44/.2),rgb(0 0 0/.4));
+ --e1:.25rem;--e2:.5rem;--e3:.75rem;--e4:1rem;--e5:1.5rem;--e6:2rem;
+ --r-champ:12px;--r-feuille:24px;--h-bouton:52px;--filet:2px;--vite:.12s;--pose:.26s;--courbe:cubic-bezier(.2,.8,.3,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--fond);color:var(--texte);font:16px/1.45 Geologica,ui-sans-serif,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
+.page{max-width:68rem;margin:0 auto;padding:var(--e3) clamp(1rem,4vw,2rem) var(--e6)}
+
+/* En-tête */
+header{display:flex;align-items:center;gap:var(--e3);min-height:56px}
+.rond{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;transition:background var(--vite),transform var(--vite)}
+.rond:active{transform:scale(.94)}
+.rond svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h1{flex:1;margin:0;font-size:1.5rem;font-weight:600;letter-spacing:-.03em}
+.avatar{width:48px;height:48px;border-radius:50%;background:var(--creux);overflow:visible;position:relative}
+.avatar canvas{position:absolute;inset:-12% -6% 0;width:112%;height:112%}
+.avatar.pop{animation:pop .5s var(--courbe)}
+@keyframes pop{40%{scale:1.18}}
+
+.atelier{display:grid;gap:var(--e4);margin-top:var(--e2)}
+
+/* La vitrine : le mur clair, le plateau du comptoir, la figurine posée dessus */
+.vitrine{position:relative;isolation:isolate;border-radius:var(--r-feuille);background:var(--surface);box-shadow:var(--ombre-objet);overflow:hidden;display:grid;justify-items:center;padding-bottom:var(--e4)}
+.vitrine::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 46% at 50% 30%,light-dark(#fff,rgb(255 244 214/.12)),transparent 70%)}
+.plateau{position:absolute;inset:auto 0 0;height:calc(var(--e4) + 22%);z-index:-1;background:linear-gradient(var(--creux),color-mix(in srgb,var(--creux) 80%,var(--fond)));box-shadow:inset 0 2px 0 light-dark(#fff,rgb(255 255 255/.07)),inset 0 3px 0 color-mix(in srgb,var(--trait) 40%,transparent)}
+.scene{position:relative;width:100%;max-width:26rem;height:min(25rem,44svh);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.scene:active{cursor:grabbing}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%}
+.scene.saute canvas{animation:saute .55s cubic-bezier(.3,.7,.4,1)}
+@keyframes saute{14%{translate:0 1.5%;scale:1.03 .96}45%{translate:0 -6%;scale:.98 1.03}80%{translate:0 0;scale:1.02 .98}}
+.plaque{position:relative;z-index:1;margin-top:calc(var(--e2) * -1);padding:.3rem .9rem .2rem;border-radius:6px;background:var(--texte);color:var(--fond);font-family:Bungee,Geologica,sans-serif;font-size:.75rem;letter-spacing:.06em;line-height:1.3;box-shadow:0 2px 0 color-mix(in srgb,var(--texte) 55%,var(--fond)),0 6px 14px -6px rgb(0 0 0/.45)}
+.outils{position:absolute;top:var(--e3);right:var(--e3);display:flex;gap:var(--e2)}
+[hidden]{display:none!important}
+.outils .rond{background:var(--surface);box-shadow:inset 0 0 0 var(--filet) var(--texte),0 6px 16px -8px rgb(0 0 0/.4)}
+.outils .rond:disabled{opacity:.35;cursor:default}
+.tourner{position:absolute;left:50%;top:44%;translate:-50% -50%;pointer-events:none;opacity:0;transition:opacity .6s}
+.tourner.vu{opacity:.75;animation:balance 1.6s ease-in-out 2}
+.tourner svg{width:64px;height:24px;fill:none;stroke:var(--texte);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@keyframes balance{50%{translate:-40% -50%}}
+
+/* Le panneau des réglages */
+.panneau{display:grid;gap:var(--e4);align-content:start}
+.rangee{display:grid;gap:var(--e2)}
+.rangee h3{margin:0;font-size:.875rem;font-weight:600;color:var(--texte-doux)}
+.choix{display:flex;gap:var(--e2);overflow-x:auto;scrollbar-width:none;padding:4px;margin:-4px;scroll-snap-type:x proximity}
+.choix::-webkit-scrollbar{display:none}
+.tuile{flex:none;display:grid;justify-items:center;gap:2px;width:84px;padding:6px 4px 8px;border-radius:var(--r-champ);background:var(--surface);scroll-snap-align:start;transition:box-shadow var(--vite),transform var(--vite)}
+.tuile:active{transform:scale(.96)}
+.tuile canvas{width:72px;height:72px;border-radius:50%;background:var(--creux)}
+.tuile.corps canvas{height:96px;border-radius:var(--r-champ)}
+.tuile span{font-size:.8125rem;line-height:1.2}
+.tuile[aria-pressed=true]{box-shadow:inset 0 0 0 var(--filet) var(--texte)}
+.pots{display:flex;flex-wrap:wrap;gap:var(--e2)}
+.pot{position:relative;width:44px;height:44px;border-radius:50%;background:var(--c);box-shadow:inset 0 -5px 8px rgb(0 0 0/.22),inset 0 0 0 1px rgb(0 0 0/.12);transition:transform var(--vite)}
+.pot::after{content:"";position:absolute;left:24%;top:16%;width:30%;height:22%;border-radius:50%;background:rgb(255 255 255/.45);filter:blur(1px)}
+.pot:active{transform:scale(.92)}
+.pot[aria-pressed=true]{outline:var(--filet) solid var(--texte);outline-offset:3px}
+.pots.grands .pot{width:52px;height:52px}
+.segments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e2)}
+.segments .tuile{width:auto}
+.actions{position:sticky;bottom:0;z-index:2;display:flex;gap:var(--e3);justify-content:center;padding:var(--e4) 0 calc(var(--e4) + env(safe-area-inset-bottom));margin-top:auto;background:linear-gradient(transparent,var(--fond) 14px)}
+.actions .bouton.second{background:var(--fond)}
+.bouton{display:inline-flex;align-items:center;justify-content:center;gap:var(--e2);min-height:var(--h-bouton);padding:0 var(--e5);border-radius:999px;font-weight:600;background:var(--action);color:#fff;transition:transform var(--vite),background var(--vite)}
+.bouton:active{transform:scale(.97);background:var(--action-presse)}
+.bouton.second{background:none;color:var(--texte);box-shadow:inset 0 0 0 var(--filet) var(--texte)}
+.bouton svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.bouton:disabled{background:var(--creux);color:var(--texte-doux);box-shadow:none;cursor:default;transform:none}
+@media (hover:hover){.bouton:not(.second,:disabled):hover{background:var(--action-presse)}.bouton.second:hover,.rond:hover{background:var(--creux)}.outils .rond:hover{background:var(--creux)}}
+.toast{position:fixed;left:50%;bottom:var(--e6);translate:-50% 0;padding:var(--e3) var(--e5);border-radius:999px;background:var(--texte);color:var(--fond);font-weight:600;opacity:0;pointer-events:none;transition:opacity var(--pose),translate var(--pose) var(--courbe)}
+.toast.vu{opacity:1;translate:-50% -8px}
+.note{margin:var(--e5) 0 0;font-size:.8125rem;color:var(--texte-doux);text-align:center}
+.sans3d{padding:var(--e6);text-align:center;color:var(--texte-doux)}
+
+@media (min-width:860px){
+ .atelier{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--e6);align-items:start}
+ .vitrine{position:sticky;top:var(--e4)}
+ .actions{justify-content:flex-start}
+}
+@media (prefers-reduced-motion:reduce){.scene.saute canvas,.avatar.pop,.tourner.vu{animation:none}*{transition-duration:0s!important}}
+
+/* Bascule de la maquette entre les deux dispositions (n'existera pas sur le site) */
+.bascule{display:flex;align-items:center;gap:var(--e2);flex-wrap:wrap;margin:var(--e1) 0 var(--e3);padding:var(--e2) var(--e3);border:var(--filet) dashed color-mix(in srgb,var(--trait) 60%,transparent);border-radius:var(--r-champ);font-size:.875rem;color:var(--texte-doux)}
+.bascule button{min-height:36px;padding:0 var(--e3);border-radius:999px;font-weight:600;color:var(--texte);background:color-mix(in srgb,var(--texte) 7%,transparent)}
+.bascule button[aria-pressed=true]{background:var(--texte);color:var(--fond)}
+/* L'en-tête d'une étape ou d'une partie */
+.etape{display:flex;align-items:center;justify-content:space-between;gap:var(--e3);min-height:44px}
+.etape h2{margin:0;font-size:1.5rem;font-weight:600;letter-spacing:-.03em}
+.etape span{color:var(--texte-doux);font-size:.875rem}
+.etape .rond{background:color-mix(in srgb,var(--texte) 7%,transparent)}
+.points{display:flex;gap:2px;margin:calc(var(--e3) * -1) 0 0 -10px}
+.points button{position:relative;width:30px;height:32px}
+.points button::after{content:"";position:absolute;left:10px;top:12px;width:10px;height:10px;border-radius:50%;background:color-mix(in srgb,var(--texte) 22%,transparent);transition:width var(--pose) var(--courbe),background var(--pose)}
+.points button[aria-current=step]::after{width:22px;border-radius:5px;background:var(--texte)}
+.points button[aria-current=step]{width:42px}
+/* Les repères posés sur la figurine */
+.reperes{position:absolute;inset:0;pointer-events:none}
+.repere{position:absolute;left:0;right:0;height:0}
+.repere::before{content:"";position:absolute;top:-1px;height:2px;background:color-mix(in srgb,var(--texte) 55%,transparent)}
+.repere::after{content:"";position:absolute;top:-6px;left:calc(50% - 6px);width:8px;height:8px;border-radius:50%;background:var(--surface);border:2px solid var(--texte)}
+.repere.g::before{left:12%;right:50%}.repere.d::before{left:50%;right:12%}
+.repere button{position:absolute;top:0;translate:0 -50%;min-height:36px;padding:0 var(--e3);border-radius:999px;background:var(--surface);font-weight:600;font-size:.875rem;box-shadow:inset 0 0 0 var(--filet) var(--texte),0 6px 14px -8px rgb(0 0 0/.45);pointer-events:auto;transition:transform var(--vite),background var(--vite)}
+.repere button::before{content:"";position:absolute;inset:-6px -2px}
+.repere button:active{transform:scale(.95)}
+.repere.g button{left:var(--e2)}.repere.d button{right:var(--e2)}
+@media (hover:hover){.repere button:hover{background:var(--creux)}}
+.reperes{animation:apparait .35s var(--courbe)}
+@keyframes apparait{from{opacity:0}}
+</style>
+</head>
+<body>
+<div class="page">
+ <header>
+  <button class="rond" aria-label="Retour au profil"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1>Ma figurine</h1>
+  <div class="avatar" id="avatar" aria-label="Ma tête, comme les autres la voient"><canvas id="avatar-toile" width="128" height="128"></canvas></div>
+ </header>
+
+ <main class="atelier">
+  <section class="vitrine" aria-label="Ma figurine en 3D">
+   <div class="plateau"></div>
+   <div class="scene" id="scene" tabindex="0" aria-label="Glisser pour tourner la figurine">
+    <canvas id="toile"></canvas>
+    <div class="reperes" id="reperes"></div>
+    <div class="tourner" id="tourner" aria-hidden="true"><svg viewBox="0 0 64 24"><path d="M6 12h52M14 5l-8 7 8 7M50 5l8 7-8 7"/></svg></div>
+   </div>
+   <div class="plaque">MOMO</div>
+   <div class="outils">
+    <button class="rond" id="hasard" aria-label="Au hasard"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r=".9" fill="currentColor"/><circle cx="15" cy="15" r=".9" fill="currentColor"/><circle cx="15" cy="9" r=".9" fill="currentColor"/><circle cx="9" cy="15" r=".9" fill="currentColor"/></svg></button>
+    <button class="rond" id="defaire" aria-label="Défaire" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+    <button class="rond" id="silhouette" aria-label="Silhouette" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M8 21v-6H6.5V11a3 3 0 013-3h5a3 3 0 013 3v4H16v6"/></svg></button>
+   </div>
+  </section>
+
+  <section class="panneau">
+   <div id="panneau" class="panneau"></div>
+   <div class="actions" id="actions"></div>
+  </section>
+ </main>
+ <p class="note">Maquette : rien n'est enregistré. Le pseudo « Momo » est un exemple.</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+// ---------- Le moteur : la figurine dessinée en direct par la carte graphique (volumes mathématiques, comme les figurines de la bande) ----------
+const FRAG = `#version 300 es
+precision highp float;precision highp int;
+uniform vec2 R;uniform float A,Z;uniform vec3 T,O;uniform vec2 J;
+uniform float uT,uC;uniform int uCh,uBa,uLu,uCo,uCou,uHs;
+uniform vec3 cPeau,cPoils,cBarbe,cHaut,cBas,cChau,cCoiffe,cCou;
+out vec4 o;
+struct H{float d;int m;};
+float ell(vec3 p,vec3 r){float k=length(p/r),l=length(p/(r*r));return k*(k-1.)/max(l,1e-4);}
+float cap(vec3 p,vec3 a,vec3 b,float r){vec3 q=p-a,e=b-a;return length(q-e*clamp(dot(q,e)/dot(e,e),0.,1.))-r;}
+float rc(vec3 p,vec3 a,vec3 b,float r1,float r2){vec3 q=p-a,e=b-a;float h=clamp(dot(q,e)/dot(e,e),0.,1.);return (length(q-e*h)-mix(r1,r2,h))*.85;}
+float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
+float smax(float a,float b,float k){return -smin(-a,-b,k);}
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+void U(inout H h,float d,int m){if(d<h.d){h.d=d;h.m=m;}}
+vec3 nor0(vec3 v){return v/max(length(v),1e-5);}
+float os(vec3 p,vec3 a,vec3 b,vec3 c,float r1,float r2,float r3){return smin(rc(p,a,b,r1,r2),rc(p,b,c,r2,r3),.05);}
+void yeux(inout H h,vec3 p,float x,float y,float z,float k,int noir,int blanc){vec3 q=vec3(abs(p.x),p.yz);U(h,ell(q-vec3(x,y,z),vec3(.052,.07,.038)*k),noir);U(h,length(p-vec3(x+.02*k,y+.03*k,z+.033*k))-.013*k,blanc);U(h,length(p-vec3(-x+.02*k,y+.03*k,z+.037*k))-.013*k,blanc);}
+float sourire(vec3 p,float peau,vec2 c,float r,float e,float coupe){vec2 s=p.xy-c;float d=max(abs(length(s*vec2(.92,1.))-r)-e,s.y+coupe);d=smax(d,abs(peau)-.012,.012);return max(d,.1-p.z)*.8;}
+float anneau(vec3 p,float r,float e){return length(vec2(length(p.xy)-r,p.z))-e;}
+float basket(vec3 q,vec3 c){return smax(ell(q-c,vec3(.165,.13,.27)),-q.y+.004,.03);}
+float semelle(vec3 q,vec3 c){return max(ell(q-c,vec3(.175,.14,.28)),abs(q.y-.035)-.032);}
+float box(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
+float rb2(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+float boucles(vec3 p){vec3 c=p-vec3(0,1.4,-.03);float b=ell(c,vec3(.6,.6,.58));if(b>.06)return b;float d=ell(c-vec3(0,.04,-.03),vec3(.485,.46,.46));d=smax(d,max(.08-.5*smoothstep(.15,-.2,c.z)-c.y,-.0),.04);d=smax(d,.22*smoothstep(.1,.3,c.z)-c.y,.04);
+ for(int i=0;i<84;i++){float f=float(i),y=1.-(f+.5)/84.*1.28,a=f*2.39996,r=sqrt(max(0.,1.-y*y));vec3 n=vec3(r*sin(a),y,r*cos(a));if(n.z>.25&&n.y<.5||n.y<-.02&&n.z>-.15)continue;vec3 q=c-n*vec3(.5,.49,.48);float k=.95+.22*sin(f*3.7);vec3 t=nor0(n+.45*vec3(sin(f*5.1),sin(f*2.3),cos(f*4.1)));float h=dot(q,t);d=smin(d,length(vec2(length(q-t*h)-.044*k,h))-.036*k,.014);}return d;}
+
+H map(vec3 p){p/=uT;H h=H(1e3,0);vec3 q=vec3(abs(p.x),p.yz);float c=uC;
+ // jambes et chaussures
+ vec3 f=vec3(.16*c+.02,.13,.08);U(h,basket(q,f),5);U(h,semelle(q,f),6);U(h,smin(cap(q,vec3(.16*c,.22,0),vec3(.14*c,.5,0),.12),ell(p-vec3(0,.52,0),vec3(.28*c,.14,.23*c)),.07),4);
+ // corps, bras et mains
+ float tr=smax(rc(p,vec3(0,.62,0),vec3(0,.88,0),.29*c,.24*c),.48-p.y,.04);U(h,tr,3);U(h,length(vec2(length(p.xz)-.2*c,p.y-1.03))-.045,3);
+ U(h,os(q,vec3(.26*c,.9,0),vec3(.3*c+.17,.7,.05),vec3(.3*c+.13,.52,.2),.1*c,.09*c,.075*c),3);U(h,ell(q-vec3(.3*c+.12,.47,.25),vec3(.09,.09,.09)),1);
+ // le sweat à capuche : la capuche roulée dans le dos, les cordons, la poche
+ if(uHs==1){U(h,ell(p-vec3(0,1.03,-.17*c-.05),vec3(.27*c,.14,.15)),3);U(h,cap(q,vec3(.07,1.,.2*c+.05),vec3(.08,.82,.26*c+.02),.014),16);
+  U(h,max(max(tr-.014,abs(p.y-.66)-.07),max(abs(p.x)-.16*c,-p.z)),3);}
+ // au cou
+ if(uCou==1){float ch=max(abs(tr-.012)-.011,abs(length(p.xy-vec2(0,1.09))-.31)-.015);ch=max(ch,-p.z);U(h,ch,15);U(h,ell(p-vec3(0,.765,.262*c+.01),vec3(.05,.06,.022)),15);}
+ if(uCou==2){vec3 e=p-vec3(0,1.01-.04*p.z,0);float ec=length(vec2(length(e.xz*vec2(1.,1.08))-.2*c,e.y*1.3))-.075;ec+=.004*sin(atan(p.x,p.z)*26.);U(h,ec*.85,17);
+  vec3 t=p-vec3(.1,.82,.25*c+.06);t.xy=rot(-.1)*t.xy;t.yz=rot(.18)*t.yz;U(h,box(t,vec3(.068,.15,.02),.018),17);
+  t=p-vec3(.18,.86,.235*c+.04);t.xy=rot(.12)*t.xy;t.yz=rot(.12)*t.yz;U(h,box(t,vec3(.062,.12,.018),.016),17);}
+ // tête
+ float te=ell(p-vec3(0,1.36,0),vec3(.48,.45,.44));te=smin(te,ell(p-vec3(0,1.18,.1),vec3(.32,.16,.27)),.12);U(h,te,1);U(h,ell(q-vec3(.485,1.32,-.01),vec3(.065,.1,.07)),1);
+ yeux(h,p,.175,1.36,.405,1.,11,12);U(h,rc(q,vec3(.1,1.475,.415),vec3(.26,1.485,.355),.028,.018),2);U(h,ell(p-vec3(0,1.28,.46),vec3(.065,.055,.06)),1);U(h,sourire(p,te,vec2(0,1.23),.11,.014,.05),13);
+ // ce qui coupe les cheveux sous un couvre-chef
+ float sous=uCo==1?p.y-1.49-.07*p.z:uCo==2?p.y-1.47-.05*p.z:-1.;
+ // cheveux : 1 ras, 2 courts, 3 bouclés, 4 longs, 5 chignon
+ if(uCh==1){float ch=ell(p-vec3(0,1.385,-.02),vec3(.49,.462,.455));ch=smax(ch,1.6-.36*smoothstep(.15,-.3,p.z)-p.y,.03);ch=max(ch,sous);U(h,(ch+.003*sin(p.x*90.)*sin(p.y*80.))*.8,2);}
+ if(uCh==2||uCh==4||uCh==5){float ch=ell(p-vec3(0,1.4,-.03),vec3(.505,.47,.475));ch=smax(ch,1.6-.36*smoothstep(.15,-.3,p.z)-p.y,.04);if(uCh==4)ch=smin(ch,smax(ell(p-vec3(0,1.15,-.2),vec3(.5,.5,.3)),p.z-.02,.05),.08);
+  if(uCh==5&&uCo==0)ch=smin(ch,ell(p-vec3(0,1.84,-.15),vec3(.18,.16,.17)),.06);ch=max(ch,sous);U(h,(ch+.007*sin(atan(p.x,p.z)*30.))*.8,2);}
+ if(uCh==3)U(h,max(boucles(p),sous)*.8,2);
+ // barbe : 1 moustache, 2 courte, 3 longue
+ if(uBa>=2){float ba=te-.025;if(uBa==3)ba=smin(ba,rc(p,vec3(0,1.06,.22),vec3(0,.8,.34),.22,.09),.12);ba=smax(ba,-ell(p-vec3(0,1.4,.4),vec3(.34,.24,.4)),.04);ba=smax(ba,max(p.y-1.36,-p.z),.04);ba+=.006*sin(atan(p.x,p.z)*40.);U(h,ba*.75,7);}
+ if(uBa>=1)U(h,rc(q,vec3(.02,1.215,.47),vec3(.15,1.185,.42),.03,.015),7);
+ // lunettes : 1 rondes, 2 carrées, 3 de soleil
+ if(uLu==1)U(h,anneau(q-vec3(.175,1.36,.475),.122,.016),11);
+ if(uLu>=2){vec2 g=q.xy-vec2(.178,1.36);float e=uLu==3?.022:.015;U(h,max(abs(rb2(g,vec2(.128,.092),.04))-e,abs(q.z-.472)-.016),11);if(uLu==3)U(h,max(rb2(g,vec2(.12,.085),.035),abs(q.z-.468)-.008),14);}
+ if(uLu>=1){U(h,cap(q,vec3(0,1.375,.5),vec3(.06,1.37,.49),.013),11);U(h,cap(q,vec3(.3,1.37,.455),vec3(.48,1.38,.04),.012),11);}
+ // sur la tête : 1 casquette, 2 bonnet, 3 bandeau
+ if(uCo==1){float cq=smax(ell(p-vec3(0,1.4,-.025),vec3(.508,.478,.49)),1.49+.07*p.z-p.y,.012);U(h,cq+.002*sin(atan(p.x,p.z)*6.),20);
+  vec3 v=p;v.y+=.16*(p.z-.42);U(h,smax(ell(v-vec3(0,1.53,.48),vec3(.34,.024,.25)),.3-p.z,.02),21);U(h,length(p-vec3(0,1.875,-.025))-.032,21);}
+ if(uCo==2){float bo=smax(ell(p-vec3(0,1.41,-.02),vec3(.525,.535,.505)),1.47+.05*p.z-p.y,.02);U(h,(bo+.004*sin(atan(p.x,p.z)*40.))*.9,20);
+  U(h,smax(ell(p-vec3(0,1.41,-.02),vec3(.56,.54,.54)),abs(p.y-1.52-.05*p.z)-.055,.02),21);U(h,length(p-vec3(0,1.97,-.04))-.105+.012*sin(p.x*60.)*sin(p.y*55.)*sin(p.z*50.),21);}
+ if(uCo==3)U(h,max(abs(ell(p-vec3(0,1.38,-.01),vec3(.505,.472,.47)))-.016,abs(p.y-1.6-.04*p.z)-.05),20);
+ h.d*=uT;return h;}
+
+vec3 mat(int m,vec3 p,out float g){g=.5;
+ if(m==1)return cPeau;if(m==2){g=.35;return cPoils;}if(m==7){g=.35;return cBarbe;}if(m==3){g=.25;return cHaut;}if(m==4){g=.2;return cBas;}if(m==5)return cChau;if(m==6)return vec3(.68,.05,.035);
+ if(m==13)return cPeau*vec3(.2,.1,.1);if(m==15){g=1.25;return vec3(.85,.55,.12);}if(m==16){g=.3;return vec3(.8,.78,.74);}if(m==17){g=.2;return mix(cCou,cCou*.4+.02,smoothstep(.35,.45,abs(fract(p.y*11.)-.5))*step(p.y,.97));}
+ if(m==20){g=.3;return cCoiffe;}if(m==21){g=.3;return cCoiffe*.78;}if(m==14){g=1.;return vec3(.012,.014,.02);}
+ g=1.;if(m==12)return vec3(.95);return vec3(.008);}
+
+H scene(vec3 p){p.xz=rot(A)*p.xz;return map(p);}
+float sol(vec3 p){return min(scene(p).d,p.y);}
+vec3 nor(vec3 p){vec2 e=vec2(.0012,-.0012);return normalize(e.xyy*scene(p+e.xyy).d+e.yyx*scene(p+e.yyx).d+e.yxy*scene(p+e.yxy).d+e.xxx*scene(p+e.xxx).d);}
+float boite(vec3 d,vec3 n,vec2 s,float w){float t=dot(d,n);if(t<=0.)return 0.;vec3 q=d/t-n,u=vec3(0,1,0);vec2 a=abs(vec2(dot(q,normalize(cross(u,n))),dot(q,normalize(cross(n,cross(u,n))))))/s;return smoothstep(1.+w,1.-w,max(a.x,a.y))/(1.+w*w*.6);}
+vec3 env(vec3 d,float f){float w=.15+f*1.5;vec3 c=mix(vec3(.50,.52,.55),vec3(.86,.88,.92),smoothstep(-.2,.9,d.y));
+ c+=vec3(1.,.95,.88)*5.2*boite(d,normalize(vec3(-.75,.85,.7)),vec2(.55,.5),w);
+ c+=vec3(.8,.9,1.)*1.6*boite(d,normalize(vec3(1.,.35,.25)),vec2(.3,.8),w);
+ c+=vec3(1.)*2.6*boite(d,normalize(vec3(.5,.7,-1.)),vec2(.7,.35),w);return mix(vec3(.55),c,smoothstep(-.35,.1,d.y));}
+float ombre(vec3 ro,vec3 rd){float r=1.,t=.015;for(int i=0;i<22;i++){float d=scene(ro+rd*t).d;r=min(r,9.*d/t);t+=clamp(d,.015,.18);if(r<.02||t>2.4)break;}return clamp(r,0.,1.);}
+float occ(vec3 p,vec3 n){float o=0.,s=1.;for(int i=0;i<5;i++){float h=.012+.07*float(i);o+=(h-sol(p+n*h))*s;s*=.72;}return clamp(1.-2.2*o,0.,1.);}
+bool touche(vec3 ro,vec3 rd,out vec3 p,out int m){float t=.002;vec3 c=ro-vec3(0,1.2,0);float b=dot(c,rd),k=dot(c,c)-1.75*1.75*uT*uT;float q=b*b-k;if(q<0.)return false;q=sqrt(q);if(-b+q<0.)return false;t=max(t,-b-q);float f=-b+q;
+ for(int i=0;i<160;i++){H h=scene(ro+rd*t);if(h.d<.0008){p=ro+rd*t;m=h.m;return true;}t+=h.d*.9;if(t>f)break;}return false;}
+vec3 ton(vec3 c){c*=.56;c=clamp(c*(2.51*c+.03)/(c*(2.43*c+.59)+.14),0.,1.);return mix(12.92*c,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}
+const vec3 L1=vec3(-.5717,.6479,.5336),L2=vec3(.9234,.3232,.2309),L3=vec3(.3913,.5478,-.7399);
+void main(){vec2 u=(gl_FragCoord.xy+J-R*.5)/R.y;
+ vec3 ro=T+O,w=normalize(T-ro),x=normalize(cross(w,vec3(0,1,0))),y=cross(x,w),rd=normalize(w*Z+u.x*x+u.y*y);
+ vec3 p;int m;
+ if(touche(ro,rd,p,m)){vec3 n=nor(p);float g;vec3 pm=p;pm.xz=rot(A)*pm.xz;vec3 al=mat(m,pm/uT,g);float a=occ(p,n),s=ombre(p+n*.004,L1);
+  vec3 dif=vec3(1.,.95,.88)*1.3*max(dot(n,L1),0.)*s+(vec3(.8,.9,1.)*.36*max(dot(n,L2),0.)+.62*max(dot(n,L3),0.))*mix(.4,1.,a);
+  vec3 amb=mix(vec3(.36),mix(vec3(.5,.52,.55),vec3(.86,.88,.92),clamp(n.y,0.,1.))*.78,smoothstep(-.7,.3,n.y))*a;
+  vec3 r=reflect(rd,n);float fr=.04+.96*pow(clamp(1.+dot(rd,n),0.,1.),5.);vec3 c;
+  if(g>1.)c=al*env(r,2.-g)*mix(.3,1.,a)*mix(.5,1.,s);
+  else{fr*=mix(.35,1.,g);c=al*(dif+amb)*(1.-fr)+fr*env(r,(1.-g)*.55)*a*mix(.45,1.,s);}
+  o=vec4(ton(c),1);}
+ else if(rd.y<0.){vec3 q=ro+rd*(-ro.y/rd.y);float e=length(q.xz);if(e>1.3){o=vec4(0);return;}
+  q.y=.002;float s=ombre(q,L1),a=occ(q,vec3(0,1,0));float v=(1.-(.5*s+.5*a))*.8*smoothstep(1.3,.6,e);o=vec4(vec3(.03)*v,v);}
+ else o=vec4(0);
+}`;
+
+const toile = document.getElementById('toile');
+const gl = toile.getContext('webgl2', {premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true});
+if (!gl) {document.querySelector('.atelier').innerHTML = '<p class="sans3d">Cet appareil ne sait pas dessiner en 3D.</p>'; throw 0;}
+function programme() {
+  const p = gl.createProgram();
+  for (const [t, s] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}'], [gl.FRAGMENT_SHADER, FRAG]]) {
+    const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h);
+    if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h));
+    gl.attachShader(p, h);
+  }
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+  return p;
+}
+const prog = programme(); gl.useProgram(prog);
+const loc = {}; for (const k of 'R A Z T O J uT uC uCh uBa uLu uCo uCou uHs cPeau cPoils cBarbe cHaut cBas cChau cCoiffe cCou'.split(' ')) loc[k] = gl.getUniformLocation(prog, k);
+gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+// Les vues : la figurine entière, la tête (portraits et tuiles), le buste, le corps en petit
+const VUES = {
+  entiere: {T: [0, 1.06, 0], O: [0, .55, 7.5], Z: 2.9},
+  tete: {T: [0, 1.42, 0], O: [0, .25, 7.5], Z: 5.6},
+  buste: {T: [0, 1.12, 0], O: [0, .45, 7.5], Z: 3.9},
+  corps: {T: [0, 1.06, 0], O: [0, .55, 7.5], Z: 2.95},
+};
+function poser(e, vue, angle, w, h, j = [0, 0]) {
+  const v = typeof vue === 'string' ? VUES[vue] : vue;
+  gl.uniform2f(loc.R, w, h); gl.uniform1f(loc.A, angle); gl.uniform1f(loc.Z, v.Z); gl.uniform3f(loc.T, ...v.T); gl.uniform3f(loc.O, ...v.O); gl.uniform2f(loc.J, ...j);
+  gl.uniform1f(loc.uT, e.taille); gl.uniform1f(loc.uC, e.carrure);
+  gl.uniform1i(loc.uCh, e.cheveux); gl.uniform1i(loc.uBa, e.barbe); gl.uniform1i(loc.uLu, e.lunettes); gl.uniform1i(loc.uCo, e.coiffe); gl.uniform1i(loc.uCou, e.cou); gl.uniform1i(loc.uHs, e.hautForme);
+  gl.uniform3f(loc.cPeau, ...e.peau); gl.uniform3f(loc.cPoils, ...e.poils); gl.uniform3f(loc.cBarbe, ...e.barbeCouleur); gl.uniform3f(loc.cHaut, ...e.haut); gl.uniform3f(loc.cBas, ...e.bas); gl.uniform3f(loc.cChau, ...e.chaussures); gl.uniform3f(loc.cCoiffe, ...e.couleurCoiffe); gl.uniform3f(loc.cCou, ...e.couleurCou);
+}
+
+// Petites images (tuiles, avatar) : dessinées hors écran puis recopiées
+const fbo = gl.createFramebuffer(), tex = gl.createTexture(), PETIT = 144;
+gl.bindTexture(gl.TEXTURE_2D, tex); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, PETIT, PETIT * 4 / 3 | 0);
+gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+function vignette(e, vue, cible, angle = -.5) {
+  const w = PETIT, h = vue === 'corps' ? PETIT * 4 / 3 | 0 : PETIT;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  poser(e, vue, angle, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const px = new Uint8ClampedArray(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  const im = new ImageData(w, h), d = im.data;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const s = ((h - 1 - y) * w + x) * 4, t = (y * w + x) * 4, a = px[s + 3];
+    if (!a) continue; const k = 255 / a; d[t] = px[s] * k; d[t + 1] = px[s + 1] * k; d[t + 2] = px[s + 2] * k; d[t + 3] = a;
+  }
+  cible.width = w; cible.height = h; cible.getContext('2d').putImageData(im, 0, 0);
+}
+
+// ---------- Les réglages : listes fermées ----------
+const pot = (nom, c) => ({nom, c});
+const PEAUX = [pot('Très claire', [.8, .55, .41]), pot('Claire', [.72, .43, .28]), pot('Mate', [.64, .36, .21]), pot('Hâlée', [.54, .27, .135]), pot('Brune', [.4, .19, .095]), pot('Foncée', [.26, .11, .055]), pot('Très foncée', [.155, .062, .032]), pot('Ébène', [.085, .035, .02])];
+const POILS = [pot('Noir', [.012, .01, .01]), pot('Brun', [.035, .018, .011]), pot('Châtain', [.12, .055, .028]), pot('Blond', [.52, .34, .14]), pot('Roux', [.45, .12, .03]), pot('Gris', [.34, .34, .35]), pot('Blanc', [.78, .77, .74]), pot('Rose', [.7, .18, .34]), pot('Bleu', [.05, .14, .48])];
+const TISSUS = [pot('Rouge', [.68, .05, .035]), pot('Orange', [.8, .25, .03]), pot('Jaune', [.85, .6, .06]), pot('Vert sapin', [.04, .16, .07]), pot('Vert pomme', [.2, .48, .1]), pot('Bleu', [.06, .2, .55]), pot('Marine', [.02, .035, .085]), pot('Violet', [.18, .06, .34]), pot('Rose', [.8, .3, .42]), pot('Beige', [.55, .42, .27]), pot('Marron', [.13, .05, .025]), pot('Blanc', [.82, .8, .76]), pot('Gris', [.3, .31, .32]), pot('Noir', [.02, .022, .025])];
+
+// Chaque rangée : des formes (tuiles qui montrent la figurine avec l'option) ou des pots de peinture
+const RANGEES = {
+  peau: {titre: 'Peau', pots: PEAUX, cle: 'peau', grands: true},
+  coupe: {titre: 'Coupe', cle: 'cheveux', vue: 'tete', options: ['Aucun', 'Ras', 'Courts', 'Bouclés', 'Longs', 'Chignon']},
+  poils: {titre: 'Couleur', pots: POILS, cle: 'poils', si: e => e.cheveux > 0},
+  barbe: {titre: 'Barbe', cle: 'barbe', vue: 'tete', options: ['Aucune', 'Moustache', 'Courte', 'Longue']},
+  poilsBarbe: {titre: 'Couleur de la barbe', pots: POILS, cle: 'barbeCouleur', si: e => e.barbe > 0},
+  lunettes: {titre: 'Lunettes', cle: 'lunettes', vue: 'tete', options: ['Aucune', 'Rondes', 'Carrées', 'Soleil']},
+  coiffe: {titre: 'Sur la tête', cle: 'coiffe', vue: 'tete', options: ['Rien', 'Casquette', 'Bonnet', 'Bandeau']},
+  couleurCoiffe: {titre: 'Sa couleur', pots: TISSUS, cle: 'couleurCoiffe', si: e => e.coiffe > 0},
+  cou: {titre: 'Au cou', cle: 'cou', vue: 'buste', options: ['Rien', 'Chaîne', 'Écharpe']},
+  couleurCou: {titre: 'Couleur de l’écharpe', pots: TISSUS, cle: 'couleurCou', si: e => e.cou === 2},
+  haut: {titre: 'Haut', cle: 'hautForme', vue: 'buste', options: ['T-shirt', 'Sweat à capuche']},
+  couleurHaut: {titre: 'Couleur du haut', pots: TISSUS, cle: 'haut'},
+  bas: {titre: 'Pantalon', pots: TISSUS, cle: 'bas'},
+  baskets: {titre: 'Baskets', pots: TISSUS, cle: 'chaussures'},
+  taille: {titre: 'Taille', cle: 'taille', vue: 'corps', valeurs: [.86, 1, 1.1], options: ['Petit', 'Moyen', 'Grand'], segments: true},
+  carrure: {titre: 'Carrure', cle: 'carrure', vue: 'corps', valeurs: [.85, 1, 1.3], options: ['Mince', 'Normale', 'Costaud'], segments: true},
+};
+// Disposition « Pas à pas » : une étape après l'autre
+const ETAPES = [
+  {nom: 'Silhouette', cam: 'entiere', rangees: ['taille', 'carrure']},
+  {nom: 'Peau', cam: 'buste', rangees: ['peau']},
+  {nom: 'Cheveux', cam: 'tete', rangees: ['coupe', 'poils']},
+  {nom: 'Visage', cam: 'tete', rangees: ['barbe', 'poilsBarbe', 'lunettes']},
+  {nom: 'Sur la tête', cam: 'tete', rangees: ['coiffe', 'couleurCoiffe']},
+  {nom: 'Au cou', cam: 'buste', rangees: ['cou', 'couleurCou']},
+  {nom: 'Haut', cam: 'buste', rangees: ['haut', 'couleurHaut']},
+  {nom: 'Bas', cam: 'jambes', rangees: ['bas', 'baskets']},
+];
+// Disposition « Toucher la figurine » : un repère par partie du corps (hauteur sur la figurine, côté de l'étiquette)
+const ZONES = [
+  {nom: 'Tête', cam: 'tete', y: 1.72, cote: 'g', rangees: ['coupe', 'poils', 'coiffe', 'couleurCoiffe']},
+  {nom: 'Visage', cam: 'tete', y: 1.3, cote: 'd', rangees: ['peau', 'barbe', 'poilsBarbe', 'lunettes']},
+  {nom: 'Au cou', cam: 'buste', y: 1.02, cote: 'g', rangees: ['cou', 'couleurCou']},
+  {nom: 'Haut', cam: 'buste', y: .74, cote: 'd', rangees: ['haut', 'couleurHaut']},
+  {nom: 'Bas', cam: 'jambes', y: .38, cote: 'g', rangees: ['bas']},
+  {nom: 'Baskets', cam: 'jambes', y: .1, cote: 'd', rangees: ['baskets']},
+  {nom: 'Silhouette', cam: 'entiere', rangees: ['taille', 'carrure']},
+];
+// Les cadrages de la vitrine : on s'approche de la partie qu'on change
+const CAMS = {
+  entiere: {T: [0, 1.06, 0], O: [0, .55, 7.5], Z: 2.9},
+  tete: {T: [0, 1.5, 0], O: [0, .3, 7.5], Z: 4.5},
+  buste: {T: [0, 1.08, 0], O: [0, .45, 7.5], Z: 3.5},
+  jambes: {T: [0, .55, 0], O: [0, .9, 7.5], Z: 3.9},
+};
+
+// La figurine neutre, encore à peindre : le point de départ
+const DEPART = {peau: [.5, .5, .49], poils: [.13, .13, .135], barbeCouleur: [.13, .13, .135], haut: [.3, .31, .32], bas: [.1, .105, .11], chaussures: [.8, .8, .78], couleurCoiffe: [.3, .31, .32], couleurCou: [.68, .05, .035],
+  cheveux: 2, barbe: 0, lunettes: 0, coiffe: 0, cou: 0, hautForme: 0, taille: 1, carrure: 1};
+let etat = structuredClone(DEPART), enregistre = structuredClone(DEPART);
+const historique = [];
+const meme = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const valeurDe = (r, i) => r.valeurs ? r.valeurs[i] : r.pots ? r.pots[i].c : i;
+
+// Couleur d'un pot telle qu'elle sort sur la figurine (même lumière, même rendu)
+const ton = v => {v *= .56 * 1.5; v = v * (2.51 * v + .03) / (v * (2.43 * v + .59) + .14); v = Math.min(1, Math.max(0, v)); return Math.round(255 * (v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055));};
+const css = c => `rgb(${c.map(ton).join(' ')})`;
+
+let nomEnCours = '';
+function rangeesHTML(cles) {
+  return cles.map(k => {
+    const r = RANGEES[k];
+    if (r.si && !r.si(etat)) return '';
+    const titre = r.titre === nomEnCours ? '' : `<h3>${r.titre}</h3>`;
+    if (r.pots) return `<div class="rangee">${titre}<div class="pots${r.grands ? ' grands' : ''}">${r.pots.map((p, i) => `<button class="pot" style="--c:${css(p.c)}" aria-label="${p.nom}" title="${p.nom}" aria-pressed="${meme(etat[r.cle], p.c)}" data-k="${k}" data-i="${i}"></button>`).join('')}</div></div>`;
+    return `<div class="rangee">${titre}<div class="${r.segments ? 'segments' : 'choix'}">${r.options.map((n, i) => `<button class="tuile${r.vue === 'corps' ? ' corps' : ''}" aria-pressed="${etat[r.cle] === valeurDe(r, i)}" data-k="${k}" data-i="${i}"><canvas></canvas><span>${n}</span></button>`).join('')}</div></div>`;
+  }).join('');
+}
+// Chaque tuile montre la figurine avec cette option, dans ses couleurs du moment
+let jeton = 0;
+function peindreTuiles() {
+  const j = ++jeton, tuiles = [...document.querySelectorAll('#panneau .tuile')];
+  let k = 0;
+  const suite = () => {
+    if (j !== jeton || k >= tuiles.length) return;
+    const t = tuiles[k++], r = RANGEES[t.dataset.k], i = +t.dataset.i;
+    vignette({...etat, [r.cle]: valeurDe(r, i)}, r.vue, t.querySelector('canvas'), r.vue === 'corps' ? -.35 : -.5);
+    requestAnimationFrame(suite);
+  };
+  requestAnimationFrame(suite);
+}
+
+// ---------- Les deux dispositions ----------
+const $panneau = document.getElementById('panneau'), $actions = document.getElementById('actions'), $reperes = document.getElementById('reperes');
+let disposition = 'pas', etape = 0, zone = null;
+const ic = {
+  retour: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+  suite: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+  ok: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  fermer: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+};
+const modifie = () => !meme(etat, enregistre);
+
+function dessiner() {
+  document.body.dataset.disposition = disposition;
+  document.getElementById('silhouette').hidden = disposition !== 'toucher';
+  if (disposition === 'pas') {
+    const e = ETAPES[etape], fin = etape === ETAPES.length - 1; nomEnCours = e.nom;
+    viser(e.cam);
+    $panneau.innerHTML = `<div class="etape"><h2>${e.nom}</h2><span>${etape + 1} sur ${ETAPES.length}</span></div>
+      <div class="points">${ETAPES.map((x, i) => `<button aria-label="${x.nom}" title="${x.nom}" data-etape="${i}" aria-current="${i === etape ? 'step' : 'false'}"></button>`).join('')}</div>
+      ${rangeesHTML(e.rangees)}`;
+    $actions.innerHTML = `<button class="bouton second" id="precedent" ${etape ? '' : 'disabled'}>${ic.retour}Retour</button>` +
+      (fin ? `<button class="bouton" id="enregistrer" ${modifie() ? '' : 'disabled'}>${ic.ok}Enregistrer</button>` : `<button class="bouton" id="suivant">Suivant${ic.suite}</button>`);
+    $reperes.innerHTML = '';
+  } else {
+    const z = zone == null ? null : ZONES[zone]; nomEnCours = z ? z.nom : '';
+    viser(z ? z.cam : 'entiere');
+    $panneau.innerHTML = z ? `<div class="etape"><h2>${z.nom}</h2><button class="rond" id="fermer" aria-label="Revenir à la figurine entière">${ic.fermer}</button></div>${rangeesHTML(z.rangees)}` : '';
+    $actions.innerHTML = `<button class="bouton second" id="annuler" ${modifie() ? '' : 'disabled'}>Annuler</button><button class="bouton" id="enregistrer" ${modifie() ? '' : 'disabled'}>${ic.ok}Enregistrer</button>`;
+    placerReperes();
+  }
+  document.getElementById('defaire').disabled = !historique.length;
+  peindreTuiles();
+}
+
+// Les repères posés sur la figurine : projetés avec le même appareil photo que le dessin
+function projeter(y) {
+  const c = CAMS.entiere, T = [0, c.T[1] * etat.taille, 0], ro = [T[0] + c.O[0], T[1] + c.O[1], T[2] + c.O[2]];
+  const w = norm(sub(T, ro)), x = norm(cross(w, [0, 1, 0])), up = cross(x, w), d = sub([0, y * etat.taille, .25 * etat.taille], ro), z = dot(d, w);
+  return .5 - dot(d, up) / z * c.Z;
+}
+const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], norm = a => {const l = Math.hypot(...a); return a.map(v => v / l);};
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+function placerReperes() {
+  if (zone != null) {$reperes.innerHTML = ''; return;}
+  $reperes.innerHTML = ZONES.filter(z => z.y != null).map(z => `<div class="repere ${z.cote}" style="top:${(projeter(z.y) * 100).toFixed(1)}%"><button data-zone="${ZONES.indexOf(z)}">${z.nom}</button></div>`).join('');
+}
+
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('button'); if (!t) return;
+  if (t.dataset.k) {
+    const r = RANGEES[t.dataset.k], v = valeurDe(r, +t.dataset.i);
+    if (meme(etat[r.cle], v)) return;
+    historique.push(structuredClone(etat)); etat = {...etat, [r.cle]: v}; changer(!r.pots);
+  } else if (t.dataset.etape) {etape = +t.dataset.etape; dessiner();}
+  else if (t.dataset.zone) {zone = +t.dataset.zone; dessiner(); requestAnimationFrame(() => $panneau.scrollIntoView({block: 'nearest', behavior: mouvementsReduits ? 'auto' : 'smooth'}));}
+  else if (t.dataset.dispo) {disposition = t.dataset.dispo; zone = null; document.querySelectorAll('[data-dispo]').forEach(b => b.setAttribute('aria-pressed', b === t)); dessiner();}
+  else if (t.id === 'suivant') {etape++; dessiner();}
+  else if (t.id === 'precedent') {etape--; dessiner();}
+  else if (t.id === 'fermer') {zone = null; dessiner();}
+  else if (t.id === 'silhouette') {zone = ZONES.length - 1; dessiner();}
+  else if (t.id === 'annuler') {if (!modifie()) return; historique.push(structuredClone(etat)); etat = structuredClone(enregistre); changer(true);}
+  else if (t.id === 'enregistrer') enregistrer();
+});
+
+function changer(forme) {
+  dessiner();
+  if (forme && !mouvementsReduits) {const s = document.getElementById('scene'); s.classList.remove('saute'); void s.offsetWidth; s.classList.add('saute');}
+  demander();
+}
+
+// ---------- La vitrine : dessin, rotation au doigt, cadrage qui glisse vers la partie changée ----------
+const mouvementsReduits = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let angle = -.35, vitesse = 0, glisse = false, aDessiner = true, passe = 0, bouge = false;
+const cam = structuredClone(CAMS.entiere); let visee = CAMS.entiere;
+function viser(nom) {visee = CAMS[nom]; if (mouvementsReduits) Object.assign(cam, structuredClone(visee)); demander();}
+const scene = document.getElementById('scene');
+function demander() {aDessiner = true; passe = 0;}
+function taille(echelle) {
+  const r = scene.getBoundingClientRect(), w = Math.round(r.width * echelle), h = Math.round(r.height * echelle);
+  if (toile.width !== w || toile.height !== h) {toile.width = w; toile.height = h;}
+}
+function approcher() {
+  let ecart = 0;
+  const k = .16, l = (a, b) => {ecart = Math.max(ecart, Math.abs(a - b)); return a + (b - a) * k;};
+  cam.Z = l(cam.Z, visee.Z); cam.T = cam.T.map((v, i) => l(v, visee.T[i])); cam.O = cam.O.map((v, i) => l(v, visee.O[i]));
+  if (ecart < .002) Object.assign(cam, structuredClone(visee));
+  return ecart >= .002;
+}
+// Pendant qu'on tourne ou que le cadrage glisse : moins de points, puis la figurine nette (lissée en deux passes)
+const NET = Math.min(devicePixelRatio || 1, 2);
+function boucle() {
+  bouge = approcher();
+  if (!glisse && Math.abs(vitesse) > .0005) {angle += vitesse; vitesse *= .92; bouge = true;}
+  if (bouge) {aDessiner = true; passe = 0;}
+  if (aDessiner || passe === 1) {
+    const vite = glisse || bouge;
+    taille(vite ? Math.max(1, NET * .6) : NET);
+    gl.viewport(0, 0, toile.width, toile.height);
+    if (passe === 0) {gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.BLEND);} else {gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, .5); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);}
+    const c = {T: [0, cam.T[1] * etat.taille, 0], O: cam.O, Z: cam.Z};
+    poser(etat, c, angle, toile.width, toile.height, passe ? [.5, .5] : [0, 0]);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    aDessiner = false; passe = vite ? 0 : passe + 1;
+  }
+  requestAnimationFrame(boucle);
+}
+let depart = 0, dernier = 0, dernierT = 0, parcouru = 0;
+scene.addEventListener('pointerdown', e => {glisse = true; vitesse = 0; depart = dernier = e.clientX; parcouru = 0; dernierT = e.timeStamp; scene.setPointerCapture(e.pointerId); cacherAide();});
+scene.addEventListener('pointermove', e => {if (!glisse) return; const dx = e.clientX - dernier, dt = Math.max(8, e.timeStamp - dernierT); parcouru += Math.abs(dx); angle += dx * .012; vitesse = dx * .012 * 16 / dt; dernier = e.clientX; dernierT = e.timeStamp; demander();});
+const lacher = e => {
+  if (!glisse) return; glisse = false; if (mouvementsReduits) vitesse = 0; demander();
+  // Toucher la figurine sans la tourner : on ouvre la partie touchée
+  if (e.type === 'pointerup' && parcouru < 6 && disposition === 'toucher' && zone == null && !e.target.closest('.repere')) {
+    const r = scene.getBoundingClientRect(), fy = (e.clientY - r.top) / r.height;
+    let mieux = 0, ecart = 9;
+    ZONES.forEach((z, i) => {if (z.y == null) return; const d = Math.abs(projeter(z.y) - fy); if (d < ecart) {ecart = d; mieux = i;}});
+    if (ecart < .12) {zone = mieux; dessiner();}
+  }
+};
+scene.addEventListener('pointerup', lacher); scene.addEventListener('pointercancel', lacher);
+scene.addEventListener('keydown', e => {if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {angle += e.key === 'ArrowLeft' ? -.3 : .3; demander(); e.preventDefault();}});
+new ResizeObserver(demander).observe(scene);
+const aide = document.getElementById('tourner');
+function cacherAide() {aide.classList.remove('vu');}
+if (!mouvementsReduits) setTimeout(() => aide.classList.add('vu'), 900), setTimeout(cacherAide, 4500);
+
+// ---------- Outils et enregistrement ----------
+const des = a => a[Math.floor(Math.random() * a.length)];
+document.getElementById('hasard').addEventListener('click', () => {
+  historique.push(structuredClone(etat));
+  etat = {peau: des(PEAUX).c, poils: des(POILS.slice(0, 7)).c, barbeCouleur: des(POILS.slice(0, 7)).c, haut: des(TISSUS).c, bas: des(TISSUS).c, chaussures: des(TISSUS).c, couleurCoiffe: des(TISSUS).c, couleurCou: des(TISSUS).c,
+    cheveux: des([0, 1, 2, 2, 3, 4, 5]), barbe: des([0, 0, 1, 2, 3]), lunettes: des([0, 0, 1, 2, 3]), coiffe: des([0, 0, 1, 2, 3]), cou: des([0, 0, 1, 2]), hautForme: des([0, 1]), taille: des([.86, 1, 1, 1.1]), carrure: des([.85, 1, 1, 1.3])};
+  changer(true);
+});
+document.getElementById('defaire').addEventListener('click', () => {if (!historique.length) return; etat = historique.pop(); changer(true);});
+const toast = document.getElementById('toast');
+function dire(t) {toast.textContent = t; toast.classList.add('vu'); clearTimeout(dire.m); dire.m = setTimeout(() => toast.classList.remove('vu'), 2200);}
+function avatar() {vignette(enregistre, 'tete', document.getElementById('avatar-toile'), -.45);}
+function enregistrer() {
+  enregistre = structuredClone(etat); avatar();
+  const a = document.getElementById('avatar'); a.classList.remove('pop'); void a.offsetWidth; a.classList.add('pop');
+  zone = null; dessiner(); dire('Ta figurine est enregistrée');
+}
+window.maquette = {regler(s) {etat = {...etat, ...s}; changer(true);}, etat: () => etat};
+
+dessiner(); avatar(); requestAnimationFrame(boucle);
+}
+</script>
+</body>
+</html>
