@@ -39,7 +39,7 @@ test("après les questions et le récap, chaque page retrouve son aspect (menu, 
   await page.locator("input[id^='mot-']").blur();
   await envoi;
 
-  const pages = { "/": "Accueil", "/tierlist": "Tierlist" } as const;
+  const pages = { "/": "Accueil", "/jeux": "Jeux" } as const;
   const attendus: Record<string, Aspect> = {};
   for (const chemin of [...Object.keys(pages), "/profil"]) {
     await page.goto(chemin);
@@ -48,7 +48,9 @@ test("après les questions et le récap, chaque page retrouve son aspect (menu, 
 
   for (const [chemin, lien] of Object.entries(pages)) {
     await page.goto("/");
-    await menu(page).getByRole("link", { name: "Jungles" }).click();
+    // L'onglet The Jungles montre les éditions ; l'action de l'affiche ouvre les questions.
+    await menu(page).getByRole("link", { name: "The Jungles" }).click();
+    await page.locator(".editions .affiche-actions a.bouton.large").click();
     await expect(page.locator(".questionnaire")).toBeVisible();
     if (isMobile) {
       // Au téléphone, le menu du bas est caché pendant les questions : l'en-tête ramène à l'accueil.
@@ -80,10 +82,13 @@ test("au téléphone, le menu du bas disparaît pendant les questions et revient
   await creerCompte(page, "menubas");
   const barre = page.locator("nav.barre.fixe");
   await expect(barre).toBeVisible();
-  await barre.getByRole("link", { name: "Jungles" }).click();
+  await barre.getByRole("link", { name: "The Jungles" }).click();
+  await expect(page).toHaveURL(/\/jungles$/);
+  await expect(barre).toBeVisible();
+  await page.locator(".editions .affiche-actions a.bouton.large").click();
   await expect(page.locator(".questionnaire")).toBeVisible();
   await expect(barre).toBeHidden();
   await page.goBack();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/jungles$/);
   await expect(barre).toBeVisible();
 });

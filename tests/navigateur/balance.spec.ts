@@ -19,11 +19,13 @@ async function entrer(page: Page, pseudo: string, figurine?: string) {
 }
 
 test("une manche à deux, en direct, sans compte", async ({ browser, page }) => {
-  // L'hôte crée le salon depuis l'accueil : un toucher, et il est dedans.
+  // L'hôte part de la carte de l'accueil, puis crée le salon : un toucher, et il est dedans.
   const hote = (await nouvelAppareil(browser)).page;
   await hote.setViewportSize(page.viewportSize()!);
   await hote.goto("/");
-  await hote.locator(".widget-bl").getByRole("button", { name: "Créer un salon" }).click();
+  await hote.locator(".carte-jeu[data-jeu=balance]").click();
+  await expect(hote).toHaveURL(/\/jouer$/);
+  await hote.getByRole("button", { name: "Créer un salon" }).click();
   await expect(hote).toHaveURL(/\/jouer\/[A-HJ-NP-Z]{4}$/);
   const lien = new URL(hote.url()).pathname;
   await entrer(hote, "Hôte du test");

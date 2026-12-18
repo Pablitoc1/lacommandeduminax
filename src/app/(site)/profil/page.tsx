@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Profil } from "@/components/comptes/Profil";
 import { MesRecaps } from "@/components/recap/MesRecaps";
 import { Chargement } from "@/components/ui/Chargement";
 import { Erreur } from "@/components/ui/Erreur";
+import { Icone } from "@/components/ui/Icone";
 import { nomsBande } from "@/server/lecture/bande";
 import { moi } from "@/server/lecture/comptes";
 
@@ -27,6 +29,13 @@ async function Contenu() {
     <>
       <MesRecaps />
       <Profil moi={m} noms={noms} />
+      {/* L'administration n'est plus dans le menu (trois onglets pour tous, le PO, 18/12) : elle est ici, pour qui y a droit. */}
+      {(m.adminSite || m.role !== "membre") && (
+        <Link href="/admin" className="bouton second profil-admin">
+          <Icone nom="reglages" />
+          Admin
+        </Link>
+      )}
     </>
   );
 }

@@ -1,0 +1,6 @@
+# Construction : accueil, The Jungles, Jeux
+- Qui : claude (dev-front, testeur) · Tâche : `docs/taches/T-accueil-navigation.md` · PR : 37
+- Fait : feu vert du PO sur la maquette, puis construction. Menu à 3 onglets pour tous (Accueil, The Jungles, Jeux), Admin dans le profil. Accueil = affiche + rangée de cartes de jeux. Écran `/jeux` (champ « Code d'une partie » + grille). `/jungles` = une carte par édition (`?q=` pour les questions, `?q=nommes` pour les nommés). Widgets de l'accueil supprimés (`WidgetBalance`, `WidgetContrat`, `WidgetTierlist`). Visiteur : « Créer mon compte » et « Se connecter » sur une ligne.
+- Fichiers : voir la tâche. Briefs `contrat.md` et `la-balance.md` mis à jour (carte au lieu du widget). Décision `docs/decisions/validees/2026-12-18-accueil-navigation.md`.
+- Vérifié : iPhone 14 (390 x 664 utiles) et 1280 x 720 sans défilement, clair et sombre, visiteur et membre ; suite principale (ordinateur, et téléphone en Chromium), édition complète, lint, types, unitaires.
+- Pour reprendre : un nouveau jeu = une entrée dans `src/components/jeux/cartes.ts` + son dessin dans `CarteJeu.tsx`. Mesurer l'accueil à 390 x 664 avec une affiche qui a sa date et son avancement (plus haute qu'en simulation). Récaps : autre fil, ici seulement les liens des cartes d'édition.

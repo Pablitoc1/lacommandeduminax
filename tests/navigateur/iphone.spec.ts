@@ -95,8 +95,8 @@ test("pages connectées : cibles de 44 px, champs sans zoom, ni emoji ni défile
 test("au téléphone, le menu du bas reste en bas et ne cache pas la fin de la page", async ({ page, isMobile }) => {
   test.skip(!isMobile, "menu du bas : téléphone seulement");
   await creerCompte(page, "menu");
-  // Pendant les questions (/jungles), le menu du bas laisse la place à la barre des questions : voir navigation.spec.ts.
-  for (const chemin of PAGES_CONNECTEES.filter((c) => c !== "/jungles")) {
+  // Pendant les questions (/jungles?q=…), le menu du bas laisse la place à la barre des questions : voir navigation.spec.ts.
+  for (const chemin of PAGES_CONNECTEES) {
     await page.goto(chemin);
     const menu = page.locator("nav.barre.fixe");
     await expect(menu, chemin).toBeVisible();

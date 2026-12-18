@@ -15,7 +15,7 @@ const mur = (page: Page, nom: string) => page.locator("section").filter({ has: p
 
 test("la piste mène à chaque thème, l'adresse suit la question, le retour du téléphone revient en arrière", async ({ page }) => {
   await creerCompte(page, "piste");
-  await page.goto("/jungles");
+  await page.goto("/jungles?q=suite");
   await expect(titre(page)).toHaveText("Note de ton année");
   await expect(piste(page).getByRole("button")).toHaveCount(9);
   await expect(piste(page).getByRole("button", { name: "Ton année : 0 sur 3" })).toHaveAttribute("aria-current", "step");

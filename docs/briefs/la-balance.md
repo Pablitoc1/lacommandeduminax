@@ -10,7 +10,7 @@ Jouer ensemble à distance, chacun sur son téléphone ou son ordinateur : une c
 Tout le monde, avec ou sans compte (pseudo et figurine). Un membre connecté joue avec sa figurine et son nom.
 
 ## Parcours
-1. **Accueil** : widget « La balance » : « Créer un salon » d'un toucher, « J'ai un code » pour rejoindre (le plus souvent, on arrive par le lien).
+1. **Accueil** : la carte « La balance » dans la rangée des jeux mène à `/jouer` (« Créer un salon », ou le code). L'écran Jeux a aussi un champ « Code d'une partie » pour rejoindre (le plus souvent, on arrive par le lien). Depuis le 18/12 : `docs/decisions/validees/2026-12-18-accueil-navigation.md`.
 2. **Salon** : code de 4 lettres, lien à copier, têtes des présents (grisées si déconnecté). Le créateur règle et lance ; les autres voient les réglages.
 3. **Réglages** : nombre de tours (chacun est la balance 1, 2 ou 3 fois), temps pour l'indice, temps pour poser, têtes cachées ou visibles pendant qu'on pose, paquets de cartes (classiques, nos cartes). Tout le monde peut ajouter des cartes perso, jouées en premier ; celles des membres connectés sont gardées pour les prochaines parties (« Nos cartes »).
 4. **Indice** : la balance voit la cible et donne un mot, un membre ou une œuvre du catalogue.
