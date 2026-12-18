@@ -85,8 +85,8 @@ export function CarteTousLesJeux({ nombre }: { nombre: number }) {
   );
 }
 
-/** Le carrousel de l'accueil : le titre « Jeux » et « Tout voir », puis les cartes qu'on fait glisser du doigt. */
-export function RangeeJeux({ cartes }: { cartes: Carte[] }) {
+/** Le carrousel de l'accueil : le titre « Jeux » et « Tout voir », puis les cartes qu'on fait glisser du doigt. `avant` : une carte de plus, juste avant « Tous les jeux » (Inviter). */
+export function RangeeJeux({ cartes, avant }: { cartes: Carte[]; avant?: React.ReactNode }) {
   return (
     <section className="rangee-jeux" aria-labelledby="rangee-jeux-titre">
       <div className="rangee-jeux-tete">
@@ -102,6 +102,7 @@ export function RangeeJeux({ cartes }: { cartes: Carte[] }) {
             <CarteJeu carte={c} taille="petite" />
           </li>
         ))}
+        {avant && <li>{avant}</li>}
         <li>
           <CarteTousLesJeux nombre={cartes.length} />
         </li>

@@ -1,12 +1,10 @@
 /* Inviter des amis : la carte de l'accueil et la fenêtre du partage (src/components/partage/). */
-.carte-inviter{position:relative;overflow:hidden;display:grid;align-content:space-between;justify-items:start;gap:var(--e4);min-height:11.5rem;padding:var(--e5);border-radius:var(--r-feuille);background:var(--surface);box-shadow:var(--ombre-objet)}
-.carte-inviter h2{position:relative;z-index:1;max-width:11ch;font-family:Bungee,var(--police);font-weight:var(--normal);font-size:1.625rem;line-height:1;text-transform:uppercase}
-.carte-inviter > .bouton{position:relative;z-index:1;background:var(--surface)}
-/* Les figurines dépassent du bas de la carte, coupées par elle : dessinées en fond d'un ::after, elles ne comptent pas dans la hauteur de la page (le menu du bas ne les cache pas). */
-.carte-inviter::after{content:"";position:absolute;right:-.75rem;bottom:-1.75rem;width:12.7rem;height:10.5rem;background:url(/partage/potes.webp) right bottom/contain no-repeat;pointer-events:none}
-/* Au téléphone, l'accueil tient sans défiler (390 x 664) : la carte laisse la place, l'icône Inviter du haut suffit. */
-@media (max-width:47.99rem){.carte-inviter{display:none}}
-@media (min-width:64rem){.carte-inviter{min-height:9rem;grid-template-columns:auto auto;justify-content:start;align-items:center;column-gap:var(--e6)}.carte-inviter h2{max-width:none}}
+/* La carte Inviter du carrousel de l'accueil : au format des cartes de jeux (accueil.css), les potes qui débordent un peu. */
+.carte-jeu[data-jeu=inviter]{cursor:pointer;font:inherit}
+@media (hover:hover){.carte-jeu[data-jeu=inviter]:hover{transform:translateY(-3px) rotate(-.5deg)}}
+.carte-jeu[data-jeu=inviter]:active{transform:scale(.96)}
+.cj-potes{width:5.25rem;height:auto;margin:-.5rem 0 0 -.25rem;filter:drop-shadow(0 6px 6px rgb(0 0 0 / .18))}
+@media (min-width:48rem){.carte-jeu[data-jeu=inviter] .cj-potes{width:7rem}}
 .feuille-inviter .inviter-corps{display:grid;gap:var(--e4)}
 .inviter-apercu{display:block;width:100%;height:auto;aspect-ratio:1200/630;border-radius:var(--r-champ);background:var(--creux)}
 .inviter-lien{display:grid;grid-template-columns:1fr auto;gap:var(--e4);align-items:center}
