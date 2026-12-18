@@ -164,7 +164,7 @@ a.carte-jeu:active{transform:scale(.96)}
 .carte-jeu-etat[data-a-toi]{opacity:1;font-weight:var(--fort)}
 .carte-jeu-etat[data-a-toi]::before{content:"";flex:none;width:.5rem;height:.5rem;border-radius:50%;background:var(--jaune-creux);box-shadow:0 0 0 2px color-mix(in srgb,var(--jaune-creux) 30%,transparent)}
 /* La grande carte (écran Jeux) : l'accroche en plus, l'état sur une pastille. */
-.carte-jeu[data-taille=grande]{width:100%;height:11rem;padding:var(--e4)}
+.carte-jeu[data-taille=grande]{width:100%;height:100%;min-height:11rem;padding:var(--e4)}
 .carte-jeu[data-taille=grande] .carte-jeu-nom{font-size:var(--t-sous-titre)}
 .carte-jeu[data-taille=grande] .carte-jeu-etat{margin-top:var(--e2);padding:.2rem .6rem;border-radius:var(--r-bouton);background:color-mix(in srgb,currentColor 12%,transparent);font-weight:var(--fort);opacity:1}
 
@@ -262,7 +262,7 @@ a.carte-jeu:active{transform:scale(.96)}
   .rejoindre-partie{width:24rem}
   /* Ordinateur : la rangée des jeux finit l'écran (son propre retrait garde l'ombre des cartes) ; la marge du bas de page ferait défiler pour rien. */
   .accueil:has(.rangee-jeux){margin-bottom:-2.5rem}
-  .carte-jeu[data-taille=grande]{height:17rem;padding:var(--e5)}
+  .carte-jeu[data-taille=grande]{min-height:17rem;padding:var(--e5)}
   .carte-jeu[data-taille=grande] .carte-jeu-dessin{justify-content:center}
   .carte-jeu[data-taille=grande] .carte-jeu-nom{font-size:1.5rem}
   .carte-jeu[data-taille=grande] .carte-jeu-accroche{font-size:var(--t-texte)}
