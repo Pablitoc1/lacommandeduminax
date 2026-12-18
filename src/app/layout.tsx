@@ -5,7 +5,7 @@ import { COULEUR_BARRE, SCRIPT_APPARENCE } from "@/components/site/apparence";
 
 export const metadata: Metadata = {
   title: { default: "La Commande du Minax", template: "%s · La Commande du Minax" },
-  description: "Le site de la bande : awards, tier lists, mini-jeux et plus encore.",
+  description: "Le site entre amis : awards, tier lists, mini-jeux et plus encore.",
 };
 
 export const viewport: Viewport = {

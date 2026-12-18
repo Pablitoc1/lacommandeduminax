@@ -88,11 +88,12 @@ test("visiteur : une seule action rouge, créer son compte ; se connecter en sec
   // Les trois temps des awards sont montrés avant même d'avoir un compte.
   await expect(page.getByRole("list", { name: "Les étapes" }).getByRole("listitem")).toHaveCount(3);
 
-  // Au téléphone, le bouton rouge prend toute la largeur de l'affiche ; sur ordinateur, il reste à sa taille.
+  // Les deux sur une ligne : au téléphone, le bouton rouge prend la place qui reste à côté de « Se connecter ».
   const colonne = await page.locator(".affiche-actions").evaluate((m) => m.clientWidth);
-  const largeur = (await creer.boundingBox())!.width;
-  if (isMobile) expect(largeur).toBeGreaterThanOrEqual(colonne - 1);
-  else expect(largeur).toBeLessThan(colonne);
+  const [b, c] = [(await creer.boundingBox())!, (await connecter.boundingBox())!];
+  expect(Math.abs(b.y + b.height / 2 - (c.y + c.height / 2))).toBeLessThan(4);
+  if (isMobile) expect(b.width + c.width).toBeGreaterThanOrEqual(colonne * 0.85);
+  else expect(b.width).toBeLessThan(colonne / 2);
 
   await creer.click();
   await expect(page).toHaveURL(/\/inscription$/);
@@ -119,7 +120,7 @@ test("la figurine de la bande dit sa phrase, un toucher en fait parler une autre
   const textes = phrases.map((p) => p.phrase);
   const avant = await phrase.innerText();
   expect(textes).toContain(avant);
-  await page.getByRole("button", { name: "Une autre phrase de la bande" }).click();
+  await page.getByRole("button", { name: "Une autre phrase" }).click();
   await expect(perso).toHaveClass(/prete/);
   await expect.poll(() => phrase.innerText()).not.toBe(avant);
   expect(textes).toContain(await phrase.innerText());
@@ -134,7 +135,7 @@ test("retour sur l'accueil : la figurine revient en 3D, pas la photo de secours"
   await expect(perso.locator("canvas")).toHaveCount(1);
   // Next garde l'accueil caché pendant qu'on est ailleurs, puis le remontre : la 3D doit repartir.
   const menu = page.getByRole("navigation", { name: "Navigation principale" }).filter({ visible: true });
-  for (const ailleurs of ["Jungles", "Tierlist"]) {
+  for (const ailleurs of ["The Jungles", "Jeux"]) {
     await menu.getByRole("link", { name: ailleurs }).click();
     await expect(page).not.toHaveURL(/\/$/);
     await page.getByRole("link", { name: "La Commande du Minax" }).click();
@@ -150,32 +151,35 @@ test("retour sur l'accueil : la figurine revient en 3D, pas la photo de secours"
   await expect(perso).toHaveClass(/prete/);
 });
 
-test("membre : l'accueil en widgets, l'édition d'avant en petit sur l'affiche des Jungles", async ({ page, isMobile }) => {
+test("membre : l'accueil = l'affiche des Jungles et la rangée des jeux", async ({ page, isMobile }) => {
   const pseudo = await creerCompte(page, "accueil");
   await page.goto("/");
   // Pas de « Salut » : le pseudo est sur le rond du profil, l'affiche prend toute la place.
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("La Commande du Minax");
   await expect(page.getByRole("link", { name: `Mon profil (${pseudo})` })).toBeVisible();
-  // Les widgets des jeux en cours : les Jungles (édition en cours, ou annoncée) et la Tierlist. Plus de « Au comptoir ».
   await expect(page.getByRole("heading", { level: 2, name: /The Jungles/ })).toBeVisible();
-  const tierlist = page.locator("main .widget-tl");
-  await expect(tierlist).toBeVisible();
-  await expect(tierlist.getByRole("link", { name: "Toutes les tierlists" })).toBeVisible();
   await expect(page.getByText("Au comptoir")).toHaveCount(0);
+  // 2025 n'est plus sur l'affiche : il a sa carte dans l'onglet The Jungles.
+  await expect(page.getByRole("link", { name: "Revoir 2025" })).toHaveCount(0);
 
-  // Le menu : en icônes en bas au téléphone, en texte dans le haut sur ordinateur. Jungles, plus d'onglet Historique.
+  // Les jeux : une carte par jeu au même format, le contrat (membres), La balance, la Tierlist, La file bientôt, puis « Tous les jeux ».
+  const rangee = page.getByRole("region", { name: "Jeux" });
+  await expect(rangee).toBeVisible();
+  const cartes = rangee.locator(".carte-jeu");
+  for (const nom of ["Le contrat", "La balance", "Tierlist", "La file", "Tous les jeux"]) await expect(cartes.filter({ hasText: nom })).toHaveCount(1);
+  await expect(rangee.getByRole("link", { name: "Tout voir" })).toHaveAttribute("href", "/jeux");
+
+  // Le menu : 3 onglets, en icônes en bas au téléphone, en texte dans le haut sur ordinateur. Admin est dans le profil.
   const menu = page.getByRole("navigation", { name: "Navigation principale" }).filter({ visible: true });
   await expect(menu).toHaveCount(1);
   await expect(menu).toHaveClass(isMobile ? /barre/ : /menu/);
+  await expect(menu.getByRole("link")).toHaveText(["Accueil", "The Jungles", "Jeux"]);
   await expect(menu.getByRole("link", { name: "Accueil" })).toHaveAttribute("aria-current", "page");
-  await expect(menu.getByRole("link", { name: "Jungles" })).toBeVisible();
-  await expect(menu.getByRole("link", { name: /Historique|Awards/ })).toHaveCount(0);
 
-  // L'essentiel tient sans défiler : les widgets sont dans l'écran, le contrat compris (membres).
-  await expect(page.locator(".widget-ct")).toBeVisible();
-  for (const w of [page.locator(".affiche"), page.locator(".widget-ct"), tierlist]) {
+  // L'essentiel tient sans défiler : l'affiche et la rangée de cartes sont dans l'écran.
+  const bas = await page.evaluate(() => window.innerHeight - (document.querySelector<HTMLElement>("nav.barre.fixe")?.getBoundingClientRect().height ?? 0));
+  for (const w of [page.locator(".affiche"), cartes.first()]) {
     const boite = (await w.boundingBox())!;
-    const bas = await page.evaluate(() => window.innerHeight - (document.querySelector<HTMLElement>("nav.barre.fixe")?.getBoundingClientRect().height ?? 0));
     expect(boite.y + boite.height).toBeLessThanOrEqual(bas + 1);
   }
   await sansDefilementHorizontal(page);
@@ -187,11 +191,46 @@ test("membre : l'accueil en widgets, l'édition d'avant en petit sur l'affiche d
   expect(t.x + t.width).toBeLessThanOrEqual(a.x + a.width);
   expect(t.y).toBeGreaterThanOrEqual(a.y);
 
-  // 2025 : un bouton dans le coin de l'affiche, qui mène au palmarès ; l'onglet Jungles reste allumé.
-  await page.getByRole("link", { name: "Revoir 2025" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: /The Jungles 2025/ })).toBeVisible();
-  // La 1re édition n'a pas de tampon (le PO, 17/12).
-  await expect(page.locator(".nom-edition-tampon").filter({ visible: true })).toHaveCount(0);
-  await expect(menu.getByRole("link", { name: "Jungles" })).toHaveAttribute("aria-current", "page");
+  // Une carte mène à son jeu.
+  await cartes.filter({ hasText: "Tierlist" }).click();
+  await expect(page).toHaveURL(/\/tierlist$/);
+  await expect(menu.getByRole("link", { name: "Jeux" })).toHaveAttribute("aria-current", "page");
+});
+
+test("membre : la page The Jungles montre une carte par édition", async ({ page }) => {
+  await creerCompte(page, "editions");
+  await page.goto("/jungles");
+  const menu = page.getByRole("navigation", { name: "Navigation principale" }).filter({ visible: true });
+  await expect(menu.getByRole("link", { name: "The Jungles" })).toHaveAttribute("aria-current", "page");
+  // Pas de gros titre : l'onglet allumé suffit (le PO, 18/12) ; le titre reste pour les lecteurs d'écran.
+  await expect(page.getByRole("heading", { level: 1, name: "The Jungles" })).toHaveClass(/cache/);
+  // L'édition en cours : la même affiche que l'accueil, sans figurine, avec son action.
+  await expect(page.locator(".editions .affiche")).toBeVisible();
+  await expect(page.locator(".editions .affiche .perso")).toHaveCount(0);
+  // 2025 : sa carte, terminée, avec les gagnants et le récap. La 1re édition n'a pas de tampon (le PO, 17/12).
+  const carte = page.locator(".carte-edition").filter({ hasText: "2025" });
+  await expect(carte).toBeVisible();
+  await expect(carte.getByText("Terminée")).toBeVisible();
+  await expect(carte.locator(".nom-edition-tampon")).toHaveCount(0);
+  await expect(carte.getByRole("link", { name: "Le récap" })).toHaveAttribute("href", /^\/recap\/bande\//);
   await sansDefilementHorizontal(page);
+  await carte.getByRole("link", { name: "Les gagnants" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /The Jungles 2025/ })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "The Jungles" })).toHaveAttribute("aria-current", "page");
+});
+
+test("l'écran Jeux : toutes les cartes et un seul champ pour rejoindre une partie", async ({ page }) => {
+  await page.goto("/jeux");
+  await expect(page.getByRole("heading", { level: 1, name: "Jeux" })).toHaveClass(/cache/);
+  const grille = page.locator(".grille-jeux .carte-jeu");
+  // Sans compte : pas de contrat, La balance et la Tierlist ouvertes, La file bientôt.
+  await expect(grille.filter({ hasText: "Le contrat" })).toHaveCount(0);
+  await expect(grille.filter({ hasText: "La balance" })).toHaveAttribute("href", "/jouer");
+  await expect(grille.filter({ hasText: "La file" })).toHaveAttribute("data-bientot", "");
+  const rejoindre = page.getByRole("button", { name: "Rejoindre" });
+  await expect(rejoindre).toBeDisabled();
+  await page.getByRole("textbox", { name: "Code d'une partie" }).fill("abcd");
+  await expect(rejoindre).toBeEnabled();
+  await rejoindre.click();
+  await expect(page).toHaveURL(/\/jouer\/ABCD$/);
 });

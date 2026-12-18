@@ -32,14 +32,14 @@ const menu = (page: Page) => page.getByRole("navigation", { name: "Navigation pr
 
 test("après les questions et le récap, chaque page retrouve son aspect (menu, en-tête, fond)", async ({ page, isMobile }) => {
   await creerCompte(page, "aspect");
-  // Une réponse : le récap « Mon année » existe.
+  // Une réponse : mon récap existe.
   await page.goto("/jungles?q=mot");
   const envoi = page.waitForResponse((r) => r.request().method() === "POST");
   await page.locator("input[id^='mot-']").fill("Fidèle");
   await page.locator("input[id^='mot-']").blur();
   await envoi;
 
-  const pages = { "/": "Accueil", "/tierlist": "Tierlist" } as const;
+  const pages = { "/": "Accueil", "/jeux": "Jeux" } as const;
   const attendus: Record<string, Aspect> = {};
   for (const chemin of [...Object.keys(pages), "/profil"]) {
     await page.goto(chemin);
@@ -48,7 +48,9 @@ test("après les questions et le récap, chaque page retrouve son aspect (menu, 
 
   for (const [chemin, lien] of Object.entries(pages)) {
     await page.goto("/");
-    await menu(page).getByRole("link", { name: "Jungles" }).click();
+    // L'onglet The Jungles montre les éditions ; l'action de l'affiche ouvre les questions.
+    await menu(page).getByRole("link", { name: "The Jungles" }).click();
+    await page.locator(".editions .affiche-actions a.bouton.large").click();
     await expect(page.locator(".questionnaire")).toBeVisible();
     if (isMobile) {
       // Au téléphone, le menu du bas est caché pendant les questions : l'en-tête ramène à l'accueil.
@@ -60,13 +62,13 @@ test("après les questions et le récap, chaque page retrouve son aspect (menu, 
     expect(await aspect(page), `${chemin} après les questions`).toEqual(attendus[chemin]);
   }
 
-  // Le récap plein écran, sombre, puis retour au profil.
+  // Le récap en cartes, sans le haut du site, puis retour au profil.
   await page.goto("/profil");
-  await page.getByRole("link", { name: /Mon année 2026/ }).click();
-  await expect(page.getByRole("heading", { name: /Ton année,/ })).toBeVisible();
-  // Fermé en plein milieu (pas seulement à la carte finale).
+  await page.getByRole("link", { name: /Mon récap/ }).click();
+  await expect(page.locator("[data-carte]").first()).toBeVisible();
+  // Quitté après avoir changé de carte.
   await page.keyboard.press("ArrowRight");
-  await page.getByRole("button", { name: "Fermer le récap" }).click();
+  await page.getByRole("link", { name: "Retour", exact: true }).click();
   await expect(page).toHaveURL(/\/profil$/);
   expect(await aspect(page), "/profil après le récap").toEqual(attendus["/profil"]);
   // Puis l'accueil, par le menu.
@@ -80,10 +82,13 @@ test("au téléphone, le menu du bas disparaît pendant les questions et revient
   await creerCompte(page, "menubas");
   const barre = page.locator("nav.barre.fixe");
   await expect(barre).toBeVisible();
-  await barre.getByRole("link", { name: "Jungles" }).click();
+  await barre.getByRole("link", { name: "The Jungles" }).click();
+  await expect(page).toHaveURL(/\/jungles$/);
+  await expect(barre).toBeVisible();
+  await page.locator(".editions .affiche-actions a.bouton.large").click();
   await expect(page.locator(".questionnaire")).toBeVisible();
   await expect(barre).toBeHidden();
   await page.goBack();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/jungles$/);
   await expect(barre).toBeVisible();
 });

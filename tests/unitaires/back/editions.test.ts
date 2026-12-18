@@ -114,16 +114,15 @@ describe.skipIf(!avecBase)("import des éditions (base réelle)", async () => {
     const artisteGagnant = resultats.find((x) => x.question.code === "m-artiste")?.totaux?.[0].candidat;
     expect(artisteGagnant).toMatchObject({ genre: "oeuvre", oeuvre: { type: "artiste", titre: "La Rvfleuze" } });
     expect(artisteGagnant?.cle).toMatch(/^manuel:artiste:/);
-    // Le récap de la bande 2025 : un chapitre par thème, une carte par thème, la musique de la bande.
+    // Le récap de tout le monde 2025 : un paquet de cartes, une par thème, signé par tout le monde.
     const { palmaresEdition } = await import("@/server/reponses/service");
-    const { recitBande } = await import("@/components/recap/bande");
-    const recit = recitBande(await palmaresEdition(archive));
-    expect(recit.membre).toBeNull();
-    expect(recit.images).toBe("palmares");
-    const musique = recit.chapitres.find((c) => c.id === "musique");
-    expect(musique?.carte?.length).toBeGreaterThan(0);
-    expect(recit.chapitres.map((c) => c.id)).toEqual(expect.arrayContaining(["annee", "musique", "cinema"]));
-    expect(recit.sons.some((c) => c.genre === "oeuvre" && c.oeuvre.type === "son")).toBe(true);
+    const { paquetTous } = await import("@/lib/cartes");
+    const paquet = paquetTous(await palmaresEdition(archive));
+    expect(paquet.membre).toBeNull();
+    expect(paquet.source).toBe("tous");
+    expect(paquet.cartes.map((c) => c.id)).toEqual(expect.arrayContaining(["annee", "musique", "cinema", "global"]));
+    expect(paquet.cartes.find((c) => c.id === "musique")?.heros).not.toBeNull();
+    expect(paquet.ticket.sections.length).toBeGreaterThan(0);
     const courante = (await awards.editionCourante(groupe.id))!;
     expect(courante.annee).toBe(2026);
     const artiste = (await awards.questionsEdition(courante)).find((q) => q.code === "m-artiste")!;

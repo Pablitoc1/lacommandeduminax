@@ -2,10 +2,9 @@
 
 import type { CandidatDTO, EditionDTO, Id, QuestionDTO, Valeur } from "@/lib/types";
 import { classeImage, imageCandidat, NOM_POINTS, nomCandidat, resumeValeur } from "@/components/libelles";
-import Link from "next/link";
-import { Cloche } from "@/components/awards/Cloche";
 import { Icone, IconeTheme } from "@/components/ui/Icone";
 import { formeDe } from "./champs/ChoixCandidats";
+import { FinNominations } from "./FinNominations";
 import { teinteDe } from "./couverture";
 
 type Element = { question: QuestionDTO; theme: string; numeroTheme: number };
@@ -20,7 +19,6 @@ export function Recap({
   onOuvrir,
   onRetour,
   fin = false,
-  prenom = null,
   aFaire = 0,
   onAFaire,
 }: {
@@ -33,7 +31,6 @@ export function Recap({
   onRetour: () => void;
   /** Arrivé par « Terminer » : l'écran de fin. */
   fin?: boolean;
-  prenom?: string | null;
   aFaire?: number;
   onAFaire?: () => void;
 }) {
@@ -62,23 +59,8 @@ export function Recap({
   return (
     <>
       {fin ? (
-        <div className="fin-jungles">
-          <Cloche ferme />
-          <h1 className="titre">Merci{prenom ? ` ${prenom}` : ""}.</h1>
-          <p className="doux">{vote ? "Ton vote est enregistré." : "Tes propositions sont enregistrées."} Modifiables jusqu&apos;à la fin de l&apos;étape.</p>
-          {aFaire > 0 && onAFaire && (
-            <button type="button" className="bouton" onClick={onAFaire}>
-              {aFaire} question{aFaire > 1 ? "s" : ""} sans réponse
-              <Icone nom="droite" />
-            </button>
-          )}
-          {/* Mon année : le récap perso (src/components/recap/). */}
-          <Link href={`/recap/${encodeURIComponent(edition.id)}?depuis=jungles`} className={aFaire > 0 ? "bouton second" : "bouton"}>
-            Voir mon année {edition.annee}
-          </Link>
-          <Link href="/" className="bouton texte -ml-3">
-            Retour à l&apos;accueil
-          </Link>
+        <div className="pile">
+          <FinNominations edition={edition} aFaire={aFaire} onAFaire={onAFaire} />
           <h2 className="section mt-4">Mes réponses</h2>
         </div>
       ) : (

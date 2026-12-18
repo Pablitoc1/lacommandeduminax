@@ -55,8 +55,8 @@ export async function seConnecter(page: Page, pseudo: string, motDePasse = MOT_D
   await page.getByRole("button", { name: "Se connecter" }).click();
 }
 
-export const PAGES_PUBLIQUES = ["/", "/connexion", "/inscription", "/reinitialiser", "/tierlist", "/tierlist/creer"] as const;
-export const PAGES_CONNECTEES = ["/", "/jungles", "/historique", "/profil", "/contrat"] as const;
+export const PAGES_PUBLIQUES = ["/", "/connexion", "/inscription", "/reinitialiser", "/tierlist", "/tierlist/creer", "/jouer"] as const;
+export const PAGES_CONNECTEES = ["/", "/jungles", "/jeux", "/historique", "/profil", "/contrat"] as const;
 
 export function npm(...args: string[]) {
   execFileSync("npm", ["run", "-s", ...args], { stdio: "pipe", env: process.env });

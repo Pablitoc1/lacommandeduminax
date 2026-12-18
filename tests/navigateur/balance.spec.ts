@@ -1,0 +1,86 @@
+import { expect, test, type Page } from "@playwright/test";
+import { nouvelAppareil } from "./aide";
+
+/**
+ * La balance (docs/briefs/la-balance.md) : un salon en direct entre deux appareils, sans compte.
+ * Créer, rejoindre par le lien, régler, ajouter une carte perso, lancer, donner l'indice, poser, voir la révélation.
+ * Jouer se fait sans jamais défiler (le PO, 17/12), au téléphone comme sur ordinateur.
+ */
+
+async function sansDefiler(page: Page, etape: string) {
+  const debord = await page.locator(".bl-plein").evaluate((e) => e.scrollHeight - e.clientHeight);
+  expect(debord, `${etape} : l'écran de jeu défile`).toBeLessThanOrEqual(0);
+}
+
+async function entrer(page: Page, pseudo: string, figurine?: string) {
+  await page.getByPlaceholder("Ton pseudo").fill(pseudo);
+  if (figurine) await page.getByRole("radio", { name: figurine }).click();
+  await page.getByRole("button", { name: "Rejoindre" }).click();
+}
+
+test("une manche à deux, en direct, sans compte", async ({ browser, page }) => {
+  // L'hôte part de la carte de l'accueil, puis crée le salon : un toucher, et il est dedans.
+  const hote = (await nouvelAppareil(browser)).page;
+  await hote.setViewportSize(page.viewportSize()!);
+  await hote.goto("/");
+  await hote.locator(".carte-jeu[data-jeu=balance]").click();
+  await expect(hote).toHaveURL(/\/jouer$/);
+  await hote.getByRole("button", { name: "Créer un salon" }).click();
+  await expect(hote).toHaveURL(/\/jouer\/[A-HJ-NP-Z]{4}$/);
+  const lien = new URL(hote.url()).pathname;
+  await entrer(hote, "Hôte du test");
+  await expect(hote.getByRole("button", { name: "En attente des joueurs" })).toBeDisabled();
+  await sansDefiler(hote, "salon");
+
+  // L'invité arrive par le lien reçu sur Discord.
+  const invite = (await nouvelAppareil(browser)).page;
+  await invite.setViewportSize(page.viewportSize()!);
+  await invite.goto(lien);
+  await entrer(invite, "Invité", "gobelin");
+  await expect(hote.getByRole("button", { name: "Lancer la partie" })).toBeEnabled();
+
+  // Les réglages de l'hôte arrivent chez l'invité, qui ne peut pas les changer.
+  await hote.getByRole("radiogroup", { name: "Poser" }).getByRole("radio", { name: "45 s" }).click();
+  await expect(invite.getByRole("radiogroup", { name: "Poser" }).getByRole("radio", { name: "45 s" })).toHaveAttribute("aria-checked", "true");
+  await expect(invite.getByRole("radiogroup", { name: "Poser" }).getByRole("radio", { name: "20 s" })).toBeDisabled();
+
+  // Une carte perso : jouée en premier.
+  await hote.getByRole("button", { name: "Cartes perso" }).click();
+  await hote.getByLabel("Bout gauche").fill("Jamais en retard");
+  await hote.getByLabel("Bout droit").fill("Toujours en retard");
+  await hote.getByRole("button", { name: "Ajouter" }).click();
+  await expect(hote.getByRole("dialog").getByText("Toujours en retard")).toBeVisible();
+  await hote.keyboard.press("Escape");
+  await hote.getByRole("button", { name: "Lancer la partie" }).click();
+
+  // L'un des deux est la balance : lui seul voit la cible et donne l'indice.
+  await expect(hote.getByText("Toujours en retard").first()).toBeVisible();
+  await expect(invite.getByText("Toujours en retard").first()).toBeVisible();
+  const hoteBalance = await hote.getByRole("button", { name: "Balancer" }).isVisible();
+  const [balance, devin] = hoteBalance ? [hote, invite] : [invite, hote];
+  await sansDefiler(balance, "indice");
+  await balance.getByLabel("Ton indice").fill("Le chat");
+  await balance.getByRole("button", { name: "Balancer" }).click();
+
+  // Le devin voit l'indice, glisse sa tête et pose.
+  await expect(devin.getByText("Le chat").first()).toBeVisible();
+  await sansDefiler(devin, "poser");
+  const cadran = (await devin.locator(".bl-cadran").boundingBox())!;
+  await devin.mouse.click(cadran.x + cadran.width * 0.7, cadran.y + cadran.height * 0.35);
+  await devin.getByRole("button", { name: "Je pose" }).click();
+
+  // La révélation, chez les deux : la cible, les points, et la manche suivante pour l'hôte.
+  for (const p of [hote, devin]) {
+    await expect(p.locator(".bl-cadran .bl-zones")).toBeVisible();
+    await sansDefiler(p, "révélation");
+  }
+  await expect(hote.getByRole("button", { name: /Manche suivante|Le podium/ })).toBeVisible();
+});
+
+test("un code inconnu ne mène nulle part", async ({ page }) => {
+  await page.goto("/jouer/ZZZZ");
+  await expect(page.getByRole("heading", { name: "Salon fermé" })).toBeVisible();
+  await page.goto("/jouer");
+  await page.getByPlaceholder("Code").fill("zz");
+  await expect(page.getByRole("button", { name: "Rejoindre" })).toBeDisabled();
+});

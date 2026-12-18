@@ -1,0 +1,877 @@
+"use client";
+
+/* eslint-disable @next/next/no-img-element -- portraits des membres et affiches relayées par notre serveur */
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  CHOIX_INDICE,
+  CHOIX_POSE,
+  CHOIX_TOURS,
+  LONGUEUR_BOUT,
+  LONGUEUR_INDICE,
+  LONGUEUR_PSEUDO,
+  MIN_JOUEURS,
+  texteSecondes,
+  type Geste,
+  type Indice,
+  type JoueurVue,
+  type Reglages,
+  type VueSalon,
+} from "@/lib/balance";
+import { FIGURINE_BASE, FIGURINES, imageBande, portraitFigurine } from "@/lib/figurines";
+import { TYPES_CHERCHABLES } from "@/lib/tierlist";
+import type { Resultat } from "@/lib/types";
+import { Icone } from "@/components/ui/Icone";
+import { MessageErreur } from "@/components/ui/Erreur";
+import { Cadran, type TeteCadran } from "./Cadran";
+
+type Compte = { nom: string; figurine: string } | null;
+type Reponse = Resultat<{ moi?: string }>;
+
+async function envoyer(code: string, geste: Geste): Promise<Reponse> {
+  try {
+    const r = await fetch(`/api/salons/${code}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(geste) });
+    return (await r.json()) as Reponse;
+  } catch {
+    return { ok: false, erreur: "INVALIDE", message: "Réseau coupé. Réessaie." };
+  }
+}
+
+const MEMOIRE = "balance:visiteur";
+
+/**
+ * Un salon de La balance (docs/briefs/la-balance.md). Rejoindre, puis tout arrive par le flux du serveur (SSE) :
+ * l'écran ne fait qu'afficher la vue reçue et envoyer les gestes. Plein écran, jamais de défilement pour jouer.
+ */
+export function Salon({ code, compte, present, ferme: dejaFerme, noms }: { code: string; compte: Compte; present: boolean; ferme: boolean; noms: Record<string, string> }) {
+  const [rejoint, setRejoint] = useState(present);
+  const [vue, setVue] = useState<VueSalon | null>(null);
+  const [ferme, setFerme] = useState(dejaFerme);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const decalage = useRef(0);
+
+  // Un membre connecté rejoint tout seul, avec son nom et sa figurine.
+  useEffect(() => {
+    if (rejoint || !compte || ferme) return;
+    void envoyer(code, { type: "rejoindre" }).then((r) => (r.ok ? setRejoint(true) : r.erreur === "INTROUVABLE" ? setFerme(true) : setErreur(r.message)));
+  }, [code, compte, rejoint, ferme]);
+
+  useEffect(() => {
+    if (!rejoint) return;
+    const flux = new EventSource(`/api/salons/${code}/flux`);
+    flux.onmessage = (e) => {
+      const v = JSON.parse(e.data) as VueSalon;
+      decalage.current = v.maintenant - Date.now();
+      setVue(v);
+    };
+    flux.onerror = () => {
+      if (flux.readyState === EventSource.CLOSED) setFerme(true);
+    };
+    return () => flux.close();
+  }, [code, rejoint]);
+
+  const agir = useCallback(
+    async (g: Geste) => {
+      const r = await envoyer(code, g);
+      if (!r.ok) {
+        if (r.erreur === "INTROUVABLE") setFerme(true);
+        else if (g.type !== "bouger") setErreur(r.message);
+      } else setErreur(null);
+      return r;
+    },
+    [code],
+  );
+
+  let ecran: React.ReactNode;
+  if (ferme) ecran = <Ferme />;
+  else if (!rejoint) ecran = compte ? <Attendre /> : <Rejoindre code={code} onRejoint={() => setRejoint(true)} onFerme={() => setFerme(true)} />;
+  else if (!vue) ecran = <Attendre />;
+  else if (vue.phase === "attente") ecran = <Lobby vue={vue} agir={agir} />;
+  else if (vue.phase === "fin") ecran = <Fin vue={vue} agir={agir} />;
+  else ecran = <Partie vue={vue} agir={agir} noms={noms} decalage={decalage} />;
+
+  return (
+    <div className="bl-plein">
+      {ecran}
+      {erreur && (
+        <div className="bl-erreur" role="alert">
+          <MessageErreur texte={erreur} />
+          <button type="button" className="bouton texte" onClick={() => setErreur(null)} aria-label="Fermer">
+            <Icone nom="croix" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Attendre() {
+  return (
+    <div className="bl-centre" aria-busy="true">
+      <span className="bl-points-attente" />
+    </div>
+  );
+}
+
+function Ferme() {
+  return (
+    <div className="bl-centre">
+      <h1 className="bl-titre">Salon fermé</h1>
+      <Link href="/jouer" className="bouton">
+        Nouveau salon
+      </Link>
+    </div>
+  );
+}
+
+function Quitter({ code, agir }: { code?: string; agir?: (g: Geste) => Promise<Reponse> }) {
+  const router = useRouter();
+  return (
+    <button
+      type="button"
+      className="bl-rond"
+      aria-label="Quitter le salon"
+      onClick={async () => {
+        if (code && agir) await agir({ type: "quitter" });
+        router.push("/jouer");
+      }}
+    >
+      <Icone nom="sortie" />
+    </button>
+  );
+}
+
+// --- Rejoindre (sans compte) -----------------------------------------------------------------
+
+function Rejoindre({ code, onRejoint, onFerme }: { code: string; onRejoint: () => void; onFerme: () => void }) {
+  const [pseudo, setPseudo] = useState("");
+  const [figurine, setFigurine] = useState<string>(FIGURINE_BASE);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [enCours, setEnCours] = useState(false);
+  useEffect(() => {
+    try {
+      const m = JSON.parse(localStorage.getItem(MEMOIRE) ?? "null") as { pseudo?: string; figurine?: string } | null;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- relu une fois après l'affichage (localStorage n'existe pas sur le serveur)
+      if (m?.pseudo) setPseudo(m.pseudo);
+      if (m?.figurine) setFigurine(m.figurine);
+    } catch {
+      /* rien de gardé */
+    }
+  }, []);
+  const choix = [...FIGURINES, FIGURINE_BASE];
+  return (
+    <form
+      className="bl-rejoindre"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setEnCours(true);
+        const r = await envoyer(code, { type: "rejoindre", pseudo: pseudo.trim(), figurine });
+        setEnCours(false);
+        if (r.ok) {
+          localStorage.setItem(MEMOIRE, JSON.stringify({ pseudo: pseudo.trim(), figurine }));
+          onRejoint();
+        } else if (r.erreur === "INTROUVABLE") onFerme();
+        else setErreur(r.message);
+      }}
+    >
+      <div className="bl-haut">
+        <span className="bl-code-petit">{code}</span>
+        <Quitter />
+      </div>
+      <label className="bl-champ">
+        <span className="cache">Ton pseudo</span>
+        <input
+          className="saisie"
+          value={pseudo}
+          onChange={(e) => setPseudo(e.target.value)}
+          maxLength={LONGUEUR_PSEUDO}
+          placeholder="Ton pseudo"
+          autoComplete="nickname"
+          required
+        />
+      </label>
+      <div className="bl-figurines" role="radiogroup" aria-label="Ta figurine">
+        {choix.map((f) => (
+          <button key={f} type="button" role="radio" aria-checked={figurine === f} aria-label={f} onClick={() => setFigurine(f)}>
+            <img src={portraitFigurine(f, 128)} alt="" />
+          </button>
+        ))}
+      </div>
+      <MessageErreur texte={erreur} />
+      <div className="bl-bas">
+        <button type="submit" className="bouton large" disabled={!pseudo.trim()} aria-busy={enCours}>
+          Rejoindre
+        </button>
+      </div>
+    </form>
+  );
+}
+
+// --- Le salon avant la partie -----------------------------------------------------------------
+
+const SECONDES = (n: number) => (n ? `${n} s` : "Sans");
+
+function Choix<T extends string | number | boolean>({
+  nom,
+  options,
+  valeur,
+  libelle,
+  actif,
+  onChoisir,
+}: {
+  nom: string;
+  options: readonly T[];
+  valeur: T;
+  libelle: (v: T) => string;
+  actif: boolean;
+  onChoisir: (v: T) => void;
+}) {
+  return (
+    <div className="bl-reglage">
+      <span>{nom}</span>
+      <div className="bl-segments" role="radiogroup" aria-label={nom}>
+        {options.map((o) => (
+          <button key={String(o)} type="button" role="radio" aria-checked={o === valeur} disabled={!actif && o !== valeur} onClick={() => actif && onChoisir(o)}>
+            {libelle(o)}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Lobby({ vue, agir }: { vue: VueSalon; agir: (g: Geste) => Promise<Reponse> }) {
+  const moi = vue.joueurs.find((j) => j.id === vue.moi);
+  const hote = !!moi?.hote;
+  const r = vue.reglages;
+  const regler = (p: Partial<Reglages>) => void agir({ type: "regler", reglages: p });
+  const enLigne = vue.joueurs.filter((j) => j.enLigne).length;
+  const [copie, setCopie] = useState(false);
+  const [cartes, setCartes] = useState(false);
+  const [lance, setLance] = useState(false);
+
+  const partager = async () => {
+    const url = `${location.origin}/jouer/${vue.code}`;
+    try {
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share({ url, title: "La balance" });
+      else {
+        await navigator.clipboard.writeText(url);
+        setCopie(true);
+        setTimeout(() => setCopie(false), 2000);
+      }
+    } catch {
+      /* partage annulé */
+    }
+  };
+
+  return (
+    <div className="bl-ecran bl-lobby">
+      <div className="bl-haut">
+        <span className="bl-sur">La balance</span>
+        <Quitter code={vue.code} agir={agir} />
+      </div>
+      <div className="bl-code">
+        <h1 aria-label={`Code du salon : ${vue.code.split("").join(" ")}`}>{vue.code}</h1>
+        <button type="button" className="bouton second" onClick={partager}>
+          <Icone nom={copie ? "coche" : "plus"} />
+          {copie ? "Lien copié" : "Inviter"}
+        </button>
+      </div>
+      <ul className="bl-presents" aria-label="Joueurs">
+        {vue.joueurs.map((j) => (
+          <li key={j.id} data-hors={j.enLigne ? undefined : ""} data-hote={j.hote ? "" : undefined}>
+            <img src={portraitFigurine(j.figurine, 128)} alt="" />
+            <span>{j.nom}</span>
+          </li>
+        ))}
+      </ul>
+      <section className="bl-reglages" aria-label="Réglages">
+        <Choix nom="Tours" options={CHOIX_TOURS} valeur={r.tours} libelle={(v) => `${v}`} actif={hote} onChoisir={(v) => regler({ tours: v })} />
+        <Choix nom="Indice" options={CHOIX_INDICE} valeur={r.tempsIndice} libelle={SECONDES} actif={hote} onChoisir={(v) => regler({ tempsIndice: v })} />
+        <Choix nom="Poser" options={CHOIX_POSE} valeur={r.tempsPose} libelle={SECONDES} actif={hote} onChoisir={(v) => regler({ tempsPose: v })} />
+        <Choix
+          nom="Têtes"
+          options={["cachees", "visibles"] as const}
+          valeur={r.tetes}
+          libelle={(v) => (v === "cachees" ? "Cachées" : "Visibles")}
+          actif={hote}
+          onChoisir={(v) => regler({ tetes: v })}
+        />
+        <div className="bl-reglage">
+          <span>Cartes</span>
+          <div className="bl-paquets">
+            <button type="button" aria-pressed={r.classiques} disabled={!hote} onClick={() => regler({ classiques: !r.classiques })}>
+              Classiques <small>{vue.paquets.classiques}</small>
+            </button>
+            <button type="button" aria-pressed={r.nosCartes} disabled={!hote} onClick={() => regler({ nosCartes: !r.nosCartes })}>
+              Nos cartes <small>{vue.paquets.nosCartes}</small>
+            </button>
+            <button type="button" className="bl-ajouter" onClick={() => setCartes(true)} aria-label="Cartes perso">
+              <Icone nom="plus" />
+              {vue.ajoutees.length > 0 && <small>{vue.ajoutees.length}</small>}
+            </button>
+          </div>
+        </div>
+      </section>
+      <div className="bl-bas">
+        {hote ? (
+          <button
+            type="button"
+            className="bouton large"
+            disabled={enLigne < MIN_JOUEURS}
+            aria-busy={lance}
+            onClick={async () => {
+              setLance(true);
+              await agir({ type: "lancer" });
+              setLance(false);
+            }}
+          >
+            {enLigne < MIN_JOUEURS ? "En attente des joueurs" : "Lancer la partie"}
+          </button>
+        ) : (
+          <p className="bl-statut">
+            <span className="bl-points-attente" />
+            {vue.joueurs.find((j) => j.hote)?.nom} lance
+          </p>
+        )}
+      </div>
+      {cartes && <CartesPerso vue={vue} agir={agir} onFermer={() => setCartes(false)} />}
+    </div>
+  );
+}
+
+function CartesPerso({ vue, agir, onFermer }: { vue: VueSalon; agir: (g: Geste) => Promise<Reponse>; onFermer: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [gauche, setGauche] = useState("");
+  const [droite, setDroite] = useState("");
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
+  return (
+    <dialog ref={ref} className="feuille bl-feuille" onClose={onFermer} aria-labelledby="bl-cartes-titre">
+      <header>
+        <h2 id="bl-cartes-titre">Cartes perso</h2>
+        <button type="button" className="bl-rond" onClick={() => ref.current?.close()} aria-label="Fermer">
+          <Icone nom="croix" />
+        </button>
+      </header>
+      <form
+        className="bl-nouvelle"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const r = await agir({ type: "carte", gauche: gauche.trim(), droite: droite.trim() });
+          if (r.ok) {
+            setGauche("");
+            setDroite("");
+          }
+        }}
+      >
+        <input className="saisie" value={gauche} onChange={(e) => setGauche(e.target.value)} maxLength={LONGUEUR_BOUT} placeholder="Un bout" aria-label="Bout gauche" required />
+        <input className="saisie" value={droite} onChange={(e) => setDroite(e.target.value)} maxLength={LONGUEUR_BOUT} placeholder="L'autre bout" aria-label="Bout droit" required />
+        <button type="submit" className="bouton" disabled={!gauche.trim() || !droite.trim()}>
+          Ajouter
+        </button>
+      </form>
+      <ul className="bl-ajoutees">
+        {vue.ajoutees.map((c) => (
+          <li key={c.id}>
+            <span>
+              <b>{c.gauche}</b>
+              <i aria-hidden="true" />
+              <b>{c.droite}</b>
+            </span>
+            <small>{c.par}</small>
+            {c.peutRetirer && (
+              <button type="button" className="bl-rond" aria-label={`Retirer ${c.gauche} / ${c.droite}`} onClick={() => void agir({ type: "retirerCarte", id: c.id })}>
+                <Icone nom="poubelle" />
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </dialog>
+  );
+}
+
+// --- La partie --------------------------------------------------------------------------------
+
+function useMaintenant(actif: boolean, decalage: React.RefObject<number>) {
+  const [t, setT] = useState(() => Date.now() + decalage.current);
+  useEffect(() => {
+    if (!actif) return;
+    const i = setInterval(() => setT(Date.now() + decalage.current), 250);
+    return () => clearInterval(i);
+  }, [actif, decalage]);
+  return t;
+}
+
+function Minuteur({ finLe, duree, decalage }: { finLe: number | null; duree: number; decalage: React.RefObject<number> }) {
+  const maintenant = useMaintenant(finLe !== null, decalage);
+  if (finLe === null || !duree) return null;
+  const reste = Math.max(0, (finLe - maintenant) / 1000);
+  const part = Math.min(100, (reste / duree) * 100);
+  return (
+    <div className="bl-minuteur" role="timer" aria-label={`${Math.ceil(reste)} secondes`} data-presse={reste <= 5 ? "" : undefined} style={{ "--part": `${part}%` } as React.CSSProperties}>
+      <span>{texteSecondes(reste)}</span>
+    </div>
+  );
+}
+
+function Joueurs({ vue }: { vue: VueSalon }) {
+  const m = vue.manche!;
+  return (
+    <div className="bl-haut bl-bande">
+      <span className="bl-manche">
+        {m.numero}/{m.total}
+      </span>
+      <ol aria-label="Scores">
+        {vue.joueurs.map((j) => (
+          <li
+            key={j.id}
+            data-balance={j.id === m.balanceId ? "" : undefined}
+            data-moi={j.id === vue.moi ? "" : undefined}
+            data-pose={j.pose ? "" : undefined}
+            data-hors={j.enLigne ? undefined : ""}
+            aria-label={`${j.nom} : ${j.score}`}
+          >
+            <img src={portraitFigurine(j.figurine, 128)} alt="" />
+            <b>{j.score}</b>
+            {j.pose && (
+              <i className="bl-pose" aria-hidden="true">
+                <Icone nom="coche" />
+              </i>
+            )}
+          </li>
+        ))}
+      </ol>
+      <Quitter />
+    </div>
+  );
+}
+
+function Bulle({ indice, balance, noms }: { indice: Indice | null; balance: JoueurVue | undefined; noms: Record<string, string> }) {
+  return (
+    <div className="bl-bulle-ligne">
+      {balance && <img className="bl-balance" src={portraitFigurine(balance.figurine, 128)} alt={balance.nom} />}
+      <div className="bl-bulle" data-vide={indice ? undefined : ""}>
+        {!indice && <span className="bl-points-attente" aria-label="La balance réfléchit" />}
+        {indice?.genre === "mot" && <span>{indice.texte}</span>}
+        {indice?.genre === "membre" && (
+          <span className="bl-indice-membre">
+            <img src={portraitFigurine(indice.figurine, 128)} alt="" />
+            {noms[indice.figurine] ?? indice.figurine}
+          </span>
+        )}
+        {indice?.genre === "oeuvre" && (
+          <span className="bl-indice-oeuvre">
+            {indice.image && <img src={indice.image} alt="" />}
+            {indice.titre}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Bouts({ vue }: { vue: VueSalon }) {
+  const c = vue.manche!.carte;
+  return (
+    <div className="bl-bouts">
+      <p>{c.gauche}</p>
+      <p>{c.droite}</p>
+    </div>
+  );
+}
+
+type Historique = { numero: number; gauche: string; droite: string; indice: Indice | null; balance: string; gagnant: string | null };
+
+function Partie({ vue, agir, noms, decalage }: { vue: VueSalon; agir: (g: Geste) => Promise<Reponse>; noms: Record<string, string>; decalage: React.RefObject<number> }) {
+  const m = vue.manche!;
+  const moi = vue.joueurs.find((j) => j.id === vue.moi);
+  const hote = !!moi?.hote;
+  const balance = vue.joueurs.find((j) => j.id === m.balanceId);
+  const jeSuisBalance = m.balanceId === vue.moi;
+  const jeDevine = m.devins.includes(vue.moi);
+  const [historique, setHistorique] = useState<Historique[]>([]);
+
+  // Les manches passées, pour la colonne de gauche sur ordinateur (ajoutées pendant le rendu, une fois par manche révélée).
+  if (vue.phase === "revele" && !historique.some((x) => x.numero === m.numero)) {
+    const meilleur = vue.joueurs.filter((j) => m.devins.includes(j.id) && (j.points ?? 0) > 0).sort((a, b) => (b.points ?? 0) - (a.points ?? 0))[0];
+    setHistorique((h) =>
+      [{ numero: m.numero, gauche: m.carte.gauche, droite: m.carte.droite, indice: m.indice, balance: balance?.figurine ?? FIGURINE_BASE, gagnant: meilleur?.figurine ?? null }, ...h].slice(0, 4),
+    );
+  }
+
+  const duree = vue.phase === "indice" ? vue.reglages.tempsIndice : vue.reglages.tempsPose;
+
+  return (
+    <div className="bl-ecran bl-partie" data-phase={vue.phase}>
+      <Joueurs vue={vue} />
+      <aside className="bl-manches" aria-label="Manches jouées">
+        {historique.map((h) => (
+          <div key={h.numero}>
+            <p>
+              {h.gauche} · {h.droite}
+            </p>
+            <span>
+              <img src={portraitFigurine(h.balance, 128)} alt="" />
+              <b>{h.indice?.genre === "mot" ? h.indice.texte : h.indice?.genre === "membre" ? (noms[h.indice.figurine] ?? h.indice.figurine) : (h.indice?.titre ?? "")}</b>
+            </span>
+            {h.gagnant && <img className="bl-gagnant" src={portraitFigurine(h.gagnant, 128)} alt="" />}
+          </div>
+        ))}
+      </aside>
+      {balance && FIGURINES.includes(balance.figurine) && <img className="bl-grande-balance" src={imageBande(`/bande/animateur/${balance.figurine}-l.webp`)} alt="" aria-hidden="true" />}
+      {vue.phase === "indice" && jeSuisBalance ? (
+        <DonnerIndice vue={vue} agir={agir} noms={noms} decalage={decalage} duree={duree} />
+      ) : vue.phase === "poser" && jeDevine ? (
+        <Poser vue={vue} agir={agir} noms={noms} decalage={decalage} duree={duree} hote={hote} />
+      ) : (
+        <Regarder vue={vue} agir={agir} noms={noms} decalage={decalage} duree={duree} hote={hote} />
+      )}
+    </div>
+  );
+}
+
+const tetesDe = (vue: VueSalon, sauf?: string): TeteCadran[] =>
+  vue.joueurs.flatMap((j) =>
+    j.position === null || j.id === sauf ? [] : [{ id: j.id, figurine: j.figurine, nom: j.nom, position: j.position, points: j.points, moi: j.id === vue.moi }],
+  );
+
+/** La balance donne son indice : elle seule voit la cible. */
+function DonnerIndice({ vue, agir, noms, decalage, duree }: { vue: VueSalon; agir: (g: Geste) => Promise<Reponse>; noms: Record<string, string>; decalage: React.RefObject<number>; duree: number }) {
+  const m = vue.manche!;
+  const [genre, setGenre] = useState<Indice["genre"]>("mot");
+  const [mot, setMot] = useState("");
+  const [membre, setMembre] = useState<string | null>(null);
+  const [oeuvre, setOeuvre] = useState<{ titre: string; image: string | null } | null>(null);
+  const [envoi, setEnvoi] = useState(false);
+  const indice: Indice | null =
+    genre === "mot" ? (mot.trim() ? { genre, texte: mot.trim() } : null) : genre === "membre" ? (membre ? { genre, figurine: membre } : null) : oeuvre ? { genre, ...oeuvre } : null;
+  return (
+    <>
+      <div className="bl-milieu">
+        <span className="bl-secret">
+          <Icone nom="cadenas" />
+          Toi seul
+        </span>
+        <div className="bl-zone">
+          <Cadran cible={m.cible} tetes={[]} aiguille={null} libelle={`La cible est à ${Math.round(m.cible ?? 0)} sur 100`} />
+        </div>
+        <Bouts vue={vue} />
+      </div>
+      <form
+        className="bl-indice"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (!indice) return;
+          setEnvoi(true);
+          await agir({ type: "indice", indice });
+          setEnvoi(false);
+        }}
+      >
+        <div className="bl-segments bl-genres" role="radiogroup" aria-label="Sorte d'indice">
+          {(
+            [
+              ["mot", "Un mot"],
+              ["membre", "Un membre"],
+              ["oeuvre", "Une œuvre"],
+            ] as const
+          ).map(([g, t]) => (
+            <button key={g} type="button" role="radio" aria-checked={genre === g} onClick={() => setGenre(g)}>
+              {t}
+            </button>
+          ))}
+        </div>
+        <div className="bl-saisie-indice">
+          {genre === "mot" && (
+            <input className="saisie" value={mot} onChange={(e) => setMot(e.target.value)} maxLength={LONGUEUR_INDICE} placeholder="Ton indice" aria-label="Ton indice" autoFocus />
+          )}
+          {genre === "membre" && (
+            <div className="bl-membres" role="radiogroup" aria-label="Un membre">
+              {FIGURINES.map((f) => (
+                <button key={f} type="button" role="radio" aria-checked={membre === f} aria-label={noms[f] ?? f} onClick={() => setMembre(f)}>
+                  <img src={portraitFigurine(f, 128)} alt="" />
+                </button>
+              ))}
+            </div>
+          )}
+          {genre === "oeuvre" && <ChercherOeuvre choisie={oeuvre} onChoisir={setOeuvre} />}
+        </div>
+        <div className="bl-bas">
+          <Minuteur finLe={m.finLe} duree={duree} decalage={decalage} />
+          <button type="submit" className="bouton large" disabled={!indice} aria-busy={envoi}>
+            Balancer
+          </button>
+        </div>
+      </form>
+    </>
+  );
+}
+
+const NOMS_TYPES: Record<(typeof TYPES_CHERCHABLES)[number], string> = { film: "Film", album: "Son", anime: "Anime", jeu: "Jeu", livre: "Livre" };
+
+function ChercherOeuvre({ choisie, onChoisir }: { choisie: { titre: string; image: string | null } | null; onChoisir: (o: { titre: string; image: string | null }) => void }) {
+  const [type, setType] = useState<(typeof TYPES_CHERCHABLES)[number]>("film");
+  const [q, setQ] = useState("");
+  const [resultats, setResultats] = useState<{ cle: string; titre: string; image: string | null }[]>([]);
+  useEffect(() => {
+    if (q.trim().length < 2) return;
+    const arret = new AbortController();
+    const t = setTimeout(async () => {
+      try {
+        const r = await fetch(`/api/tierlist/recherche?type=${type}&q=${encodeURIComponent(q.trim())}`, { signal: arret.signal });
+        const d = (await r.json()) as { resultats: { cle: string; titre: string; image: string | null }[] };
+        setResultats(d.resultats.slice(0, 4));
+      } catch {
+        /* recherche annulée */
+      }
+    }, 300);
+    return () => {
+      clearTimeout(t);
+      arret.abort();
+    };
+  }, [q, type]);
+  return (
+    <div className="bl-oeuvre">
+      <div className="bl-recherche">
+        <select value={type} onChange={(e) => setType(e.target.value as typeof type)} aria-label="Sorte d'œuvre">
+          {TYPES_CHERCHABLES.map((t) => (
+            <option key={t} value={t}>
+              {NOMS_TYPES[t]}
+            </option>
+          ))}
+        </select>
+        <input className="saisie" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher" aria-label="Chercher une œuvre" />
+      </div>
+      <div className="bl-resultats" role="radiogroup" aria-label="Œuvres">
+        {(q.trim().length < 2 ? [] : resultats).map((r) => (
+          <button key={r.cle} type="button" role="radio" aria-checked={choisie?.titre === r.titre} onClick={() => onChoisir({ titre: r.titre, image: r.image })} title={r.titre}>
+            {r.image ? <img src={r.image} alt="" /> : <span>{r.titre}</span>}
+            <small>{r.titre}</small>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Les autres posent leur tête. Les têtes des autres restent cachées tant que tout le monde n'a pas posé (réglage par défaut). */
+function Poser({ vue, agir, noms, decalage, duree, hote }: { vue: VueSalon; agir: (g: Geste) => Promise<Reponse>; noms: Record<string, string>; decalage: React.RefObject<number>; duree: number; hote: boolean }) {
+  const m = vue.manche!;
+  const moi = vue.joueurs.find((j) => j.id === vue.moi)!;
+  const [pos, setPos] = useState(moi.position ?? 50);
+  const pose = moi.pose;
+  const envoye = useRef({ v: -1, t: 0 });
+  const attente = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Une nouvelle manche repart du milieu.
+  const numero = useRef(m.numero);
+  useEffect(() => {
+    if (numero.current !== m.numero) {
+      numero.current = m.numero;
+      setPos(50);
+    }
+  }, [m.numero]);
+
+  const bouger = (v: number) => {
+    if (pose) return;
+    setPos(v);
+    const maintenant = Date.now();
+    const envoyer = () => {
+      envoye.current = { v, t: Date.now() };
+      void agir({ type: "bouger", position: v });
+    };
+    if (attente.current) clearTimeout(attente.current);
+    if (maintenant - envoye.current.t > 120) envoyer();
+    else attente.current = setTimeout(envoyer, 120);
+  };
+
+  const tetes = useMemo(() => [...tetesDe(vue, vue.moi), { id: moi.id, figurine: moi.figurine, nom: moi.nom, position: pos, moi: true, pose }], [vue, moi, pos, pose]);
+  const restants = m.devins.filter((d) => !vue.joueurs.find((j) => j.id === d)?.pose).length;
+
+  return (
+    <>
+      <div className="bl-milieu">
+        <Bulle indice={m.indice} balance={vue.joueurs.find((j) => j.id === m.balanceId)} noms={noms} />
+        <div className="bl-zone">
+          <Cadran cible={null} tetes={tetes} aiguille={pos} onBouger={pose ? undefined : bouger} libelle="Le cadran : fais glisser ta tête" />
+        </div>
+        <Bouts vue={vue} />
+        <label className="bl-glissiere">
+          <span className="cache">Ta tête sur le cadran</span>
+          <input type="range" min={0} max={100} step={0.5} value={pos} disabled={pose} onChange={(e) => bouger(Number(e.target.value))} />
+        </label>
+      </div>
+      <div className="bl-bas">
+        <Minuteur finLe={m.finLe} duree={duree} decalage={decalage} />
+        <button
+          type="button"
+          className={pose ? "bouton second large" : "bouton large"}
+          aria-pressed={pose}
+          onClick={() => {
+            if (attente.current) clearTimeout(attente.current);
+            void agir({ type: "poser", position: pos, pose: !pose });
+          }}
+        >
+          {pose ? (restants ? `Posé · encore ${restants}` : "Posé") : "Je pose"}
+        </button>
+        {hote && <Passer agir={agir} />}
+      </div>
+    </>
+  );
+}
+
+function Passer({ agir }: { agir: (g: Geste) => Promise<Reponse> }) {
+  return (
+    <button type="button" className="bl-rond" aria-label="Passer" title="Passer" onClick={() => void agir({ type: "passer" })}>
+      <Icone nom="droite" />
+    </button>
+  );
+}
+
+/** Ce que voient ceux qui ne jouent pas ce moment : la balance pendant qu'on pose, tout le monde pendant l'indice, et la révélation. */
+function Regarder({ vue, agir, noms, decalage, duree, hote }: { vue: VueSalon; agir: (g: Geste) => Promise<Reponse>; noms: Record<string, string>; decalage: React.RefObject<number>; duree: number; hote: boolean }) {
+  const m = vue.manche!;
+  const balance = vue.joueurs.find((j) => j.id === m.balanceId);
+  const revele = vue.phase === "revele";
+  const tetes = tetesDe(vue);
+  const derniere = m.numero >= m.total;
+  const ptsBalance = balance?.points ?? null;
+  const mille = revele ? vue.joueurs.filter((j) => m.devins.includes(j.id) && j.points === 4) : [];
+  const [suite, setSuite] = useState(false);
+  return (
+    <>
+      <div className="bl-milieu">
+        <Bulle indice={m.indice} balance={balance} noms={noms} />
+        <div className="bl-zone">
+          <Cadran
+            cible={m.cible}
+            tetes={tetes}
+            aiguille={revele ? m.cible : null}
+            libelle={revele && m.cible !== null ? `La cible était à ${Math.round(m.cible)} sur 100` : "Le cadran"}
+          />
+        </div>
+        <Bouts vue={vue} />
+        {revele && (
+          <div className="bl-resultat">
+            {m.passee ? (
+              <span className="bl-tampon">Temps écoulé</span>
+            ) : mille.length ? (
+              <span className="bl-mille">
+                {mille.map((j) => (
+                  <img key={j.id} src={portraitFigurine(j.figurine, 128)} alt={j.nom} />
+                ))}
+                <span className="bl-tampon">Dans le mille</span>
+              </span>
+            ) : (
+              <span />
+            )}
+            {!m.passee && balance && ptsBalance !== null && (
+              <span className="bl-gain-balance">
+                <img src={portraitFigurine(balance.figurine, 128)} alt="" />
+                La balance <b>+{ptsBalance}</b>
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+      <div className="bl-bas">
+        {!revele && <Minuteur finLe={m.finLe} duree={duree} decalage={decalage} />}
+        {revele ? (
+          hote ? (
+            <button
+              type="button"
+              className="bouton large"
+              aria-busy={suite}
+              onClick={async () => {
+                setSuite(true);
+                await agir({ type: "suivante" });
+                setSuite(false);
+              }}
+            >
+              {derniere ? "Le podium" : "Manche suivante"}
+            </button>
+          ) : (
+            <p className="bl-statut">
+              <span className="bl-points-attente" />
+              {vue.joueurs.find((j) => j.hote)?.nom}
+            </p>
+          )
+        ) : (
+          <p className="bl-statut">
+            {vue.phase === "indice" ? (
+              <>
+                <img src={portraitFigurine(balance?.figurine ?? FIGURINE_BASE, 128)} alt="" />
+                {balance?.nom} cherche
+              </>
+            ) : (
+              <>
+                {m.devins.filter((d) => vue.joueurs.find((j) => j.id === d)?.pose).length}/{m.devins.length} posés
+              </>
+            )}
+          </p>
+        )}
+        {hote && !revele && <Passer agir={agir} />}
+      </div>
+    </>
+  );
+}
+
+// --- La fin -----------------------------------------------------------------------------------
+
+function Fin({ vue, agir }: { vue: VueSalon; agir: (g: Geste) => Promise<Reponse> }) {
+  const classes = [...vue.joueurs].sort((a, b) => b.score - a.score);
+  const podium = [classes[1], classes[0], classes[2]].filter(Boolean) as JoueurVue[];
+  const reste = classes.slice(3);
+  const hote = !!vue.joueurs.find((j) => j.id === vue.moi)?.hote;
+  return (
+    <div className="bl-ecran bl-fin">
+      <div className="bl-haut">
+        <span className="bl-sur">La balance</span>
+        <Quitter code={vue.code} agir={agir} />
+      </div>
+      <ol className="bl-podium" aria-label="Podium">
+        {podium.map((j) => {
+          const rang = classes.indexOf(j) + 1;
+          return (
+            <li key={j.id} data-rang={rang}>
+              {rang === 1 && FIGURINES.includes(j.figurine) ? (
+                <img className="bl-podium-corps" src={imageBande(`/bande/animateur/${j.figurine}-l.webp`)} alt="" />
+              ) : (
+                <img src={portraitFigurine(j.figurine, 256)} alt="" />
+              )}
+              <span>{j.nom}</span>
+              <b>{j.score}</b>
+              <i>{rang}</i>
+            </li>
+          );
+        })}
+      </ol>
+      {reste.length > 0 && (
+        <ol className="bl-suite" start={4}>
+          {reste.map((j) => (
+            <li key={j.id}>
+              <img src={portraitFigurine(j.figurine, 128)} alt="" />
+              <span>{j.nom}</span>
+              <b>{j.score}</b>
+            </li>
+          ))}
+        </ol>
+      )}
+      <div className="bl-bas">
+        {hote ? (
+          <button type="button" className="bouton large" onClick={() => void agir({ type: "rejouer" })}>
+            Rejouer
+          </button>
+        ) : (
+          <p className="bl-statut">
+            <span className="bl-points-attente" />
+            {vue.joueurs.find((j) => j.hote)?.nom}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}

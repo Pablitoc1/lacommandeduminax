@@ -1,0 +1,289 @@
+/* Récaps en cartes (maquette validée par le PO le 18/12 : docs/design/recap/v3/maquette.html).
+   Chargé par src/components/cartes/ seulement : les autres pages ne le paient pas.
+
+   Tout est préfixé « kc- » et la carte se dimensionne seule (unités cqw de son propre conteneur) :
+   rien de la page autour ne doit changer une carte. C'est le bug vu par le PO le 18/12 sur l'écran de fin des nominations
+   (la taille du grand titre de l'écran débordait sur le titre des cartes de l'éventail).
+
+   Les cartes et le ticket restent clairs en mode sombre (couleurs des awards, comme les images partagées) :
+   leurs couleurs sont fixes ici, volontairement. L'écran autour (en-tête, main, détail, feuille) suit les réglages du site. */
+
+/* ---------- La carte ---------- */
+.kc-carte{
+  --kc-f:#f1d68c;--kc-e:#1d1708;--kc-d:#594817;--kc-t:#8d7430;
+  container:kc-carte/inline-size;position:relative;overflow:hidden;width:100%;aspect-ratio:4/5;border-radius:5%/4%;
+  background:var(--kc-f);color:var(--kc-e);font-family:var(--police);font-size:16px;font-weight:400;line-height:1.3;letter-spacing:0;text-align:left;
+  box-shadow:0 26px 44px -22px rgb(26 38 44/.55),0 2px 3px rgb(26 38 44/.2)
+}
+.kc-carte *{box-sizing:border-box;min-width:0}
+.kc-carte :where(h3,p,ul){margin:0;padding:0}
+.kc-carte.kc-creme{--kc-f:#fcf3d8}
+.kc-carte.kc-ocre{--kc-f:#e2c36c;--kc-d:#4a3a10}
+.kc-carte.kc-nuit{--kc-f:#1d1708;--kc-e:#f1d68c;--kc-d:#cdb877;--kc-t:#8d7430}
+.kc-in{position:absolute;inset:2.6cqw;border:.4cqw solid color-mix(in srgb,var(--kc-t) 55%,transparent);border-radius:3cqw;padding:4.6cqw 5.4cqw 3.6cqw;display:flex;flex-direction:column;gap:3cqw}
+.kc-haut{display:flex;align-items:center;min-height:6cqw}
+.kc-corps{flex:1;min-height:0;display:flex;flex-direction:column;gap:3cqw;overflow:hidden}
+.kc-titre{font:400 8.4cqw/.95 Bungee,var(--police);letter-spacing:-.01em;text-wrap:balance}
+.kc-lib{font-size:3.5cqw;color:var(--kc-d);line-height:1.2}
+.kc-verrou{display:inline-block;width:1em;height:1em;vertical-align:-.12em;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+
+/* Le pied : la figurine et le pseudo à gauche, La Commande du Minax à droite, dans la police de l'affiche */
+.kc-pied{margin-top:auto;display:flex;align-items:center;gap:2.4cqw;font-size:3cqw;color:var(--kc-d);padding-top:2.6cqw;border-top:.3cqw solid color-mix(in srgb,var(--kc-t) 50%,transparent)}
+.kc-pied img{width:7.4cqw;height:7.4cqw;border-radius:50%;background:color-mix(in srgb,var(--kc-e) 12%,transparent);object-fit:contain}
+.kc-pied .kc-tetes{display:flex}
+.kc-pied .kc-tetes img{width:5.6cqw;height:5.6cqw;margin-right:-1.4cqw;background:none}
+.kc-qui{font-size:3.6cqw;font-weight:600;color:var(--kc-e);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc-qui[data-long="1"]{font-size:3cqw}.kc-qui[data-long="2"]{font-size:2.6cqw}.kc-qui[data-long="3"]{font-size:2.3cqw}
+.kc-signe{margin-left:auto;font:400 2.9cqw/1 Bungee,var(--police);color:var(--kc-d);white-space:nowrap}
+
+/* Les couvertures : la vraie affiche, sinon une couleur et le titre en gros au milieu (règle du 17/12) */
+.kc-cov{--teinte:40;container-type:inline-size;position:relative;display:grid;place-items:center;flex:none;overflow:hidden;aspect-ratio:2/3;border-radius:1.6cqw;
+  background:linear-gradient(160deg,hsl(var(--teinte) 52% 44%),hsl(calc(var(--teinte) + 34) 58% 20%));color:#fff;text-align:center}
+.kc-cov.kc-carre{aspect-ratio:1}
+.kc-cov.kc-cercle{aspect-ratio:1;border-radius:50%}
+.kc-cov > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.kc-cov > img.kc-fig{object-fit:contain;background:color-mix(in srgb,#fff 18%,transparent)}
+.kc-ct{font-weight:600;line-height:1.02;padding:8cqw;text-wrap:balance;overflow-wrap:break-word;hyphens:auto;text-shadow:0 1px 8px rgb(0 0 0/.3)}
+.kc-ct.court{font-size:17cqw}.kc-ct.moyen{font-size:12.5cqw}.kc-ct.long{font-size:9.5cqw}
+.kc-cov.kc-cercle .kc-ct{padding:16cqw}
+.kc-cov.kc-mini .kc-ct{font:400 44cqw/1 Bungee,var(--police);padding:0}
+.kc-gagne{position:absolute;top:5cqw;right:5cqw;width:30cqw;height:30cqw;border-radius:50%;background:#f1d68c;color:#1d1708;display:grid;place-items:center;font:9.5cqw/1 Bungee,var(--police);rotate:-12deg;box-shadow:0 2px 6px rgb(0 0 0/.35)}
+
+/* Le héros : une œuvre */
+.kc-heros{display:grid;grid-template-columns:26% 1fr;gap:4.6cqw;align-items:end}
+.kc-heros.kc-f-carre,.kc-heros.kc-f-cercle{grid-template-columns:40% 1fr}
+.kc-heros .kc-cov{width:100%}
+.kc-hnom{font-size:6.6cqw;font-weight:600;line-height:1.02;letter-spacing:-.02em;margin-top:1cqw;text-wrap:balance;overflow-wrap:anywhere}
+.kc-hsous{font-size:3.4cqw;color:var(--kc-d);margin-top:1cqw}
+.kc-badge{display:inline-flex;align-items:center;gap:1cqw;margin-top:2cqw;font-size:3cqw;font-weight:600;padding:.6cqw 2.2cqw;border-radius:99px;border:.35cqw solid currentColor;line-height:1.3;white-space:nowrap}
+.kc-badge.kc-or{background:var(--kc-e);color:var(--kc-f);border-color:var(--kc-e)}
+
+/* Trois lignes au plus */
+.kc-lignes{list-style:none;display:grid;gap:1.8cqw}
+.kc-lignes > li{display:grid;grid-template-columns:9.6cqw 1fr auto;gap:3cqw;align-items:center}
+.kc-lignes .kc-cov{width:9.6cqw}
+.kc-lignes .kc-cov.kc-portrait{width:6.4cqw;justify-self:center}
+.kc-sans{width:9.6cqw;height:9.6cqw;border-radius:1.6cqw;background:color-mix(in srgb,var(--kc-e) 10%,transparent);display:grid;place-items:center;color:var(--kc-d)}
+.kc-sans svg{width:4.6cqw;height:4.6cqw;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.kc-lnom{font-size:3.9cqw;font-weight:600;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kc-llib{font-size:3.3cqw;color:var(--kc-d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc-lignes .kc-badge{margin:0}
+
+/* Un grand chiffre */
+.kc-chiffre{display:flex;align-items:baseline;gap:1cqw;font:400 26cqw/.8 Bungee,var(--police);letter-spacing:-.03em;margin-top:2cqw}
+.kc-chiffre small{font-size:9cqw}
+/* Un éventail d'affiches (tout le monde, sans classement) */
+.kc-eventail{position:relative;height:28cqw;margin-top:1cqw}
+.kc-eventail .kc-cov{position:absolute;bottom:0;width:17.5cqw;box-shadow:0 2cqw 4cqw -1cqw rgb(0 0 0/.4)}
+.kc-eventail .kc-cov.kc-carre,.kc-eventail .kc-cov.kc-cercle{width:21cqw}
+.kc-evtxt{display:flex;justify-content:space-between;align-items:baseline;gap:3cqw;margin-top:2cqw}
+.kc-evtxt .kc-hnom{font-size:5.4cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc-compte{font:400 7cqw/1 Bungee,var(--police);white-space:nowrap}
+/* Une figurine */
+.kc-teteh{display:grid;grid-template-columns:32% 1fr;gap:4cqw;align-items:center}
+.kc-teteh img{width:100%;aspect-ratio:1;object-fit:contain}
+/* Des mots en pastilles */
+.kc-mots{display:flex;flex-wrap:wrap;gap:2cqw;margin-top:2cqw;list-style:none}
+.kc-mots li{font-size:4.4cqw;font-weight:600;padding:1.4cqw 3.4cqw;border-radius:99px;background:color-mix(in srgb,var(--kc-e) 11%,transparent)}
+/* La carte de l'année */
+.kc-gligne{display:flex;align-items:flex-end;gap:5cqw}
+.kc-gligne .kc-chiffre{font-size:15cqw;margin:0}
+.kc-gligne .kc-chiffre small{font-size:6cqw}
+.kc-gmot{font-size:4.6cqw;font-weight:600;line-height:1.15;padding-bottom:1cqw}
+.kc-gmot .kc-lib{display:block;font-weight:400}
+.kc-tuiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2cqw 3cqw;list-style:none}
+.kc-tuiles .kc-cov{width:100%;aspect-ratio:3/2;border-radius:1.6cqw}
+.kc-tuiles .kc-lib{margin-top:1cqw;font-size:2.9cqw;color:var(--kc-e);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc-stats{display:flex;flex-wrap:wrap;gap:1.6cqw;list-style:none}
+.kc-stats li{font-size:3cqw;font-weight:600;padding:.8cqw 2.4cqw;border-radius:99px;background:color-mix(in srgb,var(--kc-e) 11%,transparent)}
+/* Le dos d'une carte (pas encore retournée) */
+.kc-carte.kc-dos{--kc-f:#f1d68c;--kc-e:#1d1708;text-align:center}
+.kc-dos .kc-in{align-items:center;justify-content:center;gap:4cqw;border-style:dashed;background:repeating-linear-gradient(45deg,transparent 0 4cqw,rgb(141 116 48/.12) 4cqw 4.6cqw)}
+.kc-dos .kc-cloche{width:44cqw}
+.kc-nv-dos{font-size:3.6cqw;font-weight:600;padding:1cqw 3cqw;border-radius:99px;background:#1d1708;color:#f1d68c}
+.kc-aide{font-size:3.6cqw;color:#594817}
+/* La carte encore fermée (avant la cérémonie) */
+.kc-fermee .kc-in{align-items:center;text-align:center}
+.kc-fermee .kc-haut{align-self:stretch}
+.kc-fermee .kc-cloche{width:38cqw;opacity:.9;margin-top:auto}
+.kc-fermee p{font-size:4cqw;color:var(--kc-d);max-width:70cqw;margin-bottom:auto}
+
+/* ---------- Le nom des Jungles, comme sur l'affiche : lettres d'enseigne, tampon rond de l'édition, année en pastille ---------- */
+.kc-jungles{--kc-ji:var(--texte);--kc-jf:var(--fond);display:inline-grid;gap:.22em;justify-items:start;color:var(--kc-ji);text-align:left;font-weight:400;letter-spacing:0;line-height:.92}
+.kc-j-nom{font:400 1em/.92 Bungee,var(--police);margin:0}
+.kc-j-fin{position:relative;white-space:nowrap}
+.kc-j-fin:has(.kc-j-tampon){margin-right:.45em}
+.kc-j-tampon{position:absolute;top:-.3em;right:-.55em;display:grid;place-items:center;width:.66em;height:.66em;border-radius:50%;background:var(--kc-ji);color:var(--kc-jf);box-shadow:0 0 0 .04em var(--kc-jf),0 .08em .16em -.06em rgb(29 23 8/.55);font:400 1em/1 Bungee,var(--police);rotate:12deg}
+.kc-j-tampon span{font-size:.3em;translate:.03em .04em}
+.kc-j-annee{padding:.14em .5em .04em;border-radius:99px;background:var(--kc-ji);color:var(--kc-jf);font:400 .5em/.92 Bungee,var(--police);rotate:-3deg}
+/* Sur une ligne : en haut de chaque carte, et dans l'en-tête de l'écran */
+.kc-jungles.kc-j-ligne{grid-auto-flow:column;align-items:center;gap:.6em}
+.kc-jungles.kc-j-ligne .kc-j-nom{white-space:nowrap}
+.kc-jungles.kc-j-ligne .kc-j-annee{font-size:.62em}
+.kc-jungles.kc-j-petit{font-size:19px}
+/* En haut d'une carte : taille fixée par la carte, jamais par la page */
+.kc-carte .kc-haut .kc-jungles{--kc-ji:var(--kc-e);--kc-jf:var(--kc-f);font-size:4.2cqw;gap:.7em}
+/* Le grand, pour un écran (la fin des nominations) */
+.kc-jungles.kc-j-grand{--kc-ji:#1d1708;--kc-jf:#f1d68c;font-size:clamp(44px,13vw,68px)}
+/* Au dos d'une carte */
+.kc-dos .kc-jungles{--kc-ji:#1d1708;--kc-jf:#f1d68c;font-size:11cqw;justify-items:center}
+
+/* ---------- L'éventail de trois cartes (fin des nominations) ---------- */
+.kc-eventail-fin{position:relative;width:min(56vw,270px);aspect-ratio:4/5;margin:14px 0 18px}
+.kc-eventail-fin > .kc-carte{position:absolute;inset:0}
+.kc-eventail-fin > .kc-carte:nth-child(1){transform:rotate(-11deg) translate(-26%,4%) scale(.9)}
+.kc-eventail-fin > .kc-carte:nth-child(2){transform:rotate(11deg) translate(26%,4%) scale(.9)}
+
+/* ---------- L'écran du paquet ---------- */
+.kc-racine{container:kc-paquet/inline-size;width:100%}
+.kc-paquet{display:flex;flex-direction:column;min-height:100dvh}
+.kc-paquet :focus-visible{outline:3px solid var(--action);outline-offset:2px}
+.kc-entete{display:flex;align-items:center;gap:8px;padding:14px 14px 6px}
+.kc-entete > div{flex:1}
+.kc-entete .kc-s{font-size:13px;color:var(--texte-doux);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc-rond{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:none;display:grid;place-items:center;color:inherit;cursor:pointer}
+.kc-rond svg,.kc-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.kc-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:0;font-weight:600;font-size:16px;white-space:nowrap;cursor:pointer;text-decoration:none;transition:transform var(--vite)}
+.kc-btn:active{transform:scale(.97)}
+.kc-btn.kc-rouge{background:var(--action);color:var(--sur-action)}
+.kc-btn.kc-doux{background:var(--surface);color:var(--texte);box-shadow:inset 0 0 0 1.5px var(--creux)}
+.kc-btn:disabled{opacity:.4;cursor:default;transform:none}
+.kc-btn.kc-icone{width:48px;padding:0}
+.kc-mot{display:none}
+
+/* La main : les cartes en petit, pour aller à une carte d'un coup d'œil */
+.kc-main{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 8px;scrollbar-width:none;scroll-snap-type:x proximity}
+.kc-main::-webkit-scrollbar{display:none}
+.kc-pc{flex:none;width:66px;border:0;background:none;padding:0;display:grid;justify-items:center;gap:6px;scroll-snap-align:center;position:relative;color:inherit;cursor:pointer}
+.kc-mc{--kc-f:#f1d68c;--kc-e:#1d1708;container-type:inline-size;width:54px;aspect-ratio:4/5;border-radius:8px;background:var(--kc-f);color:var(--kc-e);display:grid;place-items:center;overflow:hidden;
+  box-shadow:0 6px 12px -6px rgb(0 0 0/.45),inset 0 0 0 1px rgb(0 0 0/.08);transition:transform .22s var(--courbe)}
+.kc-mc.kc-creme{--kc-f:#fcf3d8}.kc-mc.kc-ocre{--kc-f:#e2c36c}.kc-mc.kc-nuit{--kc-f:#1d1708;--kc-e:#f1d68c}
+.kc-mc .kc-cov{width:64%}.kc-mc .kc-cov.kc-portrait{width:56%}
+.kc-mc b{font:400 17px/1 Bungee,var(--police)}
+.kc-mc img.kc-m-img{width:78%;aspect-ratio:1;object-fit:contain}
+.kc-six{display:grid;grid-template-columns:repeat(2,1fr);gap:3px;width:64%}
+.kc-six i{--teinte:40;aspect-ratio:1;border-radius:2px;background:linear-gradient(160deg,hsl(var(--teinte) 52% 44%),hsl(calc(var(--teinte) + 34) 58% 20%))}
+.kc-mn{font-size:12px;line-height:1.15;color:var(--texte-doux);text-align:center;max-width:70px}
+.kc-pc[aria-current=true] .kc-mc{transform:translateY(-5px) scale(1.07);outline:2.5px solid var(--texte);outline-offset:2px}
+.kc-pc[aria-current=true] .kc-mn{color:var(--texte);font-weight:600}
+.kc-nv{position:absolute;top:-4px;right:2px;width:12px;height:12px;border-radius:50%;background:var(--action);box-shadow:0 0 0 2px var(--fond)}
+.kc-pc.kc-cachee .kc-mc{background:repeating-linear-gradient(45deg,#f1d68c 0 5px,#e2c36c 5px 10px)}
+.kc-pc.kc-cachee .kc-mc > *{visibility:hidden}
+
+/* La scène : la carte au centre, on glisse */
+.kc-scene{container:kc-scene/inline-size;position:relative;flex:1;display:flex;flex-direction:column;justify-content:center}
+.kc-rail{position:relative;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px calc((100cqi - min(80cqi,400px))/2) 22px;scrollbar-width:none;overscroll-behavior-x:contain}
+.kc-rail::-webkit-scrollbar{display:none}
+.kc-place{flex:0 0 min(80cqi,400px);scroll-snap-align:center;position:relative;perspective:1600px}
+.kc-flip{position:relative;transition:transform .7s var(--courbe);transform-style:preserve-3d}
+.kc-place.kc-cachee .kc-flip{transform:rotateY(180deg)}
+.kc-face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.kc-face.kc-verso{position:absolute;inset:0;transform:rotateY(180deg)}
+.kc-zone{position:absolute;inset:0;border:0;background:none;border-radius:5%;z-index:2;cursor:pointer;padding:0}
+.kc-fleche{position:absolute;top:50%;translate:0 -50%;width:48px;height:48px;border-radius:50%;border:0;background:var(--surface);color:var(--texte);box-shadow:0 4px 14px -4px rgb(0 0 0/.35);display:none;place-items:center;z-index:3;cursor:pointer}
+.kc-fleche svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.kc-fleche.kc-g{left:10px}.kc-fleche.kc-d{right:10px}
+.kc-fleche:disabled{opacity:.3;cursor:default}
+.kc-etat{display:flex;justify-content:center;align-items:center;font-size:14px;font-weight:600;color:var(--texte)}
+.kc-etat:not(:empty){min-height:36px}
+.kc-actions{display:flex;gap:10px;justify-content:center;padding:4px 14px 22px}
+
+/* Le tiroir du détail (téléphone), posé sur la carte */
+.kc-tiroir{position:absolute;inset:0;z-index:4;border-radius:min(5cqi,20px);background:var(--surface);color:var(--texte);display:flex;flex-direction:column;
+  transform:translateY(8%);opacity:0;visibility:hidden;transition:transform .32s var(--courbe),opacity .2s,visibility 0s .32s;box-shadow:0 20px 50px -18px rgb(0 0 0/.5)}
+.kc-tiroir.kc-ouvert{transform:none;opacity:1;visibility:visible;transition:transform .32s var(--courbe),opacity .2s}
+.kc-tiroir > header{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 4px 18px;border-bottom:1px solid var(--creux)}
+.kc-tiroir > header b{font-size:16px}
+.kc-defile{overflow:auto;padding:4px 18px 18px;flex:1;overscroll-behavior:contain}
+.kc-panneau{display:none}
+
+/* Le détail : les mêmes lignes au téléphone et à l'ordinateur */
+.kc-det h3{font-size:13px;font-weight:600;color:var(--texte-doux);margin:18px 0 8px;display:flex;align-items:center;gap:4px}
+.kc-det ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.kc-det li{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;min-height:44px}
+.kc-det li .kc-cov{width:40px;border-radius:5px}
+.kc-det li .kc-cov.kc-portrait{width:32px;justify-self:center}
+.kc-det li .kc-cov.kc-cercle{border-radius:50%}
+.kc-det .kc-n{font-size:16px;font-weight:600;line-height:1.2}
+.kc-det .kc-s{font-size:13px;color:var(--texte-doux)}
+.kc-tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;box-shadow:inset 0 0 0 1.5px var(--trait);white-space:nowrap}
+.kc-tag.kc-or{background:#1d1708;color:#f1d68c;box-shadow:none}
+.kc-puces{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.kc-puces li{font-size:14px;padding:6px 12px;border-radius:99px;background:var(--creux)}
+.kc-vide{font-size:14px;color:var(--texte-doux)}
+
+/* Le ticket de La Commande du Minax : la carte de l'année, avec tout. Papier clair dans les deux apparences. */
+.kc-ticket{background:#fffdf6;color:#16191b;padding:26px 22px 30px;position:relative;font-size:14px;line-height:1.35;margin:14px 0 10px;
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 51% repeat-x,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/14px 51% repeat-x;
+  mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 51% repeat-x,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/14px 51% repeat-x;
+  filter:drop-shadow(0 6px 10px rgb(0 0 0/.15))}
+.kc-t-tete{text-align:center;padding-bottom:12px;border-bottom:1.5px dashed #9aa3a7}
+.kc-t-tete b{display:block;font:400 21px/1.05 Bungee,var(--police)}
+.kc-t-tete span{display:block;color:#525c61;font-size:13px;margin-top:4px}
+.kc-t-meta{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13px;color:#525c61;padding:10px 0;border-bottom:1.5px dashed #9aa3a7}
+.kc-t-meta b{color:#16191b;font-weight:600;text-align:right}
+.kc-ticket h4{font:400 14px/1 Bungee,var(--police);margin:16px 0 6px;display:flex;justify-content:space-between}
+.kc-ticket h4 span{font:600 12px var(--police);color:#525c61}
+.kc-tl{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:baseline;padding:3px 0}
+.kc-tl .kc-k{color:#525c61}
+.kc-tl .kc-pts{border-bottom:1.5px dotted #b5bcbf;transform:translateY(-4px)}
+.kc-tl .kc-v{text-align:right;font-weight:600;max-width:15em}
+.kc-tl .kc-v em{font-style:normal;font-weight:400;color:#525c61}
+.kc-tl .kc-m{display:inline-block;font-size:11px;font-weight:600;padding:0 6px;border-radius:99px;background:#1d1708;color:#f1d68c;margin-left:5px;vertical-align:1px}
+.kc-tl .kc-m.kc-l{background:none;color:#16191b;box-shadow:inset 0 0 0 1.2px #78858d}
+.kc-tot{border-top:1.5px dashed #9aa3a7;margin-top:14px;padding-top:10px}
+.kc-tot .kc-tl{font-size:15px}
+.kc-tot .kc-tl.kc-gros{font:400 20px/1.1 Bungee,var(--police)}
+.kc-t-pied{text-align:center;margin-top:16px;color:#525c61;font-size:13px}
+.kc-t-pied .kc-tetes{display:flex;justify-content:center;gap:2px;margin-bottom:8px}
+.kc-t-pied img{width:26px;height:26px}
+
+/* La feuille d'export : en bas au téléphone, au centre à l'ordinateur */
+.kc-feuille{border:0;padding:0;background:var(--surface);color:var(--texte);width:min(100%,460px);max-width:100%;border-radius:24px 24px 0 0;margin:auto auto 0;max-height:92dvh;box-shadow:0 -20px 60px -12px rgb(0 0 0/.45)}
+.kc-feuille::backdrop{background:var(--voile)}
+@media (min-width:700px){.kc-feuille{border-radius:24px;margin:auto}}
+.kc-fh{display:flex;justify-content:space-between;align-items:center;padding:12px 8px 6px 22px}
+.kc-fh b{font-size:19px}
+.kc-choix{display:grid;padding:4px 12px}
+.kc-choix a{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;text-align:left;padding:10px;border-radius:14px;min-height:64px;color:inherit;text-decoration:none}
+.kc-choix a:hover{background:var(--creux)}
+.kc-ic{width:44px;height:44px;border-radius:12px;background:var(--creux);display:grid;place-items:center}
+.kc-ic svg,.kc-choix .kc-fl{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.kc-choix .kc-fl{width:18px;height:18px;color:var(--texte-doux)}
+.kc-choix b{display:block;font-size:16px}
+.kc-choix span{font-size:13px;color:var(--texte-doux)}
+.kc-bascule{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:6px 22px 4px;padding:14px 0;border-top:1px solid var(--creux);font-size:15px;cursor:pointer}
+.kc-bascule span{display:block;font-size:13px;color:var(--texte-doux)}
+.kc-bascule input{appearance:none;margin:0;width:52px;height:32px;border-radius:99px;background:var(--creux);position:relative;flex:none;cursor:pointer;transition:background .2s}
+.kc-bascule input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.3);transition:transform .2s}
+.kc-bascule input:checked{background:var(--texte)}
+.kc-bascule input:checked::after{transform:translateX(20px)}
+.kc-feuille .kc-pied-f{padding:8px 22px 22px}
+.kc-feuille .kc-pied-f .kc-btn{width:100%}
+
+.kc-toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:#16191b;color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;max-width:min(92vw,440px);z-index:50;opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s;pointer-events:none}
+.kc-toast.kc-vu{opacity:1;transform:none}
+:root[data-theme=sombre] .kc-toast{background:#edf0f0;color:#16191b}
+
+/* ---------- L'ordinateur : la main en grille à gauche, la carte au centre, le détail à droite ---------- */
+@container kc-paquet (min-width:1000px){
+  .kc-paquet{display:grid;grid-template-columns:220px minmax(0,1fr) minmax(320px,380px);grid-template-rows:auto 1fr auto;column-gap:28px;padding:0 28px 28px;min-height:860px}
+  .kc-entete{grid-column:1/-1;padding:22px 0 10px}
+  .kc-jungles.kc-j-petit{font-size:24px}
+  .kc-main{grid-column:1;grid-row:2/4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px;overflow:visible;padding:10px 0;align-self:start;position:sticky;top:16px}
+  .kc-pc{width:auto}.kc-mc{width:100%}.kc-mn{max-width:none}
+  .kc-mc b{font-size:20px}
+  .kc-scene{grid-column:2;grid-row:2}
+  .kc-rail{padding-inline:calc((100cqi - min(70cqi,440px))/2)}
+  .kc-place{flex-basis:min(70cqi,440px)}
+  .kc-fleche{display:grid}
+  .kc-actions{grid-column:2;grid-row:3}
+  .kc-detail-btn,.kc-tiroir{display:none}
+  .kc-mot{display:inline}
+  .kc-btn.kc-icone{width:auto;padding:0 20px}
+  .kc-panneau{display:block;grid-column:3;grid-row:2/4;background:var(--surface);border-radius:24px;padding:6px 22px 22px;align-self:start;max-height:calc(100dvh - 120px);overflow:auto;position:sticky;top:16px}
+  .kc-panneau > b{display:block;font-size:18px;margin:16px 0 0}
+}
+@media (prefers-reduced-motion:reduce){
+  .kc-flip,.kc-tiroir,.kc-mc,.kc-btn,.kc-toast,.kc-bascule input,.kc-bascule input::after{transition:none!important}
+}

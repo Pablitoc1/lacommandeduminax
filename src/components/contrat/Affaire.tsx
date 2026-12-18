@@ -61,7 +61,7 @@ export function AReconnaitre({
     return (
       <article className="ct-affaire" aria-label="Contrat sur toi">
         <p className="ct-affaire-tete">
-          <b>Tu as nié.</b> La bande tranche.
+          <b>Tu as nié.</b> Les autres tranchent.
         </p>
         <p className="ct-affaire-mission">
           <Mission texte={affaire.mission} />

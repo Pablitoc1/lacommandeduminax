@@ -11,7 +11,7 @@ Le parrain confie en secret à un membre une cible et une chose à lui faire fai
 Les membres connectés. Sans compte, on ne voit rien (le jeu repose sur le secret et sur la bande).
 
 ## Parcours principal
-1. **Accueil** : un widget « Le contrat » (le parrain). Sans contrat en cours : « Demander un contrat ». Avec un contrat : la cible et le temps restant, visibles seulement par soi.
+1. **Accueil** : la carte « Le contrat » dans la rangée des jeux (depuis le 18/12, `docs/decisions/validees/2026-12-18-accueil-navigation.md`). Elle dit où on en est (« Demander un contrat », « Ta mission · 3 jours », « À toi de voter »…) et passe en premier quand quelque chose attend ; tout se fait sur `/contrat`.
 2. **Demander un contrat**, quand on veut : le parrain tire une mission dans sa pile et une cible au hasard parmi les membres (jamais soi-même).
 3. **Le contrat** : cible, mission, délai, sorte (« Sur le site » ou « Vraie vie »). Un seul bouton rouge selon le cas : « Accepter », puis « Envoyer la preuve » pour la vraie vie.
 4. **Sur le site** : le site détecte tout seul l'action demandée (par exemple, la cible met telle carte dans telle ligne d'une tierlist). Le contrat est rempli dès qu'elle a lieu.

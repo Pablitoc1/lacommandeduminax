@@ -1,6 +1,7 @@
-/* L'accueil : les widgets des jeux et événements en cours (le PO, 17/12). Les Jungles en jaune, la Tierlist sur son ardoise.
-   Tout tient sans défiler : côte à côte sur ordinateur, l'un sous l'autre au téléphone.
-   L'affiche prend les couleurs des awards sur son propre conteneur (README du comptoir, « Les sections »). */
+/* L'accueil, la page The Jungles et l'écran Jeux (le PO, 18/12, docs/design/navigation/README.md).
+   L'accueil : l'événement à l'affiche (les Jungles, en jaune), puis le carrousel des jeux. Tout tient sans défiler sur iPhone.
+   Un jeu = une carte, au même format partout (src/components/jeux/CarteJeu.tsx) : un nouveau jeu n'ajoute aucune règle ici,
+   seulement le dessin de sa carte. L'affiche prend les couleurs des awards sur son propre conteneur (README du comptoir, « Les sections »). */
 
 .accueil{display:grid;gap:var(--e4);grid-template-columns:minmax(0,1fr)}
 
@@ -27,11 +28,6 @@
 .nom-edition-tampon{position:absolute;top:-.3em;right:-.5em;display:grid;place-items:center;width:.66em;height:.66em;border-radius:50%;background:var(--texte);color:var(--fond);box-shadow:0 0 0 .04em var(--fond),0 .08em .16em -.06em rgb(29 23 8 / .55);font-family:Bungee,var(--police);font-size:1em;letter-spacing:0;line-height:1;rotate:12deg}
 .nom-edition-tampon span{font-size:.3em;letter-spacing:.02em;translate:.03em .04em}
 .affiche-annee{justify-self:start;padding:.12em .5em .02em;border-radius:var(--r-bouton);background:var(--texte);color:var(--fond);font-family:Bungee,var(--police);font-size:clamp(1.3rem,1rem + 1.7vw,2.1rem);line-height:.92;rotate:-3deg}
-/* L'édition d'avant : un vrai bouton, posé dans le coin haut de l'affiche (le PO, 17/12). */
-.affiche-passee-lien{position:absolute;z-index:3;top:var(--e4);right:var(--e4);display:inline-flex;align-items:center;gap:var(--e1);min-height:2.75rem;padding:0 var(--e3) 0 var(--e4);border-radius:var(--r-bouton);background:var(--surface);color:var(--texte);box-shadow:0 6px 14px -8px rgb(29 23 8 / .45),inset 0 0 0 var(--filet) var(--trait);font-weight:var(--fort);font-size:var(--t-petit);font-variant-numeric:tabular-nums;transition:transform var(--vite),background var(--vite)}
-.affiche-passee-lien .ic{width:16px;height:16px}
-.affiche-passee-lien:active{transform:scale(.97);background:var(--creux)}
-@media (hover:hover){.affiche-passee-lien:hover{background:#fff}}
 .affiche-sur{font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte-doux);text-transform:uppercase;letter-spacing:.06em}
 .affiche-titre{font-size:clamp(3rem,2.2rem + 4vw,5rem);font-weight:var(--fort);line-height:.88;letter-spacing:-.055em;text-wrap:balance}
 .affiche-titre span{display:block;color:transparent;-webkit-text-stroke:2px var(--texte)}
@@ -67,6 +63,9 @@
 
 .affiche-actions{display:grid;gap:var(--e3);justify-items:center}
 .affiche-actions .avance{width:100%}
+.affiche-entree{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--e2) var(--e3);width:100%}
+.affiche-entree .bouton{white-space:nowrap}
+.affiche-entree .bouton.large{flex:1 1 9rem;width:auto}
 .affiche-quand{font-size:var(--t-petit);color:var(--texte-doux);text-align:center;text-wrap:balance}
 
 /* L'affiche avec sa figurine (accueil) : au téléphone, le titre à gauche, la figurine à droite, puis les temps et l'action. */
@@ -76,171 +75,13 @@
 .affiche[data-perso] .affiche-nom{grid-column:1;grid-row:1;align-self:end}
 .affiche[data-perso] .affiche-annee{grid-column:1;grid-row:2;align-self:start;margin-top:var(--e1)}
 .affiche[data-perso] .perso{grid-column:2;grid-row:1/span 2;align-self:end}
-/* Avec le bouton de l'édition d'avant dans le coin, la bulle de la figurine passe dessous. */
-.affiche[data-perso]:has(.affiche-passee-lien) .perso{padding-top:2.5rem}
 .affiche[data-perso] .temps,.affiche[data-perso] .affiche-actions{grid-column:1/-1}
 .affiche[data-perso] .affiche-nom{font-size:clamp(2rem,1.2rem + 3vw,2.6rem)}
 
-/* Le widget Tierlist : l'ardoise de comptoir (look validé par le PO le 17/12), en petit. */
-.widget-tl{
-  --ardoise:#243034;--craie:#f3f1e7;--craie-douce:#b7c0bd;
-  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"tete actions" "ardoise ardoise";gap:var(--e2) var(--e4);
-  padding:var(--e4) var(--e4) var(--e4) var(--e5);border-radius:var(--r-feuille);color:var(--craie);
-  background:var(--ardoise);background-image:radial-gradient(ellipse at 20% 15%,rgb(255 255 255/.07),transparent 55%),radial-gradient(ellipse at 85% 90%,rgb(255 255 255/.04),transparent 50%);
-  box-shadow:var(--ombre-objet),inset 0 0 0 6px #5b4a36,inset 0 0 0 8px #3e3224
-}
-.widget-tl :focus-visible{outline-color:var(--craie)}
-.widget-sur{font-size:var(--t-petit);font-weight:var(--fort);color:var(--craie-douce);text-transform:uppercase;letter-spacing:.06em}
-.widget-tl-tete{grid-area:tete;display:grid;gap:var(--e1);align-content:start;padding-top:var(--e1)}
-.widget-tl h2{font-size:var(--t-sous-titre);font-weight:var(--fort);letter-spacing:var(--ajuste);line-height:1.15;overflow-wrap:anywhere}
-.widget-tl-compte{font-size:var(--t-petit);color:var(--craie-douce)}
-
-/* L'ardoise vide : les cinq rangs, et la bande en bas qui attend d'être classée. */
-.widget-tl-ardoise{grid-area:ardoise;position:relative;display:grid;align-self:stretch}
-/* Au téléphone, seulement la bande qui attend ; les rangs apparaissent sur ordinateur. */
-.widget-tl-rang{display:none;align-items:center;border-top:2px dashed rgb(243 241 231/.16)}
-.widget-tl-rang:first-child{border-top:0}
-.widget-tl-rang b{width:1.5rem;text-align:center;font-weight:var(--fort);font-size:var(--t-petit);line-height:1}
-.widget-tl-rang[data-n="0"] b{color:#f5d67a}.widget-tl-rang[data-n="1"] b{color:#f2b9a6}.widget-tl-rang[data-n="2"] b{color:#bfe0c2}.widget-tl-rang[data-n="3"] b{color:#b8d1ea}.widget-tl-rang[data-n="4"] b{color:#a9b2af}
-.widget-tl-foule{display:flex;justify-content:flex-start;padding-top:var(--e2);margin-left:8px}
-.widget-tl-foule img{width:34px;height:34px;margin-left:-8px;object-fit:contain;filter:drop-shadow(0 3px 3px rgb(0 0 0/.3))}
-/* La première tête de la file part vers le rang S. */
-.widget-tl-foule img:first-child{translate:0 -.35rem;rotate:-10deg}
-
-.widget-tl-actions{grid-area:actions;display:flex;flex-direction:column;align-items:center;align-self:center;gap:0}
-.bouton.craie{background:var(--craie);color:var(--ardoise);min-width:7rem}
-.bouton.craie:active{background:#dcd9cc}
-@media (hover:hover){.widget-tl .bouton.craie:hover{background:#fff}}
-.widget-tl .bouton.texte{color:var(--craie-douce);padding-inline:var(--e2);font-size:var(--t-petit)}
-
-
-/* Le widget du contrat (membres seulement) : une petite affiche sombre, le parrain dans la lumière (docs/briefs/contrat.md).
-   Ce qui presse (répondre, voter) se fait ici d'un toucher, sur le papier du contrat ; le cadre rouge le signale.
-   Au téléphone, l'accueil tient toujours sans défiler : le contrat et la Tierlist se partagent la ligne sous l'affiche, en deux tuiles. */
-.widget-ct{
-  --fond:#1f2427;--texte:#f1ebdb;--texte-doux:#b4b9b3;--trait:#6c7476;--papier:#ece2c6;--encre:#2a2214;
-  position:relative;display:flex;flex-direction:column;gap:var(--e2);align-items:stretch;padding:var(--e4);isolation:isolate;overflow:hidden;
-  border-radius:var(--r-feuille);background:var(--fond);color:var(--texte);box-shadow:var(--ombre-objet);min-width:0;
-  background-image:radial-gradient(ellipse 80% 60% at 80% -10%,rgb(255 226 160/.2),transparent 70%)
-}
-.widget-ct :focus-visible{outline-color:var(--texte)}
-.widget-ct[data-urgence=repondre],.widget-ct[data-urgence=trancher]{box-shadow:var(--ombre-objet),inset 0 0 0 3px var(--action)}
-.widget-ct-sur{font-family:Bungee,var(--police);font-weight:400;font-size:var(--t-petit);letter-spacing:.02em;color:#f5ecd6}
-/* Le parrain, en grand dans le coin, qui sort de l'ombre. */
-.widget-ct-parrain{pointer-events:none;position:absolute;z-index:-1;right:-1.25rem;top:-.5rem;width:7.5rem;height:7.5rem;object-fit:contain;opacity:.35;-webkit-mask-image:linear-gradient(#000 45%,transparent 95%);mask-image:linear-gradient(#000 45%,transparent 95%)}
-.widget-ct[data-libre] .widget-ct-parrain{position:static;z-index:auto;align-self:center;width:min(100%,7rem);height:auto;aspect-ratio:1;margin:-.5rem 0 -1.75rem;opacity:1;filter:drop-shadow(0 12px 14px rgb(0 0 0/.55))}
-.widget-ct[data-libre] .widget-ct-sur{position:relative;text-align:center;font-size:clamp(1.25rem,1rem + 1.5vw,1.75rem);line-height:1;text-shadow:0 .08em 0 #8f1d14,0 .2em .4em rgb(0 0 0/.6)}
-.widget-ct h2{font-size:var(--t-texte);font-weight:var(--fort);letter-spacing:var(--ajuste);line-height:1.2;text-wrap:balance;overflow-wrap:anywhere}
-.widget-ct-ligne{display:flex;flex-direction:column;align-items:flex-start;gap:var(--e2)}
-.widget-ct-ligne img{width:56px;height:56px;flex:none;object-fit:contain}
-.widget-ct-tampon{position:absolute;top:var(--e4);right:var(--e4);padding:.05rem .45rem;border:2px solid #ff6a55;border-radius:6px;color:#ff6a55;font-family:Bungee,var(--police);font-size:var(--t-mini);rotate:8deg;background:rgb(31 36 39/.6)}
-/* Mon contrat : la photo de la cible, cerclée de rouge, et le temps qui reste. */
-.widget-ct-dossier{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--e1) var(--e3)}
-.widget-ct-dossier img{grid-row:span 2;width:64px;height:64px;padding:3px;background:#fbf8f0;object-fit:contain;rotate:-4deg;box-shadow:0 0 0 3px rgb(225 59 44/.0),0 6px 10px -4px rgb(0 0 0/.6);outline:3px solid var(--action);outline-offset:2px;border-radius:2px}
-.widget-ct-delai{justify-self:start;white-space:nowrap;padding:.1rem .5rem;border-radius:var(--r-bouton);background:rgb(241 235 219/.12);font-size:var(--t-petit);font-weight:var(--fort)}
-.widget-ct-mission{padding:0 var(--e3);border-block:var(--e2) solid var(--papier);border-radius:4px;background:var(--papier);color:var(--encre);font-weight:var(--fort);font-size:var(--t-petit);line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;rotate:-.6deg}
-.widget-ct-mission mark{background:#f5d67a;color:inherit;padding:0 .12em}
-.widget-ct-detail{font-size:var(--t-petit);color:var(--texte-doux)}
-.widget-ct-deux{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e2)}
-.widget-ct .bouton{padding:0 var(--e3);min-height:48px}
-.widget-ct .bouton.second{box-shadow:inset 0 0 0 var(--filet) var(--texte);color:var(--texte)}
-.widget-ct .bouton.texte{padding-inline:var(--e1);font-size:var(--t-petit);min-height:var(--cible);align-self:flex-start;color:var(--texte-doux)}
-/* L'action reste en bas de la tuile. */
-.widget-ct>.bouton:not(.texte),.widget-ct-deux,.widget-ct-actions{margin-top:auto}
-.widget-ct-actions{display:grid;gap:var(--e2)}
-.widget-ct-long{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-/* Demander et la liste des tierlists ont une icône, montrée seulement dans les tuiles compactes du téléphone. */
-:is(.widget-ct-demander,.widget-tl-toutes) .ic{display:none}
-.widget-ct .erreur:empty{display:none}
-/* Deux tuiles côte à côte au téléphone : la Tierlist passe en colonne, cinq têtes dans la file. */
-@media (max-width:47.99rem){
-  .widgets:has(.widget-ct){grid-template-columns:repeat(2,minmax(0,1fr))}
-  .widgets:has(.widget-ct) .affiche{grid-column:1/-1}
-  /* Dans la tuile : la photo de la cible au milieu, le nom et le délai dessous ; le tampon sur la photo. */
-  .widgets:has(.widget-ct) .widget-ct-dossier{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding-top:var(--e2)}
-  .widgets:has(.widget-ct) .widget-ct-dossier img{grid-row:auto;width:84px;height:84px}
-  .widgets:has(.widget-ct) .widget-ct-delai{justify-self:center}
-  .widgets:has(.widget-ct) .widget-ct:not([data-urgence]) .widget-ct-tampon{top:3.5rem;right:var(--e2)}
-  /* Dans la tuile, la mission elle-même mène à la preuve. */
-  .widgets:has(.widget-ct) .widget-ct-preuve{display:none}
-  .widgets:has(.widget-ct) .widget-ct .bouton{min-height:var(--cible)}
-  .widgets:has(.widget-ct) .widget-tl{grid-template-columns:minmax(0,1fr);grid-template-areas:"tete" "ardoise" "actions";align-content:space-between;padding:var(--e4)}
-  .widgets:has(.widget-ct) .widget-tl h2{font-size:var(--t-texte)}
-  .widgets:has(.widget-ct) .widget-tl-foule img:nth-child(n+6){display:none}
-  .widgets:has(.widget-ct) .widget-tl-actions{align-items:stretch}
-  .widgets:has(.widget-ct) .widget-tl-actions .bouton.craie{min-width:0;min-height:var(--cible)}
-  .widgets:has(.widget-ct) .widget-tl-actions .bouton.texte{padding-inline:0;min-height:var(--cible)}
-  .widgets:has(.widget-ct) .widget-tl-foule{padding-top:0}
-}
-/* Téléphone de hauteur courante (iPhone 14 : 390 x 664 utiles) avec le contrat : l'affiche et les deux tuiles tiennent
-   au-dessus du menu du bas. La figurine rapetisse, les trois temps passent sur une ligne, les tuiles se resserrent. */
-@media (max-width:47.99rem) and (max-height:56rem){
-  .widgets:has(.widget-ct){gap:var(--e3)}
-  .widgets:has(.widget-ct) .affiche[data-perso]{grid-template-columns:minmax(0,1fr) 29%;row-gap:var(--e2);padding-block:var(--e3)}
-  /* L'édition d'avant passe dans le coin gauche, au-dessus du titre : la bulle prend le coin droit. */
-  .widgets:has(.widget-ct) .affiche[data-perso]:has(.affiche-passee-lien) .perso{padding-top:0}
-  .widgets:has(.widget-ct) .affiche-passee-lien{top:var(--e3);right:auto;left:var(--e4)}
-  .widgets:has(.widget-ct) .affiche[data-perso] .affiche-nom{padding-top:3.25rem}
-  /* La bulle tient sur une ligne entre le bouton de 2025 et le bord. */
-  .widgets:has(.widget-ct) .phrase{max-width:calc(100vw - 12.75rem)}
-  .widgets:has(.widget-ct) .phrase>span{padding:var(--e2);font-size:.8125rem}
-  .widgets:has(.widget-ct) .affiche-actions .bouton.large{min-height:var(--cible)}
-  .widgets:has(.widget-ct) .affiche-quand{font-size:var(--t-mini);line-height:1.2}
-  .widgets:has(.widget-ct) .temps::before{display:none}
-  .widgets:has(.widget-ct) .temps li{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--e1)}
-  .widgets:has(.widget-ct) .temps i{width:1.5rem;height:1.5rem;font-size:var(--t-mini)}
-  /* Le contrat libre : la tête du parrain à côté du titre ; Écrire en grand, Demander en enveloppe à côté. */
-  .widgets:has(.widget-ct) .widget-ct{gap:var(--e2);padding:var(--e3)}
-  .widgets:has(.widget-ct) .widget-ct[data-libre]{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:end;column-gap:var(--e2)}
-  .widgets:has(.widget-ct) .widget-ct[data-libre] .widget-ct-parrain{width:2.75rem;margin:0}
-  .widgets:has(.widget-ct) .widget-ct[data-libre] .widget-ct-sur{text-align:left;font-size:1.1rem;line-height:1.05;align-self:center}
-  .widgets:has(.widget-ct) .widget-ct[data-libre] .widget-ct-actions{grid-column:1/-1;grid-template-columns:minmax(0,1fr) auto;gap:var(--e2)}
-  .widgets:has(.widget-ct) :is(.widget-ct-demander,.widget-tl-toutes){width:var(--cible);min-width:0;min-height:var(--cible);padding:0}
-  .widgets:has(.widget-ct) :is(.widget-ct-demander,.widget-tl-toutes) .ic{display:block;width:22px;height:22px}
-  .widgets:has(.widget-ct) .widget-mot{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  .widgets:has(.widget-ct) .widget-ct-mission{-webkit-line-clamp:2;line-clamp:2}
-  .widgets:has(.widget-ct) .widget-ct-dossier img{width:64px;height:64px}
-  .widgets:has(.widget-ct) .widget-ct:not([data-urgence]) .widget-ct-tampon{top:2.75rem}
-  /* Eu : le bouton dit déjà « Le contrat » ; la tête de celui qui t'a eu et son nom prennent la place du titre. */
-  .widgets:has(.widget-ct) .widget-ct[data-urgence=eu] .widget-ct-sur{display:none}
-  .widgets:has(.widget-ct) .widget-ct[data-urgence=eu] .widget-ct-ligne{flex-direction:row;align-items:center;padding-top:var(--e4)}
-  .widgets:has(.widget-ct) .widget-ct[data-urgence=eu] .widget-ct-tampon{top:var(--e2);right:var(--e2)}
-  .widgets:has(.widget-ct) .widget-ct[data-libre] .widget-ct-tampon{top:var(--e3)}
-  .widgets:has(.widget-ct) .widget-ct-ligne img{width:40px;height:40px}
-  /* La Tierlist : son nom, la file des têtes, Créer et la liste à côté. Le titre reste pour les lecteurs d'écran. */
-  .widgets:has(.widget-ct) .widget-tl{gap:var(--e1);padding:var(--e3) var(--e3) var(--e2) var(--e4)}
-  .widgets:has(.widget-ct) .widget-tl-tete{gap:0;padding-top:0}
-  .widgets:has(.widget-ct) .widget-tl-compte{display:none}
-  .widgets:has(.widget-ct) .widget-tl h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  .widgets:has(.widget-ct) .widget-tl .widget-sur{color:var(--craie);font-size:var(--t-texte)}
-  .widgets:has(.widget-ct) .widget-tl-foule img{width:30px;height:30px}
-  .widgets:has(.widget-ct) .widget-tl-actions{flex-direction:row;gap:var(--e2)}
-  .widgets:has(.widget-ct) .widget-tl-actions .bouton.craie{flex:1}
-  .widgets:has(.widget-ct) .widget-tl-toutes{border-radius:var(--r-bouton);box-shadow:inset 0 0 0 var(--filet) var(--craie-douce);color:var(--craie)}
-}
-/* Tablette et ordinateur : le contrat en largeur ; libre, le parrain à droite, le titre et l'action à gauche. */
-@media (min-width:48rem){
-  .widget-ct{align-items:flex-start;padding:var(--e5) var(--e6)}
-  .widget-ct-ligne{flex-direction:row;align-items:center;gap:var(--e3);width:100%}
-  .widget-ct h2{font-size:var(--t-sous-titre)}
-  .widget-ct-mission{font-size:var(--t-texte);-webkit-line-clamp:4;line-clamp:4}
-  .widget-ct-deux{grid-template-columns:1fr 1fr;width:100%}
-  .widget-ct .bouton{padding:0 var(--e5);min-height:var(--h-bouton)}
-  .widget-ct-long{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
-  .widget-ct-parrain{width:10rem;height:10rem;right:-1rem}
-  .widget-ct[data-libre]{justify-content:center;min-height:13rem;padding-right:9rem}
-  .widget-ct[data-libre] .widget-ct-parrain{position:absolute;right:-.5rem;bottom:-.75rem;top:auto;width:10rem;margin:0}
-  .widget-ct[data-libre] .widget-ct-sur{text-align:left;font-size:2.25rem;margin-bottom:var(--e3);white-space:nowrap}
-  .widget-ct[data-libre] .widget-ct-actions{margin-top:0;justify-items:start}
-  .widget-ct[data-libre] .widget-ct-actions .bouton{padding:0 var(--e4);white-space:nowrap;min-width:12rem}
-  .widget-ct-dossier img{width:80px;height:80px}
-}
 
 /* Tablette et ordinateur : l'affiche en deux colonnes, le texte à gauche, la figurine à droite. */
 @media (min-width:48rem){
-  .page:has(.widgets:not([style*="display: none"]):not([style*="display: none"] *)){max-width:78rem}
-  .page:has(.accueil:not(.widgets):not([style*="display: none"]):not([style*="display: none"] *)){max-width:64rem}
-  .widgets{gap:var(--e5)}
+  .page:has(:is(.accueil,.editions,.jeux):not([style*="display: none"]):not([style*="display: none"] *)){max-width:78rem}
 
   .affiche{grid-template-columns:minmax(0,1fr);column-gap:var(--e6);padding:var(--e7)}
   .affiche[data-perso]{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;row-gap:var(--e3);padding:var(--e7) var(--e6) var(--e6) var(--e7)}
@@ -267,35 +108,11 @@
   .affiche-actions{justify-items:start}
   .affiche-quand{text-align:left}
   .affiche-actions .bouton.large{width:auto;min-width:16rem}
+  .affiche-entree{justify-content:flex-start}
+  .affiche-entree .bouton.large{flex:0 0 auto}
 
 }
 
-/* Grand écran : les widgets côte à côte, à la hauteur de l'écran ; l'ardoise de la Tierlist montre ses rangs. */
-@media (min-width:64rem){
-  .widgets{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);min-height:min(calc(100dvh - 8.5rem),46rem)}
-  /* Avec le contrat : il passe en haut à droite, la Tierlist dessous ; l'affiche prend toute la hauteur. */
-  .widgets:has(.widget-ct){grid-template-rows:auto minmax(0,1fr)}
-  .widgets:has(.widget-ct) .affiche{grid-row:span 2}
-  /* La Tierlist montre ses rangs ; avec le contrat au-dessus, elle se resserre. */
-  .widget-tl{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"tete" "ardoise" "actions";gap:var(--e5);padding:var(--e6)}
-  .widget-tl h2{font-size:var(--t-section)}
-  .widget-tl-ardoise{grid-template-rows:repeat(5,minmax(1.35rem,1fr)) auto;padding:var(--e2) var(--e3)}
-  .widget-tl-rang{display:flex}
-  .widget-tl-foule{justify-content:center}
-  .widget-tl-actions{flex-direction:row;flex-wrap:wrap;align-self:end;gap:var(--e1) var(--e2)}
-  .widget-tl-rang b{width:2.25rem;font-size:var(--t-sous-titre)}
-  .widget-tl-foule img{width:40px;height:40px;margin-left:-10px}
-  .widget-tl-foule{margin-left:10px}
-  .widget-tl-foule img:first-child{translate:0 -1rem}
-  .widgets:has(.widget-ct) .widget-tl{gap:var(--e3);padding:var(--e5)}
-  .widgets:has(.widget-ct) .widget-tl h2{font-size:var(--t-sous-titre)}
-  .widgets:has(.widget-ct) .widget-tl-ardoise{grid-template-rows:repeat(5,minmax(0,1fr)) auto;padding-block:var(--e1)}
-  .widgets:has(.widget-ct) .widget-tl-rang b{font-size:var(--t-texte)}
-}
-
-@media (prefers-reduced-motion:reduce){
-  .perso canvas,.perso img,.phrase>span{animation:none;transition:none}
-}
 
 /* Les éditions passées : des affiches jaunes comme celle de l'édition en cours, la plus récente en premier. */
 .affiches-passees{display:grid;gap:var(--e5);grid-template-columns:minmax(0,1fr);padding-block:var(--e2)}
@@ -316,3 +133,177 @@
 .affiche-passee:active{transform:scale(.98)}
 @media (hover:hover){.affiche-passee:hover{transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){.affiche-passee{transition:none}}
+/* L'étiquette d'une édition sur la page The Jungles : « En cours », « Terminée ». */
+.etiquette-edition{justify-self:start;align-self:start;padding:.2rem .65rem;border-radius:var(--r-bouton);background:color-mix(in srgb,currentColor 12%,transparent);font-size:var(--t-petit);font-weight:var(--fort);line-height:1.3}
+
+/* Le carrousel des jeux de l'accueil : le titre, « Tout voir », puis les cartes qu'on fait glisser du doigt. */
+.rangee-jeux{display:grid;gap:var(--e1);min-width:0}
+.rangee-jeux-tete{display:flex;align-items:center;justify-content:space-between;gap:var(--e3)}
+.rangee-jeux-tete h2{font-size:var(--t-sous-titre);font-weight:var(--fort);letter-spacing:var(--ajuste)}
+.rangee-jeux-tout{display:inline-flex;align-items:center;gap:var(--e1);min-height:var(--cible);padding-left:var(--e3);font-size:var(--t-petit);color:var(--texte-doux)}
+.rangee-jeux-tout .ic{width:16px;height:16px}
+@media (hover:hover){.rangee-jeux-tout:hover{color:var(--texte)}}
+.carrousel-jeux{display:flex;gap:var(--e3);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--marge);margin-inline:calc(var(--marge)*-1);padding:var(--e1) var(--marge) var(--e4);scrollbar-width:none}
+.carrousel-jeux::-webkit-scrollbar{display:none}
+.carrousel-jeux>li{flex:none;scroll-snap-align:start}
+
+/* La carte d'un jeu : la même partout. Chaque jeu garde sa matière ; le rouge reste à l'action principale de l'écran. */
+.carte-jeu{
+  position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;
+  width:8.75rem;height:9.25rem;padding:var(--e3);border-radius:20px;
+  background:var(--surface);color:var(--texte);box-shadow:var(--ombre-objet);
+  transition:transform var(--pose) var(--courbe);-webkit-tap-highlight-color:transparent
+}
+a.carte-jeu:active{transform:scale(.96)}
+@media (hover:hover){a.carte-jeu:hover{transform:translateY(-3px) rotate(-.5deg)}}
+.carte-jeu:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
+.carte-jeu-dessin{flex:1;display:flex;align-items:center;width:100%;min-height:0}
+.carte-jeu-nom{font-family:Bungee,var(--police);font-weight:400;font-size:.9375rem;line-height:1.05;letter-spacing:.01em}
+.carte-jeu-accroche{margin-top:var(--e1);font-size:.8125rem;line-height:1.25;opacity:.82}
+.carte-jeu-etat{display:inline-flex;align-items:center;gap:.35rem;margin-top:.3rem;font-size:.8125rem;line-height:1.2;opacity:.88}
+.carte-jeu-etat[data-a-toi]{opacity:1;font-weight:var(--fort)}
+.carte-jeu-etat[data-a-toi]::before{content:"";flex:none;width:.5rem;height:.5rem;border-radius:50%;background:var(--jaune-creux);box-shadow:0 0 0 2px color-mix(in srgb,var(--jaune-creux) 30%,transparent)}
+/* La grande carte (écran Jeux) : l'accroche en plus, l'état sur une pastille. */
+.carte-jeu[data-taille=grande]{width:100%;height:11rem;padding:var(--e4)}
+.carte-jeu[data-taille=grande] .carte-jeu-nom{font-size:var(--t-sous-titre)}
+.carte-jeu[data-taille=grande] .carte-jeu-etat{margin-top:var(--e2);padding:.2rem .6rem;border-radius:var(--r-bouton);background:color-mix(in srgb,currentColor 12%,transparent);font-weight:var(--fort);opacity:1}
+
+/* Le contrat : le parrain dans l'ombre, en haut à gauche. */
+.carte-jeu[data-jeu=contrat]{background:#1f2427;color:#f1ebdb;background-image:radial-gradient(ellipse 90% 70% at 20% -10%,rgb(255 226 160 / .16),transparent 70%)}
+.cj-parrain{width:4rem;height:4rem;margin:-.4rem 0 0 -.4rem;object-fit:contain;filter:drop-shadow(0 8px 10px rgb(0 0 0 / .5))}
+/* La balance de comptoir, dont l'aiguille hésite. */
+.cj-cadran{width:4.5rem;overflow:visible}
+.cj-cadran-face{fill:var(--fond);stroke:currentColor;stroke-width:6;stroke-linejoin:round}
+.cj-cadran-pied{fill:var(--trait)}
+.cj-cadran-zone{fill:var(--jaune-creux)}
+.cj-cadran-aiguille{stroke:currentColor;stroke-width:5;stroke-linecap:round;transform-origin:60px 64px;animation:cj-hesite 5s var(--courbe) .6s infinite}
+.cj-cadran-pivot{fill:currentColor}
+@keyframes cj-hesite{0%,100%{rotate:0deg}22%{rotate:-58deg}34%{rotate:-30deg}48%{rotate:4deg}62%{rotate:-10deg}}
+/* La Tierlist sur son ardoise de comptoir, cadre en bois. */
+.carte-jeu[data-jeu=tierlist]{background:#243034;color:#f3f1e7;box-shadow:var(--ombre-objet),inset 0 0 0 5px #5b4a36,inset 0 0 0 7px #3e3224;padding-inline:calc(var(--e3) + 3px)}
+.cj-ardoise{display:flex;align-items:flex-end;gap:var(--e2)}
+.cj-rangs{display:grid;font-family:Bungee,var(--police);font-size:.8125rem;line-height:1.05}
+.cj-rangs b{font-weight:400}
+.cj-rangs b:nth-child(1){color:#f5d67a}.cj-rangs b:nth-child(2){color:#f2b9a6}.cj-rangs b:nth-child(3){color:#bfe0c2}
+.cj-tetes{display:flex;padding-left:10px}
+.cj-tetes img{width:2.125rem;height:2.125rem;margin-left:-10px;object-fit:contain;filter:drop-shadow(0 3px 3px rgb(0 0 0 / .3))}
+/* La file, pas encore ouverte : son ticket en pointillés. */
+.carte-jeu[data-bientot]{background:none;box-shadow:none;border:var(--filet) dashed var(--trait);color:var(--texte-doux)}
+.cj-ticket{display:grid;place-items:center;width:4rem;height:2.5rem;border:2px dashed currentColor;border-radius:6px;font-family:Bungee,var(--police);font-size:1.125rem;rotate:-6deg}
+/* La dernière carte : tous les jeux. */
+.carte-jeu[data-jeu=tous]{background:none;box-shadow:none;border:var(--filet) solid var(--trait)}
+.carte-jeu[data-jeu=tous] .carte-jeu-nom{font-family:var(--police);font-weight:var(--fort);letter-spacing:var(--ajuste)}
+.carte-jeu[data-jeu=tous] .ic{width:2.25rem;height:2.25rem;stroke-width:1.6}
+
+/* L'écran Jeux : le titre et le champ du code, puis toutes les cartes. */
+.jeux{display:grid;gap:var(--e4)}
+.jeux-tete{display:grid;gap:var(--e3)}
+.rejoindre-partie{display:flex;gap:var(--e2)}
+.rejoindre-partie label{flex:1;min-width:0}
+.rejoindre-partie .saisie{width:100%;letter-spacing:.08em}
+.rejoindre-partie .saisie::placeholder{letter-spacing:0}
+.rejoindre-partie .bouton{flex:none;padding-inline:var(--e5)}
+.grille-jeux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e3)}
+
+/* La page The Jungles : une carte par édition. L'édition en cours en grand, les éditions finies dessous (à côté sur ordinateur). */
+.editions{display:grid;gap:var(--e4)}
+.editions-grille{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e4);align-items:stretch}
+.carte-edition{
+  --fond:color-mix(in srgb,var(--jaune) 50%,var(--surface));--texte:var(--jaune-texte);--texte-doux:var(--jaune-texte-doux);--trait:var(--jaune-trait);
+  display:grid;gap:var(--e3);align-content:start;padding:var(--e4) var(--e5) var(--e5);border-radius:var(--r-feuille);background:var(--fond);color:var(--texte)
+}
+.carte-edition .nom-edition{grid-template-columns:auto auto;align-items:center;justify-content:start;column-gap:var(--e3)}
+.carte-edition .affiche-nom{font-size:1.375rem}
+.carte-edition .nom-edition-tampon{display:none}
+.carte-edition .affiche-annee{font-size:1rem}
+.carte-edition-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e2)}
+.carte-edition-actions .bouton{min-height:var(--cible);padding-inline:var(--e2);gap:var(--e2);box-shadow:inset 0 0 0 var(--filet) var(--texte);color:var(--texte);background:none}
+.carte-edition-actions .ic{width:18px;height:18px}
+.profil-admin{justify-self:start;gap:var(--e2)}
+.profil-admin .ic{width:18px;height:18px}
+
+/* Au téléphone (iPhone 14 : 390 x 664 utiles) : l'accueil (affiche et carrousel) et la page The Jungles (l'édition en cours
+   et celles d'avant) tiennent au-dessus du menu du bas. Les trois temps passent sur une ligne, la figurine rapetisse. */
+@media (max-width:47.99rem){
+  .accueil:has(.rangee-jeux),.editions{gap:var(--e3)}
+  .rangee-jeux-tete{height:2rem}
+  .rangee-jeux-tout{margin-block:-.375rem}
+  .carte-jeu[data-taille=petite]{height:8.5rem}
+  .carrousel-jeux{padding-bottom:var(--e2)}
+  .carte-edition{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:var(--e4) var(--e4) var(--e4) var(--e5)}
+  .carte-edition .etiquette-edition{grid-column:2;grid-row:1;align-self:center}
+  .carte-edition .nom-edition{grid-column:1;grid-row:1}
+  .carte-edition-actions{grid-column:1/-1}
+  :is(.accueil,.editions) .affiche{row-gap:var(--e2);padding:var(--e4) var(--e4) var(--e4) var(--e5)}
+  .accueil:has(.rangee-jeux){margin-top:calc(var(--e3)*-1)}
+  .accueil .affiche[data-perso]{grid-template-columns:minmax(0,1fr) 26%;column-gap:var(--e1)}
+  .accueil .affiche[data-perso] .affiche-nom{font-size:2rem}
+  .accueil .affiche[data-perso] .perso{margin-top:-.25rem}
+  .editions .affiche .affiche-nom{font-size:2rem}
+  .editions .affiche .affiche-annee{font-size:1.25rem}
+  :is(.accueil,.editions) .affiche-actions{gap:var(--e2)}
+  :is(.accueil,.editions) .affiche-actions .bouton.large{min-height:var(--cible)}
+  :is(.accueil,.editions) .affiche-quand{font-size:var(--t-mini);line-height:1.25}
+  :is(.accueil,.editions) .temps::before{display:none}
+  :is(.accueil,.editions) .temps li{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--e1)}
+  :is(.accueil,.editions) .temps i{width:1.625rem;height:1.625rem;font-size:var(--t-mini)}
+  .accueil .phrase{max-width:calc(100vw - 9rem)}
+  .accueil .phrase>span{padding:var(--e1) var(--e2);font-size:.8125rem}
+  .affiche-entree{flex-wrap:nowrap;justify-content:space-between}
+  .affiche-entree .bouton.large{flex:1 1 auto;padding-inline:var(--e4)}
+  .affiche-entree .bouton.texte{flex:none;padding-inline:var(--e1)}
+}
+
+/* Tablette et ordinateur : plus de cartes par ligne, la page The Jungles en deux colonnes. */
+@media (min-width:48rem){
+  .grille-jeux{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e5)}
+  .jeux-tete{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .rejoindre-partie{width:24rem}
+  /* Ordinateur : la rangée des jeux finit l'écran (son propre retrait garde l'ombre des cartes) ; la marge du bas de page ferait défiler pour rien. */
+  .accueil:has(.rangee-jeux){margin-bottom:-2.5rem}
+  .carte-jeu[data-taille=grande]{height:17rem;padding:var(--e5)}
+  .carte-jeu[data-taille=grande] .carte-jeu-dessin{justify-content:center}
+  .carte-jeu[data-taille=grande] .carte-jeu-nom{font-size:1.5rem}
+  .carte-jeu[data-taille=grande] .carte-jeu-accroche{font-size:var(--t-texte)}
+  .carte-jeu[data-taille=grande] :is(.cj-parrain){width:8rem;height:8rem;margin:0}
+  .carte-jeu[data-taille=grande] .cj-cadran{width:9rem}
+  .carte-jeu[data-taille=grande] .cj-tetes img{width:3.5rem;height:3.5rem;margin-left:-16px}
+  .carte-jeu[data-taille=grande] .cj-rangs{font-size:1.25rem}
+  .carte-jeu[data-taille=grande] .cj-ticket{width:7rem;height:4.5rem;font-size:2rem;border-width:3px}
+  .carte-jeu[data-taille=petite]{width:13.25rem;height:10.25rem;padding:var(--e4) var(--e5)}
+  .carte-jeu[data-taille=petite] .carte-jeu-nom{font-size:1.125rem}
+  .carte-jeu[data-jeu=tierlist][data-taille=petite]{padding-inline:calc(var(--e5) + 3px)}
+  .carrousel-jeux{gap:var(--e4);margin-inline:calc(var(--e3)*-1);padding-inline:var(--e3);scroll-padding-inline:var(--e3)}
+  /* L'accueil sur ordinateur : l'affiche en une bande, les trois temps en ligne, l'action et l'avancement côte à côte ;
+     le carrousel reste dans l'écran dessous. */
+  .accueil:has(.rangee-jeux){gap:var(--e5)}
+  .accueil .affiche[data-perso]{grid-template-columns:minmax(0,1fr) minmax(0,15rem);grid-template-rows:auto auto 1fr auto;padding:var(--e7) var(--e6) var(--e6) var(--e7)}
+  .accueil .affiche[data-perso] .perso{max-width:12rem}
+  :is(.accueil,.editions) .temps{grid-template-columns:repeat(3,auto);justify-content:start;column-gap:var(--e6)}
+  :is(.accueil,.editions) .temps::before{display:none}
+  .accueil .affiche-actions:has(.avance){grid-template-columns:auto minmax(0,22rem);align-items:center;column-gap:var(--e5)}
+  .accueil .affiche-actions:has(.avance) .affiche-quand{grid-column:1/-1}
+  .accueil .affiche-actions:has(.avance) .avance{grid-column:2;grid-row:2}
+  .accueil .affiche-actions:has(.avance) .bouton{grid-column:1;grid-row:2}
+  /* La page The Jungles : sans figurine (elle reste à l'accueil), les trois temps passent à droite du titre. */
+  .editions .affiche{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"texte temps" "actions temps";padding:var(--e6) var(--e7)}
+  .editions .affiche .affiche-texte{grid-area:texte}
+  .editions .affiche .temps{grid-area:temps;grid-template-columns:minmax(0,1fr);row-gap:var(--e4);align-self:center}
+  .editions .affiche .affiche-actions{grid-area:actions;align-self:end}
+  .carte-edition{align-content:stretch;grid-template-rows:auto auto 1fr;padding:var(--e6)}
+  .carte-edition .nom-edition{grid-template-columns:auto;row-gap:var(--e3)}
+  .carte-edition .affiche-nom{font-size:2.5rem;line-height:.92}
+  .carte-edition .affiche-annee{font-size:1.375rem}
+  .carte-edition-actions{grid-template-columns:minmax(0,1fr);align-self:end}
+  .carte-edition-actions .bouton{min-height:var(--h-bouton)}
+}
+@media (min-width:64rem){
+  .grille-jeux{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .editions-grille{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}
+  .editions-grille>.carte-edition:nth-child(n+3){grid-column:2}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .perso canvas,.perso img,.phrase>span,.cj-cadran-aiguille{animation:none;transition:none}
+  .carte-jeu{transition:none}
+}
