@@ -54,7 +54,7 @@ export function Vitrine({
   const rangee = useRef<HTMLUListElement>(null);
   const montree = enChoix ? vue : figurine;
   const surnom = (f: string) =>
-    f === FIGURINE_BASE ? "Figurine de base" : (noms[f] ?? surnomDe(f));
+    f === FIGURINE_BASE ? "Figurine neutre" : (noms[f] ?? surnomDe(f));
 
   function voir(f: string) {
     if (f === vue) return;

@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState, useTransition, type ReactNode, type RefObject } from "react";
+import { useRef, useState, useTransition, type ReactNode, type RefObject } from "react";
 import type { MoiDTO } from "@/lib/types";
 import { changerMotDePasse, choisirFigurine, modifierProfil, seDeconnecter, supprimerPasskey } from "@/server/actions/comptes";
-import { ChoixApparence } from "@/components/site/ChoixApparence";
-import { ReglageSon } from "@/components/son/ReglageSon";
+import { FeuilleReglages } from "@/components/site/Reglages";
 import { rechargerVers } from "@/components/rechargerVers";
 import { Champ } from "@/components/ui/Champ";
 import { Icone, type NomIcone } from "@/components/ui/Icone";
@@ -48,7 +47,6 @@ export function Profil({ moi, noms, tampon, admin, children }: { moi: MoiDTO; no
   const feuilleConnexion = useRef<HTMLDialogElement>(null);
   const feuilleMdp = useRef<HTMLDialogElement>(null);
   const feuilleReglages = useRef<HTMLDialogElement>(null);
-  const titreApparence = useId();
 
   function enregistrerNom(f: FormData) {
     demarrer(async () => {
@@ -267,20 +265,7 @@ export function Profil({ moi, noms, tampon, admin, children }: { moi: MoiDTO; no
         </form>
       </Feuille>
 
-      <Feuille refFeuille={feuilleReglages} titre="Réglages">
-        <div className="pile">
-          <section className="pile-serree" aria-labelledby={titreApparence}>
-            <h3 id={titreApparence} className="fort">
-              Apparence
-            </h3>
-            <ChoixApparence idTitre={titreApparence} />
-          </section>
-          <section className="pile-serree" aria-label="Son">
-            <h3 className="fort">Son</h3>
-            <ReglageSon />
-          </section>
-        </div>
-      </Feuille>
+      <FeuilleReglages refFeuille={feuilleReglages} />
     </div>
   );
 }

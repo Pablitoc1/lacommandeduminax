@@ -1,6 +1,6 @@
 # Page de profil · proposition du 18/12/2026
 
-Demande du PO (18/12) : une page de profil plus belle, mieux organisée, plus accueillante, centrée sur sa figurine et non sur une image. Maquette seulement : rien ne change sur le site avant son feu vert.
+Demande du PO (18/12) : une page de profil plus belle, mieux organisée, plus accueillante, centrée sur sa figurine et non sur une image. Validée par le PO le 18/12 (« Oui, tel quel ») et construite dans la foulée (PR 58).
 
 Ouvrir `maquette.html` (autonome, hors ligne). Barre du haut : téléphone ou ordinateur, clair ou sombre, membre, tampon « Eu » du contrat, admin.
 
@@ -19,11 +19,12 @@ Ouvrir `maquette.html` (autonome, hors ligne). Barre du haut : téléphone ou or
 
 Ordinateur : la vitrine reste à gauche, collée en haut ; le reste défile à droite.
 
-## Pour construire, si le PO valide
-- Les modèles 3D des personnages entiers : seuls le gobelin et le chat existent dans `public/bande/corps/`. Les 8 autres (dont la figurine de base) se calculent avec `docs/design/comptoir/figurines/cuire-corps.mjs <id…>` (55 à 90 Ko chacun ; 1 à 5 minutes chacun en session cloud). La maquette les contient déjà.
-- Sans 3D sur l'appareil : l'image entière de la figurine (`docs/design/comptoir/images/<id>.webp`, à servir en version allégée).
+## Construction (18/12)
+- Les 10 personnages entiers sont dans `public/bande/corps/` (calculés avec `docs/design/comptoir/figurines/cuire-corps.mjs <id…>`, 55 à 90 Ko chacun). Un test unitaire vérifie qu'aucune figurine ne manque.
+- Sans 3D sur l'appareil : le portrait de la figurine.
 - Une seule toile 3D sur la page (le logo du haut en a déjà une : vérifier la tenue sur iPhone).
-- Le choix d'apparence sort du profil (il va dans Réglages).
+- La ligne « Réglages » ouvre la même feuille que le bouton du haut (`FeuilleReglages`, src/components/site/Reglages.tsx).
+- L'inscription (autre fil) montre la figurine en images (`SceneFigurine.tsx`) ; le profil la dessine en 3D.
 
 ## Refaire la maquette
 `python3 construire.py [dossier des corps calculés]` (voir l'en-tête du script pour le moteur 3D empaqueté).
