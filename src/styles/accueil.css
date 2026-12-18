@@ -191,6 +191,13 @@ a.carte-jeu:active{transform:scale(.96)}
 .carte-jeu[data-bientot]{background:none;box-shadow:none;border:var(--filet) dashed var(--trait);color:var(--texte-doux)}
 .carte-jeu[data-jeu=course]{background:#2c353a;color:#f3f1e7;background-image:linear-gradient(90deg,transparent 46%,rgb(244 246 246 / .18) 46% 54%,transparent 54%);background-size:100% 100%}
 .cj-ticket{display:grid;place-items:center;width:4rem;height:2.5rem;border:2px dashed currentColor;border-radius:6px;font-family:Bungee,var(--police);font-size:1.125rem;rotate:-6deg}
+/* Dernier étage : velours bordeaux, le cadran en laiton au-dessus des portes. */
+.carte-jeu[data-jeu=etage]{background:#3b0c16;color:#f8efdc;background-image:repeating-linear-gradient(90deg,transparent 0 30px,rgb(214 173 87 / .08) 30px 32px)}
+.cj-etage{width:4.5rem;overflow:visible}
+.cj-etage-face{fill:#26060d;stroke:#d6ad57;stroke-width:5;stroke-linejoin:round}
+.cj-etage-aiguille{stroke:#f2d690;stroke-width:4;stroke-linecap:round;transform-origin:56px 54px;animation:cj-monte 6s var(--courbe) .6s infinite}
+.cj-etage-pivot{fill:#d6ad57}
+@keyframes cj-monte{0%,100%{rotate:-84deg}30%{rotate:-36deg}55%{rotate:12deg}80%{rotate:84deg}90%{rotate:84deg}}
 /* La dernière carte : tous les jeux. */
 .carte-jeu[data-jeu=tous]{background:none;box-shadow:none;border:var(--filet) solid var(--trait)}
 .carte-jeu[data-jeu=tous] .carte-jeu-nom{font-family:var(--police);font-weight:var(--fort);letter-spacing:var(--ajuste)}
@@ -267,7 +274,7 @@ a.carte-jeu:active{transform:scale(.96)}
   .carte-jeu[data-taille=grande] .carte-jeu-nom{font-size:1.5rem}
   .carte-jeu[data-taille=grande] .carte-jeu-accroche{font-size:var(--t-texte)}
   .carte-jeu[data-taille=grande] :is(.cj-parrain){width:8rem;height:8rem;margin:0}
-  .carte-jeu[data-taille=grande] .cj-cadran{width:9rem}
+  .carte-jeu[data-taille=grande] .cj-cadran,.carte-jeu[data-taille=grande] .cj-etage{width:9rem}
   .carte-jeu[data-taille=grande] .cj-tetes img{width:3.5rem;height:3.5rem;margin-left:-16px}
   .carte-jeu[data-taille=grande] .cj-rangs{font-size:1.25rem}
   .carte-jeu[data-taille=grande] .cj-ticket{width:7rem;height:4.5rem;font-size:2rem;border-width:3px}

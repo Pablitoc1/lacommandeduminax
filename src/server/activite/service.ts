@@ -13,7 +13,7 @@ import { modeSimulation } from "../mode";
  * Une erreur de base est notée dans le journal du serveur et n'arrête rien.
  */
 
-export const JEUX = ["balance", "file", "course", "nain"] as const;
+export const JEUX = ["balance", "file", "course", "nain", "etage"] as const;
 export type Jeu = (typeof JEUX)[number];
 
 export type JoueurPartie = {

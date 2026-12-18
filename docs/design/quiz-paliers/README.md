@@ -2,7 +2,7 @@
 
 Quiz de culture générale joué **ensemble**, à distance (vocal Discord à côté). Le groupe monte une cabine d'ascenseur sur 15 étages, une question par étage, de plus en plus dure. Chacun vote, la majorité répond pour tout le monde.
 
-Demande du PO, le 18/12 : un quiz à paliers dans l'esprit des jeux télé où l'on monte vers un gros gain, en coopératif. Nom « Dernier étage » et cabine d'ascenseur gardés par le PO le 18/12. Univers, nom et look **100 % à nous** : aucun nom, décor, musique ni joker d'une émission existante, et pas l'univers du comptoir (chaque jeu a son monde). Feu vert pour une **maquette seulement**, rien sur le site avant sa validation.
+Demande du PO, le 18/12 : un quiz à paliers dans l'esprit des jeux télé où l'on monte vers un gros gain, en coopératif. Nom « Dernier étage » et cabine d'ascenseur gardés par le PO le 18/12. Univers, nom et look **100 % à nous** : aucun nom, décor, musique ni joker d'une émission existante, et pas l'univers du comptoir (chaque jeu a son monde). Maquette d'abord, puis feu vert du PO pour le construire sur le site (18/12, « go le jeu à l'air top »). Construit le 18/12 : `/jouer/etage`, tâche `docs/taches/T-dernier-etage.md`.
 
 Maquette jouable : `maquette/index.html` (servir le dossier, par exemple `python3 -m http.server`). Les quatre autres joueurs y sont simulés.
 
@@ -20,12 +20,12 @@ Polices : Limelight (titres, lettres des choix), Big Shoulders Display (chiffres
 - **Faux** : la cabine tombe au dernier **étage de sécurité** passé (5 ou 10), ou au rez-de-chaussée, et on repart avec son gain.
 - **Descendre** : à partir de l'étage 1, « Descendre avec X » est un cinquième choix du vote. S'il l'emporte, le groupe s'arrête et garde le gain de l'étage atteint.
 
-## Les jokers (un de chaque par partie, n'importe qui peut le lancer)
+## Les jokers (un de chaque par partie, joués par le capitaine)
 - **Confiance** : on choisit un joueur ; pour cette question, son vote compte double.
 - **Palier** : l'étage atteint devient un étage de sécurité (pas au rez-de-chaussée, ni sur un étage déjà sûr).
 - **Service** : l'ascenseur de service, une autre question au même étage.
 
-Un toucher sur un joker ouvre une fiche qui l'explique, avec « Utiliser » : c'est l'infobulle et la confirmation en un geste.
+Un toucher sur un joker ouvre une fiche qui l'explique, avec « Utiliser » : c'est l'infobulle et la confirmation en un geste. Sur le site, seul le capitaine de l'étage a « Utiliser » (les autres voient « Le capitaine décide ») ; si le capitaine n'est plus là, l'hôte du salon décide.
 
 Première version refusée par le PO (18/12, 21 h 14) : Frein de secours, Panne, Passe-partout.
 
@@ -37,8 +37,14 @@ Accueil (cabine qui s'ouvre, trois règles en image, salon), partie, fin (gain, 
 ## Son
 Effets seulement, en Web Audio, aucun fichier : sonnerie d'arrivée à deux notes à chaque étage, portes, montée, tic des 5 dernières secondes, battements du verrouillage, juste, faux, chute, jokers, sommet. Pas de musique : la boucle bossa de la première version a été refusée par le PO (18/12). La petite musique du jeu (règle du PO : chaque jeu a la sienne) se fera sur la planche d'écoute du fil son, puis passera par `jouerEffet`.
 
-## Sur le site, plus tard
-**Règle du PO (18/12) : tout jeu à plusieurs en direct passe par le système de salons existant**, ici aussi : les salons temps réel de La balance (`src/server/salons/`) et les questions du nain (`src/server/salons/nain/questions.ts`, à classer par niveau). Le gain est fictif ; il pourrait devenir la monnaie maison prévue dans la progression.
+## Sur le site (construit le 18/12)
+**Règle du PO (18/12) : tout jeu à plusieurs en direct passe par le système de salons existant.** Dernier étage utilise les salons de La balance : codes communs à tous les jeux, jeton d'appareil, flux SSE, jouable sans compte (pseudo et figurine). Le gain est fictif ; il pourrait devenir la monnaie maison prévue dans la progression.
 
-## Réglages à confirmer avec le PO
-En tête du script (`const R`) : gains, étages de sécurité, temps par étage, temps du suspense, justesse des joueurs simulés.
+Choix pris par Claude en construisant (à revoir avec le PO s'il le souhaite) :
+- de 1 à 8 joueurs ; on peut jouer seul pour s'entraîner ; on peut monter en cours de partie (on vote dès l'étage en cours) ;
+- réglages du salon, par l'hôte : temps « Court », « Normal » (20 à 45 s) ou « Long », et jokers « Avec » ou « Sans » ;
+- seul le capitaine joue les jokers (voir plus haut) ;
+- 120 questions de culture générale, 40 par niveau ; un salon ne repose pas une question déjà vue tant qu'il en reste ;
+- effets sonores du site (cloche à l'ouverture des portes, couvercle au verrou, juste, faux, joker, victoire) ; **pas de musique** tant que le PO n'a pas écouté la sienne sur la planche.
+
+Réglages dans `src/lib/etage.ts` : gains, étages de sécurité, temps par étage, temps du suspense et de la lecture.

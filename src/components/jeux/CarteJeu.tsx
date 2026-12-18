@@ -5,7 +5,7 @@ import { FIGURINES_BANDE, teteFigurine } from "@/lib/tierlist";
 import { Icone } from "@/components/ui/Icone";
 import type { CarteJeu as Carte, IdJeu } from "./cartes";
 
-/** Le dessin de chaque jeu, dans sa matière : le parrain dans l'ombre, la balance de comptoir, l'ardoise, le ticket de la file, le nain du quiz, le rat qui court. */
+/** Le dessin de chaque jeu, dans sa matière : le parrain dans l'ombre, la balance de comptoir, l'ardoise, le ticket de la file, le nain du quiz, le cadran de l'ascenseur, le rat qui court. */
 function Dessin({ id }: { id: IdJeu }) {
   switch (id) {
     case "contrat":
@@ -39,6 +39,14 @@ function Dessin({ id }: { id: IdJeu }) {
       return <span className="cj-ticket">07</span>;
     case "nain":
       return <img className="cj-parrain cj-nain" src={portraitFigurine("nain", 256)} alt="" width={256} height={256} loading="lazy" />;
+    case "etage":
+      return (
+        <svg className="cj-etage" viewBox="0 0 112 62">
+          <path className="cj-etage-face" d="M4 54a52 52 0 0 1 104 0z" />
+          <path className="cj-etage-aiguille" d="M56 54 L56 16" />
+          <circle className="cj-etage-pivot" cx="56" cy="54" r="5" />
+        </svg>
+      );
     case "course":
       return <img className="cj-parrain cj-coureur" src={portraitFigurine("coureur", 256)} alt="" width={256} height={256} loading="lazy" />;
   }
