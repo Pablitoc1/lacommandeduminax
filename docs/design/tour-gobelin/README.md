@@ -7,6 +7,7 @@ Maquette jouable : `maquette/index.html` (servir le dossier, par exemple `python
 ## Historique
 - v1 (18/12, 22 h 45) : salles à poser à gauche et à droite, poids, tour qui penche puis s'écroule. Le PO : « un manque de logique », « le système de salle trop lourde pas ouf ». Il veut un vrai idle : or généré peu à peu, de plus en plus de gobelins, améliorer les gobelins et leurs outils, s'étendre, repartir de zéro avec une production améliorée, et des événements (défendre la tour, maintenance).
 - v2 (18/12, 23 h 05) : refaite sur ce modèle. Plus de poids ni de penchant.
+- Conception approfondie (18/12, 23 h 17) : le PO trouve la v2 « trop basique » et demande de repenser progression et mécaniques en profondeur, sans retoucher la maquette. Document « La tour du Roi gobelin · conception » (Claude Docs, https://claude.ai/artifact/EZJvR9esvbp7Tn8jb6yoXQ) : gobelins nommés en 3D, monte-charge, expéditions, vagues de héros, arbre du trône, progression par couches sur un mois. Les règles ci-dessous restent celles de la maquette v2.
 
 ## La logique, en une phrase
 Plus tu montes, plus le métier rapporte ; plus un étage a de gobelins et de bons outils, plus il produit ; un chef le fait tourner sans toi ; une tour neuve te rend tout plus rentable.
