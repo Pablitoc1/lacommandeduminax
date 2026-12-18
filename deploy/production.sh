@@ -2,6 +2,7 @@
 # Mise en production de La Commande du Minax. À lancer UNIQUEMENT par le PO, sur son Mac :
 #     bash deploy/production.sh            met en production la version qui est en préproduction
 #     bash deploy/production.sh <version>  remet en production une version précédente (retour en arrière)
+# ou d'un clic, avec l'app « Mise en production » (deploy/mac/), qui lance ce même script.
 #
 # Utilise la clé ~/.ssh/minax-production, qui n'existe que sur ce Mac et demande sa phrase secrète.
 # Le serveur n'accepte de mettre en production qu'une version qui a déjà fonctionné en préproduction.
@@ -31,7 +32,12 @@ fi
 
 echo
 echo "Version à mettre en production : $version"
-read -r -p "Tape « oui » pour confirmer : " reponse
+# Depuis le bouton du Mac (deploy/mac/), la confirmation se fait dans une fenêtre.
+if [ -n "${MINAX_CONFIRMER:-}" ]; then
+  if "$MINAX_CONFIRMER" "$version" "$etat"; then reponse=oui; else reponse=non; fi
+else
+  read -r -p "Tape « oui » pour confirmer : " reponse
+fi
 [ "$reponse" = "oui" ] || { echo "Annulé. Rien n'a changé."; exit 0; }
 
 serveur "promouvoir $version"
