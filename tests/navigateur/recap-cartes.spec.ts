@@ -7,7 +7,7 @@ import { cartesPropres, fichiersZip, taillePng } from "./cartes-aide";
 // réponses secrètes cachées à l'export, partager et télécharger chaque carte, clavier, mouvements réduits,
 // l'écran de fin des nominations.
 //
-// « Après la cérémonie » reste en attente : à jouer sur la suite d'une édition complète.
+// « Après la cérémonie » (carte face cachée, retournée) : tests/navigateur/edition/edition-complete.spec.ts, étape 6.
 // Les repères (data-carte, data-edition, data-pied, data-secret, data-cachee) sont convenus avec le chantier B.
 
 test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
@@ -201,12 +201,6 @@ test.describe("paquet de cartes", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(carteEnCours(page)).toHaveText(carte!);
-  });
-
-  test("après la cérémonie : « Toi et les autres » arrive face cachée, Partager grisé, une touche la retourne", async () => {
-    // À jouer sur la suite d'une édition complète (SUITE=edition), une fois le palmarès publié :
-    // [data-carte='autres'][data-cachee], Partager désactivé, « Retourner » → data-cachee disparaît, Partager actif.
-    test.fixme(true, "à brancher sur tests/navigateur/edition/ quand E a fusionné");
   });
 });
 

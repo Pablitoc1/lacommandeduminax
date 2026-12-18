@@ -1,6 +1,7 @@
 import postgres from "postgres";
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { adresseAuHasard, creerCompte, lancerEtape, nommerAdmin, npm, sansDefilementHorizontal, simulerCatalogue, simulerExtraits } from "../aide";
+import { cartesPropres } from "../cartes-aide";
 
 // Une édition jouée de bout en bout, sur une base neuve (suite « edition », lancée à part) :
 // un administrateur et trois amis ; propositions, nommés (avec retour aux propositions), vote,
@@ -277,5 +278,41 @@ test("5. palmarès publié : tout le monde le voit, l'image se télécharge, le 
     const recap = await ami.request.get(`/api/editions/${edition}/cartes/${carte}/image`);
     expect(recap.status(), carte).toBe(200);
     expect(recap.headers()["content-type"]).toBe("image/png");
+  }
+});
+
+test("6. récap après la cérémonie : « Toi et les autres » face cachée, Partager grisé, une touche la retourne", async () => {
+  const ami = amis[0].page;
+  await ami.goto("/profil");
+  await ami.getByRole("link", { name: /Mon récap/ }).click();
+  const main = ami.getByRole("navigation", { name: "Les cartes" });
+  await main.getByRole("button", { name: /Toi et les autres/ }).click();
+  const autres = ami.locator("[data-carte='autres']");
+  await expect(autres).toHaveAttribute("data-cachee", "");
+  // Les autres cartes arrivent déjà retournées : seule la nouvelle est cachée.
+  await expect(ami.locator("[data-cachee]")).toHaveCount(1);
+  await expect(ami.getByRole("button", { name: "Partager" })).toBeDisabled();
+  await expect(ami.getByRole("button", { name: "Télécharger" })).toBeDisabled();
+
+  await ami.getByRole("button", { name: "Retourner" }).click();
+  await expect(autres).not.toHaveAttribute("data-cachee");
+  await expect(ami.getByRole("button", { name: "Partager" })).toBeEnabled();
+  // Retournée une fois, elle le reste sur cet appareil.
+  await ami.reload();
+  await expect(ami.locator("[data-carte='autres']")).toBeAttached();
+  await expect(ami.locator("[data-cachee]")).toHaveCount(0);
+
+  // Au téléphone (390 px), avec les marques Gagnant et Nommé : chaque carte reste propre.
+  const tel = amis[2].page;
+  await tel.goto("/profil");
+  await tel.getByRole("link", { name: /Mon récap/ }).click();
+  await expect(tel.locator("[data-carte]").first()).toBeAttached();
+  await sansDefilementHorizontal(tel, "récap après la cérémonie, 390 px");
+  const boutons = tel.getByRole("navigation", { name: "Les cartes" }).getByRole("button");
+  for (let i = 0; i < (await boutons.count()); i++) {
+    await boutons.nth(i).click();
+    await expect(boutons.nth(i)).toHaveAttribute("aria-current", "true");
+    if (await tel.getByRole("button", { name: "Retourner" }).isVisible()) await tel.getByRole("button", { name: "Retourner" }).click();
+    await cartesPropres(tel);
   }
 });
