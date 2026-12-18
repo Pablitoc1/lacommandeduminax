@@ -44,7 +44,7 @@ Le son est l'affaire d'un autre chantier. Le jeu envoie un événement `minax:so
 Les poses sont de vraies images de la figurine, calculées avec le moteur des figurines (`docs/design/comptoir/figurines/moteur.html`), vues de derrière et d'en haut comme dans le jeu.
 - `figurines/coureur-anime.glsl` : le coureur de `coureur.glsl`, articulé. Réglages en tête : `PHI` (foulée), `GROUPE` (saut), `GLISSE` (glissade à plat ventre), `REGARD` (tête tournée), `CHUTE`.
 - `figurines/controleur-anime.glsl` : le contrôleur des impôts (personnage du jeu, pas un membre), `PHI` et `TAMPON` (tampon brandi).
-- `figurines/rendu.js travaux.json` rend une liste de poses (sans ombre au sol) ; `figurines/planche.py` les assemble en planche (`maquette/img/rat.webp`, `controleur.webp`) avec leurs positions. Sans carte graphique, compter une minute par pose du rat et 25 s par pose du contrôleur (330 x 440, 120 passes).
+- `figurines/rendu.mjs travaux.json` rend une liste de poses (sans ombre au sol) ; `figurines/planche.py` les assemble en planche (`maquette/img/rat.webp`, `controleur.webp`) avec leurs positions. Sans carte graphique, compter une minute par pose du rat et 25 s par pose du contrôleur (330 x 440, 120 passes).
 - Le rat : 8 foulées, 8 foulées en regardant derrière, 2 sauts, 2 glissades, une chute, 2 virages. Le contrôleur : 8 foulées de dos, et de face tampon levé pour la fin.
 
 ## Réglages à confirmer avec le PO

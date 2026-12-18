@@ -1,7 +1,11 @@
-// node rendu.js travaux.json : rend des poses de figurines (moteur du comptoir, sans ombre au sol)
-const { chromium } = require('playwright');
-const fs = require('fs'), path = require('path');
-(async () => {
+// node rendu.mjs travaux.json : rend des poses de figurines (moteur du comptoir, sans ombre au sol)
+// CHEMIN_CHROMIUM=/chemin/vers/chromium pour utiliser un Chromium déjà installé.
+import { chromium } from "@playwright/test";
+import fs from "node:fs";
+import path from "node:path";
+
+const __dirname = import.meta.dirname;
+{
   const travaux = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
   const nav = await chromium.launch({ executablePath: process.env.CHEMIN_CHROMIUM || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const page = await nav.newPage();
@@ -18,4 +22,4 @@ const fs = require('fs'), path = require('path');
     console.log(path.basename(t.sortie), Math.round((Date.now() - t0) / 1000) + 's');
   }
   await nav.close();
-})();
+}
