@@ -9,8 +9,11 @@ Décision du PO du 17/12 (`docs/decisions/validees/2026-12-17-avatar-figurine.md
 - Choisir : `choisirFigurine` (action du compte connecté), grille `ChoixFigurine` à l'inscription (enregistrée juste après la création du compte) et dans la feuille « Ta figurine » du profil.
 - Anciennes photos de profil : `compte.photo_id` n'est plus lu ; il est vidé quand le compte choisit une figurine. Les fichiers ne sont pas effacés.
 
-## Plus tard : la personnalisation
-Couleurs, accessoires ajoutés ou retirés. Le modèle de départ (`docs/design/comptoir/figurines/modele.glsl`, repris par `base.glsl`) a déjà ses réglages simples en tête de fichier : taille, carrure, cheveux, barbe, lunettes, couleurs de peau, cheveux, haut, bas, chaussures. Chemin prévu :
-1. Une colonne `compte.apparence` (JSON) : la figurine de départ et les réglages changés (`{ couleurs: { haut: "#…" }, accessoires: ["casquette"] }`), validée par une liste fermée côté serveur.
-2. Le serveur fabrique le portrait du compte une fois, à chaque changement (même méthode que `portraits.mjs`), et le range comme un fichier : `/api/comptes/<id>/portrait-<version>.webp`.
-3. Seules `portraitFigurine` et `imageFigurine` changent : elles prennent l'avatar (figurine + version d'apparence) au lieu du seul id. Les écrans et `MembreDTO` restent tels quels, à un champ de version près.
+## L'atelier : créer et modifier sa figurine (18/12, PR 67)
+Maquette choisie par le PO (pas à pas, `docs/design/atelier/`, `docs/decisions/validees/2026-12-18-atelier-figurine.md`).
+- **Rendu en direct** : la figurine est dessinée par la carte graphique du téléphone à chaque choix (raymarching du modèle `modele.glsl`, réglages en uniforms), `src/components/atelier/moteur.ts`. Rien n'est calculé à l'avance : c'est instantané, là où une figurine de la bande se calcule en minutes.
+- **Les choix** : listes fermées de `src/lib/atelier.ts` (formes et pots de couleur), validées par `schemaApparence` (strict). Empreinte FNV-1a de 8 caractères = version.
+- **Enregistrer** : le navigateur dessine aussi le portrait (même méthode que `portraits.mjs` : tête seule, de trois quarts, carré de 78 %, 512 px, fond transparent) et l'envoie avec l'apparence (`enregistrerFigurine`, `src/server/actions/comptes.ts`). Le serveur vérifie le portrait (PNG 512², coins transparents, 1,5 Mo au plus), le réduit en WebP 512/256/128 et range tout dans la table `figurine_perso` (migration 0019), puis le compte la porte : `compte.figurine = perso.<compte>.<version>`.
+- **Partout** : `portraitFigurine` renvoie pour cet id `/api/figurines/<compte>/<version>-<taille>.webp` (public, gardé un an car l'adresse change avec la version). Avatars, Tierlist, course du rat, cartes à télécharger suivent sans changement d'écran. Là où il faut une image en pied de la bande (animateur, podium, danse), c'est la figurine de base (`figurineDeLaBande`). Dans la vitrine du profil, la figurine perso est dessinée en 3D par le même moteur (`FigurinePerso.tsx`).
+- **Profil** : bouton « Créer ma figurine » / « Modifier ma figurine » dans la vitrine, page `/profil/figurine`. La figurine perso est aussi dans la rangée « Changer de figurine ».
+- Sans 3D sur l'appareil, l'atelier le dit et renvoie au profil.

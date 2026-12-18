@@ -270,6 +270,15 @@ export function choisirFigurine(figurine: string): Resultat<null> {
   return ok(null);
 }
 
+/** L'atelier en simulation : le compte connecté porte sa figurine personnalisée (`perso.<compte>.<empreinte>`). */
+export function porterFigurinePerso(fabriquer: (compteId: Id) => string): Resultat<string> {
+  const c = exigerCompte();
+  if (!c.ok) return c;
+  const id = fabriquer(c.donnees.id);
+  figurines().set(c.donnees.id, id);
+  return ok(id);
+}
+
 function candidatOeuvre(oeuvre: OeuvreDTO): CandidatDTO {
   return { genre: "oeuvre", cle: oeuvre.cle, oeuvre };
 }

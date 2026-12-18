@@ -9,6 +9,7 @@ import { adresseIp } from "@/server/auth/requete";
 import { fermerSession, jetonDuCookie, ouvrirSession } from "@/server/auth/sessions";
 import { modeSimulation } from "@/server/mode";
 import { echec, ok } from "@/server/resultat";
+import { enregistrerFigurinePerso } from "@/server/figurine-perso";
 import { schemaId, schemaMotDePasse, schemaPseudo, verifier } from "@/server/schemas";
 import { exigerSimulationAutorisee } from "@/server/simulation/garde";
 import * as simulation from "@/server/simulation/moteur";
@@ -81,6 +82,32 @@ export async function choisirFigurine(figurine: string): Promise<Resultat<null>>
     r = simulation.choisirFigurine(e.donnees);
   } else {
     const c = await enResultat(async () => comptes.choisirFigurine((await exigerSession()).id, e.donnees));
+    r = c.ok ? c.donnees : c;
+  }
+  if (r.ok) refresh();
+  return r;
+}
+
+/**
+ * L'atelier : enregistre la figurine faite par le compte et la lui fait porter. `donnees` : `apparence` (JSON, listes fermées
+ * de src/lib/atelier.ts) et `portrait` (PNG 512 px dessiné par le navigateur, vérifié et réduit par le serveur).
+ */
+export async function enregistrerFigurine(donnees: FormData): Promise<Resultat<string>> {
+  const portrait = donnees.get("portrait");
+  let apparence: unknown = null;
+  try {
+    apparence = JSON.parse(String(donnees.get("apparence") ?? "null"));
+  } catch {
+    return echec("INVALIDE", "Figurine inconnue.");
+  }
+  if (!(portrait instanceof Blob)) return echec("FICHIER_REFUSE", "Le portrait manque.");
+  const png = new Uint8Array(await portrait.arrayBuffer());
+  let r: Resultat<string>;
+  if (modeSimulation()) {
+    exigerSimulationAutorisee();
+    r = await enregistrerFigurinePerso(null, apparence, png);
+  } else {
+    const c = await enResultat(async () => enregistrerFigurinePerso((await exigerSession()).id, apparence, png));
     r = c.ok ? c.donnees : c;
   }
   if (r.ok) refresh();

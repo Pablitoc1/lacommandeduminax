@@ -8,7 +8,7 @@ import { BoutonReglages } from "@/components/site/Reglages";
 import { attenuer } from "@/components/son/moteur";
 import { Icone } from "@/components/ui/Icone";
 import { enEuros, type ClassementCourse } from "@/lib/course-du-rat";
-import { FIGURINE_BASE, portraitFigurine } from "@/lib/figurines";
+import { FIGURINE_BASE, lirePerso, portraitFigurine } from "@/lib/figurines";
 import { teteFigurine } from "@/lib/tierlist";
 import { enregistrerCourse, noterCourseSansCompte } from "@/server/course-du-rat/actions";
 import { demarrerMoteur, type Ecran, type FinDeCourse, type Moteur } from "./moteur";
@@ -51,8 +51,8 @@ const suivreMemo = (rappel: () => void) => {
 
 /** Le classement à afficher : celui du serveur, avec mon score glissé à sa place s'il fait mieux. */
 function rangs(c: ClassementCourse, monScore: number): Rang[] {
-  // Sans figurine de la bande : la figurine de base, comme partout ailleurs sur le site.
-  const tete = (f: string | null) => (f ? teteFigurine(f) : portraitFigurine(FIGURINE_BASE, 128));
+  // Sans figurine de la bande : la figurine de base, comme partout ailleurs sur le site ; une figurine de l'atelier : son portrait.
+  const tete = (f: string | null) => (!f ? portraitFigurine(FIGURINE_BASE, 128) : lirePerso(f) ? portraitFigurine(f, 128) : teteFigurine(f));
   let l: Omit<Rang, "rang">[] = c.lignes.map((x) => ({ nom: x.nom, tete: tete(x.figurine), magot: x.magot, toi: x.toi }));
   const moi = c.lignes.find((x) => x.toi) ?? c.moi;
   if (monScore > 0 && monScore > (moi?.magot ?? 0)) {

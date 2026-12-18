@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useOptimistic, useRef, useState, useTransition, type ReactNode, type RefObject } from "react";
 import type { MoiDTO } from "@/lib/types";
+import type { Apparence } from "@/lib/atelier";
 import { changerMotDePasse, choisirFigurine, modifierProfil, seDeconnecter, supprimerPasskey } from "@/server/actions/comptes";
 import { FeuilleReglages } from "@/components/site/Reglages";
 import { rechargerVers } from "@/components/rechargerVers";
@@ -33,7 +34,22 @@ function Retour({ message }: { message: Message }) {
  * puis ce que la page serveur passe en `children` (récaps, tierlists), puis « Mon compte » regroupé.
  * `noms` : rôle de chaque figurine → surnom affiché. `tampon` : le contrat sur moi a été rempli il y a moins de 7 jours.
  */
-export function Profil({ moi, noms, tampon, admin, children }: { moi: MoiDTO; noms: Record<string, string>; tampon: boolean; admin: boolean; children?: ReactNode }) {
+export function Profil({
+  moi,
+  perso,
+  noms,
+  tampon,
+  admin,
+  children,
+}: {
+  moi: MoiDTO;
+  /** La figurine faite dans l'atelier, s'il y en a une. */
+  perso: { id: string; apparence: Apparence } | null;
+  noms: Record<string, string>;
+  tampon: boolean;
+  admin: boolean;
+  children?: ReactNode;
+}) {
   const router = useRouter();
   const [enCours, demarrer] = useTransition();
   // La figurine prise s'affiche tout de suite, sans revenir un instant à l'ancienne pendant l'enregistrement.
@@ -115,6 +131,7 @@ export function Profil({ moi, noms, tampon, admin, children }: { moi: MoiDTO; no
     <div className="pf-page">
       <Vitrine
         figurine={figurine}
+        perso={perso}
         nom={moi.nomAffiche}
         identifiant={moi.identifiant}
         tampon={tampon}

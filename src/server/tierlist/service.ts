@@ -19,6 +19,7 @@ import {
   type TierlistDTO,
 } from "@/lib/tierlist";
 import { figurineActuelle, figurineDuNom, surnomDe } from "@/lib/bande";
+import { lirePerso } from "@/lib/figurines";
 import type { Id } from "@/lib/types";
 import { carteTierlist, classementTierlist, compte, oeuvre, tierlist } from "../../../db/schema";
 import { ErreurAcces } from "../acces";
@@ -106,10 +107,10 @@ async function cartesDe(ids: Id[]): Promise<LigneCarte[]> {
     .orderBy(asc(carteTierlist.ordre));
 }
 
-/** Une personne ; sa figurine : celle qu'elle a choisie, sinon celle de son pseudo (prénom ou rôle, `src/lib/bande.ts`). */
+/** Une personne ; sa figurine : celle qu'elle a choisie (ou faite dans l'atelier), sinon celle de son pseudo (prénom ou rôle, `src/lib/bande.ts`). */
 const personne = (p: { id: string; nom: string; figurine: string | null; identifiant?: string | null }): PersonneDTO => {
   const prenoms = prenomsBande();
-  const f = figurineActuelle(prenoms, p.figurine) ?? figurineDuNom(prenoms, p.identifiant);
+  const f = lirePerso(p.figurine) ? p.figurine : (figurineActuelle(prenoms, p.figurine) ?? figurineDuNom(prenoms, p.identifiant));
   return { id: p.id, nom: p.nom, figurine: f };
 };
 

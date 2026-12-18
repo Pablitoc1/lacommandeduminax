@@ -134,6 +134,13 @@
       "when": 1797610837483,
       "tag": "0018_activite",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797628966684,
+      "tag": "0019_figurine_perso",
+      "breakpoints": true
     }
   ]
 }
