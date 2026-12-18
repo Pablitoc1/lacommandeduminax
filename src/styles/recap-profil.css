@@ -1,8 +1,0 @@
-/* Profil : « Mes récaps » (src/components/recap/MesRecaps.tsx). Le ticket jaune des awards sur le gris du comptoir.
-   Chargé seulement par le profil : les autres pages ne le paient pas. */
-.r-liste{display:grid;gap:var(--e3)}
-.r-ticket{display:grid;grid-template-columns:auto 1fr auto;gap:.875rem;align-items:center;min-height:var(--cible);padding:var(--e4);border-radius:var(--r-feuille);background:var(--jaune);color:var(--jaune-texte);transition:transform var(--vite)}
-.r-ticket:active{transform:scale(.98)}
-.r-ticket .mini{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--jaune-texte);color:var(--jaune);font-weight:var(--fort);font-size:var(--t-petit)}
-.r-ticket b{display:block;font-size:var(--t-sous-titre)}
-.r-ticket small{color:var(--jaune-texte-doux);font-size:var(--t-petit)}

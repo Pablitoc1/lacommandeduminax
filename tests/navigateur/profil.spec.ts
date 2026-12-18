@@ -1,12 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import { adresseAuHasard, connecteEnTantQue, creerCompte, MOT_DE_PASSE, nouvelAppareil, pseudoAdmin, pseudoNeuf, seConnecter } from "./aide";
 
-// Le profil : l'avatar est une figurine choisie par chacun (jamais une photo envoyée), nom affiché, mot de passe.
-// Chaque changement reste après un rechargement.
+// Le profil (maquette validée par le PO le 18/12) : la figurine entière en 3D dans une vitrine, choisie par chacun
+// (jamais une photo envoyée), changée dans la vitrine même ; nom affiché, mot de passe. Chaque changement reste après un rechargement.
 
 test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
 
-const avatarProfil = (page: Page) => page.getByRole("button", { name: "Changer de figurine" }).locator("img");
+/** Le portrait du compte, en haut du site. */
+const avatarProfil = (page: Page) => page.getByRole("link", { name: /^Mon profil/ }).locator("img");
+const vitrine = (page: Page) => page.getByRole("region", { name: "Ma figurine" });
 
 test("figurine : choisie à l'inscription, changée dans le profil ; deux comptes peuvent avoir la même", async ({ page, browser }) => {
   // À l'inscription : la figurine neutre est prise d'office, on en choisit une autre (par sa tête, puis par les flèches).
@@ -34,14 +36,33 @@ test("figurine : choisie à l'inscription, changée dans le profil ; deux compte
   await expect(avatarProfil(page)).toHaveAttribute("src", /^\/bande\/portraits\/chat-128\.webp(\?v=[0-9a-f]+)?$/);
   await expect(page.locator("input[type=file]")).toHaveCount(0);
 
-  // Dans le profil : une autre, qui reste après un rechargement.
-  await page.getByRole("button", { name: "Changer de figurine" }).click();
-  const feuille = page.getByRole("dialog", { name: "Ta figurine" });
-  await expect(feuille.getByRole("button", { name: "Le Chat" })).toHaveAttribute("aria-pressed", "true");
-  await feuille.getByRole("button", { name: "Le Roi gobelin" }).click();
-  await expect(feuille).toBeHidden();
+  // La vitrine : la figurine entière en 3D, son surnom sur la plaque.
+  const modele = page.waitForResponse((r) => /\/bande\/corps\/chat\.corps/.test(r.url()) && r.ok());
+  await page.reload();
+  await modele;
+  await expect(vitrine(page).getByText("Le Chat", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(pseudo);
+  await expect(page.getByText(`@${pseudo}`)).toBeVisible();
+
+  // Changer dans la vitrine : on regarde, on annule, rien ne change.
+  await vitrine(page).getByRole("button", { name: "Changer de figurine" }).click();
+  const choixProfil = vitrine(page).getByRole("list", { name: "Les figurines" });
+  await expect(choixProfil.getByRole("button", { name: "Le Chat" })).toHaveAttribute("aria-pressed", "true");
+  await expect(vitrine(page).getByText("4 sur 10")).toBeVisible();
+  await vitrine(page).getByRole("button", { name: "Figurine précédente" }).click();
+  await expect(vitrine(page).getByText("Le Roi gobelin", { exact: true })).toBeVisible();
+  await vitrine(page).getByRole("button", { name: "Annuler" }).click();
+  await expect(vitrine(page).getByText("Le Chat", { exact: true })).toBeVisible();
+
+  // Puis une autre, prise : elle reste après un rechargement.
+  await vitrine(page).getByRole("button", { name: "Changer de figurine" }).click();
+  await choixProfil.getByRole("button", { name: "Le Roi gobelin" }).click();
+  await vitrine(page).getByRole("button", { name: "Prendre" }).click();
+  await expect(choixProfil).toBeHidden();
+  await expect(vitrine(page).getByText("Le Roi gobelin", { exact: true })).toBeVisible();
   await expect(avatarProfil(page)).toHaveAttribute("src", /^\/bande\/portraits\/gobelin-128\.webp(\?v=[0-9a-f]+)?$/);
   await page.reload();
+  await expect(vitrine(page).getByText("Le Roi gobelin", { exact: true })).toBeVisible();
   await expect(avatarProfil(page)).toHaveAttribute("src", /^\/bande\/portraits\/gobelin-128\.webp(\?v=[0-9a-f]+)?$/);
 
   // Un autre compte : la base par défaut, puis la même figurine que le premier.
@@ -49,8 +70,9 @@ test("figurine : choisie à l'inscription, changée dans le profil ; deux compte
   await creerCompte(autre, "pareil");
   await autre.goto("/profil");
   await expect(avatarProfil(autre)).toHaveAttribute("src", /^\/bande\/portraits\/base-128\.webp(\?v=[0-9a-f]+)?$/);
-  await autre.getByRole("button", { name: "Changer de figurine" }).click();
-  await autre.getByRole("dialog", { name: "Ta figurine" }).getByRole("button", { name: "Le Roi gobelin" }).click();
+  await vitrine(autre).getByRole("button", { name: "Changer de figurine" }).click();
+  await vitrine(autre).getByRole("list", { name: "Les figurines" }).getByRole("button", { name: "Le Roi gobelin" }).click();
+  await vitrine(autre).getByRole("button", { name: "Prendre" }).click();
   await expect(avatarProfil(autre)).toHaveAttribute("src", /^\/bande\/portraits\/gobelin-128\.webp(\?v=[0-9a-f]+)?$/);
   await contexte.close();
 });
@@ -60,23 +82,25 @@ test("nom affiché et mot de passe se changent ; l'ancien mot de passe ne marche
   const nom = `Minax ${pseudo.slice(-6)}`;
   await page.goto("/profil");
 
-  await page.getByRole("button", { name: /^Nom affiché/ }).click();
-  const feuilleNom = page.getByRole("dialog", { name: "Nom affiché" });
+  const titre = page.getByRole("heading", { level: 1 });
+  await page.getByRole("button", { name: "Modifier mon nom" }).click();
+  const feuilleNom = page.getByRole("dialog", { name: "Mon nom" });
   await feuilleNom.getByLabel("Le nom que voient les autres").fill(nom);
   await feuilleNom.getByRole("button", { name: "Enregistrer" }).click();
   await expect(feuilleNom).toBeHidden();
-  await expect(page.getByRole("button", { name: /^Nom affiché/ })).toContainText(nom);
+  await expect(titre).toContainText(nom);
   await page.reload();
-  await expect(page.getByRole("button", { name: /^Nom affiché/ })).toContainText(nom);
-  await expect(page.getByText(`Pseudo de connexion : ${pseudo}`)).toBeVisible();
+  await expect(titre).toContainText(nom);
+  await expect(page.getByText(`@${pseudo}`)).toBeVisible();
   // Deux membres ne peuvent pas avoir le même nom affiché.
-  await page.getByRole("button", { name: /^Nom affiché/ }).click();
+  await page.getByRole("button", { name: "Modifier mon nom" }).click();
   await feuilleNom.getByLabel("Le nom que voient les autres").fill(pseudoAdmin());
   await feuilleNom.getByRole("button", { name: "Enregistrer" }).click();
   await expect(feuilleNom.getByText("Ce nom est déjà utilisé.")).toBeVisible();
   await feuilleNom.getByRole("button", { name: "Fermer" }).click();
 
-  await page.getByRole("button", { name: /^Mot de passe/ }).click();
+  await page.getByRole("button", { name: /^Connexion/ }).click();
+  await page.getByRole("dialog", { name: "Connexion" }).getByRole("button", { name: /^Mot de passe/ }).click();
   const feuilleMdp = page.getByRole("dialog", { name: "Changer le mot de passe" });
   // Un mauvais mot de passe actuel est refusé.
   await feuilleMdp.getByLabel("Mot de passe actuel").fill("pas le bon du tout");

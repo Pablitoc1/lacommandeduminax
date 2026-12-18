@@ -1,41 +1,40 @@
+import "@/styles/profil.css";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { Profil } from "@/components/comptes/Profil";
 import { MesRecaps } from "@/components/recap/MesRecaps";
+import { MesTierlists } from "@/components/tierlist/MesTierlists";
 import { Chargement } from "@/components/ui/Chargement";
 import { Erreur } from "@/components/ui/Erreur";
-import { Icone } from "@/components/ui/Icone";
+import { monTampon } from "@/server/contrat/lecture";
 import { nomsBande } from "@/server/lecture/bande";
 import { moi } from "@/server/lecture/comptes";
 
 export const metadata: Metadata = { title: "Mon profil" };
 
+/** Le profil (maquette validée par le PO le 18/12, docs/design/profil/) : la figurine en vitrine, mes récaps, mes tierlists, mon compte. */
 export default function PageProfil() {
   return (
-    <>
-      <h1 className="titre">Mon profil</h1>
-      <Suspense fallback={<Chargement />}>
-        <Contenu />
-      </Suspense>
-    </>
+    <Suspense fallback={<Chargement />}>
+      <Contenu />
+    </Suspense>
   );
 }
 
 async function Contenu() {
   const [m, noms] = await Promise.all([moi(), nomsBande()]);
   if (!m) return <Erreur erreur="NON_CONNECTE" message="Connecte-toi pour voir ton profil." />;
+  const tampon = await monTampon(m.compteId);
+  // L'administration n'est pas dans le menu (trois onglets pour tous, le PO, 18/12) : elle est ici, pour qui y a droit.
+  const admin = m.adminSite || m.role !== "membre";
   return (
-    <>
-      <MesRecaps />
-      <Profil moi={m} noms={noms} />
-      {/* L'administration n'est plus dans le menu (trois onglets pour tous, le PO, 18/12) : elle est ici, pour qui y a droit. */}
-      {(m.adminSite || m.role !== "membre") && (
-        <Link href="/admin" className="bouton second profil-admin">
-          <Icone nom="reglages" />
-          Admin
-        </Link>
-      )}
-    </>
+    <Profil moi={m} noms={noms} tampon={tampon} admin={admin}>
+      <Suspense fallback={null}>
+        <MesRecaps figurine={m.figurine} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <MesTierlists />
+      </Suspense>
+    </Profil>
   );
 }

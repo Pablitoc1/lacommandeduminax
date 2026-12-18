@@ -24,7 +24,7 @@ test("inscription avec un mot de passe, profil, puis déconnexion", async ({ pag
 
   await page.getByRole("link", { name: /Mon profil/ }).click();
   await expect(page.getByRole("heading", { name: "Mon profil" })).toBeVisible();
-  await expect(page.getByText(`Pseudo de connexion : ${pseudo}`)).toBeVisible();
+  await expect(page.getByText(`@${pseudo}`)).toBeVisible();
 
   await page.getByRole("button", { name: "Se déconnecter" }).click();
   await expect(page.getByRole("link", { name: "Créer mon compte" })).toBeVisible();
