@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="clair">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Profil · proposition</title>
+<meta name="claude:search" content="Maquette cliquable d'une page de profil pour un site entre amis : une figurine 3D entière posée sur un comptoir, qu'on fait tourner du doigt et qu'on change dans la vitrine, le nom en grandes lettres d'enseigne, des récaps en petites affiches jaunes, des ardoises de classement et les réglages du compte. Vue téléphone ou ordinateur, clair ou sombre.">
+<style>
+/*COMPTOIR*/
+@font-face{font-family:Bungee;src:url(/*BUNGEE*/) format("woff2");font-display:swap}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--police);background:#c9d0d3;color:var(--texte);min-height:100svh}
+:root[data-theme=sombre] body{background:#0b0e0f}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+ul{list-style:none;margin:0;padding:0}
+h1,h2,h3,p{margin:0}
+img{display:block}
+[hidden]{display:none!important}
+.ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Présentation (hors maquette) ---------- */
+.pres{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:.6rem 1rem;background:rgb(22 25 27/.92);color:#edf0f0;font-size:.875rem;backdrop-filter:blur(8px)}
+.pres b{font-weight:600;margin-right:.25rem}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:rgb(255 255 255/.1)}
+.seg button{min-height:36px;padding:0 .9rem;border-radius:999px;color:#c9d0d3}
+.seg button[aria-pressed=true]{background:#edf0f0;color:#16191b;font-weight:600}
+.scene{display:grid;justify-items:center;gap:1.25rem;padding:1.5rem 1rem 3rem}
+.notes{max-width:46rem;display:grid;gap:.5rem;font-size:.9375rem;color:#2c3437}
+:root[data-theme=sombre] .notes{color:#a5afb3}
+.notes h2{font-size:1.0625rem;font-weight:600}
+.notes li{padding-left:1.1rem;position:relative}.notes li::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:currentColor}
+
+/* Le cadre : un téléphone de 390 px ou un écran d'ordinateur de 1280 px */
+.cadre{position:relative;container:cadre/inline-size;overflow:hidden;background:var(--fond);transform-origin:top center}
+[data-ecran=telephone] .cadre{width:390px;height:844px;border-radius:46px;box-shadow:0 0 0 10px #16191b,0 30px 80px -20px rgb(0 0 0/.5)}
+[data-ecran=ordinateur] .cadre{width:1280px;height:800px;border-radius:14px;box-shadow:0 0 0 1px rgb(0 0 0/.25),0 30px 80px -20px rgb(0 0 0/.45)}
+@media (max-width:480px){
+  .scene[data-ecran=telephone]{padding:0 0 2rem}
+  [data-ecran=telephone] .cadre{width:100vw;height:calc(100svh - var(--h-pres,52px));border-radius:0;box-shadow:none}
+  .pres{gap:.4rem .6rem;padding:.5rem}.pres>b{display:none}.seg button{padding:0 .7rem}
+}
+.ecran{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain}
+.ecran::-webkit-scrollbar{display:none}
+
+/* ---------- Le haut du site et le menu (comme aujourd'hui) ---------- */
+.m-haut{display:flex;align-items:center;gap:.75rem;padding:.9rem var(--marge-m) .5rem}
+.m-logo{display:flex;align-items:center;gap:.6rem;font-weight:600;line-height:1.1;font-size:.9375rem;margin-right:auto}
+.m-logo img{width:44px;height:44px}
+.m-nav{display:none;gap:2rem;font-size:1rem;color:var(--texte-doux);margin-right:1rem}
+.m-moi{width:48px;height:48px;border-radius:50%;background:var(--creux);box-shadow:0 0 0 2px var(--fond),0 0 0 4px var(--texte);overflow:visible;display:grid;place-items:center}
+.m-moi img{width:52px;height:52px;margin-top:-6px}
+.m-bas{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(3,1fr);padding:.4rem 0 1.4rem;background:color-mix(in srgb,var(--fond) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid color-mix(in srgb,var(--trait) 45%,transparent)}
+.m-bas span{display:grid;justify-items:center;gap:2px;font-size:var(--t-mini);color:var(--texte-doux);min-height:44px;align-content:center}
+.cadre{--marge-m:1.125rem}
+
+/* ---------- La page de profil ---------- */
+.p-page{display:grid;gap:2rem;padding:.75rem var(--marge-m) 2.5rem}
+
+/* La vitrine : la figurine posée sur le comptoir */
+.vitrine{position:relative;display:grid;justify-items:center;border-radius:var(--r-feuille);background:var(--surface);box-shadow:var(--ombre-objet);overflow:hidden;isolation:isolate}
+.vitrine::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 46% at 50% 26%,color-mix(in srgb,var(--surface) 30%,#fff) 0%,transparent 70%)}
+:root[data-theme=sombre] .vitrine::before{background:radial-gradient(55% 44% at 50% 28%,rgb(255 244 214/.13) 0%,transparent 70%)}
+.plateau{position:absolute;left:0;right:0;top:var(--haut-plateau);bottom:0;z-index:-1;background:linear-gradient(var(--creux),color-mix(in srgb,var(--creux) 80%,var(--fond)));box-shadow:inset 0 2px 0 color-mix(in srgb,var(--surface) 60%,#fff),inset 0 3px 0 color-mix(in srgb,var(--trait) 40%,transparent)}
+:root[data-theme=sombre] .plateau{box-shadow:inset 0 2px 0 rgb(255 255 255/.07)}
+.vitrine{--l-fig:min(68cqw,15.5rem);--haut-plateau:calc(1rem + var(--l-fig)*4/3*.83)}
+.figurine3d{position:relative;width:var(--l-fig);aspect-ratio:3/4;margin-top:1rem;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.figurine3d:active{cursor:grabbing}
+.figurine3d canvas,.figurine3d img{position:absolute;inset:0;width:100%;height:100%}
+.figurine3d .ombre{position:absolute;left:22%;right:22%;bottom:7.5%;height:7%;border-radius:50%;background:radial-gradient(closest-side,var(--ombre-douce),transparent);z-index:-1;transition:transform .3s,opacity .3s}
+.figurine3d .corps{position:absolute;inset:0}
+.figurine3d.saute .corps{animation:saute .62s cubic-bezier(.3,.7,.4,1)}
+.figurine3d.saute .ombre{animation:ombre-saute .62s cubic-bezier(.3,.7,.4,1)}
+.figurine3d.arrive .corps{animation:arrive .5s cubic-bezier(.3,1.4,.5,1)}
+@keyframes saute{0%{translate:0 0;scale:1 1}12%{translate:0 2%;scale:1.04 .95}45%{translate:0 -13%;scale:.98 1.03}78%{translate:0 0;scale:1.03 .97}100%{translate:0 0;scale:1 1}}
+@keyframes ombre-saute{45%{transform:scale(.7);opacity:.5}}
+@keyframes arrive{0%{translate:0 -14%;opacity:0}60%{opacity:1}100%{translate:0 0}}
+.figurine3d:focus-visible{outline:3px solid var(--texte);outline-offset:4px;border-radius:12px}
+
+/* La plaque du comptoir : le surnom de la figurine */
+.plaque{position:relative;margin-top:-.4rem;padding:.3rem .9rem .2rem;border-radius:6px;background:var(--texte);color:var(--fond);font-family:Bungee,var(--police);font-size:.75rem;letter-spacing:.06em;line-height:1.3;box-shadow:0 2px 0 color-mix(in srgb,var(--texte) 55%,var(--fond)),0 6px 14px -6px rgb(0 0 0/.45)}
+
+.identite{display:grid;justify-items:center;gap:.35rem;padding:1.1rem 1rem 0;text-align:center}
+.nom{font-family:Bungee,var(--police);font-weight:400;font-size:clamp(2.2rem,11cqw,3.25rem);line-height:.95;letter-spacing:0;overflow-wrap:anywhere}
+.pseudo{color:var(--texte-doux);font-size:var(--t-petit)}
+.p-actions{display:flex;justify-content:center;gap:.6rem;padding:1.1rem 1rem 1.25rem;width:100%}
+.p-actions .bouton{min-height:48px}
+.bouton.second{background:var(--surface)}
+.bouton .ic{width:20px;height:20px}
+.rond.cerne{box-shadow:inset 0 0 0 var(--filet) var(--texte);width:48px;height:48px;background:var(--surface)}
+
+/* Le tampon « Eu » du contrat, sur la vitrine */
+.tampon{position:absolute;top:1.1rem;right:1.1rem;padding:.15rem .55rem .05rem;border:3px solid var(--action);border-radius:6px;background:#fff8ea;color:var(--action);font-family:Bungee,var(--police);font-size:1.35rem;line-height:1.2;rotate:12deg;box-shadow:0 4px 10px -4px rgb(0 0 0/.35)}
+.sans-tampon .tampon{display:none}
+.tampon small{display:block;font-family:var(--police);font-weight:600;font-size:.625rem;letter-spacing:.04em;text-align:center;margin-top:-.1rem}
+
+/* Choisir sa figurine, dans la vitrine */
+.fleche{position:absolute;top:calc(1rem + var(--l-fig)*.5);translate:0 -50%;width:48px;height:48px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 var(--filet) var(--texte),0 6px 16px -8px rgb(0 0 0/.4);display:none;place-items:center}
+.fleche.g{left:.75rem}.fleche.d{right:.75rem}
+.choix-tetes{display:none;gap:.5rem;width:100%;padding:.9rem 1rem .25rem;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-padding:0 1rem}
+.choix-tetes::-webkit-scrollbar{display:none}
+.choix-tetes button{flex:none;width:56px;height:56px;border-radius:50%;background:var(--surface);scroll-snap-align:center;display:grid;place-items:center;transition:transform var(--vite)}
+.choix-tetes button img{width:60px;height:60px;margin-top:-6px}
+.choix-tetes button[aria-pressed=true]{box-shadow:0 0 0 3px var(--creux),0 0 0 5px var(--texte)}
+.choix-tetes button:active{transform:scale(.94)}
+.compteur{display:none;font-size:var(--t-petit);color:var(--texte-doux);font-variant-numeric:tabular-nums}
+.vitrine.en-choix .fleche{display:grid}
+.vitrine.en-choix .choix-tetes{display:flex}
+.vitrine.en-choix .compteur{display:block}
+.vitrine.en-choix .identite{display:none}
+.vitrine .si-choix{display:none}.vitrine.en-choix .si-choix{display:inline-flex}.vitrine.en-choix .hors-choix{display:none}
+
+/* Les parties sous la vitrine */
+.partie{display:grid;gap:.9rem}
+.partie-tete{display:flex;align-items:baseline;justify-content:space-between;gap:1rem}
+.partie h2{font-size:var(--t-section);font-weight:600;letter-spacing:var(--ajuste)}
+.rangee{display:flex;gap:.75rem;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(var(--marge-m)*-1);padding:.25rem var(--marge-m) .9rem;scroll-padding:0 var(--marge-m);scrollbar-width:none}
+.rangee::-webkit-scrollbar{display:none}
+.rangee>*{scroll-snap-align:start;flex:none}
+
+/* Mes récaps : de petites affiches jaunes, une par édition */
+.affichette{position:relative;display:grid;align-content:space-between;width:10.5rem;aspect-ratio:3/4;padding:1rem;border-radius:18px;background:var(--jaune);color:var(--jaune-texte);box-shadow:var(--ombre-objet);text-align:left;transition:transform var(--vite)}
+.affichette:active{transform:scale(.97)}
+.affichette .sur{font-family:Bungee,var(--police);font-size:.8125rem;line-height:1.05}
+.affichette .annee{justify-self:start;padding:.1em .45em 0;border-radius:999px;background:var(--jaune-texte);color:var(--jaune);font-family:Bungee,var(--police);font-size:1.7rem;line-height:1.05;rotate:-4deg}
+.affichette .pied{display:flex;align-items:center;justify-content:space-between;font-weight:600}
+.affichette .pied .ic{width:20px;height:20px}
+.affichette img{position:absolute;right:-.4rem;top:2.3rem;width:5.2rem;rotate:8deg;filter:drop-shadow(0 6px 8px rgb(29 23 8/.3))}
+.affichette.attend{background:none;box-shadow:inset 0 0 0 2px var(--jaune-trait);color:var(--jaune-texte-doux);cursor:default}
+:root[data-theme=clair] .affichette.attend{box-shadow:inset 0 0 0 2px #c2a75a}
+.affichette.attend .annee{background:none;box-shadow:inset 0 0 0 2px currentColor;color:inherit}
+.affichette.attend .pied{font-weight:400;font-size:var(--t-petit)}
+
+/* Mes Tierlists : des ardoises */
+.ardoise{display:grid;align-content:space-between;gap:.75rem;width:13.5rem;min-height:9rem;padding:1rem;border-radius:18px;background:#243034;background-image:radial-gradient(ellipse at 20% 15%,rgb(255 255 255/.07),transparent 55%);color:#f3f1e7;box-shadow:var(--ombre-objet);text-align:left;transition:transform var(--vite)}
+.ardoise:active{transform:scale(.97)}
+.ardoise b{font-weight:600;font-size:var(--t-sous-titre);line-height:1.25}
+.ardoise .lettres{display:flex;gap:.3rem}
+.ardoise .lettres i{display:grid;place-items:center;width:26px;height:26px;border-radius:5px;font-style:normal;font-family:Bungee,var(--police);font-size:.75rem;color:#243034}
+.ardoise small{color:#b7c0bd;font-size:var(--t-petit)}
+.ardoise.creer{background:none;box-shadow:inset 0 0 0 2px var(--trait);color:var(--texte);place-content:center;justify-items:center;gap:.4rem;width:9rem}
+.ardoise.creer .rond{background:var(--texte);color:var(--fond)}
+
+/* Compte : les lignes du comptoir, chacune avec son icône dans un rond */
+.lignes-p{border-radius:var(--r-feuille);background:var(--surface);overflow:hidden}
+.lignes-p li+li{border-top:1px solid color-mix(in srgb,var(--trait) 45%,transparent)}
+.lignes-p .ligne{min-height:4.25rem;padding:.6rem 1rem;gap:.9rem;transition:background var(--vite)}
+.lignes-p .ligne:active{background:var(--creux)}
+.lignes-p .ligne>.pic{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--creux);flex:none}
+.lignes-p .pic .ic{width:21px;height:21px}
+.lignes-p .ligne>span:not(.pic){flex:1;min-width:0}
+.lignes-p .ligne small{display:block;color:var(--texte-doux);font-size:var(--t-petit);margin-top:1px}
+.lignes-p .chevron{color:var(--texte-doux)}
+.sans-admin .admin{display:none}
+.sortir{justify-self:center}
+
+/* Feuilles (dans le cadre de la maquette) */
+.voile{position:absolute;inset:0;z-index:20;background:var(--voile);opacity:0;pointer-events:none;transition:opacity var(--pose)}
+.voile.ouvert{opacity:1;pointer-events:auto}
+.f-m{position:absolute;left:0;right:0;bottom:0;z-index:21;max-height:88%;overflow:auto;padding:1.5rem var(--marge-m) 2rem;border-radius:var(--r-feuille) var(--r-feuille) 0 0;background:var(--surface);box-shadow:var(--ombre-feuille);translate:0 105%;transition:translate var(--pose) var(--courbe);display:grid;gap:1rem}
+.f-m.ouvert{translate:0 0}
+.f-m header{display:flex;align-items:center;justify-content:space-between}
+.f-m h2{font-size:var(--t-section);font-weight:600}
+.f-m .lignes-p{background:var(--fond)}
+.champ-m{display:grid;gap:.5rem}
+.champ-m label{font-weight:600}
+.champ-m input{min-height:52px;padding:0 1rem;border-radius:var(--r-champ);border:2px solid var(--trait);background:var(--fond);color:var(--texte);font:inherit}
+.champ-m input:focus{outline:none;border-color:var(--texte)}
+.champ-m small{color:var(--texte-doux);font-size:var(--t-petit)}
+.toast{position:absolute;left:50%;bottom:6rem;z-index:30;translate:-50% 1rem;opacity:0;pointer-events:none;transition:opacity .2s,translate .2s;white-space:nowrap}
+.toast.vu{opacity:1;translate:-50% 0}
+
+/* ---------- Ordinateur ---------- */
+@container cadre (min-width:900px){
+  .ecran{--marge-m:3rem}
+  .f-m{--marge-m:1.75rem}
+  .m-haut{padding:1.25rem var(--marge-m) .75rem}
+  .m-nav{display:flex}
+  .m-bas{display:none}
+  .p-page{grid-template-columns:25rem minmax(0,1fr);align-items:start;gap:2.5rem 3.5rem;max-width:72rem;margin:0 auto;padding-top:1.5rem}
+  .vitrine{position:sticky;top:1rem;grid-row:span 3;--l-fig:17.5rem}
+  .rangee{margin:0;padding:.25rem 0 .9rem;flex-wrap:wrap;overflow:visible}
+  .f-m{left:50%;right:auto;bottom:50%;width:30rem;border-radius:var(--r-feuille);translate:-50% 60%;opacity:0;pointer-events:none;transition:translate var(--pose) var(--courbe),opacity var(--pose)}
+  .f-m.ouvert{translate:-50% 50%;opacity:1;pointer-events:auto}
+  .toast{bottom:2rem}
+}
+@media (hover:hover){
+  .affichette:not(.attend):hover,.ardoise:hover{transform:translateY(-3px) rotate(-.6deg)}
+  .lignes-p .ligne:hover{background:color-mix(in srgb,var(--creux) 55%,transparent)}
+  .choix-tetes button:hover{transform:translateY(-2px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .figurine3d.saute .corps,.figurine3d.saute .ombre,.figurine3d.arrive .corps{animation:none}
+  .f-m,.voile{transition:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-crayon" viewBox="0 0 24 24"><path d="M5 19l1-4L16 5l3 3L9 18ZM14 7l3 3"/></symbol>
+    <symbol id="i-droite" viewBox="0 0 24 24"><path d="M9.5 5l7 7-7 7"/></symbol>
+    <symbol id="i-gauche" viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7"/></symbol>
+    <symbol id="i-cle" viewBox="0 0 24 24"><path d="M8 8.5a4 4 0 1 0 .01 0ZM12 12.5h9v3.5M17 12.5V15"/></symbol>
+    <symbol id="i-cadenas" viewBox="0 0 24 24"><path d="M6 11h12v9H6ZM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></symbol>
+    <symbol id="i-reglages" viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M15 5.5v5M4 16h3M11 16h9M9 13.5v5"/></symbol>
+    <symbol id="i-sortie" viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-croix" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-poubelle" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4.5h6V7M7 7l1 13h8l1-13"/></symbol>
+    <symbol id="i-maison" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5.5v-6h-5v6H4Z"/></symbol>
+    <symbol id="i-trophee" viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0ZM8 6H4.5c0 3 1.5 4.5 3.7 4.8M16 6h3.5c0 3-1.5 4.5-3.7 4.8M12 14v3.5M8.5 20h7"/></symbol>
+    <symbol id="i-manette" viewBox="0 0 24 24"><path d="M6 8h12a4 4 0 0 1 3.9 4.9l-1 4A3 3 0 0 1 15.6 18L14 16h-4l-1.6 2a3 3 0 0 1-5.3-1.1l-1-4A4 4 0 0 1 6 8ZM8 11v3M6.5 12.5h3M16 11.5h.01M17.5 13.5h.01"/></symbol>
+    <symbol id="i-grille" viewBox="0 0 24 24"><path d="M4 4h6.5v6.5H4ZM13.5 4H20v6.5h-6.5ZM4 13.5h6.5V20H4ZM13.5 13.5H20V20h-6.5Z"/></symbol>
+    <symbol id="i-figurine" viewBox="0 0 24 24"><path d="M12 3a4.5 4.5 0 1 0 .01 0ZM7.5 21v-4.5a4.5 4.5 0 0 1 9 0V21M9.5 21h5"/></symbol>
+    <symbol id="i-coche" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></symbol>
+  </defs>
+</svg>
+
+<div class="pres" role="toolbar" aria-label="Voir la maquette">
+  <b>Profil · proposition</b>
+  <div class="seg" data-groupe="ecran"><button aria-pressed="true" data-v="telephone">Téléphone</button><button aria-pressed="false" data-v="ordinateur">Ordinateur</button></div>
+  <div class="seg" data-groupe="theme"><button aria-pressed="true" data-v="clair">Clair</button><button aria-pressed="false" data-v="sombre">Sombre</button></div>
+  <div class="seg" data-groupe="cas"><button aria-pressed="true" data-v="membre">Membre</button><button aria-pressed="false" data-v="eu">Tampon « Eu »</button><button aria-pressed="false" data-v="admin">Admin</button></div>
+</div>
+
+<div class="scene" data-ecran="telephone">
+  <div class="cadre" id="cadre">
+    <div class="ecran sans-tampon sans-admin" id="ecran">
+      <header class="m-haut">
+        <span class="m-logo"><img data-portrait="nain" alt="">La Commande<br>du Minax</span>
+        <nav class="m-nav" aria-label="Menu"><span>Accueil</span><span>The Jungles</span><span>Jeux</span></nav>
+        <span class="m-moi" aria-label="Mon profil"><img data-portrait-moi alt=""></span>
+      </header>
+
+      <main class="p-page">
+        <section class="vitrine" id="vitrine" aria-label="Ma figurine">
+          <div class="plateau" aria-hidden="true"></div>
+          <div class="figurine3d" id="figurine" role="img" tabindex="0" aria-label="Ta figurine. Glisse pour la faire tourner, touche pour la faire sauter.">
+            <span class="ombre"></span>
+            <div class="corps"><canvas id="toile"></canvas><img id="secours" alt="" hidden></div>
+          </div>
+          <button class="fleche g" type="button" aria-label="Figurine précédente" data-pas="-1"><svg class="ic"><use href="#i-gauche"/></svg></button>
+          <button class="fleche d" type="button" aria-label="Figurine suivante" data-pas="1"><svg class="ic"><use href="#i-droite"/></svg></button>
+          <span class="plaque" id="plaque">LE ROI GOBELIN</span>
+          <span class="tampon" aria-label="Tamponné : tu t'es fait avoir par un contrat">Eu<small>il y a 2 j</small></span>
+
+          <div class="identite">
+            <h1 class="nom" id="nom">Momo</h1>
+            <p class="pseudo">@momo</p>
+          </div>
+
+          <ul class="choix-tetes" id="tetes" aria-label="Les figurines"></ul>
+          <p class="compteur" id="compteur" aria-live="polite"></p>
+
+          <div class="p-actions">
+            <button type="button" class="bouton second hors-choix" id="changer"><svg class="ic"><use href="#i-figurine"/></svg>Changer de figurine</button>
+            <button type="button" class="rond cerne hors-choix" aria-label="Modifier mon nom" data-feuille="f-nom"><svg class="ic"><use href="#i-crayon"/></svg></button>
+            <button type="button" class="bouton second si-choix" id="annuler">Annuler</button>
+            <button type="button" class="bouton si-choix" id="prendre"><svg class="ic"><use href="#i-coche"/></svg>Prendre</button>
+          </div>
+        </section>
+
+        <section class="partie" aria-labelledby="t-recaps">
+          <div class="partie-tete"><h2 id="t-recaps">Mes récaps</h2></div>
+          <div class="rangee">
+            <button type="button" class="affichette" data-toast="Ouvre ton récap 2025">
+              <span class="sur">THE<br>JUNGLES</span>
+              <img data-image-moi alt="">
+              <span class="annee">2025</span>
+              <span class="pied">Mon récap<svg class="ic"><use href="#i-droite"/></svg></span>
+            </button>
+            <div class="affichette attend">
+              <span class="sur">THE<br>JUNGLES</span>
+              <span class="annee">2026</span>
+              <span class="pied">Après la cérémonie</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="partie" aria-labelledby="t-tierlists">
+          <div class="partie-tete"><h2 id="t-tierlists">Mes Tierlists</h2></div>
+          <div class="rangee">
+            <button type="button" class="ardoise" data-toast="Ouvre la Tierlist">
+              <span class="lettres"><i style="background:#e8b04b">S</i><i style="background:#9ccf8a">A</i><i style="background:#8fb8e0">B</i></span>
+              <b>Meilleur kebab de la ville</b>
+              <small>6 ont classé</small>
+            </button>
+            <button type="button" class="ardoise" data-toast="Ouvre la Tierlist">
+              <span class="lettres"><i style="background:#e8b04b">S</i><i style="background:#9ccf8a">A</i><i style="background:#8fb8e0">B</i></span>
+              <b>Qui arrive en retard</b>
+              <small>9 ont classé</small>
+            </button>
+            <button type="button" class="ardoise creer" data-toast="Crée une Tierlist">
+              <span class="rond"><svg class="ic"><use href="#i-plus"/></svg></span>
+              <b>Créer</b>
+            </button>
+          </div>
+        </section>
+
+        <section class="partie" aria-labelledby="t-compte">
+          <h2 id="t-compte">Mon compte</h2>
+          <ul class="lignes-p">
+            <li><button type="button" class="ligne" data-feuille="f-connexion"><span class="pic"><svg class="ic"><use href="#i-cle"/></svg></span><span><b>Connexion</b><small>Passkey sur cet iPhone · mot de passe</small></span><svg class="ic chevron"><use href="#i-droite"/></svg></button></li>
+            <li><button type="button" class="ligne" data-toast="Le réglage du son et de l'apparence est conçu à part"><span class="pic"><svg class="ic"><use href="#i-reglages"/></svg></span><span><b>Réglages</b><small>Son, clair ou sombre</small></span><svg class="ic chevron"><use href="#i-droite"/></svg></button></li>
+            <li class="admin"><button type="button" class="ligne" data-toast="Ouvre l'admin"><span class="pic"><svg class="ic"><use href="#i-grille"/></svg></span><span><b>Admin</b><small>Phases, comptes, modération</small></span><svg class="ic chevron"><use href="#i-droite"/></svg></button></li>
+            <li><button type="button" class="ligne" data-toast="Déconnecté"><span class="pic"><svg class="ic"><use href="#i-sortie"/></svg></span><span><b>Se déconnecter</b></span></button></li>
+          </ul>
+        </section>
+      </main>
+
+      <nav class="m-bas" aria-label="Menu">
+        <span><svg class="ic"><use href="#i-maison"/></svg>Accueil</span>
+        <span><svg class="ic"><use href="#i-trophee"/></svg>The Jungles</span>
+        <span><svg class="ic"><use href="#i-manette"/></svg>Jeux</span>
+      </nav>
+    </div>
+
+    <div class="voile" id="voile"></div>
+
+    <section class="f-m" id="f-nom" aria-label="Mon nom">
+      <header><h2>Mon nom</h2><button type="button" class="rond" aria-label="Fermer" data-ferme><svg class="ic"><use href="#i-croix"/></svg></button></header>
+      <div class="champ-m"><label for="champ-nom">Le nom que voient les autres</label><input id="champ-nom" value="Momo" maxlength="40"></div>
+      <button type="button" class="bouton large" id="enregistrer-nom">Enregistrer</button>
+    </section>
+
+    <section class="f-m" id="f-connexion" aria-label="Connexion">
+      <header><h2>Connexion</h2><button type="button" class="rond" aria-label="Fermer" data-ferme><svg class="ic"><use href="#i-croix"/></svg></button></header>
+      <ul class="lignes-p">
+        <li><div class="ligne"><span class="pic"><svg class="ic"><use href="#i-cle"/></svg></span><span><b>iPhone · cet appareil</b><small>Ajoutée le 16 décembre 2026</small></span><button type="button" class="rond" aria-label="Retirer la passkey iPhone"><svg class="ic"><use href="#i-poubelle"/></svg></button></div></li>
+        <li><button type="button" class="ligne"><span class="pic"><svg class="ic"><use href="#i-plus"/></svg></span><span><b>Ajouter un appareil</b><small>Face ID, Touch ID, Windows Hello</small></span></button></li>
+        <li><button type="button" class="ligne"><span class="pic"><svg class="ic"><use href="#i-cadenas"/></svg></span><span><b>Mot de passe</b><small>Défini</small></span><svg class="ic chevron"><use href="#i-droite"/></svg></button></li>
+      </ul>
+    </section>
+
+    <p class="message toast" id="toast" role="status"></p>
+  </div>
+
+  <div class="notes">
+    <h2>Ce qui change</h2>
+    <ul>
+      <li>Ta figurine en entier, en 3D, posée sur le comptoir : tu la fais tourner du doigt, elle saute quand tu la touches.</li>
+      <li>On change de figurine dans la vitrine même : flèches ou glisser, puis « Prendre ».</li>
+      <li>Ton nom en grand, tes récaps et tes Tierlists juste dessous, le compte regroupé en bas.</li>
+      <li>Le son et l'apparence partent dans « Réglages », conçu à part.</li>
+    </ul>
+  </div>
+</div>
+
+<script>/*MOTEUR*/</script>
+<script>
+const D = /*DONNEES*/{};
+const FIGURINES = ["base","nain","gobelin","chat","parrain","randonneur","coureur","gorille","ours","durag"];
+const SURNOMS = {base:"La figurine de base",nain:"Le Nain",gobelin:"Le Roi gobelin",chat:"Le Chat",parrain:"Le Parrain",randonneur:"Le Randonneur",coureur:"Le Roi du mercato",gorille:"Le Gorille",ours:"L'Ours",durag:"Le Dealer"};
+const calme = matchMedia("(prefers-reduced-motion: reduce)");
+const $ = (s, r = document) => r.querySelector(s);
+const ecran = $("#ecran"), cadre = $("#cadre"), scene = $(".scene");
+
+let figurine = "gobelin";   // celle du compte
+let vue = figurine;         // celle montrée dans la vitrine
+
+/* ---------- Images ---------- */
+function poserImages() {
+  for (const i of document.querySelectorAll("[data-portrait]")) i.src = D.portraits[i.dataset.portrait];
+  for (const i of document.querySelectorAll("[data-portrait-moi]")) i.src = D.portraits[figurine];
+  for (const i of document.querySelectorAll("[data-image-moi]")) i.src = D.images[figurine];
+}
+
+/* ---------- La figurine en 3D ---------- */
+const toile = $("#toile"), secours = $("#secours"), boite = $("#figurine");
+const CADRE = { hauteur: 0.02, zoom: 4.85 };
+const REPOS = 0.18;              // de trois quarts, à peine
+let moteur = null, modeles = new Map(), modele = null;
+let angle = REPOS - Math.PI * 2, vitesse = 0, tenu = false, dernierGeste = 0, debut = performance.now();
+let tourAuto = null;             // { de, a, t0, duree }
+
+try { moteur = window.Moteur3D && Moteur3D.creerScene(toile, CADRE); } catch { moteur = null; }
+
+async function montrer(id, avecEntree) {
+  vue = id;
+  $("#plaque").textContent = SURNOMS[id].toUpperCase();
+  if (!moteur || !D.corps[id]) {
+    toile.hidden = true; secours.hidden = false; secours.src = D.images[id];
+  } else {
+    toile.hidden = false; secours.hidden = true;
+    if (!modeles.has(id)) modeles.set(id, await moteur.charger(D.corps[id]));
+    if (vue !== id) return;
+    modele = modeles.get(id);
+  }
+  if (avecEntree) rejouer("arrive");
+}
+function rejouer(classe) {
+  boite.classList.remove("saute", "arrive"); void boite.offsetWidth; boite.classList.add(classe);
+}
+const adoucir = (x) => 1 - Math.pow(1 - x, 3);
+function tourner(de, a, duree) { tourAuto = { de, a, t0: performance.now(), duree }; }
+
+function image(t) {
+  requestAnimationFrame(image);
+  if (!moteur || !modele || toile.hidden) return;
+  const r = toile.getBoundingClientRect();
+  if (r.width < 40) return;
+  const l = Math.round(r.width * Math.min(devicePixelRatio || 1, 2)), h = Math.round(l * 4 / 3);
+  if (tourAuto) {
+    const x = Math.min(1, (t - tourAuto.t0) / tourAuto.duree);
+    angle = tourAuto.de + (tourAuto.a - tourAuto.de) * adoucir(x);
+    if (x >= 1) tourAuto = null;
+  } else if (!tenu) {
+    if (Math.abs(vitesse) > 0.0005) { angle += vitesse; vitesse *= 0.94; }
+    else if (t - dernierGeste > 2200) {
+      // Revient doucement de trois quarts et respire
+      const cible = calme.matches ? REPOS : REPOS + 0.08 * Math.sin((t - debut) / 1500);
+      let ecart = cible - angle; ecart -= Math.round(ecart / (2 * Math.PI)) * 2 * Math.PI;
+      angle += ecart * 0.04;
+    }
+  }
+  moteur.effacer(l, h);
+  moteur.dessiner(modele, -angle, 1);
+}
+requestAnimationFrame(image);
+
+/* Glisser pour tourner (ou pour passer à la suivante en mode choix), toucher pour sauter */
+let depart = null;
+boite.addEventListener("pointerdown", (e) => {
+  depart = { x: e.clientX, y: e.clientY, a: angle, t: performance.now(), dernier: e.clientX };
+  tenu = true; vitesse = 0; tourAuto = null;
+  boite.setPointerCapture(e.pointerId);
+});
+boite.addEventListener("pointermove", (e) => {
+  if (!depart) return;
+  if (vitrine.classList.contains("en-choix")) return;
+  const dx = e.clientX - depart.x;
+  angle = depart.a + dx * 0.013;
+  vitesse = (e.clientX - depart.dernier) * 0.013; depart.dernier = e.clientX;
+});
+boite.addEventListener("pointerup", (e) => {
+  if (!depart) return;
+  const dx = e.clientX - depart.x, dy = e.clientY - depart.y;
+  tenu = false; dernierGeste = performance.now();
+  if (Math.hypot(dx, dy) < 8 && performance.now() - depart.t < 400) sauter();
+  else if (vitrine.classList.contains("en-choix") && Math.abs(dx) > 40) avancer(dx < 0 ? 1 : -1);
+  depart = null;
+});
+boite.addEventListener("pointercancel", () => { depart = null; tenu = false; });
+boite.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") { vitesse = e.key === "ArrowLeft" ? -0.12 : 0.12; dernierGeste = performance.now(); }
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sauter(); }
+});
+function sauter() {
+  rejouer("saute");
+  if (!calme.matches) tourner(angle, angle + Math.PI * 2, 700);
+  dernierGeste = performance.now();
+}
+
+/* ---------- Changer de figurine, dans la vitrine ---------- */
+const vitrine = $("#vitrine"), tetes = $("#tetes");
+tetes.innerHTML = FIGURINES.map((f) => `<li><button type="button" aria-pressed="false" aria-label="${SURNOMS[f]}" data-f="${f}"><img src="${D.portraits[f]}" alt=""></button></li>`).join("");
+function marquer() {
+  for (const b of tetes.querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.f === vue);
+  const b = tetes.querySelector(`[data-f="${vue}"]`);
+  b?.scrollIntoView({ block: "nearest", inline: "center", behavior: calme.matches ? "auto" : "smooth" });
+  $("#compteur").textContent = `${FIGURINES.indexOf(vue) + 1} sur ${FIGURINES.length}`;
+  $("#prendre").lastChild.textContent = vue === figurine ? "Garder" : "Prendre";
+}
+function choisirVue(id) { if (id === vue) return; montrer(id, true); marquer(); dernierGeste = 0; angle = REPOS; vitesse = 0; }
+function avancer(pas) { const i = FIGURINES.indexOf(vue); choisirVue(FIGURINES[(i + pas + FIGURINES.length) % FIGURINES.length]); }
+tetes.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) choisirVue(b.dataset.f); });
+for (const b of document.querySelectorAll(".fleche")) b.addEventListener("click", () => avancer(Number(b.dataset.pas)));
+$("#changer").addEventListener("click", () => { vitrine.classList.add("en-choix"); marquer(); });
+$("#annuler").addEventListener("click", () => { vitrine.classList.remove("en-choix"); montrer(figurine, true); });
+$("#prendre").addEventListener("click", () => {
+  const nouvelle = vue !== figurine;
+  figurine = vue; vitrine.classList.remove("en-choix"); poserImages();
+  if (nouvelle) { sauter(); dire(`${SURNOMS[figurine]} : c'est toi`); }
+});
+
+/* ---------- Feuilles et messages ---------- */
+const voile = $("#voile");
+let ouverte = null;
+function ouvrir(id) { ouverte = document.getElementById(id); ouverte.classList.add("ouvert"); voile.classList.add("ouvert"); }
+function fermer() { ouverte?.classList.remove("ouvert"); voile.classList.remove("ouvert"); ouverte = null; }
+for (const b of document.querySelectorAll("[data-feuille]")) b.addEventListener("click", () => ouvrir(b.dataset.feuille));
+for (const b of document.querySelectorAll("[data-ferme]")) b.addEventListener("click", fermer);
+voile.addEventListener("click", fermer);
+$("#enregistrer-nom").addEventListener("click", () => { $("#nom").textContent = $("#champ-nom").value.trim() || "Momo"; fermer(); });
+let minuteur = 0;
+function dire(t) { const m = $("#toast"); m.textContent = t; m.classList.add("vu"); clearTimeout(minuteur); minuteur = setTimeout(() => m.classList.remove("vu"), 2200); }
+for (const b of document.querySelectorAll("[data-toast]")) b.addEventListener("click", () => dire(b.dataset.toast));
+
+/* ---------- Présentation ---------- */
+function ajuster() {
+  document.documentElement.style.setProperty("--h-pres", $(".pres").offsetHeight + "px");
+  if (scene.dataset.ecran !== "ordinateur") { cadre.style.zoom = ""; return; }
+  cadre.style.zoom = Math.min(1, (innerWidth - 32) / 1300);
+}
+addEventListener("resize", ajuster);
+for (const g of document.querySelectorAll(".seg")) g.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  for (const o of g.children) o.setAttribute("aria-pressed", o === b);
+  const v = b.dataset.v;
+  if (g.dataset.groupe === "ecran") { scene.dataset.ecran = v; ajuster(); ecran.scrollTop = 0; }
+  if (g.dataset.groupe === "theme") document.documentElement.dataset.theme = v;
+  if (g.dataset.groupe === "cas") { ecran.classList.toggle("sans-tampon", v !== "eu"); ecran.classList.toggle("sans-admin", v !== "admin"); }
+});
+
+ajuster();
+poserImages();
+montrer(figurine, false).then(() => { if (!calme.matches) tourner(REPOS - Math.PI * 2, REPOS, 1400); else angle = REPOS; });
+</script>
+</body>
+</html>
