@@ -5,9 +5,19 @@ import { Son } from "@/components/son/Son";
 import { ReposerApparence } from "@/components/site/ReposerApparence";
 import { COULEUR_BARRE, SCRIPT_APPARENCE } from "@/components/site/apparence";
 
+const DESCRIPTION = "The Jungles 2026, tierlists et jeux entre potes.";
+
+/**
+ * Titre, description et aperçu des liens partagés (Discord, WhatsApp, iMessage…). L'image vient de `opengraph-image.tsx`
+ * (une par page qui en a une à elle). Les adresses des images sont complètes : l'adresse du site est lue au lancement,
+ * sinon celle de la production (la préproduction montre alors les images de la production).
+ */
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.ORIGINE_SITE || "https://lacommandeduminax.com"),
   title: { default: "La Commande du Minax", template: "%s · La Commande du Minax" },
-  description: "Le site entre amis : awards, tier lists, mini-jeux et plus encore.",
+  description: DESCRIPTION,
+  openGraph: { type: "website", locale: "fr_FR", siteName: "La Commande du Minax", title: "La Commande du Minax", description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: "La Commande du Minax", description: DESCRIPTION },
 };
 
 export const viewport: Viewport = {

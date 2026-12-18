@@ -10,4 +10,5 @@
 @import "../styles/accueil.css" layer(components);
 @import "../styles/palmares.css" layer(components);
 @import "../styles/son.css" layer(components);
+@import "../styles/partage.css" layer(components);
 @import "../styles/sombre.css" layer(components);
