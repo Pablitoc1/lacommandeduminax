@@ -44,7 +44,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .c-creme{--f:#fcf3d8}.c-ocre{--f:#e2c36c;--d:#4a3a10}.c-nuit{--f:#1d1708;--e:#f1d68c;--d:#cdb877;--t:#8d7430}
 .carte .in{position:absolute;inset:2.6cqw;border:.4cqw solid color-mix(in srgb,var(--t) 55%,transparent);border-radius:3cqw;padding:4.6cqw 5.4cqw 3.6cqw;display:flex;flex-direction:column;gap:3cqw}
 .c-haut{display:flex;justify-content:space-between;align-items:center;font-size:3.4cqw;font-weight:600;color:var(--d)}
-.tampon{width:9cqw;height:9cqw;border-radius:50%;border:.5cqw solid var(--e);display:grid;place-items:center;font:4cqw/1 var(--titre);color:var(--e);transform:rotate(-12deg)}
+.tampon{width:8.4cqw;height:8.4cqw;border-radius:50%;background:var(--e);color:var(--f);display:grid;place-items:center;font:3.4cqw/1 var(--titre);transform:rotate(12deg);box-shadow:0 .6cqw 1.2cqw -.6cqw rgb(0 0 0/.5)}
+.corps{flex:1;min-height:0;display:flex;flex-direction:column;gap:3cqw;overflow:hidden}
 .annee-txt{font:3.6cqw/1 var(--titre);color:var(--e)}
 .c-titre{font:400 8.4cqw/.95 var(--titre);margin:0;letter-spacing:-.01em;text-wrap:balance}
 .c-bas{margin-top:auto;display:flex;align-items:center;gap:2.4cqw;font-size:3cqw;color:var(--d);padding-top:2.6cqw;border-top:.3cqw solid color-mix(in srgb,var(--t) 50%,transparent)}
@@ -59,10 +60,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cov .ct{font-weight:600;line-height:1.02;padding:8cqw;text-wrap:balance;overflow-wrap:break-word;hyphens:auto;text-shadow:0 1px 8px rgb(0 0 0/.3)}
 .cov .ct.court{font-size:17cqw}.cov .ct.moyen{font-size:12.5cqw}.cov .ct.long{font-size:9.5cqw}
 .cov.r .ct{padding:16cqw}
-.mini .ct{font:400 44cqw/1 var(--titre);padding:0}
+.cov.mini .ct.court,.cov.mini .ct.moyen,.cov.mini .ct.long{font:400 44cqw/1 var(--titre);padding:0}
 .cov .gagne{position:absolute;top:5cqw;right:5cqw;width:30cqw;height:30cqw;border-radius:50%;background:#f1d68c;color:#1d1708;display:grid;place-items:center;font:9.5cqw/1 var(--titre);transform:rotate(-12deg);box-shadow:0 2px 6px rgb(0 0 0/.35)}
 
-.heros{display:grid;grid-template-columns:30% 1fr;gap:4.6cqw;align-items:end}.heros.f-c,.heros.f-r{grid-template-columns:40% 1fr}
+.heros{display:grid;grid-template-columns:26% 1fr;gap:4.6cqw;align-items:end}.heros.f-c,.heros.f-r{grid-template-columns:40% 1fr}
 .heros .cov{width:100%}
 .lib{font-size:3.5cqw;color:var(--d);line-height:1.2}
 .h-nom{font-size:6.6cqw;font-weight:600;line-height:1.02;letter-spacing:-.02em;margin:1cqw 0 0;text-wrap:balance;overflow-wrap:anywhere}
@@ -73,25 +74,26 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 .lignes{list-style:none;margin:0;padding:0;display:grid;gap:1.8cqw}
 .lignes li{display:grid;grid-template-columns:9.6cqw 1fr auto;gap:3cqw;align-items:center}
-.lignes .cov{width:9.6cqw}.lignes .cov.p{width:7.4cqw;justify-self:center}
+.lignes .cov{width:9.6cqw}.lignes .cov.p{width:6.4cqw;justify-self:center}
 .lignes .sans{width:9.6cqw;height:9.6cqw;border-radius:1.6cqw;background:color-mix(in srgb,var(--e) 10%,transparent);display:grid;place-items:center;color:var(--d)}
 .lignes .sans svg{width:4.6cqw;height:4.6cqw}
 .l-nom{font-size:3.9cqw;font-weight:600;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.l-lib{font-size:3.3cqw;color:var(--d)}
+.l-lib{font-size:3.3cqw;color:var(--d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lignes .badge{margin:0}
 
 /* Un grand chiffre */
 .chiffre{display:flex;align-items:baseline;gap:1cqw;font:400 26cqw/.8 var(--titre);letter-spacing:-.03em;margin-top:2cqw}
 .chiffre small{font-size:9cqw}
 /* Un éventail d'affiches (récap de tout le monde) */
-.eventail{position:relative;height:33cqw;margin:1cqw 0 0}
-.eventail .cov{position:absolute;bottom:0;width:20cqw;box-shadow:0 2cqw 4cqw -1cqw rgb(0 0 0/.4)}
-.eventail .cov.c,.eventail .cov.r{width:24cqw}
-.ev-txt{display:flex;justify-content:space-between;align-items:baseline;gap:3cqw}
+.eventail{position:relative;height:28cqw;margin:1cqw 0 0}
+.eventail .cov{position:absolute;bottom:0;width:17.5cqw;box-shadow:0 2cqw 4cqw -1cqw rgb(0 0 0/.4)}
+.eventail .cov.c,.eventail .cov.r{width:21cqw}
+.ev-txt{display:flex;justify-content:space-between;align-items:baseline;gap:3cqw;margin-top:2cqw}
+.ev-txt .h-nom{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ev-txt .h-nom{font-size:5.4cqw}
 .compte{font:400 7cqw/1 var(--titre);white-space:nowrap}
 /* Une figurine */
-.tete-h{display:grid;grid-template-columns:40% 1fr;gap:4cqw;align-items:center}
+.tete-h{display:grid;grid-template-columns:32% 1fr;gap:4cqw;align-items:center}
 .tete-h img{width:100%;aspect-ratio:1}
 /* La carte de l'année */
 .g-ligne{display:flex;align-items:flex-end;gap:5cqw}
@@ -100,7 +102,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .g-mot{font-size:4.6cqw;font-weight:600;line-height:1.15;padding-bottom:1cqw}
 .g-mot .lib{display:block;font-weight:400}
 .tuiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2cqw 3cqw}
-.tuiles .cov{aspect-ratio:5/4!important}
+.tuiles .cov{aspect-ratio:3/2!important}
 .tuiles .cov{width:100%;aspect-ratio:1}
 .tuiles .lib{margin-top:1cqw;font-size:2.9cqw;color:var(--e)}
 .tuiles .lib span{display:block;color:var(--d);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -112,12 +114,25 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dos-c .in{align-items:center;justify-content:center;gap:4cqw;border-style:dashed;
   background:repeating-linear-gradient(45deg,transparent 0 4cqw,rgb(141 116 48/.12) 4cqw 4.6cqw)}
 .dos-c img{width:44cqw}
-.dos-c .nom{font:400 8cqw/1 var(--titre)}
+.dos-c .nv-dos{font-size:3.6cqw;font-weight:600;padding:1cqw 3cqw;border-radius:99px;background:#1d1708;color:#f1d68c}
 .dos-c .aide{font-size:3.6cqw;color:#594817}
 /* Carte encore fermée (avant la cérémonie) */
 .ferme .in{align-items:center;justify-content:center;text-align:center}
 .ferme img{width:38cqw;opacity:.9}
 .ferme p{margin:0;font-size:4cqw;color:var(--d);max-width:70cqw}
+
+/* Le nom des Jungles, comme sur l'affiche : lettres d'enseigne, tampon rond de l'édition, année en pastille */
+.jungles{--ji:var(--texte);--jf:var(--fond);display:inline-grid;gap:.22em;justify-items:start;color:var(--ji);text-align:left}
+.j-nom{font:400 1em/.92 var(--titre)}
+.j-fin{position:relative;white-space:nowrap}
+.j-fin:has(.j-tampon){margin-right:.45em}
+.j-tampon{position:absolute;top:-.3em;right:-.55em;display:grid;place-items:center;width:.66em;height:.66em;border-radius:50%;background:var(--ji);color:var(--jf);box-shadow:0 0 0 .04em var(--jf),0 .08em .16em -.06em rgb(29 23 8/.55);font:400 1em/1 var(--titre);rotate:12deg}
+.j-tampon span{font-size:.3em;translate:.03em .04em}
+.j-annee{padding:.14em .5em .04em;border-radius:99px;background:var(--ji);color:var(--jf);font:400 .5em/.92 var(--titre);rotate:-3deg}
+.jungles.petit{font-size:19px;grid-auto-flow:column;align-items:center;gap:.6em}
+.jungles.petit .j-nom{white-space:nowrap}
+.jungles.petit .j-annee{font-size:.62em}
+.jungles.carte-nom{--ji:#1d1708;--jf:#f1d68c;font-size:11cqw;justify-items:center}
 
 /* ---------- L'écran ---------- */
 .ecran{display:flex;flex-direction:column}
@@ -126,7 +141,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .retour svg{width:22px;height:22px}
 .entete h1{font-size:19px;line-height:1.15;margin:0;font-weight:600;letter-spacing:-.015em}
 .entete .s{font-size:13px;color:var(--doux)}
-.entete .droite{margin-left:auto;font-size:15px;flex:none}
+.entete .droite{margin-left:auto;font-size:15px;flex:none;width:48px;padding:0}
 .entete > div{flex:1}.entete .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mot-btn{display:none}#b-telecharger{width:48px;padding:0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:0;font-weight:600;font-size:16px;white-space:nowrap}
@@ -136,15 +151,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn.texte{background:none;padding:0 10px;min-height:44px}
 .btn[disabled]{opacity:.4;cursor:default}
 
-/* Le sommaire : pastilles au téléphone, liste à l'ordinateur */
-.sommaire{display:flex;gap:6px;overflow-x:auto;padding:4px 14px 10px;scrollbar-width:none;scroll-snap-type:x proximity}
-.sommaire::-webkit-scrollbar{display:none}
-.pastille{flex:none;scroll-snap-align:center;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 13px 0 9px;border-radius:999px;border:0;background:var(--surface);font-size:14px;color:var(--doux);box-shadow:inset 0 0 0 1.5px var(--creux)}
-.pastille i{width:14px;height:14px;border-radius:4px;flex:none;background:var(--pf);box-shadow:inset 0 0 0 1px rgb(0 0 0/.15)}
-.pastille[aria-current=true]{background:var(--texte);color:var(--fond);box-shadow:none}
-.pastille .nv{font-size:11px;font-weight:600;color:var(--action)}
-.pastille[aria-current=true] .nv{color:#f1d68c}
-.pastille.cachee i{background:repeating-linear-gradient(45deg,#f1d68c 0 3px,#e2c36c 3px 6px)}
+/* La main : les cartes en petit, pour aller à une carte d'un coup d'œil */
+.main{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 8px;scrollbar-width:none;scroll-snap-type:x proximity}
+.main::-webkit-scrollbar{display:none}
+.mini-c{flex:none;width:66px;border:0;background:none;padding:0;display:grid;justify-items:center;gap:6px;scroll-snap-align:center;position:relative}
+:where(.mc){--f:#f1d68c;--e:#1d1708}
+.mc{width:54px;aspect-ratio:4/5;border-radius:8px;background:var(--f);color:var(--e);display:grid;place-items:center;box-shadow:0 6px 12px -6px rgb(0 0 0/.45),inset 0 0 0 1px rgb(0 0 0/.08);transition:transform .22s var(--courbe);overflow:hidden}
+.mc .cov{width:64%}.mc .cov.p{width:56%}.mc .cov .ct{font-size:46cqw}
+.mc b{font:400 17px/1 var(--titre)}
+.mc img{width:78%}
+.mc .six{display:grid;grid-template-columns:repeat(2,1fr);gap:3px;width:64%}
+.mc .six i{aspect-ratio:1;border-radius:2px;background:linear-gradient(160deg,hsl(var(--h) 52% 44%),hsl(calc(var(--h) + 34) 58% 20%))}
+.mini-c .mn{font-size:12px;line-height:1.15;color:var(--doux);text-align:center;max-width:70px}
+.mini-c[aria-current=true] .mc{transform:translateY(-5px) scale(1.07);outline:2.5px solid var(--texte);outline-offset:2px}
+.mini-c[aria-current=true] .mn{color:var(--texte);font-weight:600}
+.mini-c .nv{position:absolute;top:-4px;right:2px;width:12px;height:12px;border-radius:50%;background:var(--action);box-shadow:0 0 0 2px var(--fond)}
+.mini-c.cachee .mc{background:repeating-linear-gradient(45deg,#f1d68c 0 5px,#e2c36c 5px 10px)}
+.mini-c.cachee .mc > *{visibility:hidden}
 
 .scene{container:scene/inline-size;position:relative;flex:1;display:flex;flex-direction:column;justify-content:center}
 .rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px calc((100cqi - min(80cqi,400px))/2) 22px;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -167,7 +190,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tiroir header b{font-size:16px}
 .tiroir .defile{overflow:auto;padding:4px 18px 18px;flex:1;overscroll-behavior:contain}
 
-.etat{display:flex;justify-content:center;align-items:center;gap:6px;min-height:44px;font-size:14px;color:var(--doux)}
+.etat{display:flex;justify-content:center;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--texte)}.etat:not(:empty){min-height:36px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .actions{display:flex;gap:10px;justify-content:center;padding:4px 14px 22px}
 .actions .detail-btn{display:inline-flex}
 
@@ -215,6 +239,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* Le panneau du détail (ordinateur) */
 .panneau{display:none}
 
+/* La fin des nominations */
+.fin{gap:18px}
+.fin .jungles{--ji:#1d1708;--jf:#f1d68c;font-size:clamp(44px,13cqi,68px)}
+.fin h2{margin:6px 0 0;font-size:26px;line-height:1.1;letter-spacing:-.02em}
+.eventail-fin{position:relative;width:min(56cqi,270px);aspect-ratio:4/5;margin:14px 0 18px}
+.eventail-fin .carte{position:absolute;inset:0}
+.eventail-fin .carte:nth-child(1){transform:rotate(-11deg) translate(-26%,4%) scale(.9)}
+.eventail-fin .carte:nth-child(2){transform:rotate(11deg) translate(26%,4%) scale(.9)}
+.fin .btn.texte{color:#1d1708;text-decoration:underline;text-underline-offset:3px}
 /* L'ouverture du paquet */
 .ouverture{min-height:780px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:30px 20px;text-align:center;background:#f1d68c;color:#1d1708}
 .ouverture h1{font:400 clamp(36px,10cqi,64px)/.95 var(--titre);margin:0}
@@ -258,9 +291,9 @@ dialog.feuille::backdrop{background:rgb(22 25 27/.5)}
   .ecran{display:grid;grid-template-columns:220px minmax(0,1fr) minmax(320px,380px);grid-template-rows:auto 1fr auto;column-gap:28px;padding:0 28px 28px;min-height:860px}
   .entete{grid-column:1/-1;padding:22px 0 10px}
   .entete h1{font-size:26px}
-  .sommaire{grid-column:1;grid-row:2/4;flex-direction:column;overflow:visible;padding:8px 0;align-self:start;position:sticky;top:16px}
-  .pastille{min-height:48px;border-radius:14px;padding:0 14px;font-size:15px;justify-content:flex-start}
-  .pastille .nv{margin-left:auto}
+  .main{grid-column:1;grid-row:2/4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px;overflow:visible;padding:10px 0;align-self:start;position:sticky;top:16px}
+  .mini-c{width:auto}.mc{width:100%}.mini-c .mn{max-width:none}
+  .mc b{font-size:20px}
   .scene{grid-column:2;grid-row:2}
   .rail{padding-inline:calc((100cqi - min(70cqi,440px))/2)}
   .place{flex-basis:min(70cqi,440px)}
@@ -268,7 +301,7 @@ dialog.feuille::backdrop{background:rgb(22 25 27/.5)}
   .actions{grid-column:2;grid-row:3}
   .actions .detail-btn{display:none}
   .info-tel{display:none}
-  .mot-btn{display:inline}#b-telecharger{width:auto;padding:0 20px}
+  .mot-btn{display:inline}#b-telecharger,.entete .droite{width:auto;padding:0 20px}
   .tiroir{display:none}
   .panneau{display:block;grid-column:3;grid-row:2/4;background:var(--surface);border-radius:24px;padding:6px 22px 22px;align-self:start;max-height:calc(100vh - 120px);overflow:auto;position:sticky;top:16px}
   .panneau > b{display:block;font-size:18px;margin:16px 0 0}
@@ -281,7 +314,8 @@ dialog.feuille::backdrop{background:rgb(22 25 27/.5)}
 <div class="demo">
   <b>Maquette · Récaps en cartes</b>
   <div class="seg" id="seg-recap" role="group" aria-label="Récap">
-    <button data-r="avant" aria-pressed="true">Mon année · avant</button>
+    <button data-r="fin" aria-pressed="true">Fin des nominations</button>
+    <button data-r="avant" aria-pressed="false">Mon année · avant</button>
     <button data-r="apres" aria-pressed="false">Mon année · après</button>
     <button data-r="tous" aria-pressed="false">2025 · tout le monde</button>
   </div>
@@ -289,7 +323,6 @@ dialog.feuille::backdrop{background:rgb(22 25 27/.5)}
     <button data-t="tel" aria-pressed="true">Téléphone</button>
     <button data-t="ordi" aria-pressed="false">Ordinateur</button>
   </div>
-  <button class="lien" id="rejouer">Rejouer l'ouverture</button>
   <span class="note">Fausses données, sauf 2025 (la vraie archive). Sur le site, les vraies affiches du catalogue remplacent les couleurs. Partager et télécharger sont simulés.</span>
 </div>
 <div class="cadre-demo tel" id="cadre"><div id="app"></div></div>
@@ -389,7 +422,7 @@ function cartesPerso(apres) {
     details:[{lib:"Ta note", texte:"6 sur 10" + (apres ? " · tout le monde : 6,4" : "")},{lib:"En un mot", texte:"Résilience", secret:true},{lib:"Ton moment de l'année", texte:"Le concert sous la pluie"},{lib:"Pire take de 2025", texte:"« Le cinéma est mort »" + (apres ? " · élu pire take" : "")}]});
   if (apres) cartes.push({id:"autres", nom:"Toi et les autres", titre:"Toi et les autres", c:"ocre", nouveau:true, pied,
     heros:{type:"tete", img:IMG.chat, lib:"Ton jumeau de goûts", titre:"Chat", sous:"12 propositions en commun"},
-    lignes:[{lib:"Reprises par les autres", texte:"83 % de tes propositions"},{lib:"Rien qu'à toi", o:O("Twin Peaks","","p")},{lib:"Tes gagnants", texte:"6 sur 19 catégories"},{lib:"Tes choix nommés", texte:"21 sur 38"}],
+    lignes:[{lib:"Reprises par les autres", texte:"83 % de tes propositions"},{lib:"Rien qu'à toi", o:O("Twin Peaks","","p")},{lib:"Tes gagnants", texte:"6 sur 19 catégories"}],
     details:[{lib:"Ton jumeau de goûts", texte:"Chat · 12 propositions en commun"},{lib:"En commun avec Chat", items:[O("Dai Dai","","c"),O("Gazo","","r"),O("The Boys","","p"),O("Oshi no Ko S3","","p"),O("EA FC 26","","p")]},{lib:"Rien qu'à toi", items:[O("Twin Peaks","1990","p"),O("Memoria","Toco","c"),O("Heat","1995","p"),O("Kurzgesagt","","r"),O("Outer Wilds","","p")]},{lib:"Tes chiffres", texte:"83 % reprises · 6 gagnants sur 19 · 21 choix nommés sur 38"}]});
   for (const t of THEMES_PERSO) {
     const [q0, ...reste] = t.q;
@@ -403,7 +436,7 @@ function cartesPerso(apres) {
   cartes.push({id:"global", nom:"Carte de l'année", titre:"Mon année 2026", c:"jaune", global:true, pied,
     note:"6", sur:"/10", mot:"Résilience", motLib:"En un mot", secretMot:true,
     tuiles: THEMES_PERSO.slice(0, 6).map(t => ({nom:t.nom, o:t.q[0].items[0]})),
-    stats: apres ? ["38 propositions","21 nommées","6 gagnantes","Jumeau : Chat"] : ["38 propositions","6 thèmes","19 catégories"],
+    stats: apres ? ["38 propositions","21 nommées","6 gagnantes"] : ["38 propositions","6 thèmes","19 catégories"],
     ticket: ticketPerso(apres)});
   return cartes;
 }
@@ -422,7 +455,7 @@ function ticketPerso(apres) {
 
 /* ---------- 2025, tout le monde (la vraie archive) ---------- */
 const POUR_TOUS = t => t.replace(/^Ta /, "La ").replace(/^Ton /, "Le ").replace(/^Tes /, "Les ").replace(/ \?$/, "");
-const COURT = {"Anime & manga":"Anime","Jeux vidéo":"Jeux","Culture & internet":"Culture","Et 2026 ?":"2026"};
+const COURT = {"Anime & manga":"Anime","Jeux vidéo":"Jeux","Culture & internet":"Culture","Et 2026 ?":"Paris 2026"};
 const COULEUR = ["jaune","nuit","creme","ocre","nuit","creme","ocre","jaune","creme"];
 const forme = code => /artiste/.test(code) ? "r" : /son|decouverte$|brainrot/.test(code) && code.startsWith("m") || /brainrot/.test(code) ? "c" : "p";
 
@@ -473,7 +506,7 @@ function rendreHeros(h, apres) {
   if (h.type === "tete") return `<div class="tete-h"><img src="${h.img}" alt=""><div><div class="lib">${esc(h.lib)}</div><p class="h-nom">${esc(h.titre)}</p><div class="h-sous">${esc(h.sous)}</div></div></div>`;
   if (h.type === "eventail") {
     const vus = h.items.slice(0, 5), n = vus.length;
-    const pos = vus.map((o, k) => cov(o, false, `left:${n === 1 ? 38 : k * (66 / (n - 1))}%;transform:rotate(${(k - (n - 1) / 2) * 6}deg);z-index:${10 - Math.abs(k - (n - 1) / 2)}`));
+    const pos = vus.map((o, k) => cov(o, false, `left:${(n === 1 ? 40 : 4 + k * Math.min(62, (n - 1) * 18) / (n - 1)) + (n > 1 && n < 4 ? (62 - (n - 1) * 18) / 2 : 0)}%;transform:rotate(${(k - (n - 1) / 2) * 6}deg);z-index:${10 - Math.abs(k - (n - 1) / 2)}`));
     return `<div><div class="eventail">${pos.join("")}</div>
       <div class="ev-txt"><div><div class="lib">${esc(h.lib)}</div><p class="h-nom">${esc(h.items[0].t)}${n > 1 ? `, ${esc(h.items[1].t)}` : ""}</p></div><span class="compte">${h.n}</span></div></div>`;
   }
@@ -486,13 +519,14 @@ function piedDe(c, i, n) {
 function rendreCarte(c, i, n, apres, annee) {
   const haut = `<div class="c-haut"><span>${esc(c.nom)}</span>${annee === 2026 ? '<span class="tampon">II</span>' : '<span class="annee-txt">2025</span>'}</div>`;
   if (c.ferme) return `<article class="carte c-nuit ferme"><div class="in">${haut}<img src="${IMG.cloche}" alt=""><h3 class="c-titre">La suite</h3><p>Les gagnants et tes points communs avec les autres arrivent après la cérémonie.</p></div></article>`;
-  if (c.global) return `<article class="carte c-jaune"><div class="in">${haut}<h3 class="c-titre">${esc(c.titre)}</h3>
+  if (c.global) return `<article class="carte c-jaune"><div class="in">${haut}<div class="corps"><h3 class="c-titre">${esc(c.titre)}</h3>
     <div class="g-ligne"><div class="chiffre">${esc(c.note)}<small>${esc(c.sur)}</small></div><div class="g-mot"><span class="lib">${esc(c.motLib)}${c.secretMot ? " " + I.verrou : ""}</span>${esc(c.mot)}</div></div>
     <div class="tuiles">${c.tuiles.map(t => `<div>${cov({...t.o, f:"c", st: apres ? t.o.st : null})}<div class="lib">${esc(t.nom)}</div></div>`).join("")}</div>
-    <div class="stats">${c.stats.map(s => `<span>${esc(s)}</span>`).join("")}</div>${piedDe(c, i, n)}</div></article>`;
-  return `<article class="carte c-${c.c}"><div class="in">${haut}<h3 class="c-titre">${esc(c.titre)}</h3>${rendreHeros(c.heros, apres)}${c.mots ? `<div><div class="lib">${esc(c.motsLib)}</div><div class="mots" style="margin-top:2cqw">${c.mots.map(m => `<span>${esc(m)}</span>`).join("")}</div></div>` : ""}<ul class="lignes">${c.lignes.map(l => rendreLigne(l, apres)).join("")}</ul>${piedDe(c, i, n)}</div></article>`;
+    <div class="stats">${c.stats.map(s => `<span>${esc(s)}</span>`).join("")}</div></div>${piedDe(c, i, n)}</div></article>`;
+  return `<article class="carte c-${c.c}"><div class="in">${haut}<div class="corps"><h3 class="c-titre">${esc(c.titre)}</h3>${rendreHeros(c.heros, apres)}${c.mots ? `<div><div class="lib">${esc(c.motsLib)}</div><div class="mots" style="margin-top:2cqw">${c.mots.map(m => `<span>${esc(m)}</span>`).join("")}</div></div>` : ""}<ul class="lignes">${c.lignes.map(l => rendreLigne(l, apres)).join("")}</ul></div>${piedDe(c, i, n)}</div></article>`;
 }
-const dosDeCarte = (aide = true) => `<article class="carte dos-c"><div class="in"><img src="${IMG.cloche}" alt=""><div class="nom">The Jungles</div>${aide ? '<div class="aide">Touche pour retourner</div>' : ""}</div></article>`;
+const nomJungles = (annee, cls = "", deuxLignes = true) => `<span class="jungles ${cls}"><span class="j-nom">The${deuxLignes ? "<br>" : " "}<span class="j-fin">Jungles${annee === 2026 ? '<span class="j-tampon"><span>II</span></span>' : ""}</span></span><span class="j-annee">${annee}</span></span>`;
+const dosDeCarte = (annee = 2026) => `<article class="carte dos-c"><div class="in"><img src="${IMG.cloche}" alt="">${nomJungles(annee, "carte-nom")}<div class="nv-dos">Nouvelle carte</div><div class="aide">Touche pour la retourner</div></div></article>`;
 
 /* ---------- Le détail et le ticket ---------- */
 function rendreDetail(c, apres) {
@@ -513,38 +547,47 @@ function rendreTicket(t) {
 }
 
 /* ---------- L'application ---------- */
-const S = {recap:"avant", taille:"tel", ouvert:{}, vues:{}, i:0, secrets:false};
+const S = {recap:"fin", taille:"tel", ouvert:{}, vues:{}, i:0, secrets:false};
 const app = document.getElementById("app");
 const cartesDe = r => r === "tous" ? cartes2025() : cartesPerso(r === "apres");
 let CARTES = [];
 
-function ouverture() {
-  const tous = S.recap === "tous";
-  app.innerHTML = `<section class="ouverture"><p>${tous ? "The Jungles · 1re édition" : "The Jungles · 2e édition"}</p>
-    <h1>${tous ? "2025,<br>tout le monde" : S.recap === "apres" ? "Ton année,<br>complète" : "Ton année<br>2026"}</h1>
-    <div class="pile" id="pile">${dosDeCarte(false)}${dosDeCarte(false)}${dosDeCarte(false)}</div>
-    <p>${CARTES.length} cartes${S.recap === "apres" ? ", dont une nouvelle" : ""}</p>
-    <button class="btn rouge" id="ouvrir">Ouvrir le paquet</button></section>`;
-  document.getElementById("ouvrir").addEventListener("click", () => {
-    document.getElementById("pile").classList.add("part");
-    setTimeout(() => { S.ouvert[S.recap] = true; S.vues[S.recap] = new Set(); S.i = 0; paquet(); }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 480);
-  });
+function miniDe(c) {
+  if (c.ferme) return `<img src="${IMG.cloche}" alt="">`;
+  if (c.global) return `<span class="six">${c.tuiles.slice(0, 6).map(t => `<i style="--h:${hue(t.o.t)}"></i>`).join("")}</span>`;
+  const h = c.heros;
+  if (h.type === "chiffre") return `<b>${esc(h.n)}</b>`;
+  if (h.type === "tete") return `<img src="${h.img}" alt="">`;
+  return cov(h.type === "eventail" ? h.items[0] : h.o, true);
+}
+
+/* La fin des nominations : l'écran qui mène au récap, cartes déjà retournées */
+function finNominations() {
+  const cartes = cartesPerso(false), pick = ["musique", "global", "series"].map(id => cartes.findIndex(c => c.id === id));
+  app.innerHTML = `<section class="ouverture fin">${nomJungles(2026)}
+    <h2>Tes nominations sont envoyées.</h2>
+    <div class="eventail-fin">${[pick[0], pick[2], pick[1]].map(k => rendreCarte(cartes[k], k, cartes.length, false, 2026)).join("")}</div>
+    <p>Ton récap est prêt : ${cartes.filter(c => !c.ferme).length} cartes à partager.</p>
+    <button class="btn rouge" id="voir">Voir mes cartes</button>
+    <button class="btn texte">Retour à l'accueil</button></section>`;
+  document.getElementById("voir").addEventListener("click", () => { S.recap = "avant"; S.i = 0; history.replaceState(null, "", "#avant"); afficher(); });
 }
 
 function paquet() {
   const apres = S.recap === "apres", annee = S.recap === "tous" ? 2025 : 2026, n = CARTES.length;
-  const vues = S.vues[S.recap] || (S.vues[S.recap] = new Set(CARTES.map(c => c.id)));
+  // Tout est retourné d'office ; seule la nouvelle carte d'après la cérémonie reste à retourner.
+  const vues = S.vues[S.recap] || (S.vues[S.recap] = new Set(CARTES.filter(c => !c.nouveau).map(c => c.id)));
   app.innerHTML = `<section class="ecran">
     <header class="entete"><button class="retour" aria-label="Retour">${I.g}</button>
-      <div><h1>${annee === 2025 ? "The Jungles 2025" : "Mon année 2026"}</h1><div class="s">${annee === 2025 ? "Tout le monde · 1re édition" : apres ? "Complété après la cérémonie" : "Tes choix, thème par thème"}</div></div>
-      <button class="btn texte droite" id="tout-exporter">${I.tout}Tout exporter</button></header>
-    <nav class="sommaire" aria-label="Les cartes">${CARTES.map((c, k) => `<button class="pastille" data-k="${k}" style="--pf:${({jaune:"#f1d68c",nuit:"#1d1708",creme:"#fcf3d8",ocre:"#e2c36c"})[c.c]}"><i></i>${esc(c.nom)}${c.nouveau ? '<span class="nv">Nouveau</span>' : ""}</button>`).join("")}</nav>
+      <div><h1 class="sr">${annee === 2025 ? "The Jungles 2025, tout le monde" : "Mon récap The Jungles 2026"}</h1>${nomJungles(annee, "petit", false)}<div class="s">${annee === 2025 ? "Le récap de tout le monde" : apres ? "Mon récap, complété après la cérémonie" : "Mon récap"}</div></div>
+      <button class="btn doux droite" id="tout-exporter" aria-label="Tout exporter">${I.tout}<span class="mot-btn">Tout exporter</span></button></header>
     <div class="scene"><button class="fleche g" aria-label="Carte précédente">${I.g}</button>
-      <div class="rail" id="rail" tabindex="-1">${CARTES.map((c, k) => `<div class="place" data-k="${k}"><div class="flip"><div class="face">${rendreCarte(c, k, n, apres, annee)}</div><div class="face dos">${dosDeCarte()}</div></div>
+      <div class="rail" id="rail" tabindex="-1">${CARTES.map((c, k) => `<div class="place" data-k="${k}"><div class="flip"><div class="face">${rendreCarte(c, k, n, apres, annee)}</div><div class="face dos">${dosDeCarte(annee)}</div></div>
         <button class="zone" aria-label="${esc(c.nom)}"></button>
         <div class="tiroir" aria-hidden="true"><header><b>${c.global ? "Le ticket : tout le détail" : `${esc(c.nom)} : tout le détail`}</b><button class="retour fermer-tiroir" aria-label="Fermer">${I.fermer}</button></header><div class="defile">${rendreDetail(c, apres)}</div></div></div>`).join("")}</div>
       <button class="fleche d" aria-label="Carte suivante">${I.d}</button>
       <div class="etat" id="etat"></div></div>
+    <nav class="main" aria-label="Les cartes">${CARTES.map((c, k) => `<button class="mini-c" data-k="${k}"><span class="mc c-${c.c}">${miniDe(c)}</span><span class="mn">${esc(c.nom)}</span>${c.nouveau ? '<span class="nv" aria-label="Nouvelle"></span>' : ""}</button>`).join("")}</nav>
     <div class="actions">
       <button class="btn doux detail-btn" id="b-detail">${I.detail}Détails</button>
       <button class="btn doux" id="b-telecharger" aria-label="Télécharger">${I.telecharger}<span class="mot-btn">Télécharger</span></button>
@@ -564,7 +607,7 @@ function paquet() {
   const aller = k => { k = Math.max(0, Math.min(n - 1, k)); places[k].scrollIntoView({behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", inline:"center", block:"nearest"}); };
   app.querySelector(".fleche.g").addEventListener("click", () => aller(S.i - 1));
   app.querySelector(".fleche.d").addEventListener("click", () => aller(S.i + 1));
-  app.querySelectorAll(".pastille").forEach(b => b.addEventListener("click", () => aller(+b.dataset.k)));
+  app.querySelectorAll(".mini-c").forEach(b => b.addEventListener("click", () => aller(+b.dataset.k)));
   let attente;
   rail.addEventListener("scroll", () => { clearTimeout(attente); attente = setTimeout(() => {
     const milieu = rail.scrollLeft + rail.clientWidth / 2;
@@ -583,13 +626,12 @@ function paquet() {
 
   function maj() {
     const c = CARTES[S.i], cachee = places[S.i].classList.contains("cachee");
-    app.querySelectorAll(".pastille").forEach((b, k) => { b.setAttribute("aria-current", k === S.i); b.classList.toggle("cachee", places[k].classList.contains("cachee")); });
-    app.querySelector(`.pastille[data-k="${S.i}"]`)?.scrollIntoView({block:"nearest", inline:"center"});
+    app.querySelectorAll(".mini-c").forEach((b, k) => { b.setAttribute("aria-current", k === S.i); b.classList.toggle("cachee", places[k].classList.contains("cachee")); });
+    const m = app.querySelector(`.mini-c[data-k="${S.i}"]`), mainEl = app.querySelector(".main"); if (m && mainEl.scrollWidth > mainEl.clientWidth) mainEl.scrollTo({left: m.offsetLeft - mainEl.clientWidth / 2 + m.offsetWidth / 2, behavior:"smooth"});
     app.querySelector(".fleche.g").disabled = S.i === 0; app.querySelector(".fleche.d").disabled = S.i === n - 1;
     const restantes = places.filter(p => p.classList.contains("cachee")).length, total = CARTES.filter(x => !x.ferme).length;
     const etat = document.getElementById("etat");
-    etat.innerHTML = restantes ? `${total - restantes} sur ${total} retournées <button class="lien" id="tout-retourner">Tout retourner</button>` : `<span class="info-tel">${c.global ? "Touche la carte pour voir le ticket" : "Touche la carte pour le détail"}</span>`;
-    document.getElementById("tout-retourner")?.addEventListener("click", () => { places.forEach((p, k) => { p.classList.remove("cachee"); vues.add(CARTES[k].id); }); maj(); });
+    etat.innerHTML = cachee ? "Nouvelle carte : touche-la pour la retourner" : "";
     const bloque = cachee || c.ferme;
     for (const id of ["b-partager", "b-telecharger"]) document.getElementById(id).disabled = bloque;
     document.getElementById("b-detail").innerHTML = cachee ? `${I.d}Retourner` : `${I.detail}${c.global ? "Le ticket" : "Détails"}`;
@@ -621,16 +663,15 @@ let minuteur;
 function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("vu"); clearTimeout(minuteur); minuteur = setTimeout(() => t.classList.remove("vu"), 3400); }
 
 function afficher() {
-  CARTES = cartesDe(S.recap);
+  CARTES = S.recap === "fin" ? [] : cartesDe(S.recap);
   document.querySelectorAll("#seg-recap button").forEach(b => b.setAttribute("aria-pressed", b.dataset.r === S.recap));
   document.querySelectorAll("#seg-taille button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === S.taille));
   document.getElementById("cadre").className = "cadre-demo " + S.taille;
-  S.ouvert[S.recap] ? paquet() : ouverture();
+  S.recap === "fin" ? finNominations() : paquet();
 }
 document.querySelectorAll("#seg-recap button").forEach(b => b.addEventListener("click", () => { S.recap = b.dataset.r; S.i = 0; history.replaceState(null, "", "#" + S.recap); afficher(); }));
 document.querySelectorAll("#seg-taille button").forEach(b => b.addEventListener("click", () => { S.taille = b.dataset.t; afficher(); }));
-document.getElementById("rejouer").addEventListener("click", () => { S.ouvert[S.recap] = false; S.vues[S.recap] = null; S.i = 0; afficher(); });
-const h = location.hash.slice(1); if (["avant", "apres", "tous"].includes(h)) S.recap = h;
+const h = location.hash.slice(1); if (["fin", "avant", "apres", "tous"].includes(h)) S.recap = h;
 if (innerWidth >= 1100) S.taille = "ordi";
 afficher();
 }
