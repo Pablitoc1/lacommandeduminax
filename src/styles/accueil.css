@@ -189,6 +189,7 @@ a.carte-jeu:active{transform:scale(.96)}
 .cj-tetes img{width:2.125rem;height:2.125rem;margin-left:-10px;object-fit:contain;filter:drop-shadow(0 3px 3px rgb(0 0 0 / .3))}
 /* La file, pas encore ouverte : son ticket en pointillés. */
 .carte-jeu[data-bientot]{background:none;box-shadow:none;border:var(--filet) dashed var(--trait);color:var(--texte-doux)}
+.carte-jeu[data-jeu=course]{background:#2c353a;color:#f3f1e7;background-image:linear-gradient(90deg,transparent 46%,rgb(244 246 246 / .18) 46% 54%,transparent 54%);background-size:100% 100%}
 .cj-ticket{display:grid;place-items:center;width:4rem;height:2.5rem;border:2px dashed currentColor;border-radius:6px;font-family:Bungee,var(--police);font-size:1.125rem;rotate:-6deg}
 /* La dernière carte : tous les jeux. */
 .carte-jeu[data-jeu=tous]{background:none;box-shadow:none;border:var(--filet) solid var(--trait)}
