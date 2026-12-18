@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Le nain et les 5 questions</title>
-<meta name="claude:search" content="Maquette jouable d'un quiz en duel, un contre un : cinq questions de culture générale à quatre choix, trente secondes maximum par question, plus de points pour une bonne réponse rapide. Un nain en figurine 3D, mégaphone à la main, anime la partie depuis le comptoir, réagit aux réponses et chambre le perdant. Jeu de questions-réponses façon jeu télévisé, adversaire simulé.">
+<meta name="claude:search" content="Maquette jouable d'un quiz en duel, un contre un : cinq questions de culture générale à quatre choix, quinze secondes maximum par question, on défie quelqu'un en ligne ou par lien, plus de points pour une bonne réponse rapide. Un nain en figurine 3D, mégaphone à la main, anime la partie depuis le comptoir, réagit aux réponses et chambre le perdant. Jeu de questions-réponses façon jeu télévisé, adversaire simulé.">
 <style>
 @font-face{font-family:Geologica;src:url(polices/geologica-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Geologica;src:url(polices/geologica-600.woff2) format("woff2");font-weight:600;font-display:swap}
@@ -26,6 +26,7 @@
   --jaune:#322916;--jaune-creux:#45391c;--jaune-texte:#f3dc9a;--jaune-doux:#c8b27a;
   --ombre-objet:0 18px 36px -18px rgb(0 0 0/.7),0 2px 3px rgb(0 0 0/.4);--ombre-feuille:0 24px 60px -12px rgb(0 0 0/.7)}}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden}
 body{background:var(--fond);color:var(--texte);font:16px/1.4 var(--police);-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
@@ -95,7 +96,25 @@ h1,h2,p{margin:0}
 .vis-points i+i{width:50%}
 .vis-points em{font-style:normal}
 .vis-points span{display:flex;justify-content:space-between;font:400 .625rem var(--titre);color:var(--texte)}
-.salon{width:100%;padding:14px 16px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px 10px}
+.salon{width:100%;padding:12px 14px 14px;display:grid;gap:10px}
+.lien{min-height:36px;padding:0 14px;border-radius:999px;box-shadow:inset 0 0 0 2px var(--texte);color:var(--texte);font-weight:600;font-size:.8125rem}
+#enligne{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#enligne button{display:grid;justify-items:center;align-content:start;gap:5px;padding:8px 2px 8px;border-radius:16px;font-size:.8125rem;font-weight:600;line-height:1.15;text-align:center;transition:background .15s}
+#enligne .t{position:relative;width:56px;height:56px}
+#enligne .t img{width:100%;height:100%;border-radius:50%;background:var(--creux);display:block;transition:box-shadow .15s}
+#enligne .t::after{content:"";position:absolute;right:1px;bottom:1px;width:13px;height:13px;border-radius:50%;background:var(--succes);box-shadow:0 0 0 2.5px var(--surface)}
+#enligne button[aria-checked=true]{background:var(--jaune);color:var(--jaune-texte)}
+#enligne button[aria-checked=true] .t img{box-shadow:0 0 0 3px var(--texte)}
+#enligne button[aria-checked=true] .t::after{box-shadow:0 0 0 2.5px var(--jaune)}
+#defi{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px 10px}
+#defi[hidden]{display:none}
+#defi p{grid-column:1/-1;text-align:center;font-size:.875rem;color:var(--texte-doux);min-height:1.3em}
+.boite-defi{position:relative;width:60px;height:60px}
+.boite-defi .tete{width:100%;height:100%}
+.boite-defi .points-attente{position:absolute;right:-6px;bottom:-2px;padding:5px 6px;border-radius:999px;background:var(--texte);gap:3px}
+.boite-defi .points-attente i{width:5px;height:5px;background:var(--fond)}
+#defi.accepte .points-attente{display:none}
+#defi.accepte .boite-defi .tete{box-shadow:0 0 0 3px var(--succes)}
 .salon .code{grid-column:1/-1;display:flex;justify-content:space-between;font-size:.8125rem;color:var(--texte-doux)}
 .salon .code b{color:var(--texte);font:400 .875rem var(--titre);letter-spacing:.06em}
 .place{display:grid;justify-items:center;gap:4px;text-align:center;font-weight:600;font-size:.9375rem}
@@ -111,11 +130,6 @@ h1,h2,p{margin:0}
 @keyframes rebond{30%{transform:translateY(-4px)}60%{transform:none}}
 .choisir{grid-column:1/-1;display:grid;gap:4px;border-top:1px solid var(--creux);padding-top:8px;margin-top:4px}
 .choisir span{font-size:.8125rem;color:var(--texte-doux)}
-#rail{display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:3px}
-#rail::-webkit-scrollbar{display:none}
-#rail button{flex:none;width:40px;height:40px;border-radius:50%;scroll-snap-align:start;background:var(--creux);transition:transform .12s}
-#rail button img{width:100%;height:100%;display:block;border-radius:50%}
-#rail button[aria-pressed=true]{box-shadow:0 0 0 3px var(--jaune-creux),0 0 0 5px var(--texte)}
 #accueil .bouton{width:100%}
 
 /* Jeu */
@@ -243,7 +257,7 @@ h1,h2,p{margin:0}
   .joueur,.joueur.adv{align-self:stretch;align-content:center}
   .feuille{position:fixed;inset:72px 16px auto auto;margin:0;width:24rem;border-radius:24px}
 }
-@media (max-height:640px){.regles small,.salon .code{display:none}#rail button{width:34px;height:34px}.place .tete,.place .vide{width:52px;height:52px}}
+@media (max-height:640px){.regles small{display:none}#enligne .t{width:46px;height:46px}.place .tete,.boite-defi{width:50px;height:50px}#accueil .scene{min-height:76px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -263,17 +277,20 @@ h1,h2,p{margin:0}
     </div>
     <ul class="regles">
       <li><div class="vis"><div class="vis-cinq"><i></i><i></i><i></i><i></i><i></i></div></div><span><b>5 questions</b><small>4 choix chacune</small></span></li>
-      <li><div class="vis"><div class="vis-chrono"><span>30</span></div></div><span><b>30 secondes</b><small>au plus</small></span></li>
+      <li><div class="vis"><div class="vis-chrono"><span>15</span></div></div><span><b>15 secondes</b><small>au plus</small></span></li>
       <li><div class="vis"><div class="vis-points"><i></i><i></i><span><em>1 000</em><em>500</em></span></div></div><span><b>Juste et vite</b><small>plus de points</small></span></li>
     </ul>
     <div class="salon carte">
-      <p class="code"><span>Duel</span><span>Salon <b id="code"></b></span></p>
-      <div class="place toi"><img class="tete" id="tete-toi-salon" alt=""><span class="nom">Toi</span></div>
-      <span class="contre">contre</span>
-      <div class="place adv" id="place-adv"></div>
-      <div class="choisir"><span id="rail-titre">Ta figurine</span><div id="rail" role="group" aria-labelledby="rail-titre"></div></div>
+      <p class="code"><span id="enligne-titre">En ligne maintenant</span><button id="lien" class="lien" type="button">Copier le lien</button></p>
+      <div id="enligne" role="radiogroup" aria-labelledby="enligne-titre"></div>
+      <div id="defi" hidden>
+        <div class="place toi"><img class="tete" id="tete-toi-salon" alt=""><span class="nom">Toi</span></div>
+        <span class="contre">contre</span>
+        <div class="place adv"><div class="boite-defi"><img class="tete" id="tete-defi" alt=""><span class="points-attente"><i></i><i></i><i></i></span></div><span class="nom" id="nom-defi"></span></div>
+        <p id="etat-defi"></p>
+      </div>
     </div>
-    <button id="lancer" class="bouton" type="button" disabled>Lancer le duel</button>
+    <button id="lancer" class="bouton" type="button" disabled>Choisis qui défier</button>
   </section>
 
   <section id="jeu" class="ecran" aria-label="Partie">
@@ -284,7 +301,7 @@ h1,h2,p{margin:0}
     </aside>
     <div class="centre">
       <div class="scene" id="scene-jeu"></div>
-      <div class="question carte"><span class="tag">Compte double</span><h2 id="enonce" aria-live="polite"></h2><div class="chrono" id="chrono" role="timer" aria-label="Temps restant"><svg viewBox="0 0 58 58"><circle class="piste" cx="29" cy="29" r="25"/><circle class="reste" cx="29" cy="29" r="25"/></svg><span>30</span></div></div>
+      <div class="question carte"><span class="tag">Compte double</span><h2 id="enonce" aria-live="polite"></h2><div class="chrono" id="chrono" role="timer" aria-label="Temps restant"><svg viewBox="0 0 58 58"><circle class="piste" cx="29" cy="29" r="25"/><circle class="reste" cx="29" cy="29" r="25"/></svg><span>15</span></div></div>
       <div class="choix" id="choix" data-etat="attente"></div>
     </div>
     <aside class="joueur adv" id="j-adv">
@@ -310,7 +327,6 @@ h1,h2,p{margin:0}
   <form method="dialog">
     <div class="tete-f"><h2 id="titre-reglages">Réglages</h2><button class="rond" value="fermer" aria-label="Fermer"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <fieldset><legend>Son</legend>
-      <label class="reglage" for="r-musique">Musique<input id="r-musique" type="range" min="0" max="100" step="5"></label>
       <label class="reglage" for="r-effets">Effets<input id="r-effets" type="range" min="0" max="100" step="5"></label>
     </fieldset>
     <fieldset><legend>Apparence</legend>
@@ -324,13 +340,13 @@ h1,h2,p{margin:0}
 {
 /* ---------- Réglages du jeu (à confirmer avec le PO) ---------- */
 const R = {
-  temps: 30,          // secondes par question
+  temps: 15,          // secondes par question (le PO : 30, trop long)
   nbQuestions: 5,
   max: 1000,          // bonne réponse immédiate
   min: 500,           // bonne réponse à la dernière seconde
   doubleDerniere: true,
   pauseRevele: 3300,  // ms entre la réponse et la question suivante
-  adversaire: { justesse: .68, rapide: 2.5, lent: 19, absent: .05 }
+  adversaire: { justesse: .68, rapide: 1.8, lent: 11, absent: .05 }
 };
 
 /* Culture générale : [question, bonne réponse, trois mauvaises] */
@@ -390,8 +406,11 @@ const nomPhrase = (id, debut) => { const n = SURNOMS[id]; return debut ? n : n.r
 
 /* Les répliques du nain : {adv} au milieu d'une phrase, {Adv} en début */
 const LIGNES = {
-  accueil: ["Cinq questions, trente secondes chacune. Le plus rapide gagne. L'autre, je le chambre."],
-  arrive: ["{Adv} est là. Ça va chauffer.", "{Adv} entre dans le salon. Il a révisé, paraît-il."],
+  accueil: ["Cinq questions, quinze secondes chacune. Choisis ta victime, je m'occupe de la chambrer."],
+  choisi: ["{Adv} ? Bon choix. Enfin, pour toi.", "{Adv}. Je sens que ça va être drôle."],
+  invite: ["Invitation partie. {Adv} a intérêt à se montrer.", "J'ai prévenu {adv}. Le trac commence."],
+  lien: ["Lien copié. Envoie-le sur Discord, je l'attends."],
+  arrive: ["{Adv} accepte. Ça va chauffer.", "{Adv} relève le défi. Il a révisé, paraît-il."],
   pret: "Prêts ? Trois, deux, un.",
   question: ["Première question. On s'échauffe.", "Deuxième. Restez concentrés.", "Troisième. Ça se corse.", "Quatrième. Plus le droit de traîner.", "Dernière. Elle compte double."],
   attend: ["Verrouillé. On attend {adv}.", "C'est noté. {Adv}, on t'attend."],
@@ -418,24 +437,23 @@ const garder = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } c
 const fmt = n => n.toLocaleString("fr-FR");
 const minuteries = [];
 const plus_tard = (f, ms) => { const id = setTimeout(f, ms); minuteries.push(id); return id; };
-const toutArreter = () => { minuteries.splice(0).forEach(clearTimeout); cancelAnimationFrame(S.raf); musique(false); };
+const toutArreter = () => { minuteries.splice(0).forEach(clearTimeout); cancelAnimationFrame(S.raf); };
 
-const S = { phase: "accueil", fig: "base", adv: null, qs: [], i: 0, pts: { toi: 0, adv: 0 }, res: { toi: [], adv: [] }, rep: { toi: null, adv: null }, t0: 0, raf: 0, reste: R.temps, fini: false };
+const S = { phase: "accueil", fig: "nain", enLigne: null, code: "", adv: null, qs: [], i: 0, pts: { toi: 0, adv: 0 }, res: { toi: [], adv: [] }, rep: { toi: null, adv: null }, t0: 0, raf: 0, reste: R.temps, fini: false };
 
 /* ---------- Son (Web Audio, aucun fichier) ---------- */
-const reg = Object.assign({ musique: 50, effets: 70, apparence: "auto" }, lire("minax:nain5", {}));
-let ctx = null, sortieEffets, sortieMusique;
+const reg = Object.assign({ effets: 70, apparence: "auto" }, lire("minax:nain5", {}));
+let ctx = null, sortieEffets;
 function audio() {
   if (ctx) { if (ctx.state === "suspended") ctx.resume(); return ctx; }
   try {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     sortieEffets = ctx.createGain(); sortieEffets.connect(ctx.destination);
-    sortieMusique = ctx.createGain(); sortieMusique.connect(ctx.destination);
     volumes();
   } catch { ctx = null; }
   return ctx;
 }
-function volumes() { if (!ctx) return; sortieEffets.gain.value = (reg.effets / 100) * .5; sortieMusique.gain.value = (reg.musique / 100) * .22; }
+function volumes() { if (!ctx) return; sortieEffets.gain.value = (reg.effets / 100) * .5; }
 function ton(f, d, type = "sine", v = .5, quand = 0, fin = 0, sortie = sortieEffets) {
   if (!ctx) return;
   const t = ctx.currentTime + quand, o = ctx.createOscillator(), g = ctx.createGain();
@@ -455,24 +473,6 @@ const SONS = {
   defaite: () => [392, 330, 262].forEach((f, i) => ton(f, .32, "triangle", .45, i * .16))
 };
 const jouer = n => { if (reg.effets > 0 && audio()) SONS[n](); };
-
-/* Une petite boucle de basse pendant les questions, qui accélère dans les 5 dernières secondes */
-let boucle = 0, prochaine = 0, pas = 0;
-const BASSE = [110, 110, 130.8, 164.8, 110, 110, 98, 82.4];
-function musique(on) {
-  clearInterval(boucle); boucle = 0;
-  if (!on || !audio()) return;
-  prochaine = ctx.currentTime + .05; pas = 0;
-  boucle = setInterval(() => {
-    const croche = S.reste <= 5 ? .2 : .27;
-    while (prochaine < ctx.currentTime + .3) {
-      const q = prochaine - ctx.currentTime;
-      ton(BASSE[pas % 8], croche * .9, "triangle", .9, q, 0, sortieMusique);
-      if (pas % 2) ton(BASSE[pas % 8] * 4, .05, "square", .12, q, 0, sortieMusique);
-      prochaine += croche; pas++;
-    }
-  }, 90);
-}
 
 /* ---------- Apparence ---------- */
 const themeVisionneuse = document.documentElement.getAttribute("data-theme");
@@ -506,34 +506,50 @@ function bouge(type) {
 nain.addEventListener("animationend", e => { if (e.animationName !== "respire") nain.classList.remove("parle", "boude", "saute"); });
 const placerNain = id => $(id).append(nain, bulle);
 
-/* ---------- Accueil et salon ---------- */
-function rail() {
-  $("#rail").innerHTML = FIGURINES.map(f => `<button type="button" data-f="${f}" aria-pressed="${f === S.fig}" aria-label="${SURNOMS[f]}"><img src="${tete(f)}" alt=""></button>`).join("");
-  $("#tete-toi-salon").src = tete(S.fig);
+/* ---------- Accueil : défier quelqu'un ---------- */
+/* « du Chat », « de l'Ours », « du Roi gobelin » */
+const duNom = id => { const n = nomPhrase(id); return n.startsWith("le ") ? "du " + n.slice(3) : "de " + n; };
+const sansArticle = n => n.replace(/^(Le |L')/, "").replace(/^./, c => c.toUpperCase());
+function enLigne() {
+  if (!S.enLigne) S.enLigne = melange(FIGURINES.filter(f => f !== "base" && f !== S.fig)).slice(0, 4);
+  $("#enligne").innerHTML = S.enLigne.map(f => `<button type="button" role="radio" data-f="${f}" aria-checked="${f === S.adv}"><span class="t"><img src="${tete(f)}" alt=""></span><span></span></button>`).join("");
+  $("#enligne").querySelectorAll("button").forEach(b => b.lastChild.textContent = sansArticle(SURNOMS[b.dataset.f]));
+  const l = $("#lancer");
+  l.disabled = !S.adv; l.textContent = S.adv ? `Défier ${nomPhrase(S.adv)}` : "Choisis qui défier";
 }
-function placeAdv() {
-  const p = $("#place-adv");
-  if (!S.adv) p.innerHTML = `<div class="vide"><span class="points-attente"><i></i><i></i><i></i></span></div><span class="nom attente">En attente</span>`;
-  else { p.innerHTML = `<img class="tete" alt=""><span class="nom"></span>`; p.querySelector("img").src = tete(S.adv); p.querySelector(".nom").textContent = SURNOMS[S.adv]; }
-}
-function choisirAdversaire() { S.adv = hasard(FIGURINES.filter(f => f !== "base" && f !== S.fig)); }
-function accueil(premiereFois) {
+function accueil() {
   toutArreter();
-  S.phase = "accueil"; app.dataset.phase = "accueil";
+  S.phase = "accueil"; app.dataset.phase = "accueil"; S.adv = null;
   placerNain("#scene-accueil");
-  rail(); placeAdv();
-  $("#lancer").disabled = !S.adv;
+  $("#enligne").hidden = false; $("#defi").hidden = true; $("#defi").classList.remove("accepte");
+  $(".salon .code").hidden = false;
+  enLigne();
   dire(LIGNES.accueil[0]); bouge("parle");
-  if (!S.adv) plus_tard(() => {
-    choisirAdversaire(); placeAdv(); $("#lancer").disabled = false;
-    dire(hasard(LIGNES.arrive)); bouge("parle"); jouer("adv");
-  }, premiereFois ? 1800 : 900);
 }
-$("#rail").addEventListener("click", e => {
+$("#enligne").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
-  S.fig = b.dataset.f; garder("minax:nain5", Object.assign(reg, { fig: S.fig }));
-  if (S.adv === S.fig) { choisirAdversaire(); placeAdv(); }
-  rail(); jouer("tic");
+  S.adv = b.dataset.f; enLigne(); jouer("tic");
+  dire(hasard(LIGNES.choisi)); bouge("parle");
+});
+function defier() {
+  audio();
+  $("#enligne").hidden = true; $(".salon .code").hidden = true; $("#defi").hidden = false;
+  $("#tete-toi-salon").src = tete(S.fig);
+  $("#tete-defi").src = tete(S.adv); $("#nom-defi").textContent = SURNOMS[S.adv];
+  $("#etat-defi").textContent = "Invitation envoyée";
+  const l = $("#lancer"); l.disabled = true; l.textContent = `En attente ${duNom(S.adv)}`;
+  dire(hasard(LIGNES.invite)); bouge("parle"); jouer("pose");
+  plus_tard(() => {
+    $("#defi").classList.add("accepte"); $("#etat-defi").textContent = "Défi accepté"; $("#lancer").textContent = "C'est parti";
+    dire(hasard(LIGNES.arrive)); bouge("saute"); jouer("adv");
+    plus_tard(lancer, 1500);
+  }, 2400);
+}
+$("#lien").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText("https://lacommandeduminax.com/jouer/" + S.code); } catch {}
+  $("#lien").textContent = "Lien copié"; jouer("tic");
+  dire(LIGNES.lien[0]); bouge("parle");
+  plus_tard(() => { $("#lien").textContent = "Copier le lien"; }, 2200);
 });
 
 /* ---------- La partie ---------- */
@@ -562,7 +578,7 @@ function avance() {
 function tracerChrono(reste) {
   anneau.style.strokeDashoffset = TOUR * (1 - reste / R.temps);
   chrono.querySelector("span").textContent = Math.ceil(reste);
-  chrono.classList.toggle("presse", reste <= 5 && reste > 0);
+  chrono.classList.toggle("presse", reste <= 4 && reste > 0);
 }
 function tuiles(etat, textes) {
   choix.dataset.etat = etat;
@@ -596,7 +612,7 @@ function poser(i) {
   tuiles("ouvert", q.c);
   etatJoueur("toi", "reflechit"); etatJoueur("adv", "reflechit");
   dire(LIGNES.question[i]); bouge("parle"); jouer("cloche");
-  S.t0 = performance.now(); musique(true);
+  S.t0 = performance.now();
   // L'adversaire simulé
   const A = R.adversaire;
   if (Math.random() > A.absent) {
@@ -610,7 +626,7 @@ function poser(i) {
     S.reste = Math.max(0, R.temps - ecoule);
     tracerChrono(S.reste);
     const s = Math.ceil(S.reste);
-    if (s < dernier) { dernier = s; if (s <= 5 && s > 0) jouer("tic"); }
+    if (s < dernier) { dernier = s; if (s <= 4 && s > 0) jouer("tic"); }
     if (S.reste <= 0) return cloturer();
     S.raf = requestAnimationFrame(tic);
   };
@@ -649,7 +665,7 @@ function compter(el, de, a) {
 
 function cloturer() {
   if (S.fini) return; S.fini = true;
-  cancelAnimationFrame(S.raf); musique(false);
+  cancelAnimationFrame(S.raf);
   minuteries.splice(0).forEach(clearTimeout);
   const q = S.qs[S.i], temps = !S.rep.toi;
   if (temps) { choix.dataset.etat = "verrou"; dire(hasard(LIGNES.trop)); bouge("boude"); }
@@ -706,10 +722,10 @@ function fin() {
 }
 
 /* ---------- Événements ---------- */
-$("#lancer").addEventListener("click", lancer);
+$("#lancer").addEventListener("click", defier);
 $("#revanche").addEventListener("click", lancer);
-$("#sortir").addEventListener("click", () => accueil(false));
-$("#quitter").addEventListener("click", () => accueil(false));
+$("#sortir").addEventListener("click", accueil);
+$("#quitter").addEventListener("click", accueil);
 choix.addEventListener("click", e => {
   const b = e.target.closest("button");
   if (b && choix.dataset.etat === "ouvert") repondre("toi", +b.dataset.k);
@@ -721,9 +737,9 @@ addEventListener("keydown", e => {
 });
 
 const feuille = $("#feuille");
-$("#reglages").addEventListener("click", () => { $("#r-musique").value = reg.musique; $("#r-effets").value = reg.effets; appliquerApparence(); feuille.showModal(); });
+$("#reglages").addEventListener("click", () => { $("#r-effets").value = reg.effets; appliquerApparence(); feuille.showModal(); });
 feuille.addEventListener("click", e => { if (e.target === feuille) feuille.close(); });
-for (const id of ["musique", "effets"]) $("#r-" + id).addEventListener("input", e => {
+for (const id of ["effets"]) $("#r-" + id).addEventListener("input", e => {
   reg[id] = +e.target.value; garder("minax:nain5", reg); audio(); volumes();
   if (id === "effets") jouer("tic");
 });
@@ -734,13 +750,10 @@ $("#apparence").addEventListener("click", e => {
 
 /* ---------- Départ ---------- */
 const demarrer = d => {
-  if (d?.fig && FIGURINES.includes(d.fig)) S.fig = d.fig;
-  else if (FIGURINES.includes(reg.fig)) S.fig = reg.fig;
-  $("#code").textContent = Array.from({ length: 4 }, () => "BCDFGHJKLMNPQRSTVWXZ"[Math.floor(Math.random() * 20)]).join("");
+  S.code = Array.from({ length: 4 }, () => "BCDFGHJKLMNPQRSTVWXZ"[Math.floor(Math.random() * 20)]).join("");
   appliquerApparence();
-  accueil(true);
+  accueil();
 };
-window.claude?.hot?.snapshot?.(() => ({ fig: S.fig }));
 window.claude?.hot?.ready ? window.claude.hot.ready(demarrer) : demarrer(window.claude?.hot?.data ?? {});
 }
 </script>
