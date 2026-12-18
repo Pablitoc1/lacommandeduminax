@@ -15,7 +15,7 @@ export default function PageJeux() {
   return (
     <div className="jeux">
       <div className="jeux-tete">
-        <h1 className="titre">Jeux</h1>
+        <h1 className="cache">Jeux</h1>
         <RejoindrePartie />
       </div>
       <Suspense fallback={<Chargement lignes={2} />}>

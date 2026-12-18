@@ -202,7 +202,8 @@ test("membre : la page The Jungles montre une carte par édition", async ({ page
   await page.goto("/jungles");
   const menu = page.getByRole("navigation", { name: "Navigation principale" }).filter({ visible: true });
   await expect(menu.getByRole("link", { name: "The Jungles" })).toHaveAttribute("aria-current", "page");
-  await expect(page.getByRole("heading", { level: 1, name: "The Jungles" })).toBeVisible();
+  // Pas de gros titre : l'onglet allumé suffit (le PO, 18/12) ; le titre reste pour les lecteurs d'écran.
+  await expect(page.getByRole("heading", { level: 1, name: "The Jungles" })).toHaveClass(/cache/);
   // L'édition en cours : la même affiche que l'accueil, sans figurine, avec son action.
   await expect(page.locator(".editions .affiche")).toBeVisible();
   await expect(page.locator(".editions .affiche .perso")).toHaveCount(0);
@@ -220,7 +221,7 @@ test("membre : la page The Jungles montre une carte par édition", async ({ page
 
 test("l'écran Jeux : toutes les cartes et un seul champ pour rejoindre une partie", async ({ page }) => {
   await page.goto("/jeux");
-  await expect(page.getByRole("heading", { level: 1, name: "Jeux" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Jeux" })).toHaveClass(/cache/);
   const grille = page.locator(".grille-jeux .carte-jeu");
   // Sans compte : pas de contrat, La balance et la Tierlist ouvertes, La file bientôt.
   await expect(grille.filter({ hasText: "Le contrat" })).toHaveCount(0);

@@ -64,7 +64,7 @@ async function Contenu({ searchParams }: { searchParams: PageProps<"/jungles">["
   const passees = (h.ok ? h.donnees : []).filter((e) => e.id !== vue?.id).sort((a, b) => b.annee - a.annee);
   return (
     <div className="editions">
-      <h1 className="titre">The Jungles</h1>
+      <h1 className="cache">The Jungles</h1>
       <div className="editions-grille">
         <Affiche edition={vue} perso={edition} connecte admin={m.adminSite} etiquette />
         {passees.map((e) => (
