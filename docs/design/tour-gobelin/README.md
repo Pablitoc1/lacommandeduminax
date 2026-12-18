@@ -16,7 +16,7 @@ Jeu idle solo. « Est-ce que tu as une tour ? » : la tour du Roi gobelin monte 
 - Vue orthographique un peu plongeante (`TILT`) : chaque étage est rendu une fois en image qui couvre exactement une hauteur d'étage, et les images s'empilent sans couture. Le pied, l'échafaudage et le trésor (avec le toit) ont leur image.
 - Trois décors par étage selon le nombre d'ouvriers : bois (moins de 25), pierre (25), dorures (100).
 - Les gobelins sont assemblés à partir de pièces : oreilles (pointues, tombantes, en chou, immenses percées), nez (crochu, patate, long), dents, yeux, coiffe (casque trop grand, bonnet, lunettes de soudeur, bandeau), ventre, couleur de peau et de tenue, outil du métier. Les légendaires portent un durag, un chat sur la tête ou une mini-fée.
-- Le Roi gobelin est sa vraie figurine (`roi.glsl` = copie de `docs/design/comptoir/figurines/gobelin.glsl`). Le troll, la cabine du monte-charge, l'oeuf, la pépite et le rat sont faits de la même façon.
+- Le Roi gobelin est sa vraie figurine (`roi.js` = copie de `docs/design/comptoir/figurines/gobelin.glsl`). Le troll, la cabine du monte-charge, l'oeuf, la pépite et le rat sont faits de la même façon.
 - Les ouvriers ont trois poses (outil levé, à mi-course, frappé) ; la fiche d'un gobelin le fait tourner en direct.
 - Les rendus passent par une file d'attente (14 ms par image au plus) et sont gardés en mémoire.
 

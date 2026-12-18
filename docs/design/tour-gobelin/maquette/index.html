@@ -264,6 +264,7 @@ body:not(.joue) #carte,body:not(.joue) #raccourcis,body:not(.joue) #roi,body:not
 <p id="chargement">Les gobelins se préparent…</p>
 
 <script src="moteur.js"></script>
+<script src="roi.js"></script>
 <script>
 {
 const M=window.Moteur,$=i=>document.getElementById(i);
@@ -907,7 +908,7 @@ addEventListener("beforeunload",sauver);
 document.addEventListener("visibilitychange",()=>{if(document.hidden){sauver();if(AC&&musique)AC.suspend()}else if(AC&&musique)AC.resume()});
 (async()=>{
   charger();taille();
-  let roi="";try{roi=await(await fetch("roi.glsl")).text()}catch(e){}
+  const roi=window.ROI_GLSL||"";
   try{pret3d=M.init(roi)}catch(e){console.error(e);pret3d=false}
   if(!pret3d){$("chargement").textContent="Cet appareil ne sait pas dessiner en 3D.";return}
   // icônes de l'écran de départ, dessinées par le moteur
