@@ -20,8 +20,8 @@ const auReveil = new Set<() => void>();
 
 /** Le volume réel de chaque voie : le réglage (0 à 1) sur une courbe douce, l'oreille n'entendant pas en ligne droite. */
 const courbe = (v: number) => v * v;
-const NIVEAU_MUSIQUE = 2.2;
-const NIVEAU_EFFETS = 1.8;
+const NIVEAU_MUSIQUE = 0.9;
+const NIVEAU_EFFETS = 0.9;
 
 /** Un écho de petite salle (le comptoir), fabriqué avec du bruit qui s'éteint. */
 function salle(c: AudioContext, duree = 1.8): ConvolverNode {
