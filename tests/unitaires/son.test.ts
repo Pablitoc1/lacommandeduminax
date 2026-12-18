@@ -5,14 +5,17 @@ import { lireReglages, REGLAGES_PAR_DEFAUT, toutCoupe } from "@/components/son/r
 import type { JoueurVue, VueSalon } from "@/lib/balance";
 
 describe("ambiance de chaque page", () => {
-  it("les jeux ont la leur, les Jungles la leur, le reste le comptoir", () => {
+  it("une musique par jeu, les Jungles la leur, le reste le comptoir", () => {
     expect(ambiancePour("/")).toBe("comptoir");
     expect(ambiancePour("/profil")).toBe("comptoir");
     expect(ambiancePour("/connexion")).toBe("comptoir");
-    expect(ambiancePour("/jouer/ABCD")).toBe("jeu");
-    expect(ambiancePour("/tierlist/12")).toBe("jeu");
-    expect(ambiancePour("/contrat")).toBe("jeu");
-    expect(ambiancePour("/jeux")).toBe("jeu");
+    expect(ambiancePour("/jeux")).toBe("comptoir");
+    expect(ambiancePour("/contrat")).toBe("contrat");
+    expect(ambiancePour("/tierlist/12")).toBe("tierlist");
+    expect(ambiancePour("/jouer")).toBe("balance");
+    expect(ambiancePour("/jouer/ABCD")).toBe("balance");
+    expect(ambiancePour("/jouer/file")).toBe("file");
+    expect(ambiancePour("/jeux/course-du-rat")).toBe("course");
     expect(ambiancePour("/jungles")).toBe("jungles");
     expect(ambiancePour("/historique/2025")).toBe("jungles");
   });
