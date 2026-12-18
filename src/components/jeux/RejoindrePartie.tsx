@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LONGUEUR_CODE, lireCode } from "@/lib/balance";
+import { useSaisieRattrapee } from "@/components/ui/useSaisieRattrapee";
 
 /**
  * Un seul champ pour rejoindre n'importe quel jeu en direct avec le code reçu (sur Discord, par exemple).
@@ -11,6 +12,7 @@ import { LONGUEUR_CODE, lireCode } from "@/lib/balance";
 export function RejoindrePartie() {
   const router = useRouter();
   const [code, setCode] = useState("");
+  const champ = useSaisieRattrapee<HTMLInputElement>(code, (t) => setCode(t.toUpperCase()));
   const lu = lireCode(code);
   return (
     <form
@@ -23,6 +25,7 @@ export function RejoindrePartie() {
       <label>
         <span className="cache">Code d&apos;une partie</span>
         <input
+          ref={champ}
           className="saisie"
           value={code}
           onChange={(e) => setCode(e.target.value.toUpperCase())}

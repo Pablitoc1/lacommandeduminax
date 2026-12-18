@@ -173,5 +173,6 @@ img.portrait-figurine.portrait-figurine{object-fit:contain;border-radius:0;box-s
 .tete.avatar.xl.tamponne::after{font-size:.875rem;border-width:2px}
 /* Sans compte, le réglage de l'apparence est à gauche du bouton de connexion. */
 .haut .bouton-apparence{margin-left:auto;margin-right:var(--e2)}
-@media (max-width:47.99rem){.haut .bouton-apparence{margin-right:0}.haut .bouton-apparence~.bouton.second{padding-inline:var(--e4)}}
+/* Visiteur au téléphone : logo, Apparence, Son et Connexion tiennent sur une ligne, le nom sur deux lignes, chaque bouton à 44 px. */
+@media (max-width:47.99rem){.haut>.rond{flex:none}.haut .bouton-apparence{margin-right:0}.haut .bouton-apparence~.bouton.second{padding-inline:var(--e3)}.haut:has(.bouton-apparence) .logo{font-size:1rem;gap:var(--e1)}.haut:has(.bouton-apparence) .logo>span{white-space:nowrap}.haut:has(.bouton-apparence) .logo-bande{width:3rem}}
 @media (max-width:23.75rem){.haut .bouton-apparence~.bouton.second{padding-inline:var(--e3)}.haut .bouton-apparence{margin-right:calc(var(--e2)*-1)}.haut:has(.bouton-apparence) .logo{gap:var(--e1)}}

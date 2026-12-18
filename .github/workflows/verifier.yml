@@ -22,7 +22,17 @@ on:
         description: Ne jouer que les tests navigateur
         type: boolean
         default: false
+  # À la main, depuis GitHub ou l'API : par exemple Safari (iPhone) sur une branche, avant de la fusionner.
   workflow_dispatch:
+    inputs:
+      navigateurs:
+        description: Groupes de tests navigateur à jouer (liste JSON parmi ordinateur, edition, iphone)
+        type: string
+        default: '["ordinateur","edition"]'
+      navigateur_seul:
+        description: Ne jouer que les tests navigateur
+        type: boolean
+        default: false
 
 # Lecture seule : ces vérifications ne modifient rien et n'ont accès à aucun secret.
 permissions:
