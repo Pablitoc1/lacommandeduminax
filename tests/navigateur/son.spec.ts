@@ -32,9 +32,9 @@ test("rien ne sonne avant un geste ; ensuite la musique tourne, et le réglage l
   await page.locator("main").click({ position: { x: 5, y: 5 } });
   await expect.poll(() => notes(page), { timeout: 5000 }).toBeGreaterThan(0);
 
-  // Le réglage : en haut, toujours là.
-  await page.getByRole("banner").getByRole("button", { name: "Son" }).click();
-  const feuille = page.getByRole("dialog", { name: "Son" });
+  // Les réglages : en haut, toujours là, le son avec l'apparence.
+  await page.getByRole("banner").getByRole("button", { name: "Réglages" }).click();
+  const feuille = page.getByRole("dialog", { name: "Réglages" });
   await expect(feuille).toBeVisible();
   const musique = feuille.getByRole("switch", { name: "Musique" });
   const effets = feuille.getByRole("switch", { name: "Effets" });
@@ -44,7 +44,8 @@ test("rien ne sonne avant un geste ; ensuite la musique tourne, et le réglage l
   await expect(musique).toHaveAttribute("aria-checked", "false");
   await expect(feuille.getByRole("slider", { name: "Volume : musique" })).toHaveValue("0");
 
-  // Tout coupé : plus aucune note, même en touchant des boutons.
+  // Tout coupé : le bouton le montre, et plus aucune note, même en touchant des boutons.
+  await expect(page.getByRole("banner").getByRole("button", { name: "Réglages" }).locator(".signe-muet")).toBeAttached();
   await page.waitForTimeout(1500);
   const avant = await notes(page);
   await feuille.getByRole("button", { name: "Fermer" }).click();
@@ -53,23 +54,39 @@ test("rien ne sonne avant un geste ; ensuite la musique tourne, et le réglage l
 
   // Le choix est gardé sur l'appareil.
   await page.reload();
-  await page.getByRole("banner").getByRole("button", { name: "Son" }).click();
-  await expect(page.getByRole("dialog", { name: "Son" }).getByRole("switch", { name: "Musique" })).toHaveAttribute("aria-checked", "false");
-  await expect(page.getByRole("dialog", { name: "Son" }).getByRole("switch", { name: "Effets" })).toHaveAttribute("aria-checked", "false");
+  await page.getByRole("banner").getByRole("button", { name: "Réglages" }).click();
+  await expect(page.getByRole("dialog", { name: "Réglages" }).getByRole("switch", { name: "Musique" })).toHaveAttribute("aria-checked", "false");
+  await expect(page.getByRole("dialog", { name: "Réglages" }).getByRole("switch", { name: "Effets" })).toHaveAttribute("aria-checked", "false");
 
   // Remonter le volume rallume la musique.
-  await page.getByRole("dialog", { name: "Son" }).getByRole("slider", { name: "Volume : musique" }).fill("40");
-  await expect(page.getByRole("dialog", { name: "Son" }).getByRole("switch", { name: "Musique" })).toHaveAttribute("aria-checked", "true");
+  await page.getByRole("dialog", { name: "Réglages" }).getByRole("slider", { name: "Volume : musique" }).fill("40");
+  await expect(page.getByRole("dialog", { name: "Réglages" }).getByRole("switch", { name: "Musique" })).toHaveAttribute("aria-checked", "true");
   const relance = await notes(page);
   await expect.poll(() => notes(page), { timeout: 5000 }).toBeGreaterThan(relance);
 });
 
-test("dans un jeu en plein écran, le réglage du son reste à portée", async ({ page }) => {
+test("dans un jeu en plein écran, les réglages restent à portée", async ({ page }) => {
   await page.goto("/jouer");
   await page.getByRole("button", { name: "Créer un salon" }).click();
   await expect(page).toHaveURL(/\/jouer\/[A-HJ-NP-Z]{4}$/);
   await expect(page.getByPlaceholder("Ton pseudo")).toBeVisible();
   const jeu = page.locator(".bl-plein");
-  await jeu.getByRole("button", { name: "Son" }).click({ timeout: 8000 });
-  await expect(page.getByRole("dialog", { name: "Son" }).getByRole("switch", { name: "Effets" })).toBeVisible();
+  await jeu.getByRole("button", { name: "Réglages" }).click({ timeout: 8000 });
+  await expect(page.getByRole("dialog", { name: "Réglages" }).getByRole("switch", { name: "Effets" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Réglages" }).getByRole("radiogroup", { name: "Apparence" })).toBeVisible();
+});
+
+test("la course du rat se met en pause quand on ouvre les réglages", async ({ page }) => {
+  await page.goto("/jeux/course-du-rat");
+  await page.getByRole("button", { name: "Courir" }).click({ timeout: 15000 });
+  const scene = page.locator(".cr-scene");
+  await expect(scene).toHaveAttribute("data-ecran", "jeu");
+  await scene.locator(".cr-hud").getByRole("button", { name: "Réglages" }).click();
+  await expect(scene).toHaveAttribute("data-ecran", "pause");
+  const feuille = page.getByRole("dialog", { name: "Réglages" });
+  await expect(feuille).toBeVisible();
+  // Échap ferme les réglages sans relancer la course.
+  await page.keyboard.press("Escape");
+  await expect(feuille).toBeHidden();
+  await expect(scene).toHaveAttribute("data-ecran", "pause");
 });

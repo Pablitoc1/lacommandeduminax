@@ -4,7 +4,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icone } from "@/components/ui/Icone";
-import { BoutonSon } from "@/components/son/BoutonSon";
+import { BoutonReglages } from "@/components/site/Reglages";
 import { useTicFinal } from "./sons";
 import { texteSecondes, type GesteFile, type ReponseFile } from "@/lib/file";
 import { portraitFigurine } from "@/lib/figurines";
@@ -135,12 +135,12 @@ export function Reponse({ reponse, noms, vide = "…" }: { reponse: ReponseFile 
   );
 }
 
-/** Quitter le salon pour de bon, retour aux jeux. Le réglage du son reste à portée, à côté. */
+/** Quitter le salon pour de bon, retour aux jeux. Les réglages (son, apparence) restent à portée, à côté. */
 export function Quitter({ agir }: { agir?: Agir }) {
   const router = useRouter();
   return (
     <span className="bl-coin">
-      <BoutonSon className="bl-rond" />
+      <BoutonReglages className="bl-rond" />
       <button
         type="button"
         className="bl-rond"
