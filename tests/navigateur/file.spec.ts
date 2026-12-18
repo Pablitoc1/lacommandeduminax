@@ -27,6 +27,8 @@ async function monTicket(page: Page) {
 }
 
 test("une partie à deux, en direct, sans compte", async ({ browser, page }) => {
+  // Trois manches complètes à deux appareils : plus long que les 30 s par défaut sur les machines de GitHub.
+  test.setTimeout(120_000);
   const hote = (await nouvelAppareil(browser)).page;
   await hote.setViewportSize(page.viewportSize()!);
   await hote.goto("/jeux");
@@ -108,6 +110,7 @@ test("une partie à deux, en direct, sans compte", async ({ browser, page }) => 
   await invite.getByRole("button", { name: "Je suis bien placé" }).click();
   await expect(hote.getByRole("img", { name: "Bien placé" })).toBeVisible();
   await hote.getByRole("button", { name: "Je suis bien placé" }).click();
+  await expect(hote.getByRole("button", { name: "Je bouge encore" }).or(hote.locator(".lf-ticket-rang"))).not.toHaveCount(0);
 
   // L'appel : les tickets se retournent un par un ; file rangée = service parfait, la manche suivante pour l'hôte.
   for (const p of [hote, invite]) {
