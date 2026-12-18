@@ -184,6 +184,8 @@
 .bl-entree{display:grid;align-content:center;justify-items:center;gap:var(--e5);width:100%;max-width:24rem;margin-inline:auto;padding-block:var(--e6)}
 .bl-entree-cadran{width:min(70%,14rem)}
 .bl-rejoindre-code{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--e2);width:100%}
+.bl-rejoindre-code label{display:grid;min-width:0}
+.bl-rejoindre-code .saisie{width:100%;min-width:0}
 .bl-rejoindre-code .saisie{font-family:Bungee,var(--police);font-size:var(--t-section);letter-spacing:.12em;text-align:center;text-transform:uppercase}
 .bl-mini .bl-face{stroke-width:5}
 .bl-mini .bl-zone-2{fill:var(--jaune-creux)}.bl-mini .bl-zone-4{fill:var(--jaune-trait)}
