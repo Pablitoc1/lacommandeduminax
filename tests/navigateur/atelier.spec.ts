@@ -10,7 +10,8 @@ const avatarProfil = (page: Page) => page.getByRole("link", { name: /^Mon profil
 const rangee = (page: Page, nom: string) => page.getByRole("group", { name: nom, exact: true });
 
 test("créer sa figurine pas à pas, la porter, puis la modifier", async ({ page }) => {
-  test.slow(); // la figurine est dessinée par le processeur sur les machines de test, sans carte graphique
+  // Sur les machines de GitHub, sans carte graphique, le processeur dessine chaque figurine et chaque tuile : c'est lent.
+  test.setTimeout(240_000);
   await creerCompte(page, "atelier");
   await page.goto("/profil");
   await page.getByRole("link", { name: "Créer ma figurine" }).click();
