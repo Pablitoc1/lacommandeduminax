@@ -1,6 +1,6 @@
 ---
 responsable: claude (dev-front, testeur)
-statut: fini, en attente de l'écoute du PO
+statut: fini
 dépend de: —
 branche: claude/project-thread-tu82rr
 pr: à venir
@@ -17,9 +17,10 @@ Demande du PO (18/12) : « une petite musique d'ambiance, des petits effets sono
 - Le son ne démarre qu'au premier toucher (règle des navigateurs). Onglet caché : pause. Sur iPhone, le son est « d'ambiance » : il ne coupe pas Spotify ou Discord et respecte le bouton silencieux.
 - Corrigé au passage : l'écran « Rejoindre » d'un salon de La balance (sans compte) était cassé (bouton Rejoindre hors de l'écran au téléphone).
 
-## Choix par défaut (à confirmer par le PO à l'écoute)
+## Choix par défaut
 - Musique et effets **allumés** par défaut, musique à 50 %, effets à 70 %.
-- Volumes calés à la mesure : musique vers -27 dB en moyenne (fond discret), effets courts.
+- Volumes calés à la mesure : musique vers -35 dB en moyenne, effets courts.
+- 18/12, 10 h 21, le PO à l'écoute : « les musiques et effets sont super mais je pense qu'il faut baisser le son par défaut il est trop fort et on ajoutera des effets et sons plus tard ». Baissé pour tout le monde (musique -8 dB, effets -6 dB), y compris pour ceux qui avaient déjà réglé leur volume.
 
 ## Écouter
 Planche d'écoute (artifact « Les sons du site », https://claude.ai/artifact/EQwQJWsmzWK3p6eBe4rSVY) : les trois ambiances et tous les effets, avec les volumes.
