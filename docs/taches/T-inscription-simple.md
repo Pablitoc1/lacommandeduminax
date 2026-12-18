@@ -1,6 +1,6 @@
 ---
 responsable: claude (designer)
-statut: maquette proposée, en attente du PO
+statut: fini
 dépend de: —
 branche: claude/project-thread-u4h369
 pr: 56
@@ -9,6 +9,8 @@ pr: 56
 
 Demande du PO (18/12) : création de compte améliorée visuellement et simplifiée au maximum, à proposer avant de construire.
 
-Fichiers : `docs/design/inscription/`.
+Maquette validée par le PO le 18/12 (`docs/decisions/validees/2026-12-18-inscription-un-seul-ecran.md`), construite dans la même PR.
 
-Fini quand : le PO a choisi ; ensuite une tâche dev-front construit l'écran (`src/components/comptes/FormulaireInscription.tsx`, `ChoixFigurine.tsx`, `src/styles/site.css`), à coordonner avec les fils boutons et profil qui touchent les mêmes fichiers.
+Fichiers : `docs/design/inscription/`, `src/components/comptes/FormulaireInscription.tsx`, `src/components/comptes/SceneFigurine.tsx`, `src/components/comptes/passkey.ts` (`nomDeLaCle`), `src/styles/inscription.css`, `public/bande/entiere/`, `public/bande/tours/`, tests `compte.spec.ts`, `profil.spec.ts`, `nom-de-la-cle.test.ts`.
+
+Reste : `ChoixFigurine.tsx` ne sert plus qu'au profil (sa variante `.serrees` est inutilisée) ; le profil pourra reprendre `SceneFigurine`.

@@ -2,7 +2,7 @@
 
 Maquette cliquable : `maquette.html` (ouvrir avec un petit serveur, les images sont à côté). Copie en ligne pour le PO : https://claude.ai/artifact/HLM6ruBZqZ3LEtrCrmshjL
 
-**En attente du feu vert du PO.** Rien n'est construit sur le site.
+**Validée par le PO le 18/12 (« c'est parfait ») et construite** : `src/components/comptes/FormulaireInscription.tsx`, `SceneFigurine.tsx`, `src/styles/inscription.css`.
 
 ## Le parcours : un seul écran
 1. L'écran s'ouvre sur la figurine neutre, en entier, posée sur le comptoir, sous une lumière. En haut : le logo et « J'ai un compte » (bouton à contour).

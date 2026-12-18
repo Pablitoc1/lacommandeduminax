@@ -25,7 +25,7 @@ export async function creerCompte(page: Page, prefixe = "essai", longueur?: numb
   // Sans passkey possible, le champ du mot de passe s'affiche tout seul (Safari des tests) ; sinon on le demande.
   const motDePasse = page.getByLabel("Mot de passe").filter({ visible: true });
   await expect(async () => {
-    const bouton = page.getByRole("button", { name: "Plutôt un mot de passe" });
+    const bouton = page.getByRole("button", { name: "Mot de passe à la place" });
     if (await bouton.isVisible()) await bouton.click({ timeout: 1000 });
     await expect(motDePasse).toBeVisible({ timeout: 1000 });
   }).toPass();

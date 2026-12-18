@@ -9,18 +9,21 @@ test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
 const avatarProfil = (page: Page) => page.getByRole("button", { name: "Changer de figurine" }).locator("img");
 
 test("figurine : choisie à l'inscription, changée dans le profil ; deux comptes peuvent avoir la même", async ({ page, browser }) => {
-  // À l'inscription : la base est prise d'office, on en choisit une autre.
+  // À l'inscription : la figurine neutre est prise d'office, on en choisit une autre (par sa tête, puis par les flèches).
   const pseudo = pseudoNeuf("figurine");
   await page.goto("/inscription");
   await page.getByRole("textbox", { name: "Ton pseudo" }).fill(pseudo);
-  const choix = page.getByRole("list", { name: "Les figurines" });
+  const choix = page.getByRole("group", { name: "Ta figurine" });
   await expect(choix.getByRole("button")).toHaveCount(10);
-  await expect(choix.getByRole("button", { name: "Base" })).toHaveAttribute("aria-pressed", "true");
-  await choix.getByRole("button", { name: "Le Chat" }).click();
+  await expect(choix.getByRole("button", { name: "Figurine neutre" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("img", { name: "Figurine neutre" })).toBeVisible();
+  await choix.getByRole("button", { name: "Le Roi gobelin" }).click();
+  await page.getByRole("button", { name: "Figurine suivante" }).click();
   await expect(choix.getByRole("button", { name: "Le Chat" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("img", { name: "Le Chat" })).toHaveAttribute("src", /^\/bande\/entiere\/chat\.webp(\?v=[0-9a-f]+)?$/);
   const motDePasse = page.getByLabel("Mot de passe").filter({ visible: true });
   await expect(async () => {
-    const bouton = page.getByRole("button", { name: "Plutôt un mot de passe" });
+    const bouton = page.getByRole("button", { name: "Mot de passe à la place" });
     if (await bouton.isVisible()) await bouton.click({ timeout: 1000 });
     await expect(motDePasse).toBeVisible({ timeout: 1000 });
   }).toPass();

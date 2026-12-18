@@ -1,0 +1,77 @@
+/* Créer un compte : la figurine en entier, posée sur le comptoir, et son ticket (maquette validée le 18/12, docs/design/inscription/).
+   Téléphone : titre, scène, têtes, formulaire, l'un sous l'autre. Ordinateur : la scène à gauche, le formulaire à droite. */
+.ecran-compte:has(.inscription){position:relative;gap:var(--e3);padding-top:var(--e5);overflow-x:clip}
+.ecran-compte:has(.inscription) .grand-logo{width:3.25rem;margin-left:-.25rem}
+.inscription{flex:1;display:flex;flex-direction:column;gap:var(--e3);min-height:0}
+.ins-compte{position:absolute;top:var(--e5);right:var(--marge);min-height:var(--cible);padding:0 1.1rem;font-size:var(--t-petit)}
+.ins-gauche,.ins-droite{display:contents}
+.ins-titre{order:1;font-size:clamp(2.25rem,1.6rem + 2.6vw,4rem)}
+.ins-scene{order:2}
+.ins-rail{order:3}
+.ins-droite>:not(.ins-titre){order:4}
+.ins-actions{display:grid;gap:var(--e3)}
+
+/* La scène : une lumière, le comptoir, la figurine posée dessus, son ticket */
+.ins-scene{position:relative;flex:1;min-height:15rem;display:flex;align-items:flex-end;justify-content:center;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.ins-scene::before{content:"";position:absolute;left:50%;top:2%;width:min(118%,34rem);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgb(255 255 255/.85),transparent);pointer-events:none}
+.ins-comptoir{position:absolute;left:calc(var(--marge)*-1);right:calc(var(--marge)*-1);bottom:0;height:3.75rem;background:var(--creux)}
+.ins-comptoir::before{content:"";position:absolute;inset:-14px 0 auto;height:14px;background:linear-gradient(var(--surface),color-mix(in srgb,var(--surface) 70%,var(--creux)));box-shadow:0 1px 0 var(--trait)}
+.ins-fig{position:absolute;left:50%;bottom:2.25rem;height:min(22rem,calc(100% - 2.75rem));aspect-ratio:3/4;translate:-50% 0}
+.ins-fig img,.ins-tour{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none}
+.ins-tour{background-size:600% 200%;background-repeat:no-repeat}
+.ins-fig.tourne img{visibility:hidden}
+.ins-fig.saute{animation:ins-saute .5s var(--courbe)}
+@keyframes ins-saute{25%{transform:translateY(2%) scale(1.04,.95)}55%{transform:translateY(-9%) scale(.98,1.03)}}
+.ins-fleche{position:absolute;bottom:50%;z-index:2;display:grid;place-items:center;width:var(--cible);height:var(--cible);border-radius:50%;background:var(--surface);box-shadow:var(--ombre-objet);transition:transform var(--vite),background var(--vite)}
+.ins-fleche.g{left:0}.ins-fleche.d{right:0}
+.ins-fleche:active{transform:scale(.92)}
+.ins-fleche:disabled{opacity:.5}
+@media (hover:hover){.ins-fleche:not(:disabled):hover{background:var(--creux)}}
+
+/* Le ticket de commande : papier clair dans les deux apparences, bord dentelé en bas */
+.ins-ticket{position:absolute;bottom:.5rem;left:50%;z-index:2;isolation:isolate;min-width:9.5rem;max-width:78%;padding:.45rem 1rem .8rem;color:#16191b;text-align:center;transform:translateX(-50%) rotate(-2.5deg)}
+.ins-ticket::before{content:"";position:absolute;inset:0;z-index:-1;background:#fffdf7;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 6px),95% 100%,90% calc(100% - 6px),85% 100%,80% calc(100% - 6px),75% 100%,70% calc(100% - 6px),65% 100%,60% calc(100% - 6px),55% 100%,50% calc(100% - 6px),45% 100%,40% calc(100% - 6px),35% 100%,30% calc(100% - 6px),25% 100%,20% calc(100% - 6px),15% 100%,10% calc(100% - 6px),5% 100%,0 calc(100% - 6px))}
+.ins-ticket small{display:block;font-size:var(--t-mini);color:#525c61;line-height:1.2}
+.ins-ticket b{display:block;font-size:1.25rem;font-weight:var(--fort);letter-spacing:var(--ajuste);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ins-ticket .ins-vide{color:#5f6b71;font-weight:var(--normal)}
+.ins-ticket.secoue{animation:ins-secoue .42s}
+@keyframes ins-secoue{20%{transform:translateX(calc(-50% - 9px)) rotate(-5deg)}45%{transform:translateX(calc(-50% + 8px)) rotate(0deg)}70%{transform:translateX(calc(-50% - 4px)) rotate(-3.5deg)}}
+.ins-tampon{position:absolute;right:-1.9rem;top:-1.6rem;display:grid;place-items:center;width:3.5rem;height:3.5rem;border-radius:50%;border:3px solid #16191b;background:rgb(255 253 247/.7);font-size:var(--t-mini);font-weight:var(--fort);transform:rotate(14deg) scale(1.6);opacity:0;transition:opacity .2s,transform .3s var(--courbe)}
+.ins-ticket.servi .ins-tampon{opacity:1;transform:rotate(14deg)}
+
+/* Le rail des têtes */
+.ins-rail{display:flex;gap:.375rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:.375rem .25rem;margin-inline:-.25rem;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 .875rem,#000 calc(100% - .875rem),transparent);mask:linear-gradient(90deg,transparent,#000 .875rem,#000 calc(100% - .875rem),transparent)}
+.ins-rail::-webkit-scrollbar{display:none}
+.ins-tete{flex:none;scroll-snap-align:center;width:3.25rem;height:3.25rem;border-radius:50%;padding:3px;transition:transform var(--vite)}
+.ins-tete img{width:100%;height:100%;border-radius:50%;background:var(--creux);-webkit-user-drag:none}
+.ins-tete[aria-pressed=true]{box-shadow:0 0 0 3px var(--fond),0 0 0 5px var(--texte)}
+.ins-tete:active{transform:scale(.92)}
+.ins-tete:disabled{opacity:.6}
+.ins-tete[aria-pressed=true]:disabled{opacity:1}
+
+/* De nuit : moins de lumière, le papier un peu moins blanc */
+:root[data-theme=sombre] .ins-scene::before{background:radial-gradient(closest-side,rgb(255 255 255/.09),transparent)}
+:root[data-theme=sombre] .ins-ticket::before{background:#e9e4d6}
+
+/* Ordinateur */
+@media (min-width:56rem){
+  .ecran-compte:has(.inscription){max-width:76rem}
+  .ecran-compte:has(.inscription) .grand-logo{width:4rem}
+  .ins-compte{top:var(--e6)}
+  .inscription{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:4rem;align-items:center}
+  .ins-gauche{display:flex;flex-direction:column;gap:var(--e4);height:min(42rem,calc(100svh - 11rem))}
+  .ins-droite{display:grid;gap:var(--e4);max-width:25rem;padding-bottom:var(--e6)}
+  .ins-titre{margin-bottom:var(--e2)}
+  .ins-scene{min-height:0}
+  .ins-fig{bottom:2.75rem;height:min(34rem,calc(100% - 3.25rem))}
+  .ins-comptoir{right:0;height:4.75rem;border-radius:0 var(--r-champ) var(--r-champ) 0}
+  .ins-fleche.g{left:1.5rem}.ins-fleche.d{right:1.5rem}
+  .ins-rail{justify-content:center;overflow:visible;-webkit-mask:none;mask:none}
+  .ins-ticket{bottom:.75rem;min-width:12rem}
+  .ins-ticket b{font-size:1.5rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .ins-fig.saute,.ins-ticket.secoue{animation:none}
+  .ins-tampon,.ins-fleche,.ins-tete{transition:none}
+}
