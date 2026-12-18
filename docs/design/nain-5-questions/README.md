@@ -35,3 +35,12 @@ En tête du script (`const R`) : temps par question, nombre de questions, points
 
 ## Retours du PO
 - 18/12, 15 h 51 : 30 secondes, c'est trop long (passé à 15) ; la musique est horrible (retirée) ; il faut pouvoir provoquer quelqu'un en duel (ajouté : en ligne maintenant, ou par lien). Le mot « pote » est refusé dans l'interface.
+- 18/12, 16 h : « est-ce qu'on utiliserait juste pas le système déjà créé des salons ? », puis « pas besoin de changer la maquette, go le faire, je te fais confiance ».
+
+## Sur le site (construit le 18/12)
+Construit sur les salons de La balance (voir `docs/taches/T-nain-5-questions.md`). Ce qui change par rapport à la maquette :
+- Défier : l'accueil du jeu (`/jouer/nain`) montre les membres en ligne depuis moins d'une minute ; « Défier X » ouvre un salon avec X invité. X voit un bandeau « X te défie au nain » en haut de n'importe quelle page du site (Jouer ou Plus tard). Le lien du salon marche aussi pour les visiteurs sans compte (pseudo et figurine).
+- Le salon avant le duel : code, Inviter, les deux places, réglages de l'hôte (temps 10, 15 ou 20 s ; dernière question double ou normale), « Lancer la partie ». Revanche depuis la fin.
+- Rien à lire pendant le compte à rebours : l'énoncé et les choix arrivent à l'ouverture de la question, les deux joueurs en même temps.
+- 83 questions de culture générale (`src/server/salons/nain/questions.ts`).
+- Musique : la partition « nain » (taverne) du fil son, validée sur la planche d'écoute.

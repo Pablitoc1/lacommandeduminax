@@ -1,0 +1,98 @@
+import { expect, test, type Page } from "@playwright/test";
+import { creerCompte, nouvelAppareil } from "./aide";
+
+/**
+ * Le nain et les 5 questions (docs/design/nain-5-questions/README.md) : un duel en direct entre deux appareils.
+ * Sans compte par le lien, puis entre deux membres avec « Défier ». Jouer se fait sans jamais défiler.
+ */
+
+async function sansDefiler(page: Page, etape: string) {
+  const debord = await page.locator(".bl-plein").filter({ visible: true }).evaluate((e) => e.scrollHeight - e.clientHeight);
+  expect(debord, `${etape} : l'écran de jeu défile`).toBeLessThanOrEqual(0);
+}
+
+async function entrer(page: Page, pseudo: string) {
+  await page.getByPlaceholder("Ton pseudo").fill(pseudo);
+  await page.getByRole("button", { name: "Rejoindre" }).click();
+}
+
+const reponses = (p: Page) => p.getByRole("group", { name: "Réponses" }).getByRole("button");
+
+test("un duel complet à deux, sans compte, par le lien", async ({ browser, page }) => {
+  // Cinq questions à deux appareils, révélations comprises.
+  test.setTimeout(120_000);
+  const hote = (await nouvelAppareil(browser)).page;
+  await hote.setViewportSize(page.viewportSize()!);
+  await hote.goto("/jeux");
+  await hote.locator(".carte-jeu[data-jeu=nain]").click();
+  await expect(hote).toHaveURL(/\/jouer\/nain$/);
+  await expect(hote.getByRole("heading", { name: /Le nain/ })).toBeVisible();
+  await sansDefiler(hote, "accueil");
+  await hote.getByRole("button", { name: "Créer un salon" }).click();
+  await expect(hote).toHaveURL(/\/jouer\/[A-HJ-NP-Z]{4}$/);
+  const lien = new URL(hote.url()).pathname;
+  await entrer(hote, "Hôte du test");
+  await expect(hote.getByRole("button", { name: "En attente d'un adversaire" })).toBeDisabled();
+  await sansDefiler(hote, "salon");
+
+  const invite = (await nouvelAppareil(browser)).page;
+  await invite.setViewportSize(page.viewportSize()!);
+  await invite.goto(lien);
+  await entrer(invite, "Invité");
+  await expect(hote.getByRole("button", { name: "Lancer la partie" })).toBeEnabled();
+  await expect(invite.getByText("Hôte du test lance")).toBeVisible();
+
+  // Les réglages de l'hôte arrivent chez l'invité, qui ne peut pas les changer.
+  await hote.getByRole("radiogroup", { name: "Temps" }).getByRole("radio", { name: "10 s" }).click();
+  await expect(invite.getByRole("radiogroup", { name: "Temps" }).getByRole("radio", { name: "10 s" })).toHaveAttribute("aria-checked", "true");
+  await expect(invite.getByRole("radiogroup", { name: "Temps" }).getByRole("radio", { name: "20 s" })).toBeDisabled();
+  await hote.getByRole("button", { name: "Lancer la partie" }).click();
+
+  for (let n = 1; n <= 5; n++) {
+    for (const p of [hote, invite]) {
+      await expect(p.getByRole("list", { name: `Question ${n} sur 5` })).toBeVisible();
+      await expect(reponses(p).first()).toBeEnabled({ timeout: 6000 });
+      await sansDefiler(p, `question ${n}`);
+    }
+    if (n === 5) await expect(hote.getByText("Compte double", { exact: true })).toBeVisible();
+    await reponses(hote).nth(0).click();
+    await expect(invite.getByRole("img", { name: "A répondu" })).toBeVisible();
+    await reponses(invite).nth(1).click();
+    // La bonne réponse s'affiche chez les deux, avec le choix de chacun.
+    for (const p of [hote, invite]) {
+      await expect(p.locator(".nn-reponse[data-etat=juste]")).toHaveCount(1);
+      await expect(p.locator(".nn-qui img")).toHaveCount(2);
+      await sansDefiler(p, `révélation ${n}`);
+    }
+  }
+
+  for (const p of [hote, invite]) {
+    await expect(p.getByRole("heading", { name: /^(Gagné|Perdu|Égalité)$/ })).toBeVisible({ timeout: 8000 });
+    await sansDefiler(p, "fin");
+  }
+  await expect(invite.getByText("Hôte du test lance la revanche")).toBeVisible();
+  await hote.getByRole("button", { name: "Revanche" }).click();
+  await expect(invite.getByRole("list", { name: "Question 1 sur 5" })).toBeVisible();
+});
+
+test("défier un membre en ligne : il reçoit le défi et rejoint le duel", async ({ browser, page }) => {
+  test.setTimeout(90_000);
+  const a = (await nouvelAppareil(browser)).page;
+  const b = (await nouvelAppareil(browser)).page;
+  for (const p of [a, b]) await p.setViewportSize(page.viewportSize()!);
+  const pseudoA = await creerCompte(a, "defieur");
+  const pseudoB = await creerCompte(b, "defie");
+
+  await a.goto("/jouer/nain");
+  await a.getByRole("radiogroup", { name: "En ligne maintenant" }).getByRole("radio", { name: pseudoB }).click();
+  await a.getByRole("button", { name: `Défier ${pseudoB}` }).click();
+  await expect(a).toHaveURL(/\/jouer\/[A-HJ-NP-Z]{4}$/);
+  await expect(a.getByText("Invité", { exact: true })).toBeVisible();
+
+  await b.goto("/jeux");
+  const defi = b.getByRole("status").filter({ hasText: "te défie" });
+  await expect(defi).toContainText(pseudoA);
+  await defi.getByRole("link", { name: "Jouer" }).click();
+  await expect(b.getByText(`${pseudoA} lance`)).toBeVisible();
+  await expect(a.getByRole("button", { name: "Lancer la partie" })).toBeEnabled();
+});

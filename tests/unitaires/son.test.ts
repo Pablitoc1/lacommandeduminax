@@ -15,6 +15,7 @@ describe("ambiance de chaque page", () => {
     expect(ambiancePour("/jouer")).toBe("balance");
     expect(ambiancePour("/jouer/ABCD")).toBe("balance");
     expect(ambiancePour("/jouer/file")).toBe("file");
+    expect(ambiancePour("/jouer/nain")).toBe("nain");
     expect(ambiancePour("/jeux/course-du-rat")).toBe("course");
     expect(ambiancePour("/jungles")).toBe("jungles");
     expect(ambiancePour("/historique/2025")).toBe("jungles");
