@@ -2,11 +2,12 @@
 
 Jeu solo, sans fin, d'environ une minute. Le rat coureur (figurine « coureur ») fuit le contrôleur des impôts dans une rue de la ville, vue de derrière : il change de couloir, saute, glisse et ramasse des billets. Chaque jeu garde un meilleur score, que tout le monde voit.
 
-Maquette jouable : `maquette/index.html` (servir le dossier, par exemple `python3 -m http.server`). Rien n'est construit sur le site tant que le PO n'a pas validé.
+Sur le site : `/jeux/course-du-rat` (carte « La course du rat » dans Jeux et sur l'accueil), construit le 18/12 à la demande du PO. Maquette jouable : `maquette/index.html` (servir le dossier, par exemple `python3 -m http.server`).
 
 ## Historique
 - v1 (18/12, 9 h) : un comptoir sans fin, assiettes, ardoises, cloches. Le PO : « très fluide, c'est ce que j'imaginais », « très marrant sur le principe ».
-- v2 (18/12, 10 h 30), à la demande du PO : le monde du rat (il fuit les impôts, il évite de payer), un décor plus stylé sur les côtés, de vraies animations de la figurine (membres, tête qui se tourne, vraie glissade).
+- v2 (18/12, 10 h 30), à la demande du PO : le monde du rat (il fuit les impôts, il évite de payer), un décor plus stylé sur les côtés, de vraies animations de la figurine (membres, tête qui se tourne, vraie glissade). Le PO : « vraiment bien ».
+- Site (18/12, 11 h) : le PO choisit « Construire le jeu sur le site » avec ce décor et le vrai classement. Plus tard : nouveaux bonus et obstacles, façades plus jolies et variées en modèles réutilisables ailleurs.
 
 ## Les règles
 - **Trois couloirs** sur la chaussée. Le rat court tout seul, de plus en plus vite (de 10 à 24 couloirs par seconde en 70 s).
@@ -30,7 +31,8 @@ Une rue de ville, sans fin : façades pastel, boutiques et stores rayés, enseig
 
 ## Compte
 - Jouable sans compte. Sans compte, le record reste sur l'appareil.
-- Avec un compte, le meilleur score entre au classement visible de tous (prénom affiché et figurine choisie). Une ligne par personne : son meilleur score.
+- Avec un compte, le meilleur score entre au classement visible de tous (nom affiché du compte et tête de sa figurine). Une ligne par personne : son meilleur score (table `score_course`). Le serveur refuse un score que le jeu ne peut pas produire (`scorePlausible`, `src/lib/course-du-rat.ts`) et limite les envois à 120 par heure.
+- Le classement est vide tant que personne n'a couru : plus de scores d'exemple sur le site.
 
 ## Téléphone et ordinateur
 - Plein écran, jamais de défilement. Vérifié à 390 x 664 et 1280 x 720, en clair et en sombre.
@@ -38,14 +40,14 @@ Une rue de ville, sans fin : façades pastel, boutiques et stores rayés, enseig
 - Mouvements réduits : pas de secousse ni de rotation des billets ; la course reste jouable.
 
 ## Son
-Le son est l'affaire d'un autre chantier. Le jeu envoie un événement `minax:son` (`detail: { jeu: "course-du-rat", nom }`) à chaque moment utile : `depart`, `decompte`, `couloir`, `saut`, `glisse`, `atterrir`, `billet`, `bonus`, `bonus-fin`, `depasse`, `faux-pas`, `controleur-loin`, `choc`, `attrape`, `record`, `pause`, `reprise`.
+Sur le site, le jeu joue les effets du site (`jouerEffet`, `src/components/son/effets.ts`) : décompte = `compte`, départ = `cloche`, billet = `tic`, cote x2 = `valider`, dépassement = `revele`, faux pas = `erreur`, choc et attrapé = `tampon`, record = `victoire`. Les gestes répétés (couloir, saut, glissade) restent muets. La table `SONS` en tête de `src/components/course-du-rat/moteur.ts` est le seul endroit à changer. La maquette envoie encore l'ancien événement `minax:son`, que le site n'utilise pas (ce nom sert déjà aux réglages du son).
 
 ## Les figurines animées
 Les poses sont de vraies images de la figurine, calculées avec le moteur des figurines (`docs/design/comptoir/figurines/moteur.html`), vues de derrière et d'en haut comme dans le jeu.
 - `figurines/coureur-anime.glsl` : le coureur de `coureur.glsl`, articulé. Réglages en tête : `PHI` (foulée), `GROUPE` (saut), `GLISSE` (glissade à plat ventre), `REGARD` (tête tournée), `CHUTE`.
 - `figurines/controleur-anime.glsl` : le contrôleur des impôts (personnage du jeu, pas un membre), `PHI` et `TAMPON` (tampon brandi).
-- `figurines/rendu.mjs travaux.json` rend une liste de poses (sans ombre au sol) ; `figurines/planche.py` les assemble en planche (`maquette/img/rat.webp`, `controleur.webp`) avec leurs positions. Sans carte graphique, compter une minute par pose du rat et 25 s par pose du contrôleur (330 x 440, 120 passes).
+- `figurines/rendu.mjs travaux.json` rend une liste de poses (sans ombre au sol) ; `figurines/planche.py` les assemble en planche (`maquette/img/rat.webp`, `controleur.webp`) avec leurs positions. Sur le site, les planches sont réduites à 80 % et lissées (`public/jeux/course-du-rat/`, rat 163 Ko au lieu de 360) ; leurs positions sont dans `src/components/course-du-rat/poses.ts`. Sans carte graphique, compter une minute par pose du rat et 25 s par pose du contrôleur (330 x 440, 120 passes).
 - Le rat : 8 foulées, 8 foulées en regardant derrière, 2 sauts, 2 glissades, une chute, 2 virages. Le contrôleur : 8 foulées de dos, et de face tampon levé pour la fin.
 
 ## Réglages à confirmer avec le PO
-Vitesse, écart entre obstacles, euros par billet, durée du bonus et du contrôleur collé sont en tête du script de la maquette (`const R`). Les scores du classement de la maquette sont des exemples.
+Vitesse, écart entre obstacles, euros par billet, durée du bonus et du contrôleur collé sont en tête du moteur (`const R`, `src/components/course-du-rat/moteur.ts`). Si la vitesse maximale ou les euros par billet changent, changer aussi `LIMITES_COURSE` (`src/lib/course-du-rat.ts`), sinon le serveur refuserait de bons scores.

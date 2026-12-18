@@ -162,11 +162,11 @@ test("membre : l'accueil = l'affiche des Jungles et la rangée des jeux", async 
   // 2025 n'est plus sur l'affiche : il a sa carte dans l'onglet The Jungles.
   await expect(page.getByRole("link", { name: "Revoir 2025" })).toHaveCount(0);
 
-  // Les jeux : une carte par jeu au même format, le contrat (membres), La balance, la Tierlist, La file bientôt, puis « Tous les jeux ».
+  // Les jeux : une carte par jeu au même format, le contrat (membres), La balance, la Tierlist, La file, La course du rat, puis « Tous les jeux ».
   const rangee = page.getByRole("region", { name: "Jeux" });
   await expect(rangee).toBeVisible();
   const cartes = rangee.locator(".carte-jeu");
-  for (const nom of ["Le contrat", "La balance", "Tierlist", "La file", "Tous les jeux"]) await expect(cartes.filter({ hasText: nom })).toHaveCount(1);
+  for (const nom of ["Le contrat", "La balance", "Tierlist", "La file", "La course du rat", "Tous les jeux"]) await expect(cartes.filter({ hasText: nom })).toHaveCount(1);
   await expect(rangee.getByRole("link", { name: "Tout voir" })).toHaveAttribute("href", "/jeux");
 
   // Le menu : 3 onglets, en icônes en bas au téléphone, en texte dans le haut sur ordinateur. Admin est dans le profil.
@@ -223,10 +223,11 @@ test("l'écran Jeux : toutes les cartes et un seul champ pour rejoindre une part
   await page.goto("/jeux");
   await expect(page.getByRole("heading", { level: 1, name: "Jeux" })).toHaveClass(/cache/);
   const grille = page.locator(".grille-jeux .carte-jeu");
-  // Sans compte : pas de contrat ; La balance, la Tierlist et La file ouvertes.
+  // Sans compte : pas de contrat ; La balance, la Tierlist, La file et La course du rat ouvertes.
   await expect(grille.filter({ hasText: "Le contrat" })).toHaveCount(0);
   await expect(grille.filter({ hasText: "La balance" })).toHaveAttribute("href", "/jouer");
   await expect(grille.filter({ hasText: "La file" })).toHaveAttribute("href", "/jouer/file");
+  await expect(grille.filter({ hasText: "La course du rat" })).toHaveAttribute("href", "/jeux/course-du-rat");
   const rejoindre = page.getByRole("button", { name: "Rejoindre" });
   await expect(rejoindre).toBeDisabled();
   await page.getByRole("textbox", { name: "Code d'une partie" }).fill("abcd");

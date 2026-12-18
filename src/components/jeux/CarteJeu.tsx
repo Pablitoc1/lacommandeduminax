@@ -5,7 +5,7 @@ import { FIGURINES_BANDE, teteFigurine } from "@/lib/tierlist";
 import { Icone } from "@/components/ui/Icone";
 import type { CarteJeu as Carte, IdJeu } from "./cartes";
 
-/** Le dessin de chaque jeu, dans sa matière : le parrain dans l'ombre, la balance de comptoir, l'ardoise, le ticket de la file. */
+/** Le dessin de chaque jeu, dans sa matière : le parrain dans l'ombre, la balance de comptoir, l'ardoise, le ticket de la file, le rat qui court. */
 function Dessin({ id }: { id: IdJeu }) {
   switch (id) {
     case "contrat":
@@ -37,6 +37,8 @@ function Dessin({ id }: { id: IdJeu }) {
       );
     case "file":
       return <span className="cj-ticket">07</span>;
+    case "course":
+      return <img className="cj-parrain cj-coureur" src={portraitFigurine("coureur", 256)} alt="" width={256} height={256} loading="lazy" />;
   }
 }
 

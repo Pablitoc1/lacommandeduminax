@@ -6,7 +6,7 @@ import type { ResumeTierlistDTO } from "@/lib/tierlist";
  * Le PO, 18/12 (docs/design/navigation/README.md). Un nouveau jeu = une entrée ici et son dessin dans CarteJeu.tsx :
  * ni l'accueil ni le menu ne changent.
  */
-export type IdJeu = "contrat" | "balance" | "tierlist" | "file";
+export type IdJeu = "contrat" | "balance" | "tierlist" | "file" | "course";
 
 export type CarteJeu = {
   id: IdJeu;
@@ -63,6 +63,7 @@ export function cartesJeux({
       aToi: false,
     },
     { id: "file", nom: "La file", accroche: "En équipe, en direct", href: "/jouer/file", etat: "Créer un salon", aToi: false },
+    { id: "course", nom: "La course du rat", accroche: "En solo, fuis le fisc", href: "/jeux/course-du-rat", etat: "Courir", aToi: false },
   ];
   const rang = (c: CarteJeu) => (c.aToi ? 0 : c.href ? 1 : 2);
   return cartes.map((c, i) => ({ c, i })).sort((a, b) => rang(a.c) - rang(b.c) || a.i - b.i).map(({ c }) => c);

@@ -120,6 +120,13 @@
       "when": 1797548717261,
       "tag": "0016_balance",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797587668746,
+      "tag": "0017_course",
+      "breakpoints": true
     }
   ]
 }
