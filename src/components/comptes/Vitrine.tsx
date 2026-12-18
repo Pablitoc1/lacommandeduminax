@@ -50,16 +50,13 @@ export function Vitrine({
   const [enChoix, setEnChoix] = useState(false);
   const [vue, setVue] = useState(figurine);
   const [saut, setSaut] = useState(0);
-  const [entree, setEntree] = useState(0);
   const rangee = useRef<HTMLUListElement>(null);
   const montree = enChoix ? vue : figurine;
   const surnom = (f: string) =>
     f === FIGURINE_BASE ? "Figurine neutre" : (noms[f] ?? surnomDe(f));
 
   function voir(f: string) {
-    if (f === vue) return;
     setVue(f);
-    setEntree((n) => n + 1);
   }
   function avancer(pas: number) {
     const i = TOUTES.indexOf(vue);
@@ -71,7 +68,6 @@ export function Vitrine({
   }
   function fermerChoix() {
     setEnChoix(false);
-    if (vue !== figurine) setEntree((n) => n + 1);
   }
   function prendre() {
     setEnChoix(false);
@@ -101,7 +97,7 @@ export function Vitrine({
       <Figurine3d
         id={montree}
         saut={saut}
-        entree={entree}
+        precharger={enChoix}
         onGlisser={enChoix ? avancer : undefined}
       />
       {enChoix && (
@@ -215,6 +211,43 @@ export function Vitrine({
   );
 }
 
+const adresseCorps = (id: string) => `/bande/corps/${id}.corps?v=${corps.version}`;
+
+type Scene3d = {
+  toile: HTMLCanvasElement;
+  scene: Scene;
+  /** Modèles prêts, par figurine. */
+  modeles: Map<string, Tete>;
+  /** Téléchargements en cours ou finis : une figurine n'est demandée qu'une fois, même par le préchargement. */
+  chargements: Map<string, Promise<Tete>>;
+};
+
+function obtenir(s: Scene3d, id: string): Promise<Tete> {
+  let p = s.chargements.get(id);
+  if (!p) {
+    p = s.scene.charger(adresseCorps(id)).then((m) => {
+      s.modeles.set(id, m);
+      return m;
+    });
+    p.catch(() => s.chargements.delete(id));
+    s.chargements.set(id, p);
+  }
+  return p;
+}
+
+/** Les voisines d'abord, dans l'ordre où on risque de les demander. */
+function ordreDePrechargement(id: string) {
+  const i = Math.max(0, TOUTES.indexOf(id));
+  const ordre: string[] = [];
+  for (let k = 1; ordre.length < TOUTES.length - 1; k++) {
+    for (const j of [i + k, i - k]) {
+      const f = TOUTES[(j + TOUTES.length * k) % TOUTES.length];
+      if (f !== id && !ordre.includes(f)) ordre.push(f);
+    }
+  }
+  return ordre;
+}
+
 /**
  * Le modèle 3D d'une figurine entière, dessiné en direct par le moteur du logo (src/components/site/tetes3d.ts).
  * Glisser : elle tourne (ou passe à la suivante quand `onGlisser` est donné). Toucher : elle saute en faisant un tour.
@@ -223,22 +256,19 @@ export function Vitrine({
 function Figurine3d({
   id,
   saut,
-  entree,
+  precharger,
   onGlisser,
 }: {
   id: string;
   saut: number;
-  entree: number;
+  /** Le choix est ouvert : on télécharge les autres figurines en avance, pour que chacune arrive sans attendre. */
+  precharger: boolean;
   onGlisser?: (pas: number) => void;
 }) {
   const boite = useRef<HTMLDivElement>(null);
   const toile = useRef<HTMLCanvasElement>(null);
   // Une seule scène pour la vie de la toile (comme l'accueil) : la fermer rendrait la toile inutilisable au retour sur la page.
-  const scene3d = useRef<{
-    toile: HTMLCanvasElement;
-    scene: Scene;
-    modeles: Map<string, Tete>;
-  } | null>(null);
+  const scene3d = useRef<Scene3d | null>(null);
   const modele = useRef<Tete | null>(null);
   const numero = useRef(0); // change avec le modèle montré : il faut le redessiner
   const etat = useRef({
@@ -285,15 +315,6 @@ function Figurine3d({
     if (saut) sauter();
   }, [saut]); // eslint-disable-line react-hooks/exhaustive-deps -- seulement quand on le demande
 
-  // Une autre figurine montrée : elle tombe sur le comptoir.
-  useEffect(() => {
-    if (!entree) return;
-    rejouer("arrive");
-    etat.current.angle = REPOS;
-    etat.current.vitesse = 0;
-    etat.current.tour = null;
-  }, [entree]);
-
   // La scène et le modèle de la figurine montrée.
   useEffect(() => {
     const c = toile.current;
@@ -305,6 +326,7 @@ function Figurine3d({
     function rate() {
       if (arret.signal.aborted) return;
       scene3d.current = null;
+      modele.current = null; // il appartenait à la toile perdue
       if (essais.current++ < 2)
         relance = window.setTimeout(() => setToileNeuve((n) => n + 1), 400);
       else setSans3d(true);
@@ -323,22 +345,35 @@ function Figurine3d({
           return typeof WebGL2RenderingContext === "undefined"
             ? setSans3d(true)
             : rate();
-        scene3d.current = { toile: c, scene, modeles: new Map() };
+        scene3d.current = {
+          toile: c,
+          scene,
+          modeles: new Map(),
+          chargements: new Map(),
+        };
       }
-      const modeles = scene3d.current!.modeles;
-      try {
-        const m =
-          modeles.get(id) ??
-          (await scene.charger(
-            `/bande/corps/${id}.corps?v=${corps.version}`,
-            arret.signal,
-          ));
-        modeles.set(id, m);
+      const s = scene3d.current!;
+      // Une autre figurine montrée : l'ancienne s'efface tout de suite, la nouvelle tombe sur le comptoir une fois téléchargée.
+      // Sans ça, l'ancienne retombait d'abord, puis la nouvelle la remplaçait d'un coup (premier passage sur chaque figurine).
+      let m = s.modeles.get(id);
+      if (!m) {
+        if (modele.current) anim.current?.classList.add("attend");
+        try {
+          m = await obtenir(s, id);
+        } catch {
+          return rate();
+        }
         if (arret.signal.aborted) return;
-        modele.current = m;
-        numero.current++;
-      } catch {
-        return rate();
+      }
+      const autre = modele.current !== null && modele.current !== m;
+      modele.current = m;
+      numero.current++;
+      anim.current?.classList.remove("attend");
+      if (autre) {
+        rejouer("arrive");
+        etat.current.angle = REPOS;
+        etat.current.vitesse = 0;
+        etat.current.tour = null;
       }
       essais.current = 0;
       setPrete(true);
@@ -355,6 +390,22 @@ function Figurine3d({
       c.removeEventListener("webglcontextlost", perdue);
     };
   }, [id, sans3d, toileNeuve]);
+
+  // Le choix ouvert : les autres figurines se téléchargent une à une, les voisines d'abord.
+  useEffect(() => {
+    if (!precharger || !prete || sans3d) return;
+    let fini = false;
+    void (async () => {
+      for (const f of ordreDePrechargement(id)) {
+        const s = scene3d.current;
+        if (fini || !s) return;
+        await obtenir(s, f).catch(() => undefined);
+      }
+    })();
+    return () => {
+      fini = true;
+    };
+  }, [precharger, prete, sans3d, toileNeuve, id]); // une autre figurine montrée : on repart de ses voisines
 
   // Le dessin : en continu tant que la vitrine est à l'écran ; en mouvements réduits, seulement quand quelque chose change.
   useEffect(() => {
@@ -478,9 +529,10 @@ function Figurine3d({
       <div
         ref={anim}
         className="pf-anim"
-        onAnimationEnd={(e) =>
-          e.currentTarget.classList.remove("saute", "arrive")
-        }
+        onAnimationEnd={(e) => {
+          if (e.target === e.currentTarget.querySelector(".pf-corps"))
+            e.currentTarget.classList.remove("saute", "arrive");
+        }}
       >
         <span className="pf-ombre" />
         <div className="pf-corps">

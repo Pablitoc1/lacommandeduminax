@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition, type ReactNode, type RefObject } from "react";
+import { useOptimistic, useRef, useState, useTransition, type ReactNode, type RefObject } from "react";
 import type { MoiDTO } from "@/lib/types";
 import { changerMotDePasse, choisirFigurine, modifierProfil, seDeconnecter, supprimerPasskey } from "@/server/actions/comptes";
 import { FeuilleReglages } from "@/components/site/Reglages";
@@ -36,6 +36,8 @@ function Retour({ message }: { message: Message }) {
 export function Profil({ moi, noms, tampon, admin, children }: { moi: MoiDTO; noms: Record<string, string>; tampon: boolean; admin: boolean; children?: ReactNode }) {
   const router = useRouter();
   const [enCours, demarrer] = useTransition();
+  // La figurine prise s'affiche tout de suite, sans revenir un instant à l'ancienne pendant l'enregistrement.
+  const [figurine, prendreFigurine] = useOptimistic(moi.figurine);
   const avecPasskeys = usePasskeysDisponibles();
   const passkeyIci = usePasskeyDeCetAppareil();
   const dejaIci = passkeyIci !== null && moi.passkeys.some((p) => p.id === passkeyIci);
@@ -58,6 +60,7 @@ export function Profil({ moi, noms, tampon, admin, children }: { moi: MoiDTO; no
 
   function changerFigurine(figurine: string) {
     demarrer(async () => {
+      prendreFigurine(figurine);
       const r = await choisirFigurine(figurine);
       setMsgCompte(r.ok ? null : { texte: r.message, ok: false });
     });
@@ -111,7 +114,7 @@ export function Profil({ moi, noms, tampon, admin, children }: { moi: MoiDTO; no
   return (
     <div className="pf-page">
       <Vitrine
-        figurine={moi.figurine}
+        figurine={figurine}
         nom={moi.nomAffiche}
         identifiant={moi.identifiant}
         tampon={tampon}
