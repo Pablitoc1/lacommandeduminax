@@ -1,0 +1,9 @@
+# Écran de question : numéros, Suivant, musique, logo
+- Qui : claude (dev-front) · Tâche : T-corrections-question-18-12 · PR : à venir
+- Fait :
+  - Numéros : une affiche choisie ne rétrécit plus (scale .94 retiré), sa pastille reste à la place exacte du « + ». Avant, l'affiche rétrécissait vers son centre et la pastille glissait plus vers le bas que vers la gauche (affiche plus haute que large).
+  - Suivant / Passer (ordinateur) : les questions à une seule affiche (Série lâchée, Jeu le plus poncé, Film le plus attendu…) avaient une assiette de 162 px au lieu de 120 : le bouton descendait de 42 px et sortait de l'écran sur un portable (Safari, 833 px de haut). La place unique a maintenant la taille d'une des trois places, la zone de l'assiette a une hauteur fixe, et la figurine peut descendre jusqu'à 9rem sur les écrans bas. Mesuré : bouton au même pixel sur les 40 questions, à 1470×833, 1470×760 et 1280×720. Nouveau test dans propositions.spec.ts.
+  - Musique : choisir un artiste ne lance plus son titre (ecouter() supprimé de lecteur.ts). L'extrait ne joue qu'avec son bouton. Test ajouté.
+  - Logo : sur Safari, la toile 3D du logo peut être reprise par le navigateur. L'ancien code relançait 3 fois au plus sur toute la visite, puis laissait une toile vide marquée « prête » : la sonnette restait cachée, d'où un trou à la place du logo. Maintenant : la sonnette revient tout de suite, nouvelle toile après 0,4 s, 1,5 s, 5 s, 15 s puis chaque minute (compteur remis à zéro quand une tête a tenu 30 s), perte détectée aussi sans évènement (isContextLost à chaque image), relance immédiate au retour sur l'onglet.
+- Fichiers : src/styles/jungles.css, src/components/jungles/champs/ChoixCandidats.tsx, src/components/ui/lecteur.ts, src/components/site/LogoBande.tsx, tests/navigateur/propositions.spec.ts
+- Pour reprendre : le logo n'a pas pu être reproduit en Chromium (pas de WebKit dans la session cloud) ; à revérifier sur le Safari du PO après fusion.
