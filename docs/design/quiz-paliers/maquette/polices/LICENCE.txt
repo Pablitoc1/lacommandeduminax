@@ -1,0 +1,2 @@
+Geologica, Limelight et Big Shoulders Display sont sous licence SIL Open Font License 1.1 (https://openfontlicense.org).
+Limelight et Big Shoulders Display : fichiers latins repris des paquets npm @fontsource/limelight et @fontsource/big-shoulders-display (5.3.1).

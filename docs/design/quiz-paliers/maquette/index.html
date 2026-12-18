@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dernier étage</title>
+<meta name="claude:search" content="Maquette jouable d'un quiz à paliers joué en groupe : une cabine d'ascenseur Art déco monte quinze étages, une question de culture générale à quatre choix par étage, de plus en plus dure. Chacun vote, la réponse de la majorité est retenue, deux étages de sécurité gardent les gains, trois jokers (confiance, palier, service). Jeu télévisé façon montée vers le million, joueurs simulés.">
+<style>
+@font-face{font-family:Geologica;src:url(polices/geologica-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Geologica;src:url(polices/geologica-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Limelight;src:url(polices/limelight.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Chiffres;src:url(polices/big-shoulders-800.woff2) format("woff2");font-weight:800;font-display:swap}
+/* Le monde du jeu : une cabine d'ascenseur d'hôtel, velours bordeaux et laiton. Une seule palette, de jour comme de nuit. */
+:root{color-scheme:dark;
+  --velours:#3b0c16;--velours-fonce:#26060d;--velours-clair:#57162a;--paroi:#4a1020;
+  --laiton:#d6ad57;--laiton-clair:#f2d690;--laiton-fonce:#9c7631;
+  --ivoire:#f8efdc;--ivoire-creux:#e6d7b8;--encre:#24150e;--encre-douce:#6b5644;
+  --texte:#f8efdc;--texte-doux:#d9bfa6;
+  --juste:#4cbb7f;--faux:#ff7a59;--voile:rgb(14 2 5/.7);
+  --ombre:0 18px 40px -18px rgb(0 0 0/.75),0 2px 4px rgb(0 0 0/.35);
+  --police:Geologica,ui-sans-serif,system-ui,sans-serif;--titre:Limelight,Georgia,serif;--chiffres:Chiffres,"Arial Narrow",var(--police);
+  --courbe:cubic-bezier(.2,.8,.3,1)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden}
+body{color:var(--texte);font:16px/1.4 var(--police);-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 46px,rgb(214 173 87/.06) 46px 48px),
+    radial-gradient(120% 70% at 50% 0%,var(--velours-clair),var(--velours) 55%,var(--velours-fonce))}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible{outline:3px solid var(--laiton-clair);outline-offset:3px}
+svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,p{margin:0}
+.piece{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--laiton-clair),var(--laiton) 55%,var(--laiton-fonce));box-shadow:inset 0 0 0 .09em rgb(36 21 14/.25);vertical-align:-.05em;flex:none}
+
+#app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#app.secoue{animation:secoue .5s}
+@keyframes secoue{15%{transform:translate(0,7px)}30%{transform:translate(-5px,-4px)}45%{transform:translate(4px,3px)}60%{transform:translate(-3px,-2px)}75%{transform:translate(2px,1px)}}
+
+/* Haut : quitter, cadran d'étage, réglages */
+.haut{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:12px;padding:8px 16px 4px;width:min(100%,76rem);margin:0 auto}
+.rond{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--laiton-clair);box-shadow:inset 0 0 0 2px rgb(214 173 87/.45);transition:transform .12s,background .12s}
+.rond:active{transform:scale(.94)}
+.rond:hover{background:rgb(214 173 87/.12)}
+#reglages{grid-column:3}
+#app[data-phase=accueil] #quitter{visibility:hidden}
+.cadran{grid-column:2;justify-self:center;position:relative;width:112px;height:62px}
+.cadran svg{width:100%;height:100%;overflow:visible}
+.cadran .arc{fill:none;stroke:var(--laiton);stroke-width:2.5}
+.cadran .fond{fill:rgb(38 6 13/.7)}
+.cadran .tic{stroke:var(--laiton-fonce);stroke-width:2;stroke-linecap:round}
+.cadran .tic.ok{stroke:var(--laiton-clair)}
+.cadran .tic.sur{stroke-width:3.5}
+.cadran .aiguille{transform-origin:56px 54px;transform:rotate(calc(-90deg + var(--e,0) * 12deg));transition:transform 1s var(--courbe)}
+.cadran .aiguille line{stroke:var(--laiton-clair);stroke-width:2.5;stroke-linecap:round}
+.cadran .aiguille circle{fill:var(--laiton)}
+.cadran b{position:absolute;left:0;right:0;bottom:12px;text-align:center;font:800 1.375rem/1 var(--chiffres);color:var(--ivoire);text-shadow:0 0 6px var(--velours-fonce),0 0 2px var(--velours-fonce);letter-spacing:.02em}
+.cadran.chute .aiguille{transition:transform .45s cubic-bezier(.6,0,.9,.5)}
+
+.ecran{display:none;min-height:0;padding:0 16px 14px;margin:0 auto;width:100%}
+#app[data-phase=accueil] #accueil,#app[data-phase=fin] #fin{display:flex}
+#app[data-phase=jeu] #jeu{display:grid}
+
+.bouton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 28px;border-radius:999px;font-weight:600;font-size:1.0625rem;color:var(--encre);background:linear-gradient(180deg,var(--laiton-clair),var(--laiton) 60%,#c59a45);box-shadow:inset 0 -3px 0 rgb(0 0 0/.18),0 6px 18px -8px rgb(0 0 0/.8);transition:transform .12s,filter .12s}
+.bouton:active{transform:scale(.97);filter:brightness(.92)}
+.bouton.second{background:none;color:var(--laiton-clair);box-shadow:inset 0 0 0 2px var(--laiton)}
+.carte{background:var(--ivoire);color:var(--encre);border-radius:20px;box-shadow:var(--ombre)}
+
+/* ---------- Accueil ---------- */
+#accueil{flex-direction:column;align-items:center;gap:clamp(8px,1.6dvh,16px);width:min(100%,32rem)}
+.titre{font:400 clamp(2.4rem,1.7rem + 3vw,3.6rem)/1 var(--titre);color:var(--ivoire);text-align:center;text-shadow:0 3px 0 var(--laiton-fonce),0 10px 24px rgb(0 0 0/.5)}
+.titre small{display:block;font:600 .8125rem/1.3 var(--police);color:var(--texte-doux);text-shadow:none;margin-top:6px;letter-spacing:.01em}
+.porte-scene{flex:1 1 0;min-height:110px;max-height:340px;width:100%;display:grid;place-items:end center;container-type:size}
+.arche{position:relative;height:min(100cqh,100cqw / 1.05);aspect-ratio:1.05;border-radius:999px 999px 6px 6px/60% 60% 6px 6px;padding:10px 10px 0;background:linear-gradient(180deg,var(--laiton-clair),var(--laiton) 40%,var(--laiton-fonce));box-shadow:0 20px 40px -16px rgb(0 0 0/.8)}
+.arche::before{content:"";position:absolute;inset:4px 4px 0;border-radius:inherit;box-shadow:inset 0 0 0 2px rgb(36 21 14/.25);pointer-events:none}
+.interieur{position:relative;height:100%;border-radius:999px 999px 0 0/58% 58% 0 0;overflow:hidden;background:
+  linear-gradient(180deg,rgb(255 230 170/.18),transparent 40%),
+  repeating-linear-gradient(90deg,var(--paroi) 0 22px,#521426 22px 24px);
+  display:flex;align-items:flex-end;justify-content:center}
+.interieur::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16%;background:linear-gradient(180deg,#2a0810,#170307);z-index:0}
+.interieur img{position:relative;z-index:1;height:72%;width:auto;margin:0 -7%;filter:drop-shadow(0 6px 6px rgb(0 0 0/.45))}
+.interieur img:nth-child(2),.interieur img:nth-child(4){height:66%;z-index:0}
+.battant{position:absolute;top:0;bottom:0;width:50%;z-index:2;background:
+  linear-gradient(90deg,rgb(0 0 0/.12),transparent 30%,rgb(255 255 255/.12) 70%,rgb(0 0 0/.1)),
+  repeating-linear-gradient(0deg,transparent 0 16px,rgb(156 118 49/.35) 16px 17px),
+  linear-gradient(180deg,#e9cf8f,#c9a052);transition:transform .9s var(--courbe)}
+.battant.g{left:0;transform:translateX(-96%)}
+.battant.d{right:0;transform:translateX(96%)}
+.arche.ferme .battant{transform:none}
+.regles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.regles li{display:grid;justify-items:center;align-content:start;gap:6px;text-align:center;font-size:.8125rem;line-height:1.25;color:var(--texte-doux)}
+.regles b{color:var(--ivoire);font-weight:600;font-size:.875rem;display:block}
+.vis{height:36px;display:grid;place-items:center}
+.vis-etages{display:flex;align-items:flex-end;gap:2px;height:34px}
+.vis-etages i{width:5px;border-radius:2px;background:var(--laiton-fonce)}
+.vis-etages i.ok{background:var(--laiton-clair)}
+.vis-vote{display:flex;align-items:center;gap:4px}
+.vis-vote img{width:26px;height:26px;border-radius:50%;background:var(--velours-clair);margin-left:-9px;box-shadow:0 0 0 2px var(--velours)}
+.vis-vote img:first-child{margin-left:0}
+.vis-vote span{font:800 1.125rem var(--chiffres);color:var(--laiton-clair);margin-left:4px}
+.vis-surete{width:5.5rem;height:30px;position:relative;border-left:2px solid var(--laiton-fonce)}
+.vis-surete i{position:absolute;left:-2px;right:0;height:3px;border-radius:2px;background:var(--laiton-clair)}
+.vis-surete i:nth-child(1){bottom:8px}.vis-surete i:nth-child(2){bottom:20px}
+.salon{width:100%;padding:12px 14px;display:grid;gap:10px}
+.salon .code{display:flex;justify-content:space-between;align-items:center;font-size:.8125rem;color:var(--encre-douce)}
+.salon .code b{color:var(--encre);font:800 1.125rem var(--chiffres);letter-spacing:.12em}
+.lien{min-height:36px;padding:0 14px;border-radius:999px;box-shadow:inset 0 0 0 2px var(--encre);font-weight:600;font-size:.8125rem}
+#presents{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;list-style:none;margin:0;padding:0}
+#presents li{display:grid;justify-items:center;gap:4px;font-size:.8125rem;font-weight:600;text-align:center;line-height:1.1}
+#presents img{width:48px;height:48px;border-radius:50%;background:var(--ivoire-creux);display:block}
+#presents li.toi img{box-shadow:0 0 0 3px var(--laiton)}
+#presents span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#accueil .bouton{width:100%}
+
+/* ---------- Jeu ---------- */
+#jeu{width:min(100%,40rem);grid-template-columns:30px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"puits zone" "bas bas";column-gap:10px;row-gap:10px}
+/* Le puits : la cabine monte étage par étage */
+.puits{grid-area:puits;position:relative;display:block;border-radius:15px;background:rgb(20 3 7/.55);box-shadow:inset 0 0 0 1px rgb(214 173 87/.25);padding:0;cursor:pointer;text-align:left}
+.puits ol{position:absolute;inset:4px;margin:0;padding:0;list-style:none;display:flex;flex-direction:column-reverse}
+.puits li{flex:1;display:flex;align-items:center;justify-content:center;position:relative;font-size:.8125rem;color:var(--texte-doux)}
+.puits li::before{content:"";width:8px;height:2px;border-radius:1px;background:var(--laiton-fonce)}
+.puits li.ok::before{background:var(--laiton-clair)}
+.puits li.sur::before{width:18px;height:3px;background:var(--laiton)}
+.puits li.sur.ok::before{background:var(--laiton-clair)}
+.puits li .n,.puits li .g{display:none}
+.cabine{position:absolute;left:3px;right:3px;height:calc((100% - 8px) / 16);bottom:calc(4px + var(--e,0) * (100% - 8px) / 16);border-radius:7px;background:linear-gradient(180deg,var(--laiton-clair),var(--laiton));box-shadow:0 0 14px rgb(242 214 144/.45);display:grid;place-items:center;font:800 .875rem/1 var(--chiffres);color:var(--encre);transition:bottom 1s cubic-bezier(.45,0,.25,1)}
+.cabine.chute{transition:bottom .5s cubic-bezier(.6,0,.9,.6)}
+.cabine::before{content:"";position:absolute;left:50%;bottom:100%;width:2px;height:100vh;background:rgb(214 173 87/.35);transform:translateX(-50%)}
+.puits{overflow:hidden}
+
+.zone{grid-area:zone;position:relative;display:flex;flex-direction:column;gap:8px;min-height:0}
+.question{position:relative;padding:10px 14px 12px;display:grid;gap:8px;flex:0 0 auto}
+.entete{display:flex;align-items:center;gap:8px;min-height:26px}
+.grille{width:26px;height:26px;border-radius:50%;flex:none;background:radial-gradient(circle,var(--encre) 1.2px,transparent 1.6px) 0 0/5px 5px,radial-gradient(circle at 35% 30%,var(--laiton-clair),var(--laiton-fonce));box-shadow:inset 0 0 0 2px var(--laiton-fonce)}
+.grille.parle{animation:vibre .5s ease-out}
+@keyframes vibre{30%{transform:scale(1.15)}60%{transform:scale(.96)}}
+#interphone{flex:1;font-size:.8125rem;line-height:1.25;color:var(--encre-douce);font-weight:600}
+#interphone.pop{animation:pop .3s var(--courbe)}
+@keyframes pop{from{opacity:.2;transform:translateY(3px)}}
+.mise{display:flex;align-items:center;gap:5px;padding:3px 10px 3px 7px;border-radius:999px;background:var(--encre);color:var(--laiton-clair);font:800 1rem/1.1 var(--chiffres);white-space:nowrap;font-variant-numeric:tabular-nums}
+#enonce{font-size:clamp(1.0625rem,.95rem + .6vw,1.5rem);font-weight:600;line-height:1.25;letter-spacing:-.01em;text-wrap:balance;min-height:2.5em}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badges:empty{display:none}
+.badges span{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:.8125rem;font-weight:600;background:var(--velours);color:var(--laiton-clair);animation:pop .3s var(--courbe)}
+.badges svg{width:15px;height:15px}
+.temps{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+.temps .rail{height:6px;border-radius:3px;background:var(--ivoire-creux);overflow:hidden}
+.temps i{display:block;height:100%;width:100%;border-radius:3px;background:var(--encre);transform-origin:0 50%}
+.temps span{font:800 1.125rem/1 var(--chiffres);font-variant-numeric:tabular-nums;min-width:1.6em;text-align:right}
+.temps.presse i{background:#b8432a}
+.temps.presse span{color:#b8432a}
+.temps.fige i{background:var(--laiton-fonce)}
+
+.choix{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+.choix button{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:clamp(44px,7.6dvh,62px);padding:5px 8px 5px 7px;border-radius:14px;background:var(--ivoire);color:var(--encre);box-shadow:0 3px 0 var(--laiton-fonce);text-align:left;font-weight:600;line-height:1.2;transition:opacity .25s,background .25s,box-shadow .2s,transform .1s}
+.choix[data-etat=ouvert] button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--laiton-fonce)}
+.lettre{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--velours);color:var(--laiton-clair);font:400 1rem var(--titre);transition:background .25s,color .25s}
+.choix button.pris{box-shadow:inset 0 0 0 3px var(--laiton),0 3px 0 var(--laiton-fonce);background:#fff6df}
+.choix button.pris .lettre{background:var(--laiton);color:var(--encre)}
+.choix[data-etat=verrou] button,.choix[data-etat=revele] button{cursor:default}
+.choix[data-etat=verrou] button:not(.groupe),.choix[data-etat=revele] button:not(.juste,.groupe){opacity:.5}
+.choix button.groupe{box-shadow:inset 0 0 0 3px var(--encre),0 3px 0 var(--laiton-fonce)}
+.choix[data-etat=verrou] button.groupe{animation:attend 1s ease-in-out infinite}
+@keyframes attend{50%{box-shadow:inset 0 0 0 3px var(--laiton),0 0 22px rgb(242 214 144/.7)}}
+.choix button .tag{position:absolute;top:-9px;right:12px;padding:1px 8px;border-radius:999px;background:var(--encre);color:var(--laiton-clair);font-size:.75rem;font-weight:600;display:none}
+.choix button.groupe .tag{display:block}
+.choix[data-etat=revele] button.juste{background:var(--juste);color:#06210f;box-shadow:0 3px 0 #2c7d51;animation:allume .45s var(--courbe)}
+.choix[data-etat=revele] button.juste .lettre{background:rgb(255 255 255/.3);color:#06210f}
+.choix[data-etat=revele] button.groupe.faux{box-shadow:inset 0 0 0 3px var(--faux),0 3px 0 #b8432a;background:#ffe3d8}
+.choix[data-etat=revele] button.groupe.faux .lettre{background:var(--faux);color:var(--encre)}
+@keyframes allume{0%{transform:scale(.97)}50%{transform:scale(1.025)}}
+.pions{display:flex;padding-left:7px}
+.pions img{width:24px;height:24px;border-radius:50%;margin-left:-7px;background:var(--ivoire-creux);box-shadow:0 0 0 2px var(--ivoire);animation:pop .3s var(--courbe)}
+.juste .pions img{box-shadow:0 0 0 2px var(--juste)}
+
+.sous{display:flex;gap:8px;justify-content:center;align-items:center;min-height:42px}
+.descendre{min-height:42px;padding:0 16px 0 12px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.9375rem;color:var(--laiton-clair);box-shadow:inset 0 0 0 2px rgb(214 173 87/.55);transition:background .15s,box-shadow .15s}
+.descendre b{font:800 1.0625rem var(--chiffres);color:var(--ivoire)}
+.descendre.pris{background:var(--laiton);color:var(--encre);box-shadow:none}
+.descendre.pris b{color:var(--encre)}
+.descendre.groupe{box-shadow:inset 0 0 0 3px var(--ivoire)}
+.descendre:disabled{opacity:.45;cursor:default}
+.descendre .pions img{box-shadow:0 0 0 2px var(--velours)}
+
+/* Portes de la cabine, entre deux étages */
+.portes{position:absolute;inset:-4px;z-index:5;pointer-events:none;overflow:hidden;border-radius:20px}
+.portes .battant{transform:translateX(-101%);transition:transform .52s cubic-bezier(.6,0,.3,1)}
+.portes .battant.d{transform:translateX(101%)}
+.portes.ferme{pointer-events:auto}
+.portes.ferme .battant{transform:none}
+.portes b{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(1.8rem,1.4rem + 2vw,2.8rem) var(--titre);color:var(--encre);z-index:3;opacity:0;transition:opacity .2s;text-shadow:0 1px 0 rgb(255 255 255/.4)}
+.portes.ferme b{opacity:1;transition-delay:.35s}
+.portes::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;transform:translateX(-50%);background:rgb(36 21 14/.35);opacity:0;transition:opacity .2s;z-index:2}
+.portes.ferme::after{opacity:1;transition-delay:.4s}
+.portes .battant.g{background-image:repeating-radial-gradient(circle at 100% 26%,transparent 0 18px,rgb(156 118 49/.45) 18px 19.5px),linear-gradient(90deg,rgb(0 0 0/.12),transparent 30%,rgb(255 255 255/.12) 70%,rgb(0 0 0/.1)),linear-gradient(180deg,#e9cf8f,#c9a052)}
+.portes .battant.d{background-image:repeating-radial-gradient(circle at 0% 26%,transparent 0 18px,rgb(156 118 49/.45) 18px 19.5px),linear-gradient(90deg,rgb(0 0 0/.1),rgb(255 255 255/.12) 30%,transparent 70%,rgb(0 0 0/.12)),linear-gradient(180deg,#e9cf8f,#c9a052)}
+.portes b span{display:grid;place-content:center;justify-items:center;gap:2px;width:min(46vw,9.5rem);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 35%,var(--velours-clair),var(--velours-fonce));color:var(--ivoire);box-shadow:0 0 0 5px var(--laiton),0 0 0 7px var(--laiton-fonce),0 14px 30px -10px rgb(0 0 0/.7);line-height:1;text-shadow:none}
+.portes b span:empty{display:none}
+.portes b small{font:800 1.125rem var(--chiffres);color:var(--laiton-clair)}
+
+/* Bas : les joueurs et les jokers */
+.bas{grid-area:bas;display:grid;gap:8px}
+#joueurs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#joueurs li{display:grid;justify-items:center;gap:2px;position:relative}
+#joueurs .t{position:relative;width:44px;height:44px}
+#joueurs img{width:100%;height:100%;border-radius:50%;background:var(--velours-clair);display:block;box-shadow:0 0 0 2px rgb(214 173 87/.3);transition:box-shadow .2s,opacity .2s}
+#joueurs li.toi img{box-shadow:0 0 0 2.5px var(--laiton)}
+#joueurs .nom{display:none;font-size:.8125rem;font-weight:600;color:var(--texte-doux);white-space:nowrap}
+#joueurs .vote{position:absolute;right:-4px;bottom:-2px;width:20px;height:20px;border-radius:50%;background:var(--juste);color:#06210f;display:none;place-items:center;box-shadow:0 0 0 2px var(--velours)}
+#joueurs .vote svg{width:13px;height:13px;stroke-width:3.2}
+#joueurs li.a-vote .vote{display:grid;animation:pop .3s var(--courbe)}
+#joueurs .cle{position:absolute;left:-6px;top:-4px;width:22px;height:22px;border-radius:50%;background:var(--laiton);color:var(--encre);display:none;place-items:center;box-shadow:0 0 0 2px var(--velours)}
+#joueurs .cle svg{width:14px;height:14px;stroke-width:2.4}
+#joueurs li.capitaine .cle{display:grid}
+#joueurs .x2{position:absolute;right:-8px;top:-5px;padding:1px 5px;border-radius:999px;background:var(--ivoire);color:var(--encre);font:800 .8125rem/1.2 var(--chiffres);display:none;box-shadow:0 0 0 2px var(--velours)}
+#joueurs li.double .x2{display:block;animation:pop .3s var(--courbe)}
+#joueurs li.double img{box-shadow:0 0 0 3px var(--ivoire),0 0 16px rgb(248 239 220/.5)}
+.jokers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.jokers button{min-height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 6px;white-space:nowrap;font-weight:600;font-size:.8125rem;color:var(--laiton-clair);background:rgb(20 3 7/.45);box-shadow:inset 0 0 0 1.5px rgb(214 173 87/.5);transition:opacity .2s,background .15s}
+.jokers button svg{width:18px;height:18px;flex:none}
+.jokers button:active{background:rgb(214 173 87/.2)}
+.jokers button.actif{background:var(--laiton);color:var(--encre);box-shadow:none}
+.jokers button.use{opacity:.35;text-decoration:line-through;text-decoration-thickness:2px;cursor:default}
+.jokers button:disabled:not(.actif){opacity:.35;cursor:default}
+.jokers button.use:disabled{opacity:.3}
+
+/* ---------- Fin ---------- */
+#fin{flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2dvh,20px);width:min(100%,32rem);text-align:center}
+#fin .sur{font-size:.9375rem;color:var(--texte-doux);font-weight:600}
+#finTitre{font:400 clamp(2.2rem,1.6rem + 3vw,3.4rem)/1.02 var(--titre);color:var(--ivoire);text-shadow:0 3px 0 var(--laiton-fonce)}
+.gain-fin{position:relative;display:flex;align-items:center;gap:12px;font:800 clamp(3rem,2.2rem + 4vw,4.6rem)/1 var(--chiffres);color:var(--laiton-clair);font-variant-numeric:tabular-nums}
+.gain-fin .piece{width:.62em;height:.62em}
+.tampon{align-self:flex-start;margin-left:4px;padding:.35em .7em;border-radius:10px;font:400 1rem/1 var(--titre);color:var(--ivoire);background:var(--velours-fonce);box-shadow:inset 0 0 0 2px var(--laiton);rotate:9deg;animation:tamponne .45s var(--courbe) .3s both}
+@keyframes tamponne{from{transform:scale(2.2);opacity:0}}
+#finJoueurs{list-style:none;margin:0;padding:12px 10px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:100%}
+#finJoueurs li{display:grid;justify-items:center;gap:6px;font-size:.8125rem;color:var(--encre-douce);font-weight:600;line-height:1.1}
+#finJoueurs img{width:48px;height:48px;border-radius:50%;background:var(--ivoire-creux)}
+#finJoueurs b{font:800 1.5rem/1 var(--chiffres);color:var(--encre)}
+#finJoueurs li.top img{box-shadow:0 0 0 3px var(--laiton)}
+#finJoueurs .barre{width:70%;height:5px;border-radius:3px;background:var(--ivoire-creux);overflow:hidden}
+#finJoueurs .barre i{display:block;height:100%;background:var(--laiton-fonce)}
+#finJoueurs li.top .barre i{background:var(--laiton)}
+#finDetail{font-size:.9375rem;color:var(--texte-doux)}
+#fin .bouton{width:100%}
+.legende{grid-column:1/-1;font-size:.8125rem;color:var(--encre-douce);text-align:left;margin-bottom:2px}
+
+/* ---------- Feuilles ---------- */
+.feuille{border:0;padding:0;background:var(--ivoire);color:var(--encre);max-width:none;width:100%;border-radius:24px 24px 0 0;margin:auto auto 0;box-shadow:var(--ombre)}
+.feuille::backdrop{background:var(--voile)}
+.feuille .corps{padding:16px 18px calc(18px + env(safe-area-inset-bottom));display:grid;gap:14px}
+.feuille .tete-f{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.feuille h2{font:400 1.375rem var(--titre)}
+.feuille .rond{color:var(--encre);box-shadow:inset 0 0 0 2px var(--ivoire-creux)}
+.feuille p{color:var(--encre-douce);line-height:1.35}
+.ligne-reg{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:600}
+.interrupteur{width:52px;height:32px;border-radius:999px;background:var(--ivoire-creux);position:relative;transition:background .2s}
+.interrupteur::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.3);transition:transform .2s var(--courbe)}
+.interrupteur[aria-checked=true]{background:var(--velours)}
+.interrupteur[aria-checked=true]::after{transform:translateX(20px)}
+.actions{display:flex;gap:10px}
+.actions .bouton{flex:1}
+.actions .bouton.second{color:var(--encre);box-shadow:inset 0 0 0 2px var(--encre)}
+#listeEtages{list-style:none;margin:0;padding:0;display:flex;flex-direction:column-reverse;gap:2px}
+#listeEtages li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;align-items:center;gap:10px;min-height:min(30px,3.9dvh);padding:0 10px;border-radius:8px;font-weight:600;font-variant-numeric:tabular-nums}
+#listeEtages .n{font:800 1rem var(--chiffres);color:var(--encre-douce)}
+#listeEtages .g{font:800 1.125rem var(--chiffres);text-align:right}
+#listeEtages .s{font-size:.75rem;color:var(--laiton-fonce)}
+#listeEtages li.sur{background:var(--ivoire-creux)}
+#listeEtages li.ok{color:var(--encre-douce)}
+#listeEtages li.ici{background:var(--velours);color:var(--laiton-clair)}
+#listeEtages li.ici .n,#listeEtages li.ici .s{color:var(--laiton-clair)}
+.joker-vis{display:flex;align-items:center;gap:12px}
+.joker-vis span{width:48px;height:48px;border-radius:14px;background:var(--velours);color:var(--laiton-clair);display:grid;place-items:center;flex:none}
+.joker-vis svg{width:26px;height:26px}
+.j-choix{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.j-choix button{display:grid;justify-items:center;gap:4px;padding:8px 2px;border-radius:14px;font-size:.8125rem;font-weight:600;line-height:1.1}
+.j-choix img{width:46px;height:46px;border-radius:50%;background:var(--ivoire-creux)}
+.j-choix span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.j-choix button[aria-checked=true]{background:var(--velours);color:var(--laiton-clair)}
+.j-choix button[aria-checked=true] img{box-shadow:0 0 0 3px var(--laiton)}
+.actions .bouton:disabled{opacity:.45;cursor:default}
+
+@media (min-width:900px) and (min-height:560px){
+  .haut{padding-top:12px}
+  .feuille{width:26rem;border-radius:24px;margin:auto}
+  #jeu{width:min(100%,64rem);grid-template-columns:230px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"puits zone" "puits bas";column-gap:24px;align-content:stretch}
+  .puits{cursor:default;border-radius:20px}
+  .puits ol{inset:8px}
+  .puits li{justify-content:flex-start;display:grid;grid-template-columns:2.4em minmax(0,1fr);padding:0 12px 0 10px;z-index:1}
+  .puits li::before{display:none}
+  .puits li .n,.puits li .g{display:block}
+  .puits li .n{font:800 1rem var(--chiffres);color:var(--laiton-fonce)}
+  .puits li .g{font:800 1.125rem var(--chiffres);text-align:right;color:var(--texte-doux);font-variant-numeric:tabular-nums}
+  .puits li.ok .n{color:var(--laiton)}
+  .puits li.ok .g{color:var(--laiton-clair)}
+  .puits li.sur{box-shadow:inset 0 -2px 0 var(--laiton-fonce)}
+  .puits li.sur .g{color:var(--ivoire)}
+  .puits li.mise{background:rgb(214 173 87/.1);border-radius:8px}
+  .puits li.ici .n,.puits li.ici .g{color:var(--encre)}
+  .puits li.rdc .g{font:600 .8125rem var(--police)}
+  .cabine{left:8px;right:8px;height:calc((100% - 16px) / 16);bottom:calc(8px + var(--e,0) * (100% - 16px) / 16);color:transparent;z-index:0}
+  .cabine::before{display:none}
+  .choix{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .zone{justify-content:center;gap:12px}
+  .choix button{min-height:clamp(64px,13dvh,110px);padding:8px 12px 8px 10px;font-size:1.125rem}
+  .jokers button{font-size:.875rem;gap:7px}
+  .question{padding:16px 22px 18px;gap:12px}
+  #enonce{min-height:2.6em}
+  .bas{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:20px}
+  #joueurs{display:flex;gap:14px}
+  #joueurs .t{width:52px;height:52px}
+  #joueurs .nom{display:block}
+  .jokers{display:flex}
+  .jokers button{padding:0 14px}
+}
+@media (max-height:620px){
+  .regles{display:none}
+  #enonce{min-height:0}
+  .titre{font-size:2.1rem}
+  .titre small{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+  .portes .battant{transition:opacity .2s!important;opacity:0}
+  .portes.ferme .battant{opacity:1}
+}
+</style>
+</head>
+<body>
+<div id="app" data-phase="accueil">
+  <header class="haut">
+    <button class="rond" id="quitter" aria-label="Quitter la partie"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="cadran" id="cadran" role="img" aria-label="Rez-de-chaussée">
+      <svg viewBox="0 0 112 62" aria-hidden="true">
+        <path class="fond" d="M4 54a52 52 0 0 1 104 0z"/>
+        <path class="arc" d="M4 54a52 52 0 0 1 104 0"/>
+        <g id="tics"></g>
+        <g class="aiguille"><line x1="56" y1="54" x2="56" y2="12"/><circle cx="56" cy="54" r="5"/></g>
+      </svg>
+      <b id="cadranTxt">RDC</b>
+    </div>
+    <button class="rond" id="reglages" aria-label="Réglages"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+  </header>
+
+  <main class="ecran" id="accueil">
+    <h1 class="titre">Dernier étage<small>Quiz à paliers, joué ensemble</small></h1>
+    <div class="porte-scene">
+      <div class="arche ferme" id="arche">
+        <div class="interieur">
+          <img src="img/chat.webp" alt=""><img src="img/gorille.webp" alt=""><img src="img/parrain.webp" alt=""><img src="img/ours.webp" alt=""><img src="img/randonneur.webp" alt="">
+          <div class="battant g"></div><div class="battant d"></div>
+        </div>
+      </div>
+    </div>
+    <ul class="regles">
+      <li><span class="vis vis-etages" aria-hidden="true" id="visEtages"></span><span><b>15 étages</b>de plus en plus durs</span></li>
+      <li><span class="vis vis-vote" aria-hidden="true"><img src="img/tete-chat.webp" alt=""><img src="img/tete-ours.webp" alt=""><img src="img/tete-gorille.webp" alt=""><span>3/5</span></span><span><b>La majorité</b>répond pour tous</span></li>
+      <li><span class="vis" aria-hidden="true"><span class="vis-surete"><i></i><i></i></span></span><span><b>2 étages</b>de sécurité</span></li>
+    </ul>
+    <section class="salon carte" aria-label="Le salon">
+      <div class="code"><span>Salon <b>KZTR</b> · 4 joueurs simulés</span><button class="lien" id="inviter" type="button">Inviter</button></div>
+      <ul id="presents"></ul>
+    </section>
+    <button class="bouton" id="monter" type="button">Monter</button>
+  </main>
+
+  <main class="ecran" id="jeu">
+    <button class="puits" id="puits" type="button" aria-label="Voir les étages et les gains">
+      <ol id="etages"></ol>
+      <span class="cabine" id="cabine" aria-hidden="true"></span>
+    </button>
+    <div class="zone" id="zone">
+      <section class="question carte" aria-live="polite">
+        <div class="entete"><span class="grille" id="grille" aria-hidden="true"></span><p id="interphone"></p><span class="mise" id="mise"><span class="piece"></span><span id="miseTxt"></span></span></div>
+        <p id="enonce"></p>
+        <div class="badges" id="badges"></div>
+        <div class="temps" id="temps"><div class="rail"><i id="barre"></i></div><span id="sec"></span></div>
+      </section>
+      <div class="choix" id="choix" data-etat="ouvert">
+        <button type="button" data-i="0"><span class="lettre">A</span><span class="txt"></span><span class="pions"></span><span class="tag">Groupe</span></button>
+        <button type="button" data-i="1"><span class="lettre">B</span><span class="txt"></span><span class="pions"></span><span class="tag">Groupe</span></button>
+        <button type="button" data-i="2"><span class="lettre">C</span><span class="txt"></span><span class="pions"></span><span class="tag">Groupe</span></button>
+        <button type="button" data-i="3"><span class="lettre">D</span><span class="txt"></span><span class="pions"></span><span class="tag">Groupe</span></button>
+      </div>
+      <div class="sous">
+        <button type="button" class="descendre" id="descendre"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v14M6 12l6 6 6-6"/></svg>Descendre avec <b id="descTxt"></b><span class="pions"></span></button>
+      </div>
+      <div class="portes" id="portes" aria-hidden="true"><div class="battant g"></div><div class="battant d"></div><b id="portesTxt"></b></div>
+    </div>
+    <div class="bas">
+      <ul id="joueurs" aria-label="Les joueurs"></ul>
+      <div class="jokers" id="jokers">
+        <button type="button" data-j="confiance"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 9l2.5 2.5L22 7"/></svg>Confiance</button>
+        <button type="button" data-j="palier"><svg class="ic" viewBox="0 0 24 24"><path d="M4 15h16M12 4v8M8 8l4 4 4-4M6 19h12"/></svg>Palier</button>
+        <button type="button" data-j="service"><svg class="ic" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3M18 3v4h-4M6 21v-4h4"/></svg>Service</button>
+      </div>
+    </div>
+  </main>
+
+  <main class="ecran" id="fin">
+    <p class="sur" id="finSur"></p>
+    <h2 id="finTitre"></h2>
+    <div class="gain-fin"><span class="piece"></span><span id="finGain"></span><span class="tampon" id="finTampon"></span></div>
+    <ul id="finJoueurs" class="carte"></ul>
+    <p id="finDetail"></p>
+    <button class="bouton" id="remonter" type="button">Remonter</button>
+  </main>
+</div>
+
+<dialog class="feuille" id="feuilleEtages" aria-labelledby="tEtages">
+  <div class="corps">
+    <div class="tete-f"><h2 id="tEtages">Les étages</h2><button class="rond" data-fermer aria-label="Fermer"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <ol id="listeEtages"></ol>
+  </div>
+</dialog>
+
+<dialog class="feuille" id="feuilleReglages" aria-labelledby="tReglages">
+  <div class="corps">
+    <div class="tete-f"><h2 id="tReglages">Réglages</h2><button class="rond" data-fermer aria-label="Fermer"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="ligne-reg"><span id="lEffets">Effets sonores</span><button class="interrupteur" role="switch" id="rEffets" aria-labelledby="lEffets"></button></div>
+  </div>
+</dialog>
+
+<dialog class="feuille" id="feuilleJoker" aria-labelledby="tJoker">
+  <div class="corps">
+    <div class="joker-vis"><span id="jVis"></span><h2 id="tJoker"></h2></div>
+    <p id="jTexte"></p>
+    <div class="j-choix" id="jChoix" role="radiogroup" aria-label="Le joueur de confiance" hidden></div>
+    <div class="actions"><button class="bouton second" data-fermer type="button">Annuler</button><button class="bouton" id="jOk" type="button">Utiliser</button></div>
+  </div>
+</dialog>
+
+<script>
+{
+/* ---------- Réglages du jeu (à confirmer avec le PO) ---------- */
+const R = {
+  gains: [100, 250, 500, 1000, 2500, 5000, 10000, 20000, 40000, 75000, 125000, 200000, 350000, 600000, 1000000],
+  securite: [5, 10],                                            // étages de sécurité
+  temps: [20, 20, 20, 25, 25, 30, 30, 30, 35, 35, 40, 40, 40, 45, 45], // secondes pour voter, par étage
+  tousOntVote: 900,      // ms avant de fermer quand tout le monde a voté
+  suspense: 1900,        // ms entre « réponse verrouillée » et la bonne réponse
+  lecture: 2300,         // ms pour regarder la bonne réponse
+  porte: 560, trajet: 1050,
+  justesse: { 1: .88, 2: .64, 3: .42 },                         // joueurs simulés, par niveau de question
+  descendre: e => e >= 11 ? .14 : e >= 7 ? .07 : 0               // chance qu'un joueur simulé vote « Descendre »
+};
+const niveau = e => e <= 5 ? 1 : e <= 10 ? 2 : 3;
+
+/* Les joueurs du salon (simulés, sauf toi). Les figurines s'affichent par leur surnom. */
+const JOUEURS = [
+  { id: "toi", nom: "Toi", phrase: "toi", img: "parrain", bot: false },
+  { id: "chat", nom: "Chat", phrase: "le Chat", img: "chat", bonus: 0 },
+  { id: "gorille", nom: "Gorille", phrase: "le Gorille", img: "gorille", bonus: .03 },
+  { id: "randonneur", nom: "Randonneur", phrase: "le Randonneur", img: "randonneur", bonus: .08 },
+  { id: "ours", nom: "Ours", phrase: "l'Ours", img: "ours", bonus: -.08 }
+].map(j => ({ bot: true, ...j }));
+const tete = j => `img/tete-${j.img}.webp`;
+
+/* L'interphone de la cabine : l'animateur du jeu. */
+const LIGNES = {
+  question: (e, cap) => `Pour l'étage ${e}. ${cap.id === "toi" ? "Tu es capitaine." : `Capitaine : ${cap.phrase}.`}`,
+  premier: "Votez. La majorité répond pour tout le monde.",
+  securite: ["Étage de sécurité. Ce gain est gardé.", "Palier atteint. On ne redescendra pas plus bas."],
+  presse: ["Plus que quelques secondes.", "On se décide."],
+  tous: ["Tout le monde a voté."],
+  verrou: ["Réponse verrouillée.", "Le groupe a parlé.", "On verrouille."],
+  egalite: cap => `Égalité. ${cap.id === "toi" ? "Ton vote tranche." : `Le vote ${cap.id === "ours" ? "de l'Ours" : "du " + cap.nom} tranche.`}`,
+  juste: ["Ça monte.", "Étage suivant.", "Bien vu.", "Les câbles tiennent."],
+  unanime: ["Tout le monde d'accord.", "Unanimes. Rare."],
+  serre: ["De justesse.", "Ça a débattu, mais c'est bon."],
+  faux: ["Accrochez-vous.", "Mauvais bouton."],
+  confiance: j => j.id === "toi" ? "Confiance : ton vote compte double." : `Confiance : le vote ${j.id === "ours" ? "de l'Ours" : "du " + j.nom} compte double.`,
+  palier: e => `Étage ${e} : nouvel étage de sécurité.`,
+  service: "Ascenseur de service. Autre question, même étage.",
+  descendre: "Tout le monde descend.",
+  personne: "Personne n'a voté. La cabine lâche."
+};
+
+/* Questions de culture générale, en trois niveaux. Chaque ligne : question, bonne réponse, puis trois mauvaises (la première est le piège). */
+const QUESTIONS = {
+  1: [
+    ["Quelle est la capitale de l'Italie ?", "Rome", "Milan", "Naples", "Turin"],
+    ["Combien de pattes a une araignée ?", "8", "6", "10", "12"],
+    ["Combien de jours compte une année bissextile ?", "366", "365", "364", "367"],
+    ["Quelle planète est la plus proche du Soleil ?", "Mercure", "Vénus", "Mars", "La Terre"],
+    ["Dans quel pays se trouve la tour de Pise ?", "L'Italie", "L'Espagne", "La Grèce", "La France"],
+    ["Combien de joueurs une équipe de basket aligne-t-elle sur le terrain ?", "5", "6", "7", "4"],
+    ["Qui a peint La Joconde ?", "Léonard de Vinci", "Michel-Ange", "Raphaël", "Botticelli"],
+    ["Quelle est la langue officielle du Mexique ?", "L'espagnol", "Le portugais", "Le mexicain", "L'anglais"],
+    ["Quel fruit est la base du guacamole ?", "L'avocat", "Le citron vert", "La tomate", "La mangue"],
+    ["Combien de minutes dure une mi-temps de football ?", "45", "40", "30", "50"],
+    ["Quelle est la capitale de l'Espagne ?", "Madrid", "Barcelone", "Séville", "Valence"],
+    ["Dans quelle ville se trouve la statue de la Liberté ?", "New York", "Washington", "Boston", "Chicago"],
+    ["Quel est le plus grand animal du monde ?", "La baleine bleue", "L'éléphant d'Afrique", "Le requin-baleine", "La girafe"],
+    ["Combien de faces a un dé classique ?", "6", "8", "4", "12"],
+    ["Quelle couleur obtient-on en mélangeant du bleu et du jaune ?", "Du vert", "Du violet", "De l'orange", "Du marron"],
+    ["De quel pays vient le sushi ?", "Le Japon", "La Chine", "La Corée du Sud", "La Thaïlande"],
+    ["En quelle saison tombe Noël en Australie ?", "En été", "En hiver", "En automne", "Au printemps"],
+    ["Quel sport se joue à Roland-Garros ?", "Le tennis", "Le golf", "Le cyclisme", "L'équitation"],
+    ["Quel est le plus grand océan du monde ?", "Le Pacifique", "L'Atlantique", "L'océan Indien", "L'Arctique"],
+    ["Quelle est la formule chimique de l'eau ?", "H2O", "CO2", "O2", "HO2"]
+  ],
+  2: [
+    ["Quelle est la capitale de l'Australie ?", "Canberra", "Sydney", "Melbourne", "Perth"],
+    ["Combien de cœurs a une pieuvre ?", "3", "1", "2", "8"],
+    ["Quel métal est liquide à température ambiante ?", "Le mercure", "Le plomb", "L'étain", "Le zinc"],
+    ["En quelle année est tombé le mur de Berlin ?", "1989", "1991", "1987", "1985"],
+    ["Qui a écrit Le Petit Prince ?", "Antoine de Saint-Exupéry", "Jules Verne", "Albert Camus", "Marcel Pagnol"],
+    ["Quel est l'os le plus long du corps humain ?", "Le fémur", "Le tibia", "L'humérus", "Le péroné"],
+    ["Quelle est la monnaie de la Suisse ?", "Le franc suisse", "L'euro", "La couronne", "Le mark"],
+    ["Dans quel pays se trouve le Machu Picchu ?", "Le Pérou", "La Bolivie", "Le Chili", "Le Mexique"],
+    ["Quel est le plus long fleuve de France ?", "La Loire", "La Seine", "Le Rhône", "La Garonne"],
+    ["Quelle est la plus grande planète du système solaire ?", "Jupiter", "Saturne", "Neptune", "Uranus"],
+    ["Qui a composé Les Quatre Saisons ?", "Vivaldi", "Mozart", "Bach", "Beethoven"],
+    ["Avec combien de pays la France métropolitaine a-t-elle une frontière terrestre ?", "8", "6", "7", "9"],
+    ["Quel pays a gagné la Coupe du monde de football 2014 ?", "L'Allemagne", "L'Argentine", "Le Brésil", "L'Espagne"],
+    ["Quelle est la capitale du Canada ?", "Ottawa", "Toronto", "Montréal", "Vancouver"],
+    ["Combien d'os compte le corps humain adulte ?", "206", "186", "226", "256"],
+    ["Quel peintre s'est coupé une partie de l'oreille ?", "Van Gogh", "Gauguin", "Picasso", "Monet"],
+    ["Quel élément chimique a pour symbole Au ?", "L'or", "L'argent", "L'aluminium", "Le cuivre"],
+    ["Dans quelle ville se trouve la Sagrada Família ?", "Barcelone", "Madrid", "Séville", "Lisbonne"],
+    ["Combien de temps met la lumière du Soleil pour atteindre la Terre ?", "Environ 8 minutes", "Environ 8 secondes", "Environ 1 heure", "Environ 1 minute"],
+    ["Combien de touches blanches a un piano classique ?", "52", "48", "56", "64"]
+  ],
+  3: [
+    ["Quelle est la capitale de la Nouvelle-Zélande ?", "Wellington", "Auckland", "Christchurch", "Queenstown"],
+    ["En quelle année a eu lieu la bataille de Marignan ?", "1515", "1415", "1615", "1492"],
+    ["Quel est le plus petit pays du monde ?", "Le Vatican", "Monaco", "Saint-Marin", "Le Liechtenstein"],
+    ["Quel est le plus haut sommet d'Afrique ?", "Le Kilimandjaro", "Le mont Kenya", "Le Toubkal", "Le mont Stanley"],
+    ["Qui a écrit Cent ans de solitude ?", "Gabriel García Márquez", "Jorge Luis Borges", "Pablo Neruda", "Mario Vargas Llosa"],
+    ["Quelle est, environ, la vitesse de la lumière dans le vide ?", "300 000 km/s", "30 000 km/s", "3 000 000 km/s", "150 000 km/s"],
+    ["Quel pays a le plus de fuseaux horaires, territoires compris ?", "La France", "La Russie", "Les États-Unis", "Le Royaume-Uni"],
+    ["Quel gaz est le plus abondant dans l'air ?", "L'azote", "L'oxygène", "L'argon", "Le dioxyde de carbone"],
+    ["Combien de symphonies Beethoven a-t-il achevées ?", "9", "7", "10", "12"],
+    ["En quelle année le Titanic a-t-il coulé ?", "1912", "1905", "1915", "1921"],
+    ["Quelle est la capitale du Kazakhstan ?", "Astana", "Almaty", "Tachkent", "Bichkek"],
+    ["Qui a peint Le Radeau de la Méduse ?", "Théodore Géricault", "Eugène Delacroix", "Jacques-Louis David", "Gustave Courbet"],
+    ["Quelle est la plus grande île du monde ?", "Le Groenland", "La Nouvelle-Guinée", "Bornéo", "Madagascar"],
+    ["Combien de temps dure un match de rugby à XV, hors prolongations ?", "80 minutes", "90 minutes", "70 minutes", "60 minutes"],
+    ["Dans quelle fosse se trouve le point le plus profond des océans ?", "La fosse des Mariannes", "La fosse des Tonga", "La fosse de Porto Rico", "La fosse du Japon"],
+    ["Dans quel pays se trouve Tombouctou ?", "Le Mali", "Le Niger", "Le Burkina Faso", "La Mauritanie"],
+    ["Combien de pattes a un homard, pinces comprises ?", "10", "8", "6", "12"],
+    ["En quelle année les billets et pièces en euros sont-ils entrés en circulation ?", "2002", "1999", "2000", "2001"],
+    ["Quelle planète a la journée la plus longue ?", "Vénus", "Mercure", "Mars", "Neptune"],
+    ["Quel est le pays le plus peuplé d'Afrique ?", "Le Nigeria", "L'Éthiopie", "L'Égypte", "La RD Congo"]
+  ]
+};
+
+/* ---------- Outils ---------- */
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const calme = matchMedia("(prefers-reduced-motion: reduce)");
+const hasard = a => a[Math.floor(Math.random() * a.length)];
+const melange = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const nb = n => n.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, "\u00a0");
+const minuteries = [];
+const plus = (f, ms) => { const t = setTimeout(f, ms); minuteries.push(t); return t; };
+const attendre = ms => new Promise(r => plus(r, ms));
+const lire = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const gainA = e => e > 0 ? R.gains[e - 1] : 0;
+const surs = () => S.sur || R.securite;
+const securise = e => { const p = surs().filter(s => s <= e).pop(); return p ? R.gains[p - 1] : 0; };
+const etageSur = e => surs().filter(s => s <= e).pop() ?? 0;
+
+/* ---------- Son : effets en Web Audio, aucun fichier (la musique viendra de la planche d'écoute) ---------- */
+const reg = Object.assign({ effets: true }, lire("minax:etage", {}));
+let ctx = null, sortieEffets;
+function audio() {
+  if (ctx) { if (ctx.state === "suspended") ctx.resume(); return ctx; }
+  try {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    sortieEffets = ctx.createGain(); sortieEffets.gain.value = .45; sortieEffets.connect(ctx.destination);
+  } catch { ctx = null; }
+  return ctx;
+}
+function ton(f, d, { type = "sine", v = .5, quand = 0, fin = 0, sortie = sortieEffets, attaque = .008 } = {}) {
+  if (!ctx) return;
+  const t = ctx.currentTime + quand, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (fin) o.frequency.exponentialRampToValueAtTime(fin, t + d);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + attaque); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g); g.connect(sortie); o.start(t); o.stop(t + d + .05);
+}
+function bruit(d, { v = .3, quand = 0, filtre = 1200, type = "bandpass", sortie = sortieEffets, fin = 0 } = {}) {
+  if (!ctx) return;
+  const t = ctx.currentTime + quand, n = ctx.createBufferSource(), b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * d), ctx.sampleRate);
+  const c = b.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = Math.random() * 2 - 1;
+  const f = ctx.createBiquadFilter(), g = ctx.createGain();
+  f.type = type; f.frequency.setValueAtTime(filtre, t); if (fin) f.frequency.exponentialRampToValueAtTime(fin, t + d);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  n.buffer = b; n.connect(f); f.connect(g); g.connect(sortie); n.start(t); n.stop(t + d);
+}
+const cloche = (f, quand = 0, v = .4) => { ton(f, 1.4, { v, quand }); ton(f * 2.76, .5, { v: v * .18, quand }); ton(f * 5.4, .25, { v: v * .06, quand }); };
+const SONS = {
+  ding: () => { cloche(1318.5, 0, .38); cloche(1046.5, .28, .34); },
+  vote: () => ton(880, .06, { type: "triangle", v: .25 }),
+  pose: () => ton(560, .08, { type: "triangle", v: .45 }),
+  tic: () => ton(1600, .035, { type: "square", v: .12 }),
+  verrou: () => { ton(110, .28, { v: .7 }); ton(110, .28, { v: .55, quand: .42 }); ton(110, .3, { v: .7, quand: .84 }); ton(116, .4, { v: .6, quand: 1.26 }); },
+  juste: () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => ton(f, .45, { type: "triangle", v: .4, quand: i * .07 })),
+  faux: () => { ton(233, .5, { type: "sawtooth", v: .18, fin: 150 }); ton(220, .5, { type: "sawtooth", v: .12, fin: 140, quand: .05 }); },
+  portes: () => bruit(.45, { v: .12, filtre: 700, type: "lowpass" }),
+  monte: () => { ton(70, 1.1, { type: "sawtooth", v: .06, fin: 95, attaque: .25 }); bruit(1.1, { v: .05, filtre: 300, type: "lowpass", fin: 600 }); },
+  chute: () => { ton(420, .9, { type: "sawtooth", v: .16, fin: 60 }); bruit(1, { v: .25, filtre: 2500, fin: 200 }); ton(55, .5, { v: .9, quand: .85 }); bruit(.4, { v: .5, filtre: 180, type: "lowpass", quand: .85 }); },
+  confiance: () => { ton(660, .12, { type: "triangle", v: .4 }); ton(990, .2, { type: "triangle", v: .4, quand: .1 }); },
+  palier: () => { ton(90, .25, { v: .8 }); bruit(.2, { v: .3, filtre: 400, type: "lowpass" }); cloche(880, .18, .32); },
+  service: () => { bruit(.35, { v: .14, filtre: 900, type: "lowpass" }); ton(520, .1, { type: "triangle", v: .3, quand: .2 }); },
+  sommet: () => { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => ton(f, .6, { type: "triangle", v: .4, quand: i * .12 })); cloche(2093, .7, .3); },
+  descente: () => [783.99, 659.25, 523.25].forEach((f, i) => ton(f, .4, { type: "triangle", v: .35, quand: i * .14 }))
+};
+const jouer = n => { if (reg.effets && audio()) SONS[n](); };
+
+
+/* ---------- Cadran et puits ---------- */
+$("#tics").innerHTML = Array.from({ length: 16 }, (_, i) => {
+  const a = Math.PI - i * Math.PI / 15, r1 = 46, r2 = R.securite.includes(i) || i === 15 ? 38 : 42;
+  return `<line class="tic${R.securite.includes(i) || i === 15 ? " sur" : ""}" data-e="${i}" x1="${56 + r1 * Math.cos(a)}" y1="${54 - r1 * Math.sin(a)}" x2="${56 + r2 * Math.cos(a)}" y2="${54 - r2 * Math.sin(a)}"/>`;
+}).join("");
+$("#etages").innerHTML = Array.from({ length: 16 }, (_, e) =>
+  `<li data-e="${e}" class="${e === 0 ? "rdc" : ""}${R.securite.includes(e) || e === 15 ? " sur" : ""}"><span class="n">${e || ""}</span><span class="g">${e ? nb(R.gains[e - 1]) : "Départ"}</span></li>`).join("");
+$("#visEtages").innerHTML = Array.from({ length: 15 }, (_, i) => `<i class="${i < 6 ? "ok" : ""}" style="height:${30 + i * 4.6}%"></i>`).join("");
+function placer(e, { chute = false } = {}) {
+  const cad = $("#cadran"), cab = $("#cabine");
+  cad.classList.toggle("chute", chute); cab.classList.toggle("chute", chute);
+  cad.style.setProperty("--e", e); cab.style.setProperty("--e", e);
+  $("#cadranTxt").textContent = e ? e : "RDC";
+  cad.setAttribute("aria-label", e ? `Étage ${e}` : "Rez-de-chaussée");
+  cab.textContent = e || "";
+  const sur = surs();
+  document.querySelectorAll("#tics line").forEach(l => { const k = +l.dataset.e; l.classList.toggle("ok", k <= e && e > 0); l.classList.toggle("sur", sur.includes(k) || k === 15); });
+  document.querySelectorAll("#etages li").forEach(li => {
+    const k = +li.dataset.e;
+    li.classList.toggle("ok", k <= e && k > 0); li.classList.toggle("ici", k === e); li.classList.toggle("sur", sur.includes(k) || k === 15); li.classList.toggle("mise", k === e + 1 && S.phase === "jeu");
+  });
+}
+
+/* ---------- État ---------- */
+const S = { phase: "accueil", sur: null };
+function nouvellePartie() {
+  Object.assign(S, {
+    phase: "jeu", etage: 0, n: 0, q: null, ordre: [], bonne: 0, votes: {}, ouvert: false, fige: false,
+    jokers: { confiance: true, palier: true, service: true }, confiance: null, sur: [...R.securite], qid: 0,
+    reste: 0, fin: 0, raf: 0, presse: false,
+    pioche: { 1: melange(QUESTIONS[1]), 2: melange(QUESTIONS[2]), 3: melange(QUESTIONS[3]) },
+    justes: Object.fromEntries(JOUEURS.map(j => [j.id, 0])), unanimes: 0, posees: 0
+  });
+}
+const capitaine = () => JOUEURS[S.n % JOUEURS.length];
+
+/* ---------- Interphone ---------- */
+function dire(t) {
+  const p = $("#interphone");
+  p.textContent = Array.isArray(t) ? hasard(t) : t;
+  p.classList.remove("pop"); void p.offsetWidth; p.classList.add("pop");
+  const g = $("#grille"); g.classList.remove("parle"); void g.offsetWidth; g.classList.add("parle");
+}
+
+/* ---------- Portes ---------- */
+async function portes(fermer, texte) {
+  const p = $("#portes");
+  if (texte !== undefined) $("#portesTxt").innerHTML = texte;
+  if (fermer === p.classList.contains("ferme")) return;
+  jouer("portes");
+  p.classList.toggle("ferme", fermer);
+  await attendre(R.porte);
+}
+
+/* ---------- Une question ---------- */
+const lettres = ["A", "B", "C", "D"];
+function rendreJoueurs() {
+  const cap = capitaine();
+  $("#joueurs").innerHTML = JOUEURS.map(j => `<li data-id="${j.id}" class="${j.id === "toi" ? "toi" : ""}${j.id === cap.id ? " capitaine" : ""}${S.votes[j.id] != null ? " a-vote" : ""}${S.confiance === j.id ? " double" : ""}" aria-label="${j.nom}${j.id === cap.id ? ", capitaine" : ""}${S.votes[j.id] != null ? ", a voté" : ""}">
+    <span class="t"><img src="${tete(j)}" alt=""><span class="vote"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span class="cle"><svg class="ic" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3"/></svg></span><span class="x2">x2</span></span>
+    <span class="nom">${j.nom}</span></li>`).join("");
+}
+function rendreJokers() {
+  document.querySelectorAll("#jokers button").forEach(b => {
+    const k = b.dataset.j, actif = k === "confiance" && S.confiance;
+    b.classList.toggle("actif", !!actif);
+    b.classList.toggle("use", !S.jokers[k] && !actif);
+    b.disabled = !S.jokers[k] || !S.ouvert || (k === "palier" && (S.etage === 0 || surs().includes(S.etage)));
+  });
+  const j = JOUEURS.find(x => x.id === S.confiance);
+  $("#badges").innerHTML = j ? `<span><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/></svg>Vote double : ${j.nom}</span>` : "";
+}
+function rendrePions(tous) {
+  const boutons = [...document.querySelectorAll("#choix button")];
+  boutons.forEach((b, i) => b.querySelector(".pions").innerHTML = tous ? JOUEURS.filter(j => S.votes[j.id] === i).map(j => `<img src="${tete(j)}" alt="${j.nom}">`).join("") : "");
+  $("#descendre .pions").innerHTML = tous ? JOUEURS.filter(j => S.votes[j.id] === "d").map(j => `<img src="${tete(j)}" alt="${j.nom}">`).join("") : "";
+}
+function rendreVotes() {
+  const moi = S.votes.toi;
+  document.querySelectorAll("#choix button").forEach((b, i) => b.classList.toggle("pris", moi === i));
+  $("#descendre").classList.toggle("pris", moi === "d");
+  rendreJoueurs();
+  rendrePions(false);
+}
+
+async function poser({ service = false } = {}) {
+  const e = S.etage + 1, niv = niveau(e);
+  const q = S.pioche[niv].pop();
+  S.q = q; S.ordre = melange([1, 2, 3, 4]); S.bonne = S.ordre.indexOf(1);
+  S.votes = {}; S.confiance = null; S.presse = false; S.qid++;
+  $("#enonce").textContent = q[0];
+  document.querySelectorAll("#choix button").forEach((b, i) => {
+    b.className = ""; b.querySelector(".txt").textContent = q[S.ordre[i]]; b.setAttribute("aria-label", `${lettres[i]} : ${q[S.ordre[i]]}`);
+  });
+  $("#choix").dataset.etat = "ouvert";
+  $("#miseTxt").textContent = nb(R.gains[e - 1]);
+  $("#descTxt").textContent = nb(gainA(S.etage));
+  $("#descendre").hidden = S.etage === 0;
+  $("#descendre").className = "descendre"; $("#descendre").disabled = false;
+  rendrePions(false); rendreJoueurs(); rendreJokers();
+  placer(S.etage);
+  await portes(false);
+  jouer("ding");
+  dire(service ? LIGNES.service : S.posees === 0 ? `${LIGNES.question(e, capitaine())} ${LIGNES.premier}` : LIGNES.question(e, capitaine()));
+  S.posees++;
+  S.ouvert = true; rendreJokers();
+  lancerChrono(R.temps[e - 1]);
+  votesSimules(e, niv);
+}
+
+/* Les joueurs simulés votent, chacun à son rythme. */
+function choixSimule(j, e, niv) {
+  if (Math.random() < R.descendre(e)) return "d";
+  const p = Math.min(.97, R.justesse[niv] + (j.bonus || 0));
+  if (Math.random() < p) return S.bonne;
+  const faux = [0, 1, 2, 3].filter(i => i !== S.bonne);
+  const piege = S.ordre.indexOf(2);
+  return Math.random() < .55 ? piege : hasard(faux);
+}
+function votesSimules(e, niv) {
+  const duree = R.temps[e - 1];
+  const id = S.qid;
+  JOUEURS.filter(j => j.bot).forEach(j => {
+    const delai = 1800 + Math.random() * Math.min(duree * 620, 13000);
+    plus(() => { if (!S.ouvert || S.qid !== id) return; S.votes[j.id] = choixSimule(j, e, niv); jouer("vote"); rendreVotes(); verifierTous(); }, delai);
+  });
+}
+function verifierTous() {
+  if (JOUEURS.every(j => S.votes[j.id] != null)) {
+    dire(LIGNES.tous);
+    clearTimeout(S.tTous);
+    S.tTous = plus(() => { if (S.ouvert && JOUEURS.every(j => S.votes[j.id] != null)) fermer(); }, R.tousOntVote);
+  }
+}
+function voter(v) {
+  if (!S.ouvert) return;
+  S.votes.toi = S.votes.toi === v ? null : v;
+  jouer("pose"); rendreVotes(); verifierTous();
+}
+
+/* ---------- Chrono ---------- */
+function lancerChrono(s) {
+  cancelAnimationFrame(S.raf);
+  S.duree = s * 1000; S.fin = performance.now() + S.duree;
+  const barre = $("#barre"), sec = $("#sec"), temps = $("#temps");
+  temps.classList.remove("presse", "fige");
+  let dernier = -1;
+  const pas = () => {
+    if (!S.ouvert) return;
+    const reste = Math.max(0, S.fin - performance.now());
+    barre.style.transform = `scaleX(${reste / S.duree})`;
+    const r = Math.ceil(reste / 1000);
+    if (r !== dernier) {
+      sec.textContent = r; dernier = r;
+      if (r <= 5 && r > 0) { jouer("tic"); temps.classList.add("presse"); if (!S.presse) { S.presse = true; if (r === 5) dire(LIGNES.presse); } }
+    }
+    if (reste <= 0) { fermer(); return; }
+    S.raf = requestAnimationFrame(pas);
+  };
+  pas();
+}
+
+/* ---------- Fermer le vote, révéler ---------- */
+function decision() {
+  const cap = capitaine();
+  const compte = new Map();
+  JOUEURS.forEach(j => { const v = S.votes[j.id]; if (v != null) compte.set(v, (compte.get(v) || 0) + (S.confiance === j.id ? 2 : 1)); });
+  if (!compte.size) return { choix: null };
+  const max = Math.max(...compte.values()), ex = [...compte].filter(([, c]) => c === max).map(([v]) => v);
+  if (ex.length === 1) return { choix: ex[0], egalite: false, max };
+  const vc = S.votes[cap.id];
+  return { choix: ex.includes(vc) ? vc : hasard(ex), egalite: true, max };
+}
+async function fermer() {
+  if (!S.ouvert) return;
+  S.ouvert = false; cancelAnimationFrame(S.raf); clearTimeout(S.tTous);
+  rendreJokers();
+  const { choix, egalite, max } = decision();
+  rendreJoueurs(); rendrePions(true);
+  const boutons = [...document.querySelectorAll("#choix button")];
+  if (choix === null) { dire(LIGNES.personne); await attendre(1400); return chute(); }
+  if (choix === "d") $("#descendre").classList.add("groupe"); else boutons[choix].classList.add("groupe");
+  $("#descendre").disabled = true;
+  $("#choix").dataset.etat = "verrou";
+  dire(egalite ? LIGNES.egalite(capitaine()) : LIGNES.verrou);
+  if (choix === "d") { await attendre(1200); return finir("descendu"); }
+  jouer("verrou");
+  await attendre(R.suspense);
+  // Révélation
+  JOUEURS.forEach(j => { if (S.votes[j.id] === S.bonne) S.justes[j.id]++; });
+  boutons[S.bonne].classList.add("juste");
+  if (choix !== S.bonne) boutons[choix].classList.add("faux");
+  $("#choix").dataset.etat = "revele";
+  if (choix === S.bonne) {
+    const unanime = JOUEURS.every(j => S.votes[j.id] === S.bonne);
+    if (unanime) S.unanimes++;
+    jouer("juste");
+    S.etage++;
+    if (S.etage === 15) { await attendre(900); return finir("sommet"); }
+    dire(surs().includes(S.etage) ? LIGNES.securite : unanime ? LIGNES.unanime : max <= 2 ? LIGNES.serre : LIGNES.juste);
+    await attendre(R.lecture);
+    S.n++;
+    await portes(true, `<span>${S.etage + 1}<small>${nb(R.gains[S.etage])}</small></span>`);
+    jouer("monte");
+    placer(S.etage);
+    await attendre(R.trajet);
+    poser();
+  } else {
+    jouer("faux");
+    dire(LIGNES.faux);
+    await attendre(R.lecture);
+    chute();
+  }
+}
+async function chute() {
+  await portes(true, "");
+  jouer("chute");
+  const cible = etageSur(S.etage);
+  placer(cible, { chute: true });
+  if (!calme.matches) { app.classList.remove("secoue"); void app.offsetWidth; plus(() => app.classList.add("secoue"), 420); }
+  await attendre(1100);
+  finir("chute");
+}
+
+/* ---------- Jokers ---------- */
+const JOKERS = {
+  confiance: { titre: "Confiance", texte: "Pour cette question, le vote du joueur choisi compte double." },
+  palier: { titre: "Palier", texte: "L'étage atteint devient un étage de sécurité : en cas d'erreur, la cabine s'arrête ici." },
+  service: { titre: "Service", texte: "L'ascenseur de service : une autre question, au même étage." }
+};
+let jokerChoisi = null, confianceChoisie = null;
+function rendreChoixConfiance() {
+  $("#jChoix").innerHTML = JOUEURS.map(j => `<button type="button" role="radio" aria-checked="${j.id === confianceChoisie}" data-id="${j.id}"><img src="${tete(j)}" alt=""><span>${j.nom}</span></button>`).join("");
+  $("#jOk").disabled = !confianceChoisie;
+}
+document.querySelectorAll("#jokers button").forEach(b => b.addEventListener("click", () => {
+  const k = b.dataset.j;
+  if (!S.ouvert || !S.jokers[k]) return;
+  jokerChoisi = k; confianceChoisie = null;
+  $("#tJoker").textContent = JOKERS[k].titre;
+  $("#jTexte").textContent = k === "palier" ? JOKERS.palier.texte.replace("ici", `à l'étage ${S.etage}`) : JOKERS[k].texte;
+  $("#jVis").innerHTML = b.querySelector("svg").outerHTML;
+  $("#jChoix").hidden = k !== "confiance";
+  if (k === "confiance") rendreChoixConfiance(); else $("#jOk").disabled = false;
+  $("#feuilleJoker").showModal();
+}));
+$("#jChoix").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; confianceChoisie = b.dataset.id; rendreChoixConfiance(); });
+$("#jOk").addEventListener("click", async () => {
+  $("#feuilleJoker").close();
+  const k = jokerChoisi;
+  if (!k || !S.ouvert || !S.jokers[k]) return;
+  S.jokers[k] = false;
+  jouer(k);
+  if (k === "confiance") { S.confiance = confianceChoisie; dire(LIGNES.confiance(JOUEURS.find(j => j.id === S.confiance))); }
+  if (k === "palier") { S.sur = [...S.sur, S.etage].sort((a, b) => a - b); placer(S.etage); dire(LIGNES.palier(S.etage)); }
+  rendreVotes(); rendreJokers();
+  if (k === "service") {
+    S.ouvert = false; cancelAnimationFrame(S.raf); clearTimeout(S.tTous); rendreJokers();
+    await portes(true, `<span>${S.etage + 1}<small>Autre question</small></span>`);
+    await attendre(450);
+    poser({ service: true });
+  }
+});
+
+/* ---------- Fin ---------- */
+function finir(comment) {
+  S.ouvert = false; cancelAnimationFrame(S.raf);
+  minuteries.splice(0).forEach(clearTimeout);
+  const e = S.etage;
+  const gain = comment === "sommet" ? R.gains[14] : comment === "descendu" ? gainA(e) : securise(e);
+  const arrivee = comment === "chute" ? etageSur(e) : e;
+  if (comment === "sommet") { $("#finSur").textContent = "Les 15 étages, sans tomber"; $("#finTitre").textContent = "Dernier étage"; $("#finTampon").textContent = "Sommet"; jouer("sommet"); }
+  if (comment === "descendu") { $("#finSur").textContent = `Sortis à l'étage ${e}`; $("#finTitre").textContent = "Bien joué"; $("#finTampon").textContent = "Descendus"; jouer("descente"); dire(LIGNES.descendre); }
+  if (comment === "chute") { $("#finSur").textContent = arrivee ? `Tombés à l'étage ${arrivee}, depuis le ${e + 1}e` : `Tombés au rez-de-chaussée, depuis le ${e ? e + 1 + "e" : "1er"}`; $("#finTitre").textContent = arrivee ? "Rattrapés" : "Retour en bas"; $("#finTampon").textContent = "Chute"; }
+  $("#finGain").textContent = nb(gain);
+  const best = Math.max(...Object.values(S.justes));
+  const total = Math.max(1, S.posees);
+  $("#finJoueurs").innerHTML = `<li class="legende">Bonnes réponses</li>` + JOUEURS.map(j => `<li class="${S.justes[j.id] === best && best > 0 ? "top" : ""}"><img src="${tete(j)}" alt=""><b>${S.justes[j.id]}</b><span class="barre"><i style="width:${S.justes[j.id] / total * 100}%"></i></span><span>${j.nom}</span></li>`).join("");
+  $("#finDetail").textContent = S.unanimes ? `${S.unanimes} réponse${S.unanimes > 1 ? "s" : ""} à l'unanimité sur ${S.posees}` : `${S.posees} question${S.posees > 1 ? "s" : ""}`;
+  placer(arrivee);
+  S.phase = "fin";
+  app.dataset.phase = "fin";
+}
+
+/* ---------- Accueil ---------- */
+function accueil() {
+  minuteries.splice(0).forEach(clearTimeout); cancelAnimationFrame(S.raf);
+  S.phase = "accueil"; S.ouvert = false;
+  app.dataset.phase = "accueil";
+  $("#portes").classList.remove("ferme");
+  placer(0);
+  const arche = $("#arche"); arche.classList.add("ferme");
+  setTimeout(() => arche.classList.remove("ferme"), 350);
+}
+$("#presents").innerHTML = JOUEURS.map(j => `<li class="${j.id === "toi" ? "toi" : ""}"><img src="${tete(j)}" alt=""><span>${j.nom}</span></li>`).join("");
+async function monter() {
+  audio();
+  nouvellePartie();
+  const arche = $("#arche");
+  arche.classList.add("ferme"); jouer("portes");
+  await attendre(calme.matches ? 50 : 700);
+  app.dataset.phase = "jeu";
+  $("#portes").classList.add("ferme");
+  $("#portesTxt").innerHTML = `<span>1<small>${nb(R.gains[0])}</small></span>`;
+  $("#enonce").textContent = ""; $("#interphone").textContent = "";
+  placer(0);
+  await attendre(500);
+  jouer("monte");
+  await attendre(R.trajet);
+  poser();
+}
+$("#monter").addEventListener("click", monter);
+$("#remonter").addEventListener("click", () => { $("#portes").classList.remove("ferme"); monter(); });
+$("#quitter").addEventListener("click", accueil);
+$("#inviter").addEventListener("click", async e => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText("lacommandeduminax.com/jouer/KZTR"); b.textContent = "Lien copié"; } catch { b.textContent = "KZTR"; }
+  setTimeout(() => b.textContent = "Inviter", 1800);
+});
+
+/* ---------- Vote ---------- */
+document.querySelectorAll("#choix button").forEach(b => b.addEventListener("click", () => voter(+b.dataset.i)));
+$("#descendre").addEventListener("click", () => voter("d"));
+addEventListener("keydown", e => {
+  if (S.phase !== "jeu" || document.querySelector("dialog[open]")) return;
+  const k = e.key.toLowerCase();
+  const i = ["1", "2", "3", "4"].indexOf(k) >= 0 ? +k - 1 : ["a", "b", "c", "d"].indexOf(k);
+  if (i >= 0) voter(i);
+});
+
+/* ---------- Feuilles ---------- */
+function ouvrirEtages() {
+  if (matchMedia("(min-width:900px) and (min-height:560px)").matches) return;
+  const e = S.etage ?? 0;
+  $("#listeEtages").innerHTML = R.gains.map((g, i) => {
+    const k = i + 1, sur = surs().includes(k);
+    return `<li class="${sur ? "sur" : ""}${k <= e ? " ok" : ""}${k === e + 1 && S.phase === "jeu" ? " ici" : ""}"><span class="n">${k}</span><span class="s">${sur ? "Étage de sécurité" : k === e + 1 && S.phase === "jeu" ? "En jeu" : ""}</span><span class="g">${nb(g)}</span></li>`;
+  }).join("");
+  $("#feuilleEtages").showModal();
+}
+$("#puits").addEventListener("click", ouvrirEtages);
+function rendreReglages() { $("#rEffets").setAttribute("aria-checked", reg.effets); }
+$("#reglages").addEventListener("click", () => { rendreReglages(); $("#feuilleReglages").showModal(); });
+$("#rEffets").addEventListener("click", () => { reg.effets = !reg.effets; ecrire("minax:etage", reg); rendreReglages(); });
+document.querySelectorAll("dialog").forEach(d => {
+  d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-fermer]")) d.close(); });
+});
+
+accueil();
+}
+</script>
+</body>
+</html>

@@ -4,6 +4,13 @@ Copyright 2020 The Geologica Project Authors (https://github.com/googlefonts/geo
 bungee.woff2 (titre de l'affiche des awards)
 Copyright 2023 The Bungee Project Authors (https://github.com/djrrb/Bungee)
 
+limelight.woff2 (titres de Dernier étage)
+Copyright 2011 Eduardo Tunni (https://github.com/googlefonts/limelight)
+
+big-shoulders-800.woff2 (chiffres de Dernier étage)
+Copyright 2019 The Big Shoulders Project Authors (https://github.com/xotypeco/big_shoulders)
+Fichiers latins repris des paquets npm @fontsource/limelight et @fontsource/big-shoulders-display (5.3.1).
+
 Ces polices sont sous licence SIL Open Font License, Version 1.1.
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is available with a FAQ at: https://scripts.sil.org/OFL

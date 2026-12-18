@@ -244,7 +244,7 @@ type Lecture = {
 
 /** L'ambiance de l'adresse, et celle qu'une page impose (un salon : La balance ou La file sous la même adresse). */
 let parAdresse: Ambiance | null = null;
-const imposees: Ambiance[] = [];
+const imposees: (Ambiance | null)[] = [];
 const voulue = () => (imposees.length ? imposees[imposees.length - 1] : parAdresse);
 let lecture: Lecture | null = null;
 let minuterie: ReturnType<typeof setInterval> | null = null;
@@ -529,8 +529,8 @@ export function choisirAmbiance(ambiance: Ambiance | null) {
   accorder();
 }
 
-/** Une page impose son ambiance tant qu'elle est affichée ; la fonction rendue la retire. */
-export function imposerAmbiance(ambiance: Ambiance): () => void {
+/** Une page impose son ambiance (null : le silence) tant qu'elle est affichée ; la fonction rendue la retire. */
+export function imposerAmbiance(ambiance: Ambiance | null): () => void {
   imposees.push(ambiance);
   installer();
   accorder();
