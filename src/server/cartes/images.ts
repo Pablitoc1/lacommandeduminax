@@ -3,12 +3,13 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 import type { CandidatDTO, MembreDTO } from "@/lib/types";
-import { portraitFigurine, sansVersion } from "@/lib/figurines";
+import { lirePerso, portraitFigurine, sansVersion } from "@/lib/figurines";
+import { portraitPerso } from "@/server/figurine-perso";
 import { imageAServir } from "@/server/catalogue/images";
 
 /**
  * Les images posées sur les cartes, en PNG (data URL) pour le moteur d'image : les affiches du catalogue relayées par notre serveur,
- * les têtes et portraits des figurines de `public/`. Rien n'est chargé ailleurs. Une même image n'est préparée qu'une fois par export.
+ * les têtes et portraits des figurines de `public/`, et ceux des figurines faites dans l'atelier (en base). Rien n'est chargé ailleurs. Une même image n'est préparée qu'une fois par export.
  */
 export type Images = {
   affiche: (c: CandidatDTO, largeur: number, hauteur: number) => Promise<string | null>;
@@ -23,6 +24,18 @@ async function pngDePublic(fichier: string, largeur: number): Promise<string | n
   try {
     const brut = await readFile(path.join(process.cwd(), "public", fichier));
     const png = await sharp(brut).resize({ width: largeur }).png().toBuffer();
+    return `data:image/png;base64,${png.toString("base64")}`;
+  } catch {
+    return null;
+  }
+}
+
+/** Le portrait d'une figurine faite dans l'atelier, lu en base. */
+async function pngDePerso(compteId: string, largeur: number): Promise<string | null> {
+  try {
+    const p = await portraitPerso(compteId, 512);
+    if (!p) return null;
+    const png = await sharp(Buffer.from(p.octets)).resize({ width: largeur }).png().toBuffer();
     return `data:image/png;base64,${png.toString("base64")}`;
   } catch {
     return null;
@@ -52,6 +65,8 @@ export function images(): Images {
   return {
     affiche: (c, l, h) => une(`a ${c.cle} ${l} ${h}`, () => afficheDe(c, l, h)),
     portrait: (m, taille) => {
+      const perso = lirePerso(m.figurine);
+      if (perso) return une(`p ${m.figurine} ${taille}`, () => pngDePerso(perso.compteId, taille));
       const fichier = sansVersion(portraitFigurine(m.figurine, 256));
       if (!/^\/bande\/portraits\/[a-z]+-256\.webp$/.test(fichier)) return Promise.resolve(null);
       return une(`p ${fichier} ${taille}`, () => pngDePublic(fichier.slice(1), taille));

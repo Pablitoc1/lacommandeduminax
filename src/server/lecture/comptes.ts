@@ -1,4 +1,6 @@
 import "server-only";
+import type { Apparence } from "@/lib/atelier";
+import { figurinePersoDuCompte } from "@/server/figurine-perso";
 import { connection } from "next/server";
 import type { CompteAdminDTO, MoiDTO, Resultat } from "@/lib/types";
 import { enResultat, exigerCompteActif, exigerOrganisateur, exigerSession } from "@/server/acces";
@@ -32,4 +34,10 @@ export async function comptes(): Promise<Resultat<CompteAdminDTO[]>> {
     await exigerOrganisateur(await exigerSession());
     return listeComptes();
   });
+}
+
+/** L'atelier : la figurine que le compte connecté a faite (pour la rouvrir), ou `null` s'il n'en a jamais fait. */
+export async function maFigurinePerso(compteId: string): Promise<{ apparence: Apparence; id: string } | null> {
+  await connection();
+  return figurinePersoDuCompte(compteId);
 }
