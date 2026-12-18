@@ -8,7 +8,7 @@ import { Chargement } from "@/components/ui/Chargement";
 import { Erreur } from "@/components/ui/Erreur";
 import { monTampon } from "@/server/contrat/lecture";
 import { nomsBande } from "@/server/lecture/bande";
-import { moi } from "@/server/lecture/comptes";
+import { maFigurinePerso, moi } from "@/server/lecture/comptes";
 
 export const metadata: Metadata = { title: "Mon profil" };
 
@@ -24,11 +24,11 @@ export default function PageProfil() {
 async function Contenu() {
   const [m, noms] = await Promise.all([moi(), nomsBande()]);
   if (!m) return <Erreur erreur="NON_CONNECTE" message="Connecte-toi pour voir ton profil." />;
-  const tampon = await monTampon(m.compteId);
+  const [tampon, perso] = await Promise.all([monTampon(m.compteId), maFigurinePerso(m.compteId)]);
   // L'administration n'est pas dans le menu (trois onglets pour tous, le PO, 18/12) : elle est ici, pour qui y a droit.
   const admin = m.adminSite || m.role !== "membre";
   return (
-    <Profil moi={m} noms={noms} tampon={tampon} admin={admin}>
+    <Profil moi={m} perso={perso} noms={noms} tampon={tampon} admin={admin}>
       <Suspense fallback={null}>
         <MesRecaps figurine={m.figurine} />
       </Suspense>

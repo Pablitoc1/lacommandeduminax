@@ -7,3 +7,4 @@ export * from "./contrat";
 export * from "./balance";
 export * from "./course";
 export * from "./activite";
+export * from "./figurine";
