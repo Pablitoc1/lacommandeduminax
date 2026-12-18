@@ -28,7 +28,7 @@ test("chaque page réservée invite à se connecter ou à créer un compte", asy
 test("les données réservées répondent « non connecté » à un visiteur", async ({ request }) => {
   const adresses = [
     "/api/catalogue/recherche?question=00000000-0000-0000-0000-000000000000&q=arcane",
-    "/api/editions/00000000-0000-0000-0000-000000000000/recap/image",
+    "/api/editions/00000000-0000-0000-0000-000000000000/cartes/annee/image",
     "/api/editions/00000000-0000-0000-0000-000000000000/palmares/image",
   ];
   for (const adresse of adresses) {

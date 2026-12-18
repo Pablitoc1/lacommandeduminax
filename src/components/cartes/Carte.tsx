@@ -119,6 +119,12 @@ function Heros({ heros }: { heros: HerosCarte }) {
   }
 }
 
+/** Un pseudo long s'écrit plus petit (1 à 3) pour tenir dans le pied ; au-delà de 22 signes, il est coupé. */
+function longueurNom(nom: string): number | undefined {
+  const n = [...nom].length;
+  return n <= 11 ? undefined : n <= 15 ? 1 : n <= 19 ? 2 : 3;
+}
+
 function Pied({ edition }: { edition: EditionCarte }) {
   const m = edition.membre;
   return (
@@ -134,7 +140,9 @@ function Pied({ edition }: { edition: EditionCarte }) {
           ))}
         </span>
       )}
-      <b className="kc-qui">{m ? m.nomAffiche : "Tout le monde"}</b>
+      <b className="kc-qui" data-long={longueurNom(m ? m.nomAffiche : "Tout le monde")}>
+        {m ? m.nomAffiche : "Tout le monde"}
+      </b>
       <span className="kc-signe">La Commande du Minax</span>
     </div>
   );
@@ -160,7 +168,7 @@ export function Carte({ carte, edition, cacherSecrets = false, cachee = false }:
 
   if (carte.fermee) {
     return (
-      <article className="kc-carte kc-nuit kc-fermee" {...data}>
+      <article className="kc-carte kc-nuit kc-fermee" {...data} data-fermee="">
         <div className="kc-in">
           <Haut edition={edition} />
           {/* eslint-disable-next-line @next/next/no-img-element -- image du site, déjà réduite */}

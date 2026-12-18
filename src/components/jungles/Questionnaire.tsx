@@ -159,7 +159,6 @@ export function Questionnaire({ edition, moiId, depart }: { edition: EditionDTO;
           onOuvrir={(i) => aller(i)}
           onRetour={() => aller(Math.max(0, premiereAFaire()))}
           fin={fin}
-          prenom={edition.participants.find((p) => p.compteId === moiId)?.nomAffiche ?? null}
           aFaire={elements.length - elements.filter((e) => estFaite(e.question)).length}
           onAFaire={() => aller(Math.max(0, premiereAFaire()))}
         />

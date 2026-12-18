@@ -9,7 +9,7 @@ export type FormeNom = "carte" | "petit" | "grand" | "dos";
  * - `petit` : sur une ligne, dans l'en-tête de l'écran ;
  * - `grand` : sur deux lignes, pour un écran (fin des nominations) ;
  * - `dos` : sur deux lignes, centré, au dos d'une carte.
- * Les lecteurs d'écran entendent « The Jungles 2026, 2e édition ».
+ * Les lecteurs d'écran entendent « The Jungles 2026, 2e édition » (un libellé : aucun texte « 2e édition » dans la page, même caché).
  */
 export function NomJungles({ nom, annee, numero, forme, data }: { nom: string; annee: number; numero: number; forme: FormeNom; data?: boolean }) {
   const mots = nom.trim().split(/\s+/);
@@ -17,8 +17,13 @@ export function NomJungles({ nom, annee, numero, forme, data }: { nom: string; a
   const tampon = numero >= 2 ? (ROMAINS[numero] ?? String(numero)) : "";
   const ligne = forme === "carte" || forme === "petit";
   return (
-    <span className={`kc-jungles kc-j-${forme}${ligne ? " kc-j-ligne" : ""}`} data-edition={data ? "" : undefined}>
-      <span className="kc-j-nom">
+    <span
+      className={`kc-jungles kc-j-${forme}${ligne ? " kc-j-ligne" : ""}`}
+      data-edition={data ? "" : undefined}
+      role="img"
+      aria-label={`${nom} ${annee}${numero >= 1 ? `, ${numero === 1 ? "1re" : `${numero}e`} édition` : ""}`}
+    >
+      <span className="kc-j-nom" aria-hidden="true">
         {mots.length ? mots.join(" ") : ""}
         {mots.length ? ligne ? " " : <br /> : ""}
         <span className="kc-j-fin">
@@ -30,9 +35,8 @@ export function NomJungles({ nom, annee, numero, forme, data }: { nom: string; a
           )}
         </span>
       </span>
-      <span className="kc-j-annee">
+      <span className="kc-j-annee" aria-hidden="true">
         {annee}
-        {numero >= 1 && <span className="cache">, {numero === 1 ? "1re" : `${numero}e`} édition</span>}
       </span>
     </span>
   );

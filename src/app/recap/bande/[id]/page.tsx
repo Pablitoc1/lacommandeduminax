@@ -1,18 +1,18 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { recitBande } from "@/components/recap/bande";
-import { Story } from "@/components/recap/Story";
+import { Paquet } from "@/components/cartes/Paquet";
 import { Erreur } from "@/components/ui/Erreur";
+import { paquetTous } from "@/lib/cartes";
 import { palmares } from "@/server/lecture/palmares";
 
-export const metadata: Metadata = { title: "Le récap de l'édition" };
+export const metadata: Metadata = { title: "Le récap de tout le monde" };
 export const viewport: Viewport = { themeColor: "#f1d68c", viewportFit: "cover" };
 
-/** Le récap de la bande d'une édition publiée (archive comprise), en story comme « Mon année ». */
-export default function PageRecapBande({ params }: PageProps<"/recap/bande/[id]">) {
+/** Le récap de tout le monde d'une édition publiée (archive comprise), en paquet de cartes comme le mien. */
+export default function PageRecapTous({ params }: PageProps<"/recap/bande/[id]">) {
   return (
-    <Suspense fallback={<div className="recap" />}>
+    <Suspense fallback={<div className="kc-racine" />}>
       <Contenu params={params} />
     </Suspense>
   );
@@ -32,5 +32,5 @@ async function Contenu({ params }: Pick<PageProps<"/recap/bande/[id]">, "params"
       </main>
     );
   }
-  return <Story recit={recitBande(p.donnees)} retour={retour} />;
+  return <Paquet paquet={paquetTous(p.donnees)} retour={retour} />;
 }
