@@ -1,6 +1,6 @@
 ---
 responsable: claude (designer, dev-front)
-statut: maquette du thème de Noël à valider par le PO, code en brouillon
+statut: Noël v2 construit (bonnet 3D, scène du bas, réglage), à valider par le PO sur la maquette v2
 dépend de: la demande du PO du 18/12 (« le site change de thème global selon la période »)
 branche: claude/project-thread-91stpd
 ---
@@ -13,10 +13,16 @@ Maquette du thème de Noël (captures, vidéos, planche d'écoute) : artifact «
 ## Comment ça marche
 - `src/components/site/periode.ts` : le calendrier et le script du `<head>` qui pose `data-periode` sur `<html>` avant l'affichage. `?periode=noel` dans l'adresse force une période le temps de l'onglet, `?periode=aucune` la coupe, `?periode=auto` revient à la date.
 - `src/components/site/Decor.tsx` : la guirlande (dans le haut du site) et la neige (layout des pages du site), toujours dans la page, cachées hors période. Rien dans les jeux en plein écran, la cérémonie et les récaps.
-- `src/styles/periodes.css` : couleurs de la période, guirlande, neige qui tombe derrière le contenu, neige posée (affiche, cartes de jeux, menu du téléphone), bonnet (logo et tête du compte). Animations coupées en mode « mouvements réduits ».
+- `src/styles/periodes.css` : couleurs de la période, guirlande, neige qui tombe derrière le contenu, neige posée (affiche, cartes de jeux, menu du téléphone), scène du bas. Animations coupées en mode « mouvements réduits ».
+- Le bonnet (le PO, 18/12 21 h 09 : « bien modélisé », qui suit les têtes qui tournent) : une pièce 3D des modèles, posée tête par tête dans `docs/design/comptoir/figurines/noel.mjs`. `NOEL=1` devant `cuire.mjs`, `cuire-corps.mjs` et `portraits.mjs` donne `<id>-noel.tete`, `corps/<id>-noel.corps`, `portraits/<id>-noel-<taille>.webp`. Le site les prend pendant Noël : `habitDeSaison()` (logo, accueil, profil) et `HabitsDeSaison.tsx` (tous les portraits, une fois la page prise en main par React). Une figurine sans version de Noël garde celle de tous les jours.
+- La scène du bas (`SceneDeSaison`, layout des pages du site) : sapin, cadeaux, bonhomme de neige, Père Noël, dessinés par le moteur des figurines (`docs/design/comptoir/decor-noel/decor.mjs` → `public/decor/noel/`). Images chargées seulement pendant la période. Cachée pendant les questions.
+- Réglages : « Décor de saison » (`ReglageDecor`), allumé par défaut (le PO, 18/12), montré seulement pendant une période. Coupé (`localStorage minax:decor = non`), plus de `data-periode` : ni décor, ni bonnets, ni musique de Noël. `data-saison` garde la période du jour.
 - Musique : partition `noel` dans `src/components/son/musique.ts` (célesta, grelots, clochette, `niveau` 0,8 : -43 dB RMS contre -41 pour le comptoir), choisie par `ambiancePour` à la place du comptoir pendant Noël. Les jeux et les Jungles gardent la leur.
 
+## Tests
+- `tests/unitaires/periodes.test.ts` : calendrier, jour à Paris, script du `<head>` (décor coupé, `?periode=`).
+- `tests/navigateur/periodes.spec.ts` : décor à Noël, rien qui dépasse, `?periode=aucune`, réglage qui coupe tout et reste coupé, pas d'interrupteur hors période.
+
 ## Reste à faire
-- Avis du PO sur la maquette, la musique, et l'interrupteur « Décor de saison » dans Réglages.
+- Avis du PO sur la maquette v2 (la musique, le bonnet et le réglage sont validés sur le principe).
 - Nouvel An et semaine de la cérémonie (maquettes, puis code).
-- Tests : unitaires du calendrier, navigateur (décor visible à Noël, absent avec `?periode=aucune`, rien qui dépasse à 390 px), vitesse ressentie sur téléphone.
