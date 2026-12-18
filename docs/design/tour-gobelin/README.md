@@ -6,7 +6,7 @@ Maquette jouable : `maquette/index.html` (servir le dossier, par exemple `python
 
 ## Historique
 - v1 (18/12, 22 h 45) : salles à poser à gauche et à droite, poids, tour qui penche puis s'écroule. Le PO : « un manque de logique », « le système de salle trop lourde pas ouf ». Il veut un vrai idle : or généré peu à peu, de plus en plus de gobelins, améliorer les gobelins et leurs outils, s'étendre, repartir de zéro avec une production améliorée, et des événements (défendre la tour, maintenance).
-- v2 (18/12, 23 h 30) : refaite sur ce modèle. Plus de poids ni de penchant.
+- v2 (18/12, 23 h 05) : refaite sur ce modèle. Plus de poids ni de penchant.
 
 ## La logique, en une phrase
 Plus tu montes, plus le métier rapporte ; plus un étage a de gobelins et de bons outils, plus il produit ; un chef le fait tourner sans toi ; une tour neuve te rend tout plus rentable.
