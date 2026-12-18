@@ -7,11 +7,12 @@
  * et une par jeu (le PO, 18/12) : polar pour le contrat, jeu télévisé pour la balance, hip-hop à la craie
  * pour la Tierlist, salle d'attente pour la file, petite console pour la course du rat, taverne pour le nain, thé dansant d'hôtel pour Dernier étage.
  * Règle du PO (18/12) : chaque nouveau jeu a sa petite musique dans son thème. Fondu de l'une à l'autre.
+ * Le site selon la période (src/components/site/periode.ts) : à Noël, le comptoir joue sa version de Noël.
  */
 import { auDemarrage, voiesAudio } from "./moteur";
 import { reglages, suivreReglages } from "./reglages";
 
-export type Ambiance = "comptoir" | "jungles" | "contrat" | "balance" | "tierlist" | "file" | "course" | "nain" | "etage";
+export type Ambiance = "comptoir" | "jungles" | "contrat" | "balance" | "tierlist" | "file" | "course" | "nain" | "etage" | "noel";
 
 type Mesure = {
   accord: number[];
@@ -43,6 +44,12 @@ type Partition = {
   feutre: number;
   /** Les craquements du vinyle (0 : aucun). */
   vinyle: number;
+  /** Volume de la partition (1 par défaut) : le PO trouve toujours le son trop fort, une nouvelle part plus bas. */
+  niveau?: number;
+  /** La mélodie jouée au célesta (boîte à musique) au lieu du clavier. */
+  celesta?: boolean;
+  /** Les grelots du traîneau, secoués sur chaque croche (volume ; 0 ou absent : aucun). */
+  grelots?: number;
 };
 
 // Hauteurs en notes MIDI (60 = do central).
@@ -249,6 +256,35 @@ const PARTITIONS: Record<Ambiance, Partition> = {
     feutre: 4200,
     vinyle: 0,
   },
+  // Noël (la période, pas un jeu) : le comptoir en habit de fête. Même lo-fi feutré, grille de chanson de Noël
+  // (I, vi, ii, V), célesta qui égrène, grelots du traîneau tout doux, clochette toutes les quatre mesures.
+  noel: {
+    tempo: 80,
+    swing: 0.3,
+    mesures: [
+      { accord: [57, 60, 64, 67], basse: [41, 0, 0, 48] }, // Fa maj9
+      { accord: [53, 57, 60, 64], basse: [38, 0, 0, 45] }, // Rém9
+      { accord: [53, 57, 58, 62], basse: [43, 0, 0, 50] }, // Solm9
+      { accord: [52, 57, 58, 64], basse: [36, 0, 43, 0] }, // Do13
+      { accord: [55, 60, 64, 67], basse: [45, 0, 0, 40] }, // Lam7
+      { accord: [54, 57, 60, 63], basse: [38, 0, 0, 45] }, // Ré7(♭9)
+      { accord: [53, 58, 62, 65], basse: [43, 0, 46, 0] }, // Solm7
+      { accord: [53, 58, 60, 64], basse: [36, 0, 0, 40] }, // Do7sus
+    ],
+    clavier: "piano",
+    relances: [[3, 0.4], [6, 0.2]],
+    melodie: 0.2,
+    celesta: true,
+    basse: "ronde",
+    grosseCaisse: [0, 4],
+    caisseClaire: [2, 6],
+    charleston: "aucun",
+    grelots: 1,
+    niveau: 0.8,
+    cloche: true,
+    feutre: 2300,
+    vinyle: 0.4,
+  },
 };
 
 const hz = (midi: number) => 440 * Math.pow(2, (midi - 69) / 12);
@@ -307,7 +343,7 @@ function demarrer(v: Voies, ambiance: Ambiance): Lecture {
   const p = PARTITIONS[ambiance];
   const mix = c.createGain();
   mix.gain.setValueAtTime(0, c.currentTime);
-  mix.gain.linearRampToValueAtTime(1, c.currentTime + 2.5);
+  mix.gain.linearRampToValueAtTime(p.niveau ?? 1, c.currentTime + 2.5);
   const feutre = c.createBiquadFilter();
   feutre.type = "lowpass";
   feutre.frequency.value = p.feutre;
@@ -443,6 +479,19 @@ function frotte(l: Lecture, t: number, volume: number, duree: number, filtre: Bi
   s.stop(t + duree + 0.05);
 }
 
+/** Célesta : une petite lame frappée, claire et ronde, comme une boîte à musique. */
+function celesta(l: Lecture, midi: number, t: number, force: number) {
+  const f = hz(midi);
+  partiel(l, f, t, 0.045 * force, 1.1, "sine", false);
+  partiel(l, f * 2, t, 0.016 * force, 0.35, "sine", false);
+  partiel(l, f * 3.01, t, 0.006 * force, 0.12, "sine", false);
+}
+
+/** Grelots du traîneau : trois petits chocs de métal très aigus, l'un sur l'autre. */
+function grelots(l: Lecture, t: number, volume: number) {
+  for (let k = 0; k < 3; k++) frotte(l, t + k * hasard(0.012, 0.02), volume * (1 - k * 0.25), 0.05, "bandpass", hasard(7800, 9800));
+}
+
 function clochette(l: Lecture, t: number) {
   partiel(l, 2093, t, 0.03, 2.2, "sine", false);
   partiel(l, 2637 * 1.004, t, 0.012, 1.4, "sine", false);
@@ -486,7 +535,8 @@ function jouerCroche(l: Lecture, t: number) {
   // Mélodie : une note de l'accord, plus haut, de temps en temps.
   if (croche > 0 && Math.random() < p.melodie) {
     const n = m.accord[Math.floor(Math.random() * m.accord.length)] + (Math.random() < 0.5 ? 12 : 24);
-    touche(l, n, t, hasard(0.35, 0.6), noire * 1.5);
+    if (p.celesta) celesta(l, n, t, hasard(0.6, 1));
+    else touche(l, n, t, hasard(0.35, 0.6), noire * 1.5);
   }
 
   // Basse : une note par temps, ou par croche.
@@ -502,6 +552,8 @@ function jouerCroche(l: Lecture, t: number) {
   if (p.caisseClaire.includes(croche)) frotte(l, t, 0.07, 0.16, "bandpass", 1900);
   if (p.charleston === "croches" || (p.charleston === "temps" && croche % 2 === 0)) frotte(l, t, croche % 2 === 0 ? 0.035 : 0.022, 0.035, "highpass", 7500);
   if (p.bord?.includes(croche)) frotte(l, t, 0.05, 0.03, "bandpass", 3200);
+  // Noël : les grelots, plus marqués sur les temps 2 et 4.
+  if (p.grelots) grelots(l, t, p.grelots * (croche === 2 || croche === 6 ? 0.026 : croche % 2 ? 0.012 : 0.016));
 
   // Les Jungles : la cloche du comptoir, toutes les quatre mesures.
   if (p.cloche && croche === 0 && l.mesure % 4 === 0) clochette(l, t + noire * 2);

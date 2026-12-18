@@ -127,9 +127,12 @@ function FeuillePreuve({
 export function Bureau({
   contrat,
   nbMissions,
+  habit = "",
 }: {
   contrat: MonContratDTO | null;
   nbMissions: number;
+  /** La version de saison de la tête du parrain (src/lib/figurines.ts). */
+  habit?: "" | "-noel";
 }) {
   const { agir, erreur, occupe } = useAgir();
   const feuille = useRef<HTMLDialogElement>(null);
@@ -145,7 +148,7 @@ export function Bureau({
       <div className="ct-entete">
         <img
           className="ct-parrain"
-          src={portraitFigurine("parrain", affiche ? 512 : 128)}
+          src={portraitFigurine("parrain", affiche ? 512 : 128, habit)}
           alt=""
           width={affiche ? 512 : 128}
           height={affiche ? 512 : 128}

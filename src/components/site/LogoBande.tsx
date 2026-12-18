@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Sonnette } from "@/components/ui/Icone";
 import bande from "./bande.json";
+import { habitDeSaison, suivrePeriode } from "./periode";
 import type { Scene, Tete } from "./tetes3d";
 
 const DEMI_TOUR = 2800; // durée, en ms, pour passer d'un visage au suivant
@@ -16,6 +17,7 @@ const RELANCES = [400, 1500, 5000, 15000, 60000]; // attente, en ms, avant de re
  * L'icône de l'onglet suit, un visage à la fois (Safari garde l'icône fixe).
  * La page arrive avec la sonnette, sans image : le moteur et les têtes ne se chargent qu'une fois la page finie,
  * une par une, la suivante pendant que la précédente tourne. Sans 3D sur l'appareil, la sonnette reste.
+ * À Noël, les têtes portent le bonnet (modèles <id>-noel.tete) ; si on coupe le décor, le logo repart sans.
  */
 export function LogoBande({ className }: { className?: string }) {
   const toile = useRef<HTMLCanvasElement>(null);
@@ -49,6 +51,8 @@ export function LogoBande({ className }: { className?: string }) {
     let avant = 0;
     let montree = 0; // heure à laquelle la première tête est apparue
     let boucle = 0;
+    const habit = habitDeSaison();
+    const sansHabit = new Set<number>(); // têtes sans version de saison : celle de tous les jours
 
     /** La tête si elle est arrivée ; sinon la demande (une nouvelle fois après un échec). */
     function prete(i: number): Tete | null {
@@ -56,12 +60,17 @@ export function LogoBande({ className }: { className?: string }) {
       const t = tetes.get(n);
       if (t !== undefined || !scene) return t ?? null;
       tetes.set(n, null);
-      scene.charger(`/bande/${ids[n]}.tete?v=${version}`, arret.signal).then(
+      scene.charger(`/bande/${ids[n]}${sansHabit.has(n) ? "" : habit}.tete?v=${version}`, arret.signal).then(
         (tete) => {
           tetes.set(n, tete);
           if (calme.matches) lancer();
         },
-        () => window.setTimeout(() => tetes.delete(n), 5000),
+        () => {
+          if (habit && !sansHabit.has(n)) {
+            sansHabit.add(n);
+            tetes.delete(n);
+          } else window.setTimeout(() => tetes.delete(n), 5000);
+        },
       );
       return null;
     }
@@ -150,7 +159,9 @@ export function LogoBande({ className }: { className?: string }) {
     }
     document.addEventListener("visibilitychange", retour);
     window.addEventListener("pageshow", retour);
+    const arreter = suivrePeriode(() => setEssai((n) => n + 1));
     return () => {
+      arreter();
       document.removeEventListener("visibilitychange", retour);
       window.removeEventListener("pageshow", retour);
     };

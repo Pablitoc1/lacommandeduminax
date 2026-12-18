@@ -8,6 +8,7 @@ import { Mission } from "@/components/contrat/Carte";
 import { Avatar } from "@/components/ui/Avatar";
 import { Chargement } from "@/components/ui/Chargement";
 import { Erreur } from "@/components/ui/Erreur";
+import { habitDuJour } from "@/components/site/periode";
 import { pageContrat } from "@/server/contrat/lecture";
 
 export const metadata: Metadata = { title: "Le contrat" };
@@ -137,7 +138,8 @@ async function Contenu() {
           ))}
         </section>
       )}
-      <Bureau contrat={d.contrat} nbMissions={d.nbMissions} />
+      {/* La grande tête du parrain arrive avec la page, déjà habillée pour la saison (sinon elle changerait sous les yeux). */}
+      <Bureau contrat={d.contrat} nbMissions={d.nbMissions} habit={habitDuJour()} />
       <Registre d={d} />
     </div>
   );

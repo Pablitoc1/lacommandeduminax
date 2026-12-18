@@ -61,3 +61,4 @@
 .ligne-son input[type=range]:focus-visible{outline:none}
 .ligne-son input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--texte);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.ligne-son input[type=range]::-webkit-slider-thumb{transition:none}.feuille-reglages[open]{animation:none}}
+.reglage-decor{margin-top:var(--e3);font-weight:var(--fort)}

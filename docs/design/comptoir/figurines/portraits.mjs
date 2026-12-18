@@ -1,5 +1,6 @@
 // Les portraits de la bande (Tierlist) : la tête seule, entière, avec ses accessoires, comme détachée de la figurine.
 // node portraits.mjs [id…]  →  public/bande/portraits/<id>-<taille>.webp (sans id : toute la bande). Voir LISEZMOI.md.
+// NOEL=1 : avec le bonnet de Noël (noel.mjs), dans <id>-noel-<taille>.webp.
 // Session cloud : CHEMIN_CHROMIUM=/opt/pw-browsers/chromium (une à deux minutes par personnage sans carte graphique).
 //
 // Même règle pour tous, sans réglage à la main : on garde la tête du modèle 3D (entre //@tete et //@corps, comme
@@ -15,6 +16,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { avecNoel, habiller, suffixeNoel } from "./noel.mjs";
 
 const ici = import.meta.dirname, racine = path.join(ici, "../../../.."), sortie = path.join(racine, "public/bande/portraits");
 const bande = JSON.parse(fs.readFileSync(path.join(ici, "bande.json"), "utf8"));
@@ -59,8 +61,8 @@ const bruts = path.join(os.tmpdir(), "portraits-bruts");
 
 /** La tête dessinée seule, depuis le dossier temporaire si son modèle n'a pas changé. */
 async function dessiner(b, zoom, { compagnon = false, passes = PASSES } = {}) {
-  const src = (compagnon ? "#define PORTRAIT\n" : "") + tete(b.id);
-  const opts = { nom: b.id + (compagnon ? "+" : ""), src, w: RENDU, h: RENDU, n: passes, angle: 0.28, zoom, vue: [0.55, 7.5, (b.boule ?? [1.42])[0]] };
+  const src = (compagnon ? "#define PORTRAIT\n" : "") + (avecNoel() ? tete(b.id, habiller(b.id)) : tete(b.id));
+  const opts = { nom: b.id + suffixeNoel() + (compagnon ? "+" : ""), src, w: RENDU, h: RENDU, n: passes, angle: 0.28, zoom, vue: [0.55, 7.5, (b.boule ?? [1.42])[0]] };
   const f = path.join(bruts, `${b.id}-${createHash("sha256").update(JSON.stringify(opts)).digest("hex").slice(0, 12)}.png`);
   if (fs.existsSync(f)) return fs.readFileSync(f);
   const url = await page.evaluate((a) => globalThis.rendreTete(a), opts);
@@ -72,6 +74,7 @@ async function dessiner(b, zoom, { compagnon = false, passes = PASSES } = {}) {
 
 async function portrait(b) {
   const avecCompagnon = tete(b.id).includes("#ifdef PORTRAIT");
+  const nom = b.id + suffixeNoel();
   // Si la tête touche un bord, on recule et on recommence (l'échelle change alors pour cette tête).
   for (let zoom = ZOOM; zoom > 2; zoom -= 0.5) {
     // Avec un compagnon, ce premier rendu (la tête seule) ne sert qu'à trouver la tête : peu de passes suffisent.
@@ -102,7 +105,7 @@ async function portrait(b) {
       .composite([{ input: seule, left: Math.round(cote / 2 - (c.x0 + c.x1 + 1) / 2 + cadreImage.x0), top: Math.round(cote / 2 - (c.y0 + c.y1 + 1) / 2 + cadreImage.y0) }])
       .png()
       .toBuffer();
-    for (const t of TAILLES) await sharp(carre).resize(t, t, { kernel: "lanczos3" }).webp({ quality: t > 200 ? 84 : 88, alphaQuality: 90, effort: 6 }).toFile(path.join(sortie, `${b.id}-${t}.webp`));
+    for (const t of TAILLES) await sharp(carre).resize(t, t, { kernel: "lanczos3" }).webp({ quality: t > 200 ? 84 : 88, alphaQuality: 90, effort: 6 }).toFile(path.join(sortie, `${nom}-${t}.webp`));
     return;
   }
   throw new Error(`${b.id} : la tête dépasse du cadre même de loin.`);

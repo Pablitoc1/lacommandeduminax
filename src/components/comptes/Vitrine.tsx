@@ -8,6 +8,7 @@ import {
 } from "react";
 import type { Scene, Tete } from "@/components/site/tetes3d";
 import corps from "@/components/accueil/corps.json";
+import { habitDeSaison } from "@/components/site/periode";
 import Link from "next/link";
 import type { Apparence } from "@/lib/atelier";
 import { FIGURINE_BASE, FIGURINES, figurineDeLaBande, lirePerso, portraitFigurine } from "@/lib/figurines";
@@ -237,7 +238,8 @@ export function Vitrine({
   );
 }
 
-const adresseCorps = (id: string) => `/bande/corps/${id}.corps?v=${corps.version}`;
+const adresseCorps = (id: string, habit: string) =>
+  `/bande/corps/${id}${habit}.corps?v=${corps.version}`;
 
 type Scene3d = {
   toile: HTMLCanvasElement;
@@ -251,10 +253,17 @@ type Scene3d = {
 function obtenir(s: Scene3d, id: string): Promise<Tete> {
   let p = s.chargements.get(id);
   if (!p) {
-    p = s.scene.charger(adresseCorps(id)).then((m) => {
-      s.modeles.set(id, m);
-      return m;
-    });
+    const habit = habitDeSaison();
+    // À Noël, la figurine avec son bonnet ; sans version de saison, celle de tous les jours.
+    p = s.scene
+      .charger(adresseCorps(id, habit))
+      .catch((e: unknown) =>
+        habit ? s.scene.charger(adresseCorps(id, "")) : Promise.reject(e),
+      )
+      .then((m) => {
+        s.modeles.set(id, m);
+        return m;
+      });
     p.catch(() => s.chargements.delete(id));
     s.chargements.set(id, p);
   }

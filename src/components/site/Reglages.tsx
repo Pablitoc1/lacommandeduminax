@@ -5,10 +5,11 @@ import { ReglageSon } from "@/components/son/ReglageSon";
 import { reglages, suivreReglages, toutCoupe } from "@/components/son/reglages";
 import { Icone } from "@/components/ui/Icone";
 import { ChoixApparence } from "./ChoixApparence";
+import { changerDecor, decorAllume, periodeDuMoment, suivrePeriode } from "./periode";
 
 /**
  * Les réglages, au même endroit pour tout le monde (le PO, 18/12, docs/design/reglages/README.md) :
- * le son (musique, effets) et l'apparence (Automatique, Clair, Sombre). Un seul bouton, en haut à droite
+ * le son (musique, effets) et l'apparence (Automatique, Clair, Sombre, et le décor de saison pendant les fêtes). Un seul bouton, en haut à droite
  * du site, et dans le coin des jeux en plein écran. Tout reste sur l'appareil, avec ou sans compte.
  */
 export function BoutonReglages({ className = "rond bouton-reglages", avantOuvrir }: { className?: string; avantOuvrir?: () => void }) {
@@ -79,7 +80,21 @@ export function FeuilleReglages({ refFeuille, surFermeture }: { refFeuille: RefO
       <section className="partie-reglages" aria-labelledby={titreApparence}>
         <h3 id={titreApparence}>Apparence</h3>
         <ChoixApparence idTitre={titreApparence} />
+        <ReglageDecor />
       </section>
     </dialog>
+  );
+}
+
+/** Le décor de saison (Noël…) : allumé par défaut (le PO, 18/12), on peut le couper. Montré seulement pendant une période. */
+function ReglageDecor() {
+  const saison = useSyncExternalStore(suivrePeriode, periodeDuMoment, () => null);
+  const allume = useSyncExternalStore(suivrePeriode, decorAllume, () => true);
+  if (!saison) return null;
+  return (
+    <button type="button" role="switch" aria-checked={allume} className="bascule reglage-decor" onClick={() => changerDecor(!allume)}>
+      Décor de saison
+      <i aria-hidden="true" />
+    </button>
   );
 }
