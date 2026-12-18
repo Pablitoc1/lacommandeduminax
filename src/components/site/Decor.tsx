@@ -1,12 +1,13 @@
 /* eslint-disable @next/next/no-img-element -- objets du décor, petites images fixes chargées seulement pendant la période */
 /**
  * Le décor de saison (src/components/site/periode.ts) : posé dans la page, caché hors de sa période par
- * src/styles/periodes.css. Aucun code dans le navigateur : quelques formes, animées par la feuille de style
- * seulement (coupées en mode « mouvements réduits »), et les objets de la scène du bas, dessinés par le moteur
+ * src/styles/periodes.css. Presque aucun code dans le navigateur (seulement la place de la scène du bas,
+ * place-scene.ts) : quelques formes, animées par la feuille de style seulement (coupées en mode « mouvements réduits »), et les objets de la scène du bas, dessinés par le moteur
  * des figurines (docs/design/comptoir/decor-noel/), téléchargés seulement pendant la période (loading="lazy").
  */
 
 import { PlacerScene } from "./PlacerScene";
+import { SCRIPT_SCENE } from "./place-scene";
 
 const COULEURS = ["rouge", "or", "vert", "bleu"] as const;
 const ATTACHES = [
@@ -47,7 +48,6 @@ export function Guirlande() {
           })}
         </svg>
       ))}
-      <PlacerScene />
     </div>
   );
 }
@@ -67,6 +67,7 @@ export function SceneDeSaison() {
       {OBJETS.map((o) => (
         <img key={o} className={o} src={`/decor/noel/${o === "petit-sapin" ? "sapin" : o}.webp`} alt="" loading="lazy" decoding="async" draggable={false} />
       ))}
+      <script dangerouslySetInnerHTML={{ __html: SCRIPT_SCENE }} />
       <PlacerScene />
     </div>
   );

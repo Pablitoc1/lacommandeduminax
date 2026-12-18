@@ -45,6 +45,14 @@ export function jourAParis(date = new Date()): Jour {
   return [lire("month"), lire("day")];
 }
 
+/**
+ * Côté serveur, pour une page déjà propre à chacun (rendue à la demande) : le bonnet de Noël si le jour (à Paris) est dans
+ * la période. Le décor coupé sur l'appareil, ou une autre période choisie, est rattrapé dans le navigateur par HabitsDeSaison.tsx.
+ */
+export function habitDuJour(date = new Date()): "" | "-noel" {
+  return periodeDuJour(...jourAParis(date)) === "noel" ? "-noel" : "";
+}
+
 export const estPeriode = (v: unknown): v is Periode => PERIODES.includes(v as Periode);
 
 const CLE_DECOR = "minax:decor";

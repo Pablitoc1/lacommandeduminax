@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { jourAParis, periodeDuJour, SCRIPT_PERIODE } from "@/components/site/periode";
+import { habitDuJour, jourAParis, periodeDuJour, SCRIPT_PERIODE } from "@/components/site/periode";
 
 /** Rejoue le script du <head> dans un faux navigateur, à une date donnée. */
 function jouerScript({ date, adresse = "", decor = null as string | null, onglet = {} as Record<string, string> }: { date: string; adresse?: string; decor?: string | null; onglet?: Record<string, string> }) {
@@ -46,5 +46,14 @@ describe("le site selon la période", () => {
     expect(jouerScript({ date: "2026-06-18T12:00:00Z", onglet })).toEqual({ saison: "noel", periode: "noel" });
     expect(jouerScript({ date: "2026-12-18T12:00:00Z", adresse: "?periode=aucune", onglet })).toEqual({});
     expect(jouerScript({ date: "2026-12-18T12:00:00Z", adresse: "?periode=auto", onglet })).toEqual({ saison: "noel", periode: "noel" });
+  });
+});
+
+describe("habit du jour (serveur)", () => {
+  it("le bonnet du 1er au 26 décembre, à l'heure de Paris", () => {
+    expect(habitDuJour(new Date("2026-12-18T12:00:00Z"))).toBe("-noel");
+    expect(habitDuJour(new Date("2026-11-30T23:30:00Z"))).toBe("-noel"); // déjà le 1er décembre à Paris
+    expect(habitDuJour(new Date("2026-12-26T23:30:00Z"))).toBe(""); // le 27 à Paris : Nouvel An
+    expect(habitDuJour(new Date("2026-07-14T12:00:00Z"))).toBe("");
   });
 });
