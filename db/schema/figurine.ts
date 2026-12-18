@@ -6,14 +6,14 @@
  * (quelques dizaines de Ko) : il part avec les sauvegardes, sans fichier à part.
  */
 import { jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
-import type { Apparence } from "../../src/lib/apparence";
+import type { Apparence } from "../../src/lib/atelier";
 import { compte, octets } from "./commun";
 
 export const figurinePerso = pgTable("figurine_perso", {
   compteId: uuid("compte_id")
     .primaryKey()
     .references(() => compte.id, { onDelete: "cascade" }),
-  /** Les choix de l'atelier (listes fermées de src/lib/apparence.ts). */
+  /** Les choix de l'atelier (listes fermées de src/lib/atelier.ts). */
   apparence: jsonb("apparence").$type<Apparence>().notNull(),
   /** L'empreinte de l'apparence : elle change l'adresse du portrait à chaque modification. */
   version: text("version").notNull(),

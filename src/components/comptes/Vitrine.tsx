@@ -9,7 +9,7 @@ import {
 import type { Scene, Tete } from "@/components/site/tetes3d";
 import corps from "@/components/accueil/corps.json";
 import Link from "next/link";
-import type { Apparence } from "@/lib/apparence";
+import type { Apparence } from "@/lib/atelier";
 import { FIGURINE_BASE, FIGURINES, figurineDeLaBande, lirePerso, portraitFigurine } from "@/lib/figurines";
 import { FigurinePerso } from "@/components/atelier/FigurinePerso";
 import { surnomDe } from "@/lib/bande";
@@ -113,9 +113,10 @@ export function Vitrine({
           onGlisser={enChoix ? avancer : undefined}
         />
       )}
-      {persoMontree && (
-        <Link href="/profil/figurine" className="rond pf-pinceau" aria-label="Modifier ma figurine">
+      {!enChoix && (
+        <Link href="/profil/figurine" className="pf-pinceau">
           <Icone nom="pinceau" />
+          {perso ? "Modifier ma figurine" : "Créer ma figurine"}
         </Link>
       )}
       {enChoix && (

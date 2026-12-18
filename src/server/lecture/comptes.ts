@@ -1,5 +1,5 @@
 import "server-only";
-import type { Apparence } from "@/lib/apparence";
+import type { Apparence } from "@/lib/atelier";
 import { figurinePersoDuCompte } from "@/server/figurine-perso";
 import { connection } from "next/server";
 import type { CompteAdminDTO, MoiDTO, Resultat } from "@/lib/types";

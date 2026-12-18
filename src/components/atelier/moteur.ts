@@ -4,13 +4,13 @@
  * (docs/design/comptoir/figurines/modele.glsl), avec une lumière simplifiée (ombre douce, occlusion) pour répondre tout de suite.
  * Une seule toile : la vitrine ; les tuiles, l'avatar et le portrait enregistré sont dessinés hors écran puis recopiés.
  */
-import type { Reglages } from "@/lib/apparence";
+import type { Reglages } from "@/lib/atelier";
 
 const SOMMET = "#version 300 es\nvoid main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}";
 const PIXEL = `#version 300 es
 precision highp float;precision highp int;
 uniform vec2 R;uniform float A,Z;uniform vec3 T,O;uniform vec2 J;
-uniform float uT,uC;uniform int uCh,uBa,uLu,uCo,uCou,uHs,uSol;
+uniform float uT,uC;uniform int uCh,uBa,uLu,uCo,uCou,uHs,uSol,uTete;
 uniform vec3 cPeau,cPoils,cBarbe,cHaut,cBas,cChau,cCoiffe,cCou;
 out vec4 o;
 struct H{float d;int m;};
@@ -34,6 +34,8 @@ float boucles(vec3 p){vec3 c=p-vec3(0,1.4,-.03);float b=ell(c,vec3(.6,.6,.58));i
  for(int i=0;i<84;i++){float f=float(i),y=1.-(f+.5)/84.*1.28,a=f*2.39996,r=sqrt(max(0.,1.-y*y));vec3 n=vec3(r*sin(a),y,r*cos(a));if(n.z>.25&&n.y<.5||n.y<-.02&&n.z>-.15)continue;vec3 q=c-n*vec3(.5,.49,.48);float k=.95+.22*sin(f*3.7);vec3 t=nor0(n+.45*vec3(sin(f*5.1),sin(f*2.3),cos(f*4.1)));float h=dot(q,t);d=smin(d,length(vec2(length(q-t*h)-.044*k,h))-.036*k,.014);}return d;}
 
 H map(vec3 p){p/=uT;H h=H(1e3,0);vec3 q=vec3(abs(p.x),p.yz);float c=uC;
+ // la tête seule (portrait) : pas de corps
+ if(uTete==0){
  // jambes et chaussures
  vec3 f=vec3(.16*c+.02,.13,.08);U(h,basket(q,f),5);U(h,semelle(q,f),6);U(h,smin(cap(q,vec3(.16*c,.22,0),vec3(.14*c,.5,0),.12),ell(p-vec3(0,.52,0),vec3(.28*c,.14,.23*c)),.07),4);
  // corps, bras et mains
@@ -47,6 +49,7 @@ H map(vec3 p){p/=uT;H h=H(1e3,0);vec3 q=vec3(abs(p.x),p.yz);float c=uC;
  if(uCou==2){vec3 e=p-vec3(0,1.01-.04*p.z,0);float ec=length(vec2(length(e.xz*vec2(1.,1.08))-.2*c,e.y*1.3))-.075;ec+=.004*sin(atan(p.x,p.z)*26.);U(h,ec*.85,17);
   vec3 t=p-vec3(.1,.82,.25*c+.06);t.xy=rot(-.1)*t.xy;t.yz=rot(.18)*t.yz;U(h,box(t,vec3(.068,.15,.02),.018),17);
   t=p-vec3(.18,.86,.235*c+.04);t.xy=rot(.12)*t.xy;t.yz=rot(.12)*t.yz;U(h,box(t,vec3(.062,.12,.018),.016),17);}
+ }
  // tête
  float te=ell(p-vec3(0,1.36,0),vec3(.48,.45,.44));te=smin(te,ell(p-vec3(0,1.18,.1),vec3(.32,.16,.27)),.12);U(h,te,1);U(h,ell(q-vec3(.485,1.32,-.01),vec3(.065,.1,.07)),1);
  yeux(h,p,.175,1.36,.405,1.,11,12);U(h,rc(q,vec3(.1,1.475,.415),vec3(.26,1.485,.355),.028,.018),2);U(h,ell(p-vec3(0,1.28,.46),vec3(.065,.055,.06)),1);U(h,sourire(p,te,vec2(0,1.23),.11,.014,.05),13);
@@ -119,12 +122,12 @@ export const CADRAGES = {
   tuileTete: { T: [0, 1.42, 0], O: [0, 0.25, 7.5], Z: 5.6 },
   tuileBuste: { T: [0, 1.12, 0], O: [0, 0.45, 7.5], Z: 3.9 },
   tuileCorps: { T: [0, 1.06, 0], O: [0, 0.55, 7.5], Z: 2.95 },
-  /** Le portrait standard (comme public/bande/portraits/) : la tête entière, de trois quarts, centrée dans le carré. */
-  portrait: { T: [0, 1.43, 0], O: [0, 0.3, 7.5], Z: 5.2 },
+  /** Le portrait standard, réglé comme docs/design/comptoir/figurines/portraits.mjs : la tête seule, de trois quarts. */
+  portrait: { T: [0, 1.42, 0], O: [0, 0.55, 7.5], Z: 4 },
 } as const satisfies Record<string, Cadrage>;
 export type NomCadrage = keyof typeof CADRAGES;
 
-const UNIFORMES = "R A Z T O J uT uC uCh uBa uLu uCo uCou uHs uSol cPeau cPoils cBarbe cHaut cBas cChau cCoiffe cCou".split(" ");
+const UNIFORMES = "R A Z T O J uT uC uCh uBa uLu uCo uCou uHs uSol uTete cPeau cPoils cBarbe cHaut cBas cChau cCoiffe cCou".split(" ");
 
 export type Moteur = NonNullable<ReturnType<typeof creerMoteur>>;
 
@@ -152,9 +155,10 @@ export function creerMoteur(toile: HTMLCanvasElement) {
   gl.useProgram(prog);
   const u = Object.fromEntries(UNIFORMES.map((k) => [k, gl.getUniformLocation(prog, k)]));
 
-  function poser(r: Reglages, c: Cadrage, angle: number, w: number, h: number, decale = 0, sol = false) {
+  function poser(r: Reglages, c: Cadrage, angle: number, w: number, h: number, decale = 0, sol = false, tete = false) {
     const g = gl!;
     g.uniform1i(u.uSol, sol ? 1 : 0);
+    g.uniform1i(u.uTete, tete ? 1 : 0);
     g.uniform2f(u.R, w, h);
     g.uniform1f(u.A, angle);
     g.uniform1f(u.Z, c.Z);
@@ -219,19 +223,19 @@ export function creerMoteur(toile: HTMLCanvasElement) {
   }
 
   /** Une image hors écran, deux passes mêlées (bords lissés), rendue comme une ImageData (couleurs non prémultipliées). */
-  function image(r: Reglages, c: Cadrage, angle: number, w: number, h: number): ImageData {
+  function image(r: Reglages, c: Cadrage, angle: number, w: number, h: number, tete = false): ImageData {
     const g = gl!;
     g.bindFramebuffer(g.FRAMEBUFFER, cible(w, h).fb);
     g.viewport(0, 0, w, h);
     g.disable(g.BLEND);
     g.clearColor(0, 0, 0, 0);
     g.clear(g.COLOR_BUFFER_BIT);
-    poser(r, c, angle, w, h, 0);
+    poser(r, c, angle, w, h, 0, false, tete);
     g.drawArrays(g.TRIANGLES, 0, 3);
     g.enable(g.BLEND);
     g.blendColor(0, 0, 0, 0.5);
     g.blendFunc(g.CONSTANT_ALPHA, g.ONE_MINUS_CONSTANT_ALPHA);
-    poser(r, c, angle, w, h, 0.5);
+    poser(r, c, angle, w, h, 0.5, false, tete);
     g.drawArrays(g.TRIANGLES, 0, 3);
     g.disable(g.BLEND);
     const px = new Uint8ClampedArray(w * h * 4);
@@ -261,15 +265,41 @@ export function creerMoteur(toile: HTMLCanvasElement) {
     sortie.getContext("2d")?.putImageData(image(r, c, angle, w, h), 0, 0);
   }
 
-  /** Le portrait à enregistrer : 512 px, fond transparent, en PNG (le serveur le vérifie et le réduit). */
+  /**
+   * Le portrait à enregistrer, fait comme ceux de public/bande/portraits/ (portraits.mjs) : la tête seule, dessinée
+   * en grand, centrée dans un carré de 78 % du rendu (à l'échelle de la figurine), puis réduite à 512 px.
+   * Fond transparent, en PNG : le serveur le vérifie et le réduit.
+   */
   function portrait(r: Reglages): Promise<Blob | null> {
+    const RENDU = 768;
+    const im = image(r, CADRAGES.portrait, 0.28, RENDU, RENDU, true);
+    let x0 = RENDU, y0 = RENDU, x1 = -1, y1 = -1;
+    for (let y = 0; y < RENDU; y++)
+      for (let x = 0; x < RENDU; x++)
+        if (im.data[(y * RENDU + x) * 4 + 3] > 24) {
+          x0 = Math.min(x0, x);
+          x1 = Math.max(x1, x);
+          y0 = Math.min(y0, y);
+          y1 = Math.max(y1, y);
+        }
+    if (x1 < 0) return Promise.resolve(null);
+    const cote = Math.max(Math.round(0.78 * RENDU * r.taille), Math.round(Math.max(x1 - x0 + 1, y1 - y0 + 1) / 0.94));
+    const brut = document.createElement("canvas");
+    brut.width = brut.height = RENDU;
+    brut.getContext("2d")?.putImageData(im, 0, 0);
     const t = document.createElement("canvas");
-    vignette(r, CADRAGES.portrait, -0.45, t, 512);
+    t.width = t.height = 512;
+    const ctx = t.getContext("2d");
+    if (!ctx) return Promise.resolve(null);
+    ctx.imageSmoothingQuality = "high";
+    const k = 512 / cote;
+    ctx.drawImage(brut, 256 - ((x0 + x1 + 1) / 2) * k, 256 - ((y0 + y1 + 1) / 2) * k, RENDU * k, RENDU * k);
     return new Promise((ok) => t.toBlob(ok, "image/png"));
   }
 
+  // On garde le contexte : la même toile peut resservir (React remonte parfois le composant).
   function liberer() {
-    gl!.getExtension("WEBGL_lose_context")?.loseContext();
+    gl!.deleteProgram(prog);
   }
 
   return { dessiner, vignette, portrait, liberer };

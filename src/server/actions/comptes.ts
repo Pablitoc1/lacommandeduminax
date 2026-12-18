@@ -90,7 +90,7 @@ export async function choisirFigurine(figurine: string): Promise<Resultat<null>>
 
 /**
  * L'atelier : enregistre la figurine faite par le compte et la lui fait porter. `donnees` : `apparence` (JSON, listes fermées
- * de src/lib/apparence.ts) et `portrait` (PNG 512 px dessiné par le navigateur, vérifié et réduit par le serveur).
+ * de src/lib/atelier.ts) et `portrait` (PNG 512 px dessiné par le navigateur, vérifié et réduit par le serveur).
  */
 export async function enregistrerFigurine(donnees: FormData): Promise<Resultat<string>> {
   const portrait = donnees.get("portrait");

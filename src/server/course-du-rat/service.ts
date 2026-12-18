@@ -1,13 +1,15 @@
 import "server-only";
 import { and, asc, count, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import { figurineActuelle, figurineDuNom } from "@/lib/bande";
+import { lirePerso } from "@/lib/figurines";
 import { TAILLE_CLASSEMENT, type ClassementCourse, type CourseFinie, type LigneCourse } from "@/lib/course-du-rat";
 import { compte, scoreCourse } from "../../../db/schema";
 import { prenomsBande } from "../bande";
 import { db } from "../db";
 
-/** La tête d'un compte : celle qu'il a choisie, sinon celle de son pseudo ; « base » et inconnu : pas de tête. */
+/** La tête d'un compte : celle qu'il a choisie (ou faite dans l'atelier), sinon celle de son pseudo ; « base » et inconnu : pas de tête. */
 function tete(choisie: string | null, identifiant: string): string | null {
+  if (lirePerso(choisie)) return choisie;
   const p = prenomsBande();
   return figurineActuelle(p, choisie) ?? figurineDuNom(p, identifiant);
 }

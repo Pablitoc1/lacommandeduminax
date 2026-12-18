@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useOptimistic, useRef, useState, useTransition, type ReactNode, type RefObject } from "react";
 import type { MoiDTO } from "@/lib/types";
-import type { Apparence } from "@/lib/apparence";
+import type { Apparence } from "@/lib/atelier";
 import { changerMotDePasse, choisirFigurine, modifierProfil, seDeconnecter, supprimerPasskey } from "@/server/actions/comptes";
 import { FeuilleReglages } from "@/components/site/Reglages";
 import { rechargerVers } from "@/components/rechargerVers";

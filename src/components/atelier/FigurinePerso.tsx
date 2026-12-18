@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent as EvenementPointeur } from "react";
-import { type Apparence, reglages } from "@/lib/apparence";
+import { type Apparence, reglages } from "@/lib/atelier";
 import { portraitFigurine } from "@/lib/figurines";
 import { type Cadrage, creerMoteur } from "./moteur";
 
 /** Cadrage de la vitrine du profil (toile 3 de large pour 4 de haut) : la figurine entière, à la taille des figurines de la bande. */
-export const CADRAGE_VITRINE: Cadrage = { T: [0, 1.02, 0], O: [0, 0.55, 7.5], Z: 3.3 };
+export const CADRAGE_VITRINE: Cadrage = { T: [0, 1.12, 0], O: [0, 0.55, 7.5], Z: 2.45 };
 const REPOS = -0.35;
 const PAR_PIXEL = 0.013;
 

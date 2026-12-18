@@ -2,7 +2,7 @@ import "@/styles/atelier.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { APPARENCE_NEUTRE } from "@/lib/apparence";
+import { APPARENCE_NEUTRE } from "@/lib/atelier";
 import { Atelier } from "@/components/atelier/Atelier";
 import { Chargement } from "@/components/ui/Chargement";
 import { Erreur } from "@/components/ui/Erreur";

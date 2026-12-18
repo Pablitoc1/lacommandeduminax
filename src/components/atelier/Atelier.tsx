@@ -13,7 +13,7 @@ import {
   FORMES,
   NOMS_FORMES,
   reglages,
-} from "@/lib/apparence";
+} from "@/lib/atelier";
 import { enregistrerFigurine } from "@/server/actions/comptes";
 import { Icone } from "@/components/ui/Icone";
 import { CADRAGES, type Cadrage, creerMoteur, type Moteur, type NomCadrage } from "./moteur";
@@ -333,7 +333,7 @@ export function Atelier({ depart, portee, nom }: { depart: Apparence; /** Le com
           ))}
         </div>
         {rangees.map((r) => (
-          <div key={r.titre} className="at-rangee">
+          <div key={r.titre} className="at-rangee" role="group" aria-label={r.titre}>
             {r.titre !== e.nom && <h3>{r.titre}</h3>}
             {"forme" in r ? (
               <div className={r.vue === "tuileCorps" ? "at-segments" : "at-choix"}>

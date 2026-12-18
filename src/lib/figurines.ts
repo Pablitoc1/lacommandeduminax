@@ -43,9 +43,9 @@ const TAILLES = TAILLES_PORTRAIT;
 export type TaillePortrait = (typeof TAILLES)[number];
 type Taille = TaillePortrait;
 
-const PERSO = /^perso\.([0-9a-f-]{36})\.([0-9a-f]{8})$/;
+const PERSO = /^perso\.([0-9a-z_-]{1,64})\.([0-9a-f]{8})$/;
 
-/** L'id d'une figurine personnalisée : le compte qui l'a faite et l'empreinte de son apparence (src/lib/apparence.ts). */
+/** L'id d'une figurine personnalisée : le compte qui l'a faite et l'empreinte de son apparence (src/lib/atelier.ts). */
 export function idPerso(compteId: string, empreinte: string): string {
   return `perso.${compteId}.${empreinte}`;
 }

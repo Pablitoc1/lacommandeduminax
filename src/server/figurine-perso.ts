@@ -2,7 +2,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import sharp from "sharp";
 import type { Id, Resultat } from "@/lib/types";
-import { type Apparence, empreinte, schemaApparence } from "@/lib/apparence";
+import { type Apparence, empreinte, schemaApparence } from "@/lib/atelier";
 import { idPerso, type TaillePortrait } from "@/lib/figurines";
 import { compte, figurinePerso } from "../../db/schema";
 import { db } from "./db";
@@ -83,12 +83,15 @@ export async function figurinePersoDuCompte(compteId: Id): Promise<{ apparence: 
   return a.success ? { apparence: a.data, id: idPerso(compteId, l.version) } : null;
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
 /** Le portrait d'un compte, à une taille, et la version qu'il montre. */
 export async function portraitPerso(compteId: Id, taille: TaillePortrait): Promise<{ octets: Uint8Array; version: string } | null> {
   if (modeSimulation()) {
     const e = enMemoire().get(compteId);
     return e ? { octets: e.portraits[taille], version: e.version } : null;
   }
+  if (!UUID.test(compteId)) return null;
   const colonne = taille === 512 ? figurinePerso.portrait512 : taille === 256 ? figurinePerso.portrait256 : figurinePerso.portrait128;
   const [l] = await db().select({ octets: colonne, version: figurinePerso.version }).from(figurinePerso).where(eq(figurinePerso.compteId, compteId));
   return l ?? null;
