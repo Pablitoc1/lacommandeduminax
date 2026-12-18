@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dernier étage</title>
-<meta name="claude:search" content="Maquette jouable d'un quiz à paliers joué en groupe : une cabine d'ascenseur Art déco monte quinze étages, une question de culture générale à quatre choix par étage, de plus en plus dure. Chacun vote, la réponse de la majorité est retenue, deux étages de sécurité gardent les gains, trois jokers (frein de secours, panne, passe-partout). Jeu télévisé façon montée vers le million, joueurs simulés.">
+<meta name="claude:search" content="Maquette jouable d'un quiz à paliers joué en groupe : une cabine d'ascenseur Art déco monte quinze étages, une question de culture générale à quatre choix par étage, de plus en plus dure. Chacun vote, la réponse de la majorité est retenue, deux étages de sécurité gardent les gains, trois jokers (confiance, palier, service). Jeu télévisé façon montée vers le million, joueurs simulés.">
 <style>
 @font-face{font-family:Geologica;src:url(polices/geologica-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Geologica;src:url(polices/geologica-600.woff2) format("woff2");font-weight:600;font-display:swap}
@@ -181,7 +181,6 @@ h1,h2,p{margin:0}
 .descendre.groupe{box-shadow:inset 0 0 0 3px var(--ivoire)}
 .descendre:disabled{opacity:.45;cursor:default}
 .descendre .pions img{box-shadow:0 0 0 2px var(--velours)}
-#verrouiller{min-height:42px;padding:0 20px;font-size:.9375rem}
 
 /* Portes de la cabine, entre deux étages */
 .portes{position:absolute;inset:-4px;z-index:5;pointer-events:none;overflow:hidden;border-radius:20px}
@@ -198,8 +197,6 @@ h1,h2,p{margin:0}
 .portes b span{display:grid;place-content:center;justify-items:center;gap:2px;width:min(46vw,9.5rem);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 35%,var(--velours-clair),var(--velours-fonce));color:var(--ivoire);box-shadow:0 0 0 5px var(--laiton),0 0 0 7px var(--laiton-fonce),0 14px 30px -10px rgb(0 0 0/.7);line-height:1;text-shadow:none}
 .portes b span:empty{display:none}
 .portes b small{font:800 1.125rem var(--chiffres);color:var(--laiton-clair)}
-.zone.panne .question,.zone.panne .choix{animation:clignote 1.4s steps(1) 1}
-@keyframes clignote{0%,12%,30%{filter:brightness(.35)}8%,20%,40%,100%{filter:none}}
 
 /* Bas : les joueurs et les jokers */
 .bas{grid-area:bas;display:grid;gap:8px}
@@ -215,7 +212,9 @@ h1,h2,p{margin:0}
 #joueurs .cle{position:absolute;left:-6px;top:-4px;width:22px;height:22px;border-radius:50%;background:var(--laiton);color:var(--encre);display:none;place-items:center;box-shadow:0 0 0 2px var(--velours)}
 #joueurs .cle svg{width:14px;height:14px;stroke-width:2.4}
 #joueurs li.capitaine .cle{display:grid}
-#joueurs li.seul img{box-shadow:0 0 0 3px var(--laiton-clair),0 0 16px rgb(242 214 144/.6)}
+#joueurs .x2{position:absolute;right:-8px;top:-5px;padding:1px 5px;border-radius:999px;background:var(--ivoire);color:var(--encre);font:800 .8125rem/1.2 var(--chiffres);display:none;box-shadow:0 0 0 2px var(--velours)}
+#joueurs li.double .x2{display:block;animation:pop .3s var(--courbe)}
+#joueurs li.double img{box-shadow:0 0 0 3px var(--ivoire),0 0 16px rgb(248 239 220/.5)}
 .jokers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .jokers button{min-height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 6px;white-space:nowrap;font-weight:600;font-size:.8125rem;color:var(--laiton-clair);background:rgb(20 3 7/.45);box-shadow:inset 0 0 0 1.5px rgb(214 173 87/.5);transition:opacity .2s,background .15s}
 .jokers button svg{width:18px;height:18px;flex:none}
@@ -273,6 +272,13 @@ h1,h2,p{margin:0}
 .joker-vis{display:flex;align-items:center;gap:12px}
 .joker-vis span{width:48px;height:48px;border-radius:14px;background:var(--velours);color:var(--laiton-clair);display:grid;place-items:center;flex:none}
 .joker-vis svg{width:26px;height:26px}
+.j-choix{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.j-choix button{display:grid;justify-items:center;gap:4px;padding:8px 2px;border-radius:14px;font-size:.8125rem;font-weight:600;line-height:1.1}
+.j-choix img{width:46px;height:46px;border-radius:50%;background:var(--ivoire-creux)}
+.j-choix span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.j-choix button[aria-checked=true]{background:var(--velours);color:var(--laiton-clair)}
+.j-choix button[aria-checked=true] img{box-shadow:0 0 0 3px var(--laiton)}
+.actions .bouton:disabled{opacity:.45;cursor:default}
 
 @media (min-width:900px) and (min-height:560px){
   .haut{padding-top:12px}
@@ -378,16 +384,15 @@ h1,h2,p{margin:0}
       </div>
       <div class="sous">
         <button type="button" class="descendre" id="descendre"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v14M6 12l6 6 6-6"/></svg>Descendre avec <b id="descTxt"></b><span class="pions"></span></button>
-        <button type="button" class="bouton" id="verrouiller" hidden>Verrouiller</button>
       </div>
       <div class="portes" id="portes" aria-hidden="true"><div class="battant g"></div><div class="battant d"></div><b id="portesTxt"></b></div>
     </div>
     <div class="bas">
       <ul id="joueurs" aria-label="Les joueurs"></ul>
       <div class="jokers" id="jokers">
-        <button type="button" data-j="frein"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v5M12 16h.01"/></svg>Frein</button>
-        <button type="button" data-j="panne"><svg class="ic" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>Panne</button>
-        <button type="button" data-j="cle"><svg class="ic" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></svg>Passe-partout</button>
+        <button type="button" data-j="confiance"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 9l2.5 2.5L22 7"/></svg>Confiance</button>
+        <button type="button" data-j="palier"><svg class="ic" viewBox="0 0 24 24"><path d="M4 15h16M12 4v8M8 8l4 4 4-4M6 19h12"/></svg>Palier</button>
+        <button type="button" data-j="service"><svg class="ic" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3M18 3v4h-4M6 21v-4h4"/></svg>Service</button>
       </div>
     </div>
   </main>
@@ -413,7 +418,6 @@ h1,h2,p{margin:0}
   <div class="corps">
     <div class="tete-f"><h2 id="tReglages">Réglages</h2><button class="rond" data-fermer aria-label="Fermer"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="ligne-reg"><span id="lEffets">Effets sonores</span><button class="interrupteur" role="switch" id="rEffets" aria-labelledby="lEffets"></button></div>
-    <div class="ligne-reg"><span id="lMusique">Musique</span><button class="interrupteur" role="switch" id="rMusique" aria-labelledby="lMusique"></button></div>
   </div>
 </dialog>
 
@@ -421,6 +425,7 @@ h1,h2,p{margin:0}
   <div class="corps">
     <div class="joker-vis"><span id="jVis"></span><h2 id="tJoker"></h2></div>
     <p id="jTexte"></p>
+    <div class="j-choix" id="jChoix" role="radiogroup" aria-label="Le joueur de confiance" hidden></div>
     <div class="actions"><button class="bouton second" data-fermer type="button">Annuler</button><button class="bouton" id="jOk" type="button">Utiliser</button></div>
   </div>
 </dialog>
@@ -464,10 +469,9 @@ const LIGNES = {
   unanime: ["Tout le monde d'accord.", "Unanimes. Rare."],
   serre: ["De justesse.", "Ça a débattu, mais c'est bon."],
   faux: ["Accrochez-vous.", "Mauvais bouton."],
-  frein: "Frein armé. On respire.",
-  freinTient: "Le frein a tenu. Nouvelle question.",
-  panne: "Panne. Les votes s'affichent, parlez-vous.",
-  cle: cap => cap.id === "toi" ? "Passe-partout : tu tranches seul." : `Passe-partout : ${cap.phrase} tranche seul.`,
+  confiance: j => j.id === "toi" ? "Confiance : ton vote compte double." : `Confiance : le vote ${j.id === "ours" ? "de l'Ours" : "du " + j.nom} compte double.`,
+  palier: e => `Étage ${e} : nouvel étage de sécurité.`,
+  service: "Ascenseur de service. Autre question, même étage.",
   descendre: "Tout le monde descend.",
   personne: "Personne n'a voté. La cabine lâche."
 };
@@ -555,18 +559,18 @@ const attendre = ms => new Promise(r => plus(r, ms));
 const lire = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const gainA = e => e > 0 ? R.gains[e - 1] : 0;
-const securise = e => { const p = R.securite.filter(s => s <= e).pop(); return p ? R.gains[p - 1] : 0; };
-const etageSur = e => R.securite.filter(s => s <= e).pop() ?? 0;
+const surs = () => S.sur || R.securite;
+const securise = e => { const p = surs().filter(s => s <= e).pop(); return p ? R.gains[p - 1] : 0; };
+const etageSur = e => surs().filter(s => s <= e).pop() ?? 0;
 
-/* ---------- Son : effets et musique d'ascenseur, en Web Audio (aucun fichier) ---------- */
-const reg = Object.assign({ effets: true, musique: true }, lire("minax:etage", {}));
-let ctx = null, sortieEffets, sortieMusique, musiqueOn = false, prochaineMesure = 0, mesure = 0, horloge = 0;
+/* ---------- Son : effets en Web Audio, aucun fichier (la musique viendra de la planche d'écoute) ---------- */
+const reg = Object.assign({ effets: true }, lire("minax:etage", {}));
+let ctx = null, sortieEffets;
 function audio() {
   if (ctx) { if (ctx.state === "suspended") ctx.resume(); return ctx; }
   try {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     sortieEffets = ctx.createGain(); sortieEffets.gain.value = .45; sortieEffets.connect(ctx.destination);
-    sortieMusique = ctx.createGain(); sortieMusique.gain.value = 0; sortieMusique.connect(ctx.destination);
   } catch { ctx = null; }
   return ctx;
 }
@@ -598,61 +602,14 @@ const SONS = {
   portes: () => bruit(.45, { v: .12, filtre: 700, type: "lowpass" }),
   monte: () => { ton(70, 1.1, { type: "sawtooth", v: .06, fin: 95, attaque: .25 }); bruit(1.1, { v: .05, filtre: 300, type: "lowpass", fin: 600 }); },
   chute: () => { ton(420, .9, { type: "sawtooth", v: .16, fin: 60 }); bruit(1, { v: .25, filtre: 2500, fin: 200 }); ton(55, .5, { v: .9, quand: .85 }); bruit(.4, { v: .5, filtre: 180, type: "lowpass", quand: .85 }); },
-  frein: () => { bruit(.5, { v: .3, filtre: 3800, fin: 1800 }); ton(80, .3, { v: .6, quand: .35 }); },
-  panne: () => { [0, .1, .32].forEach(q => bruit(.08, { v: .3, filtre: 5000, type: "highpass", quand: q })); ton(60, .7, { type: "square", v: .05 }); },
-  cle: () => { ton(1900, .05, { type: "square", v: .12 }); ton(1400, .06, { type: "square", v: .12, quand: .09 }); ton(300, .12, { v: .4, quand: .15 }); },
+  confiance: () => { ton(660, .12, { type: "triangle", v: .4 }); ton(990, .2, { type: "triangle", v: .4, quand: .1 }); },
+  palier: () => { ton(90, .25, { v: .8 }); bruit(.2, { v: .3, filtre: 400, type: "lowpass" }); cloche(880, .18, .32); },
+  service: () => { bruit(.35, { v: .14, filtre: 900, type: "lowpass" }); ton(520, .1, { type: "triangle", v: .3, quand: .2 }); },
   sommet: () => { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => ton(f, .6, { type: "triangle", v: .4, quand: i * .12 })); cloche(2093, .7, .3); },
   descente: () => [783.99, 659.25, 523.25].forEach((f, i) => ton(f, .4, { type: "triangle", v: .35, quand: i * .14 }))
 };
 const jouer = n => { if (reg.effets && audio()) SONS[n](); };
 
-/* Musique d'ascenseur : une boucle bossa douce de quatre mesures (accords en piano électrique, basse, clave). */
-const ACCORDS = [
-  { basse: 50, notes: [62, 66, 69, 73] },  // Ré maj7
-  { basse: 47, notes: [59, 62, 66, 69] },  // Si m7
-  { basse: 52, notes: [62, 64, 67, 71] },  // Mi m7
-  { basse: 45, notes: [61, 64, 67, 71] }   // La 9
-];
-const hz = m => 440 * 2 ** ((m - 69) / 12);
-const NOIRE = 60 / 98, CROCHE = NOIRE / 2;
-function piano(m, t, d, v) {
-  const o = ctx.createOscillator(), mod = ctx.createOscillator(), gm = ctx.createGain(), g = ctx.createGain();
-  o.frequency.value = hz(m); mod.frequency.value = hz(m) * 2;
-  gm.gain.setValueAtTime(hz(m) * .9, t); gm.gain.exponentialRampToValueAtTime(1, t + .5);
-  mod.connect(gm); gm.connect(o.frequency);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-  o.connect(g); g.connect(sortieMusique); o.start(t); mod.start(t); o.stop(t + d + .05); mod.stop(t + d + .05);
-}
-function mesureMusique(t, k) {
-  const a = ACCORDS[k % 4], paire = k % 2 === 0;
-  const comp = paire ? [0, 3, 6] : [2, 5];
-  comp.forEach(p => a.notes.forEach(n => piano(n, t + p * CROCHE, CROCHE * 2.2, .05)));
-  [[0, a.basse - 12], [3, a.basse - 5], [4, a.basse - 5], [7, a.basse - 12]].forEach(([p, m], i) => {
-    const o = ctx.createOscillator(), g = ctx.createGain(), q = t + p * CROCHE;
-    o.type = "triangle"; o.frequency.value = hz(m);
-    g.gain.setValueAtTime(0, q); g.gain.linearRampToValueAtTime(i === 2 ? .12 : .2, q + .02); g.gain.exponentialRampToValueAtTime(.0001, q + CROCHE * 1.8);
-    o.connect(g); g.connect(sortieMusique); o.start(q); o.stop(q + CROCHE * 2);
-  });
-  (paire ? [0, 3, 6] : [2, 4]).forEach(p => {
-    const o = ctx.createOscillator(), g = ctx.createGain(), q = t + p * CROCHE;
-    o.type = "square"; o.frequency.value = 1700;
-    g.gain.setValueAtTime(.025, q); g.gain.exponentialRampToValueAtTime(.0001, q + .03);
-    o.connect(g); g.connect(sortieMusique); o.start(q); o.stop(q + .04);
-  });
-  for (let p = 0; p < 8; p++) bruit(.05, { v: p % 2 ? .012 : .022, quand: t - ctx.currentTime + p * CROCHE, filtre: 9000, type: "highpass", sortie: sortieMusique });
-}
-function musique(on) {
-  musiqueOn = on && reg.musique;
-  if (!musiqueOn) { if (ctx) sortieMusique.gain.setTargetAtTime(0, ctx.currentTime, .3); clearInterval(horloge); horloge = 0; return; }
-  if (!audio()) return;
-  sortieMusique.gain.setTargetAtTime(.55, ctx.currentTime, .4);
-  if (horloge) return;
-  prochaineMesure = ctx.currentTime + .1; mesure = 0;
-  horloge = setInterval(() => {
-    while (prochaineMesure < ctx.currentTime + .4) { mesureMusique(prochaineMesure, mesure++); prochaineMesure += 8 * CROCHE; }
-  }, 120);
-}
-const baisserMusique = bas => { if (ctx && musiqueOn) sortieMusique.gain.setTargetAtTime(bas ? .12 : .55, ctx.currentTime, .25); };
 
 /* ---------- Cadran et puits ---------- */
 $("#tics").innerHTML = Array.from({ length: 16 }, (_, i) => {
@@ -669,19 +626,20 @@ function placer(e, { chute = false } = {}) {
   $("#cadranTxt").textContent = e ? e : "RDC";
   cad.setAttribute("aria-label", e ? `Étage ${e}` : "Rez-de-chaussée");
   cab.textContent = e || "";
-  document.querySelectorAll("#tics line").forEach(l => l.classList.toggle("ok", +l.dataset.e <= e && e > 0));
+  const sur = surs();
+  document.querySelectorAll("#tics line").forEach(l => { const k = +l.dataset.e; l.classList.toggle("ok", k <= e && e > 0); l.classList.toggle("sur", sur.includes(k) || k === 15); });
   document.querySelectorAll("#etages li").forEach(li => {
     const k = +li.dataset.e;
-    li.classList.toggle("ok", k <= e && k > 0); li.classList.toggle("ici", k === e); li.classList.toggle("mise", k === e + 1 && S.phase === "jeu");
+    li.classList.toggle("ok", k <= e && k > 0); li.classList.toggle("ici", k === e); li.classList.toggle("sur", sur.includes(k) || k === 15); li.classList.toggle("mise", k === e + 1 && S.phase === "jeu");
   });
 }
 
 /* ---------- État ---------- */
-const S = { phase: "accueil" };
+const S = { phase: "accueil", sur: null };
 function nouvellePartie() {
   Object.assign(S, {
     phase: "jeu", etage: 0, n: 0, q: null, ordre: [], bonne: 0, votes: {}, ouvert: false, fige: false,
-    jokers: { frein: true, panne: true, cle: true }, frein: false, panne: false, cle: false,
+    jokers: { confiance: true, palier: true, service: true }, confiance: null, sur: [...R.securite], qid: 0,
     reste: 0, fin: 0, raf: 0, presse: false,
     pioche: { 1: melange(QUESTIONS[1]), 2: melange(QUESTIONS[2]), 3: melange(QUESTIONS[3]) },
     justes: Object.fromEntries(JOUEURS.map(j => [j.id, 0])), unanimes: 0, posees: 0
@@ -711,22 +669,19 @@ async function portes(fermer, texte) {
 const lettres = ["A", "B", "C", "D"];
 function rendreJoueurs() {
   const cap = capitaine();
-  $("#joueurs").innerHTML = JOUEURS.map(j => `<li data-id="${j.id}" class="${j.id === "toi" ? "toi" : ""}${j.id === cap.id ? " capitaine" : ""}${S.votes[j.id] != null ? " a-vote" : ""}${S.cle && j.id === cap.id ? " seul" : ""}" aria-label="${j.nom}${j.id === cap.id ? ", capitaine" : ""}${S.votes[j.id] != null ? ", a voté" : ""}">
-    <span class="t"><img src="${tete(j)}" alt=""><span class="vote"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span class="cle"><svg class="ic" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3"/></svg></span></span>
+  $("#joueurs").innerHTML = JOUEURS.map(j => `<li data-id="${j.id}" class="${j.id === "toi" ? "toi" : ""}${j.id === cap.id ? " capitaine" : ""}${S.votes[j.id] != null ? " a-vote" : ""}${S.confiance === j.id ? " double" : ""}" aria-label="${j.nom}${j.id === cap.id ? ", capitaine" : ""}${S.votes[j.id] != null ? ", a voté" : ""}">
+    <span class="t"><img src="${tete(j)}" alt=""><span class="vote"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span class="cle"><svg class="ic" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3"/></svg></span><span class="x2">x2</span></span>
     <span class="nom">${j.nom}</span></li>`).join("");
 }
 function rendreJokers() {
   document.querySelectorAll("#jokers button").forEach(b => {
-    const k = b.dataset.j, actif = S[k];
+    const k = b.dataset.j, actif = k === "confiance" && S.confiance;
     b.classList.toggle("actif", !!actif);
     b.classList.toggle("use", !S.jokers[k] && !actif);
-    b.disabled = !S.jokers[k] || !S.ouvert;
+    b.disabled = !S.jokers[k] || !S.ouvert || (k === "palier" && (S.etage === 0 || surs().includes(S.etage)));
   });
-  const B = [];
-  if (S.frein) B.push(`<span><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v5M12 16h.01"/></svg>Frein armé</span>`);
-  if (S.panne) B.push(`<span><svg class="ic" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>Votes visibles</span>`);
-  if (S.cle) B.push(`<span><svg class="ic" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3"/></svg>Le capitaine tranche</span>`);
-  $("#badges").innerHTML = B.join("");
+  const j = JOUEURS.find(x => x.id === S.confiance);
+  $("#badges").innerHTML = j ? `<span><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/></svg>Vote double : ${j.nom}</span>` : "";
 }
 function rendrePions(tous) {
   const boutons = [...document.querySelectorAll("#choix button")];
@@ -738,14 +693,14 @@ function rendreVotes() {
   document.querySelectorAll("#choix button").forEach((b, i) => b.classList.toggle("pris", moi === i));
   $("#descendre").classList.toggle("pris", moi === "d");
   rendreJoueurs();
-  rendrePions(S.panne);
+  rendrePions(false);
 }
 
-async function poser({ remplacement = false } = {}) {
+async function poser({ service = false } = {}) {
   const e = S.etage + 1, niv = niveau(e);
   const q = S.pioche[niv].pop();
   S.q = q; S.ordre = melange([1, 2, 3, 4]); S.bonne = S.ordre.indexOf(1);
-  S.votes = {}; S.frein = false; S.panne = false; S.cle = false; S.presse = false; S.fige = false;
+  S.votes = {}; S.confiance = null; S.presse = false; S.qid++;
   $("#enonce").textContent = q[0];
   document.querySelectorAll("#choix button").forEach((b, i) => {
     b.className = ""; b.querySelector(".txt").textContent = q[S.ordre[i]]; b.setAttribute("aria-label", `${lettres[i]} : ${q[S.ordre[i]]}`);
@@ -755,13 +710,11 @@ async function poser({ remplacement = false } = {}) {
   $("#descTxt").textContent = nb(gainA(S.etage));
   $("#descendre").hidden = S.etage === 0;
   $("#descendre").className = "descendre"; $("#descendre").disabled = false;
-  $("#verrouiller").hidden = true;
-  $("#zone").classList.remove("panne");
   rendrePions(false); rendreJoueurs(); rendreJokers();
   placer(S.etage);
   await portes(false);
   jouer("ding");
-  dire(remplacement ? LIGNES.freinTient : S.posees === 0 ? `${LIGNES.question(e, capitaine())} ${LIGNES.premier}` : LIGNES.question(e, capitaine()));
+  dire(service ? LIGNES.service : S.posees === 0 ? `${LIGNES.question(e, capitaine())} ${LIGNES.premier}` : LIGNES.question(e, capitaine()));
   S.posees++;
   S.ouvert = true; rendreJokers();
   lancerChrono(R.temps[e - 1]);
@@ -779,13 +732,13 @@ function choixSimule(j, e, niv) {
 }
 function votesSimules(e, niv) {
   const duree = R.temps[e - 1];
+  const id = S.qid;
   JOUEURS.filter(j => j.bot).forEach(j => {
     const delai = 1800 + Math.random() * Math.min(duree * 620, 13000);
-    plus(() => { if (!S.ouvert) return; S.votes[j.id] = choixSimule(j, e, niv); jouer("vote"); rendreVotes(); verifierTous(); }, delai);
+    plus(() => { if (!S.ouvert || S.qid !== id) return; S.votes[j.id] = choixSimule(j, e, niv); jouer("vote"); rendreVotes(); verifierTous(); }, delai);
   });
 }
 function verifierTous() {
-  if (S.panne) return;
   if (JOUEURS.every(j => S.votes[j.id] != null)) {
     dire(LIGNES.tous);
     clearTimeout(S.tTous);
@@ -823,9 +776,8 @@ function lancerChrono(s) {
 /* ---------- Fermer le vote, révéler ---------- */
 function decision() {
   const cap = capitaine();
-  if (S.cle && S.votes[cap.id] != null) return { choix: S.votes[cap.id], egalite: false };
   const compte = new Map();
-  JOUEURS.forEach(j => { const v = S.votes[j.id]; if (v != null) compte.set(v, (compte.get(v) || 0) + 1); });
+  JOUEURS.forEach(j => { const v = S.votes[j.id]; if (v != null) compte.set(v, (compte.get(v) || 0) + (S.confiance === j.id ? 2 : 1)); });
   if (!compte.size) return { choix: null };
   const max = Math.max(...compte.values()), ex = [...compte].filter(([, c]) => c === max).map(([v]) => v);
   if (ex.length === 1) return { choix: ex[0], egalite: false, max };
@@ -836,7 +788,6 @@ async function fermer() {
   if (!S.ouvert) return;
   S.ouvert = false; cancelAnimationFrame(S.raf); clearTimeout(S.tTous);
   rendreJokers();
-  $("#verrouiller").hidden = true;
   const { choix, egalite, max } = decision();
   rendreJoueurs(); rendrePions(true);
   const boutons = [...document.querySelectorAll("#choix button")];
@@ -844,23 +795,22 @@ async function fermer() {
   if (choix === "d") $("#descendre").classList.add("groupe"); else boutons[choix].classList.add("groupe");
   $("#descendre").disabled = true;
   $("#choix").dataset.etat = "verrou";
-  dire(egalite && !S.cle ? LIGNES.egalite(capitaine()) : LIGNES.verrou);
+  dire(egalite ? LIGNES.egalite(capitaine()) : LIGNES.verrou);
   if (choix === "d") { await attendre(1200); return finir("descendu"); }
-  baisserMusique(true); jouer("verrou");
+  jouer("verrou");
   await attendre(R.suspense);
   // Révélation
   JOUEURS.forEach(j => { if (S.votes[j.id] === S.bonne) S.justes[j.id]++; });
   boutons[S.bonne].classList.add("juste");
   if (choix !== S.bonne) boutons[choix].classList.add("faux");
   $("#choix").dataset.etat = "revele";
-  baisserMusique(false);
   if (choix === S.bonne) {
     const unanime = JOUEURS.every(j => S.votes[j.id] === S.bonne);
     if (unanime) S.unanimes++;
     jouer("juste");
     S.etage++;
     if (S.etage === 15) { await attendre(900); return finir("sommet"); }
-    dire(R.securite.includes(S.etage) ? LIGNES.securite : unanime ? LIGNES.unanime : max <= 2 ? LIGNES.serre : LIGNES.juste);
+    dire(surs().includes(S.etage) ? LIGNES.securite : unanime ? LIGNES.unanime : max <= 2 ? LIGNES.serre : LIGNES.juste);
     await attendre(R.lecture);
     S.n++;
     await portes(true, `<span>${S.etage + 1}<small>${nb(R.gains[S.etage])}</small></span>`);
@@ -870,19 +820,9 @@ async function fermer() {
     poser();
   } else {
     jouer("faux");
-    if (S.frein) {
-      jouer("frein");
-      dire(LIGNES.freinTient);
-      await attendre(R.lecture);
-      S.n++;
-      await portes(true, `<span>${S.etage + 1}<small>Même étage</small></span>`);
-      await attendre(500);
-      poser({ remplacement: true });
-    } else {
-      dire(LIGNES.faux);
-      await attendre(R.lecture);
-      chute();
-    }
+    dire(LIGNES.faux);
+    await attendre(R.lecture);
+    chute();
   }
 }
 async function chute() {
@@ -897,49 +837,43 @@ async function chute() {
 
 /* ---------- Jokers ---------- */
 const JOKERS = {
-  frein: { titre: "Frein de secours", texte: "Si la réponse du groupe est fausse, la cabine reste à cet étage et une nouvelle question arrive." },
-  panne: { titre: "Panne", texte: "Le chrono repart de zéro et chacun voit qui vote quoi. Vous pouvez changer d'avis, puis verrouiller." },
-  cle: { titre: "Passe-partout", texte: "Pour cette question, seul le vote du capitaine compte." }
+  confiance: { titre: "Confiance", texte: "Pour cette question, le vote du joueur choisi compte double." },
+  palier: { titre: "Palier", texte: "L'étage atteint devient un étage de sécurité : en cas d'erreur, la cabine s'arrête ici." },
+  service: { titre: "Service", texte: "L'ascenseur de service : une autre question, au même étage." }
 };
-let jokerChoisi = null;
+let jokerChoisi = null, confianceChoisie = null;
+function rendreChoixConfiance() {
+  $("#jChoix").innerHTML = JOUEURS.map(j => `<button type="button" role="radio" aria-checked="${j.id === confianceChoisie}" data-id="${j.id}"><img src="${tete(j)}" alt=""><span>${j.nom}</span></button>`).join("");
+  $("#jOk").disabled = !confianceChoisie;
+}
 document.querySelectorAll("#jokers button").forEach(b => b.addEventListener("click", () => {
   const k = b.dataset.j;
   if (!S.ouvert || !S.jokers[k]) return;
-  jokerChoisi = k;
+  jokerChoisi = k; confianceChoisie = null;
   $("#tJoker").textContent = JOKERS[k].titre;
-  $("#jTexte").textContent = k === "cle" ? `${JOKERS.cle.texte} Capitaine : ${capitaine().id === "toi" ? "toi" : capitaine().phrase}.` : JOKERS[k].texte;
+  $("#jTexte").textContent = k === "palier" ? JOKERS.palier.texte.replace("ici", `à l'étage ${S.etage}`) : JOKERS[k].texte;
   $("#jVis").innerHTML = b.querySelector("svg").outerHTML;
+  $("#jChoix").hidden = k !== "confiance";
+  if (k === "confiance") rendreChoixConfiance(); else $("#jOk").disabled = false;
   $("#feuilleJoker").showModal();
 }));
-$("#jOk").addEventListener("click", () => {
+$("#jChoix").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; confianceChoisie = b.dataset.id; rendreChoixConfiance(); });
+$("#jOk").addEventListener("click", async () => {
   $("#feuilleJoker").close();
   const k = jokerChoisi;
   if (!k || !S.ouvert || !S.jokers[k]) return;
-  S.jokers[k] = false; S[k] = true;
+  S.jokers[k] = false;
   jouer(k);
-  if (k === "frein") dire(LIGNES.frein);
-  if (k === "cle") dire(LIGNES.cle(capitaine()));
-  if (k === "panne") {
-    dire(LIGNES.panne);
-    const z = $("#zone"); z.classList.remove("panne"); void z.offsetWidth; z.classList.add("panne");
-    clearTimeout(S.tTous);
-    $("#verrouiller").hidden = false;
-    lancerChrono(R.temps[S.etage]);
-    // Les autres voient les votes : certains se rallient à la majorité, ou à la bonne réponse.
-    JOUEURS.filter(j => j.bot).forEach(j => plus(() => {
-      if (!S.ouvert) return;
-      const v = S.votes[j.id];
-      if (v === S.bonne && Math.random() < .85) return;
-      const r = Math.random();
-      if (r < .35) S.votes[j.id] = S.bonne;
-      else if (r < .7) { const d = decision(); if (d.choix != null) S.votes[j.id] = d.choix; }
-      else if (v == null) S.votes[j.id] = choixSimule(j, S.etage + 1, niveau(S.etage + 1));
-      jouer("vote"); rendreVotes();
-    }, 2500 + Math.random() * 7000));
-  }
+  if (k === "confiance") { S.confiance = confianceChoisie; dire(LIGNES.confiance(JOUEURS.find(j => j.id === S.confiance))); }
+  if (k === "palier") { S.sur = [...S.sur, S.etage].sort((a, b) => a - b); placer(S.etage); dire(LIGNES.palier(S.etage)); }
   rendreVotes(); rendreJokers();
+  if (k === "service") {
+    S.ouvert = false; cancelAnimationFrame(S.raf); clearTimeout(S.tTous); rendreJokers();
+    await portes(true, `<span>${S.etage + 1}<small>Autre question</small></span>`);
+    await attendre(450);
+    poser({ service: true });
+  }
 });
-$("#verrouiller").addEventListener("click", () => fermer());
 
 /* ---------- Fin ---------- */
 function finir(comment) {
@@ -959,7 +893,6 @@ function finir(comment) {
   placer(arrivee);
   S.phase = "fin";
   app.dataset.phase = "fin";
-  musique(false);
 }
 
 /* ---------- Accueil ---------- */
@@ -969,7 +902,6 @@ function accueil() {
   app.dataset.phase = "accueil";
   $("#portes").classList.remove("ferme");
   placer(0);
-  musique(false);
   const arche = $("#arche"); arche.classList.add("ferme");
   setTimeout(() => arche.classList.remove("ferme"), 350);
 }
@@ -981,7 +913,6 @@ async function monter() {
   arche.classList.add("ferme"); jouer("portes");
   await attendre(calme.matches ? 50 : 700);
   app.dataset.phase = "jeu";
-  musique(true);
   $("#portes").classList.add("ferme");
   $("#portesTxt").innerHTML = `<span>1<small>${nb(R.gains[0])}</small></span>`;
   $("#enonce").textContent = ""; $("#interphone").textContent = "";
@@ -1015,16 +946,15 @@ function ouvrirEtages() {
   if (matchMedia("(min-width:900px) and (min-height:560px)").matches) return;
   const e = S.etage ?? 0;
   $("#listeEtages").innerHTML = R.gains.map((g, i) => {
-    const k = i + 1, sur = R.securite.includes(k);
+    const k = i + 1, sur = surs().includes(k);
     return `<li class="${sur ? "sur" : ""}${k <= e ? " ok" : ""}${k === e + 1 && S.phase === "jeu" ? " ici" : ""}"><span class="n">${k}</span><span class="s">${sur ? "Étage de sécurité" : k === e + 1 && S.phase === "jeu" ? "En jeu" : ""}</span><span class="g">${nb(g)}</span></li>`;
   }).join("");
   $("#feuilleEtages").showModal();
 }
 $("#puits").addEventListener("click", ouvrirEtages);
-function rendreReglages() { $("#rEffets").setAttribute("aria-checked", reg.effets); $("#rMusique").setAttribute("aria-checked", reg.musique); }
+function rendreReglages() { $("#rEffets").setAttribute("aria-checked", reg.effets); }
 $("#reglages").addEventListener("click", () => { rendreReglages(); $("#feuilleReglages").showModal(); });
 $("#rEffets").addEventListener("click", () => { reg.effets = !reg.effets; ecrire("minax:etage", reg); rendreReglages(); });
-$("#rMusique").addEventListener("click", () => { reg.musique = !reg.musique; ecrire("minax:etage", reg); rendreReglages(); musique(S.phase === "jeu"); });
 document.querySelectorAll("dialog").forEach(d => {
   d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-fermer]")) d.close(); });
 });
