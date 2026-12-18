@@ -1,0 +1,18 @@
+/* Inviter des amis : la carte de l'accueil et la fenêtre du partage (src/components/partage/). */
+.carte-inviter{position:relative;overflow:hidden;display:grid;align-content:space-between;justify-items:start;gap:var(--e4);min-height:11.5rem;padding:var(--e5);border-radius:var(--r-feuille);background:var(--surface);box-shadow:var(--ombre-objet)}
+.carte-inviter h2{max-width:11ch;font-family:Bungee,var(--police);font-weight:var(--normal);font-size:1.625rem;line-height:1;text-transform:uppercase}
+.carte-inviter > .bouton{position:relative;z-index:1;background:var(--surface)}
+.carte-inviter-potes{position:absolute;right:-.75rem;bottom:-1.75rem;width:auto;height:10.5rem;pointer-events:none}
+@media (min-width:64rem){.carte-inviter{min-height:9rem;grid-template-columns:auto auto;justify-content:start;align-items:center;column-gap:var(--e6)}.carte-inviter h2{max-width:none}}
+.feuille-inviter .inviter-corps{display:grid;gap:var(--e4)}
+.inviter-apercu{display:block;width:100%;height:auto;aspect-ratio:1200/630;border-radius:var(--r-champ);background:var(--creux)}
+.inviter-lien{display:grid;grid-template-columns:1fr auto;gap:var(--e4);align-items:center}
+.inviter-champ{display:grid;gap:var(--e3)}
+.inviter-champ .saisie{width:100%;min-height:var(--h-bouton);padding:0 var(--e4);border-radius:var(--r-champ);background:var(--fond);color:var(--texte);font:inherit}
+.inviter-qr{display:grid;justify-items:center;gap:var(--e1);margin:0;font-size:var(--t-petit);color:var(--texte-doux)}
+.inviter-qr span{display:block;width:7.5rem;height:7.5rem;padding:var(--e2);border-radius:var(--r-champ);background:#fff}
+.inviter-qr svg{display:block;width:100%;height:100%}
+/* L'icône du haut, juste avant Réglages (src/styles/son.css porte le même jeu de marges pour Réglages). */
+.haut .bouton-inviter{margin-left:auto}
+.haut .bouton-inviter~.bouton-reglages{margin-left:0}
+.haut .menu~.bouton-inviter{margin-left:0}

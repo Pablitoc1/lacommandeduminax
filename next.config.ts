@@ -29,7 +29,12 @@ const nextConfig: NextConfig = {
   // Bibliothèques natives à charger telles quelles côté serveur.
   serverExternalPackages: ["sharp", "@node-rs/argon2"],
   // Les polices des images des récaps en cartes sont lues sur le disque : à copier dans la version autonome.
-  outputFileTracingIncludes: { "/api/editions/\\[id\\]/cartes/**": ["src/server/cartes/polices/*"] },
+  // Idem pour les images d'aperçu des liens partagés (polices et figurines de src/server/apercu/images).
+  outputFileTracingIncludes: {
+    "/api/editions/\\[id\\]/cartes/**": ["src/server/cartes/polices/*"],
+    "/**/opengraph-image*": ["src/server/cartes/polices/*", "src/server/apercu/images/*"],
+    "/**/opengraph-image*/**": ["src/server/cartes/polices/*", "src/server/apercu/images/*"],
+  },
   // Réglages par défaut de Next.js 16.5 (create-next-app).
   cacheComponents: true,
   partialPrefetching: true,

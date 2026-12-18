@@ -47,6 +47,7 @@ Préproduction : https://preprod.lacommandeduminax.com (mise à jour à chaque f
 - Sécurisation du VPS (`T-infra-securiser-vps`) : **terminée**.
 - Sauvegarde de nuit : installée, restauration retestée en local (#31). Copie hors serveur : chaque jour sur le Mac du PO, 14 jours gardés (`deploy/sauvegarde/COPIE-SUR-LE-MAC.md`, #41) ; **le PO lance une fois `installer-copie-mac.sh`**.
 - Production : pas encore lancée, dossier prêt (`docs/livraison/2026-12-16-premiere-production.md`, pas-à-pas `deploy/MISE-EN-PRODUCTION.md`). Elle part uniquement du Mac du PO, par le PO. Juste après, fusionner une PR pour remettre la préproduction en route (#31).
+- Mise en production d'un clic (18/12) : app « Mise en production » (sonnette dans le Dock du Mac du PO), installée par `deploy/mac/installer-bouton.sh` ; même script et même clé que dans Terminal (`deploy/mac/`, `deploy/MISE-EN-PRODUCTION.md`).
 
 ## Qui fait quoi maintenant
 | Qui | Quoi | Tâche |
