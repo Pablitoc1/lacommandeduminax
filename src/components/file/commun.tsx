@@ -1,0 +1,152 @@
+"use client";
+
+/* eslint-disable @next/next/no-img-element -- portraits des membres et affiches relayées par notre serveur */
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Icone } from "@/components/ui/Icone";
+import { texteSecondes, type GesteFile, type ReponseFile } from "@/lib/file";
+import { portraitFigurine } from "@/lib/figurines";
+import type { Resultat } from "@/lib/types";
+
+export type ReponseServeur = Resultat<{ moi?: string }>;
+export type Agir = (g: GesteFile) => Promise<ReponseServeur>;
+export type Decalage = React.RefObject<number>;
+
+export async function envoyerFile(code: string, geste: GesteFile): Promise<ReponseServeur> {
+  try {
+    const r = await fetch(`/api/file/${code}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(geste) });
+    return (await r.json()) as ReponseServeur;
+  } catch {
+    return { ok: false, erreur: "INVALIDE", message: "Réseau coupé. Réessaie." };
+  }
+}
+
+/** L'heure du serveur, rafraîchie tant que `actif` (minuteurs, appel des tickets). */
+export function useMaintenant(actif: boolean, decalage: Decalage, pas = 250) {
+  const [t, setT] = useState(() => Date.now() + decalage.current);
+  useEffect(() => {
+    if (!actif) return;
+    const i = setInterval(() => setT(Date.now() + decalage.current), pas);
+    return () => clearInterval(i);
+  }, [actif, decalage, pas]);
+  return t;
+}
+
+/** L'anneau du minuteur, à gauche du bouton : toujours à la même place. Sans minuteur, un anneau plein et « ∞ ». */
+export function Minuteur({ finLe, duree, decalage }: { finLe: number | null; duree: number; decalage: Decalage }) {
+  const maintenant = useMaintenant(finLe !== null, decalage);
+  if (finLe === null || !duree)
+    return (
+      <div className="lf-minuteur" role="timer" aria-label="Sans minuteur">
+        <span>∞</span>
+      </div>
+    );
+  const reste = Math.max(0, (finLe - maintenant) / 1000);
+  const part = Math.min(100, (reste / duree) * 100);
+  return (
+    <div className="lf-minuteur" role="timer" aria-label={`${Math.ceil(reste)} secondes`} data-presse={reste <= 5 ? "" : undefined} style={{ "--part": `${part}%` } as React.CSSProperties}>
+      <span>{texteSecondes(reste)}</span>
+    </div>
+  );
+}
+
+// --- Dessins (trait du comptoir, grille de 24) -------------------------------------------------
+
+type Svg = { className?: string };
+const trait = { fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round" } as const;
+
+export const Haut = ({ className }: Svg) => (
+  <svg className={className} viewBox="0 0 24 24" aria-hidden="true" {...trait} strokeWidth={2.8}>
+    <path d="M5 15l7-7 7 7" />
+  </svg>
+);
+export const Bas = ({ className }: Svg) => (
+  <svg className={className} viewBox="0 0 24 24" aria-hidden="true" {...trait} strokeWidth={2.8}>
+    <path d="M5 9l7 7 7-7" />
+  </svg>
+);
+export const Oeil = ({ className }: Svg) => (
+  <svg className={className} viewBox="0 0 24 24" aria-hidden="true" {...trait} strokeWidth={2.2}>
+    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+    <circle cx="12" cy="12" r="3" />
+  </svg>
+);
+export const Coche = ({ className }: Svg) => (
+  <svg className={className} viewBox="0 0 24 24" aria-hidden="true" {...trait} strokeWidth={4}>
+    <path d="M5 12l5 5 9-10" />
+  </svg>
+);
+export const Micro = ({ className }: Svg) => (
+  <svg className={className} viewBox="0 0 24 24" aria-hidden="true" {...trait} strokeWidth={1.8}>
+    <rect x="9" y="3" width="6" height="11" rx="3" />
+    <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+  </svg>
+);
+export const Mot = ({ className }: Svg) => (
+  <svg className={className} viewBox="0 0 24 24" aria-hidden="true" {...trait} strokeWidth={2.4}>
+    <path d="M5 6h14M12 6v13" />
+  </svg>
+);
+export const Membre = ({ className }: Svg) => (
+  <svg className={className} viewBox="0 0 24 24" aria-hidden="true" {...trait} strokeWidth={2.2}>
+    <circle cx="12" cy="9" r="5" />
+    <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+  </svg>
+);
+export const Affiche = ({ className }: Svg) => (
+  <svg className={className} viewBox="0 0 24 24" aria-hidden="true" {...trait} strokeWidth={2.2}>
+    <rect x="5" y="2.5" width="14" height="19" rx="2" />
+    <path d="M5 15l4-4 4 4 2-2 4 4" />
+  </svg>
+);
+/** La sonnette du comptoir : une patience. Pleine ou vide. */
+export const Sonnette = ({ pleine, className }: Svg & { pleine?: boolean }) => (
+  <svg className={className} viewBox="0 0 28 24" aria-hidden="true" data-pleine={pleine ? "" : undefined}>
+    <path d="M4 19a10 10 0 0 1 20 0z" fill={pleine ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
+    <path d="M2 21h24M14 9V6M11.5 5.5h5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+  </svg>
+);
+
+/** Une réponse, dans la file : le mot, la tête du membre avec son nom, ou l'affiche avec le titre. */
+export function Reponse({ reponse, noms, vide = "…" }: { reponse: ReponseFile | null | undefined; noms: Record<string, string>; vide?: string }) {
+  if (!reponse) return <span className="lf-rep-texte lf-rep-vide">{vide}</span>;
+  if (reponse.genre === "mot") return <span className="lf-rep-texte">{reponse.texte}</span>;
+  if (reponse.genre === "membre")
+    return (
+      <>
+        <img className="lf-rep-membre" src={portraitFigurine(reponse.figurine, 128)} alt="" />
+        <span className="lf-rep-texte">{noms[reponse.figurine] ?? reponse.figurine}</span>
+      </>
+    );
+  return (
+    <>
+      {reponse.image ? (
+        <img className="lf-rep-affiche" src={reponse.image} alt="" />
+      ) : (
+        <span className="lf-rep-affiche lf-rep-sans" aria-hidden="true">
+          {reponse.titre.replace(/^(Le |La |Les |L')/i, "").charAt(0)}
+        </span>
+      )}
+      <span className="lf-rep-texte">{reponse.titre}</span>
+    </>
+  );
+}
+
+/** Quitter le salon pour de bon, retour aux jeux. */
+export function Quitter({ agir }: { agir?: Agir }) {
+  const router = useRouter();
+  return (
+    <button
+      type="button"
+      className="bl-rond"
+      aria-label="Quitter le salon"
+      onClick={async () => {
+        if (agir) await agir({ type: "quitter" });
+        router.push("/jeux");
+      }}
+    >
+      <Icone nom="sortie" />
+    </button>
+  );
+}
+

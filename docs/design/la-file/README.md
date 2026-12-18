@@ -1,6 +1,6 @@
 # La file
 
-Jeu coopératif en temps réel, pour jouer à distance avec le vocal Discord à côté. Maquette seulement : rien n'est construit dans le site.
+Jeu coopératif en temps réel, pour jouer à distance avec le vocal Discord à côté. Construit le 18/12 (`docs/taches/T-la-file.md`), sur /jouer/file.
 
 Maquette cliquable (téléphone et ordinateur, 10 écrans, partie jouable avec des joueurs simulés) : artifact `f455f68d-3c29-47cc-bb67-3e68d1c74d96` (« Jeux en temps réel · La file »).
 

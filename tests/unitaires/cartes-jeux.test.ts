@@ -5,10 +5,10 @@ import type { WidgetContratDTO } from "@/lib/contrat";
 const vide: WidgetContratDTO = { contrat: null, aReconnaitre: null, aTrancher: null, eu: null, nbMissions: 0 };
 
 describe("les cartes des jeux", () => {
-  it("un visiteur ne voit pas le contrat ; les jeux qui arrivent passent en dernier", () => {
+  it("un visiteur ne voit pas le contrat ; La file se joue sans compte", () => {
     const cartes = cartesJeux({ connecte: false, contrat: null, tierlists: null });
     expect(cartes.map((c) => c.id)).toEqual(["balance", "tierlist", "file"]);
-    expect(cartes.at(-1)).toMatchObject({ href: null, etat: "Bientôt" });
+    expect(cartes.at(-1)).toMatchObject({ href: "/jouer/file", etat: "Créer un salon" });
   });
 
   it("un membre voit le contrat ; sans mission dans la pile, il propose d'en écrire un", () => {

@@ -1,6 +1,6 @@
 ---
 responsable: claude (designer)
-statut: maquette à revoir avec le PO
+statut: fini (construit : T-la-file.md)
 dépend de: docs/idees/2026-12-17-jeux-temps-reel.md (PR 31), salons du fil des jeux temps réel
 branche: claude/project-thread-jg8x0h
 ---

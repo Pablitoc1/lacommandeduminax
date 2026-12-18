@@ -62,7 +62,7 @@ export function cartesJeux({
       etat: membres && membres.nbClassements > 0 ? classements(membres.nbClassements) : "Créer",
       aToi: false,
     },
-    { id: "file", nom: "La file", accroche: "En équipe, en direct", href: null, etat: "Bientôt", aToi: false },
+    { id: "file", nom: "La file", accroche: "En équipe, en direct", href: "/jouer/file", etat: "Créer un salon", aToi: false },
   ];
   const rang = (c: CarteJeu) => (c.aToi ? 0 : c.href ? 1 : 2);
   return cartes.map((c, i) => ({ c, i })).sort((a, b) => rang(a.c) - rang(b.c) || a.i - b.i).map(({ c }) => c);

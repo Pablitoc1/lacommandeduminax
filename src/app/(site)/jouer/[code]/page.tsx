@@ -4,13 +4,19 @@ import { Suspense } from "react";
 import { lireCode } from "@/lib/balance";
 import { nomsFigurines } from "@/lib/bande";
 import { Salon } from "@/components/balance/Salon";
+import { SalonFile } from "@/components/file/SalonFile";
 import { Chargement } from "@/components/ui/Chargement";
 import { prenomsBande } from "@/server/bande";
 import { modeSimulation } from "@/server/mode";
+import * as file from "@/server/salons/file/service";
 import { identiteDuCompte, jetonAppareil } from "@/server/salons/joueur";
 import { existe, joueurPresent } from "@/server/salons/service";
 
-export const metadata: Metadata = { title: "La balance" };
+/** Un code mène au salon de n'importe quel jeu en direct : La balance ou La file. */
+export async function generateMetadata({ params }: PageProps<"/jouer/[code]">): Promise<Metadata> {
+  const code = lireCode((await params).code) ?? "";
+  return { title: code && file.existe(code) ? "La file" : "La balance" };
+}
 
 export default function PageSalon({ params }: PageProps<"/jouer/[code]">) {
   return (
@@ -23,16 +29,11 @@ export default function PageSalon({ params }: PageProps<"/jouer/[code]">) {
 async function Contenu({ params }: { params: PageProps<"/jouer/[code]">["params"] }) {
   await connection();
   const code = lireCode((await params).code) ?? "";
-  const ouvert = code !== "" && existe(code);
   const [compte, jeton] = await Promise.all([modeSimulation() ? null : identiteDuCompte(), jetonAppareil()]);
-  return (
-    <Salon
-      key={code}
-      code={code}
-      compte={compte ? { nom: compte.nom, figurine: compte.figurine } : null}
-      present={ouvert && !!jeton && joueurPresent(code, jeton)}
-      ferme={!ouvert}
-      noms={nomsFigurines(prenomsBande())}
-    />
-  );
+  const identite = compte ? { nom: compte.nom, figurine: compte.figurine } : null;
+  const noms = nomsFigurines(prenomsBande());
+  if (code && file.existe(code))
+    return <SalonFile key={code} code={code} compte={identite} present={!!jeton && file.joueurPresent(code, jeton)} ferme={false} noms={noms} />;
+  const ouvert = code !== "" && existe(code);
+  return <Salon key={code} code={code} compte={identite} present={ouvert && !!jeton && joueurPresent(code, jeton)} ferme={!ouvert} noms={noms} />;
 }
