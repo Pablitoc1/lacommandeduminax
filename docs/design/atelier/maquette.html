@@ -131,10 +131,6 @@ h1{flex:1;margin:0;font-size:1.5rem;font-weight:600;letter-spacing:-.03em}
   <h1>Ma figurine</h1>
   <div class="avatar" id="avatar" aria-label="Ma tête, comme les autres la voient"><canvas id="avatar-toile" width="128" height="128"></canvas></div>
  </header>
- <div class="bascule" aria-label="Choisir la disposition de la maquette">Maquette :
-  <button data-dispo="pas" aria-pressed="true">A · Pas à pas</button>
-  <button data-dispo="toucher" aria-pressed="false">B · Toucher la figurine</button>
- </div>
 
  <main class="atelier">
   <section class="vitrine" aria-label="Ma figurine en 3D">
@@ -168,7 +164,7 @@ const FRAG = `#version 300 es
 precision highp float;precision highp int;
 uniform vec2 R;uniform float A,Z;uniform vec3 T,O;uniform vec2 J;
 uniform float uT,uC;uniform int uCh,uBa,uLu,uCo,uCou,uHs;
-uniform vec3 cPeau,cPoils,cHaut,cBas,cChau,cCoiffe,cCou;
+uniform vec3 cPeau,cPoils,cBarbe,cHaut,cBas,cChau,cCoiffe,cCou;
 out vec4 o;
 struct H{float d;int m;};
 float ell(vec3 p,vec3 r){float k=length(p/r),l=length(p/(r*r));return k*(k-1.)/max(l,1e-4);}
@@ -215,8 +211,8 @@ H map(vec3 p){p/=uT;H h=H(1e3,0);vec3 q=vec3(abs(p.x),p.yz);float c=uC;
   if(uCh==5&&uCo==0)ch=smin(ch,ell(p-vec3(0,1.84,-.15),vec3(.18,.16,.17)),.06);ch=max(ch,sous);U(h,(ch+.007*sin(atan(p.x,p.z)*30.))*.8,2);}
  if(uCh==3)U(h,max(boucles(p),sous)*.8,2);
  // barbe : 1 moustache, 2 courte, 3 longue
- if(uBa>=2){float ba=te-.025;if(uBa==3)ba=smin(ba,rc(p,vec3(0,1.06,.22),vec3(0,.8,.34),.22,.09),.12);ba=smax(ba,-ell(p-vec3(0,1.4,.4),vec3(.34,.24,.4)),.04);ba=smax(ba,max(p.y-1.36,-p.z),.04);ba+=.006*sin(atan(p.x,p.z)*40.);U(h,ba*.75,2);}
- if(uBa>=1)U(h,rc(q,vec3(.02,1.215,.47),vec3(.15,1.185,.42),.03,.015),2);
+ if(uBa>=2){float ba=te-.025;if(uBa==3)ba=smin(ba,rc(p,vec3(0,1.06,.22),vec3(0,.8,.34),.22,.09),.12);ba=smax(ba,-ell(p-vec3(0,1.4,.4),vec3(.34,.24,.4)),.04);ba=smax(ba,max(p.y-1.36,-p.z),.04);ba+=.006*sin(atan(p.x,p.z)*40.);U(h,ba*.75,7);}
+ if(uBa>=1)U(h,rc(q,vec3(.02,1.215,.47),vec3(.15,1.185,.42),.03,.015),7);
  // lunettes : 1 rondes, 2 carrées, 3 de soleil
  if(uLu==1)U(h,anneau(q-vec3(.175,1.36,.475),.122,.016),11);
  if(uLu>=2){vec2 g=q.xy-vec2(.178,1.36);float e=uLu==3?.022:.015;U(h,max(abs(rb2(g,vec2(.128,.092),.04))-e,abs(q.z-.472)-.016),11);if(uLu==3)U(h,max(rb2(g,vec2(.12,.085),.035),abs(q.z-.468)-.008),14);}
@@ -230,7 +226,7 @@ H map(vec3 p){p/=uT;H h=H(1e3,0);vec3 q=vec3(abs(p.x),p.yz);float c=uC;
  h.d*=uT;return h;}
 
 vec3 mat(int m,vec3 p,out float g){g=.5;
- if(m==1)return cPeau;if(m==2){g=.35;return cPoils;}if(m==3){g=.25;return cHaut;}if(m==4){g=.2;return cBas;}if(m==5)return cChau;if(m==6)return vec3(.68,.05,.035);
+ if(m==1)return cPeau;if(m==2){g=.35;return cPoils;}if(m==7){g=.35;return cBarbe;}if(m==3){g=.25;return cHaut;}if(m==4){g=.2;return cBas;}if(m==5)return cChau;if(m==6)return vec3(.68,.05,.035);
  if(m==13)return cPeau*vec3(.2,.1,.1);if(m==15){g=1.25;return vec3(.85,.55,.12);}if(m==16){g=.3;return vec3(.8,.78,.74);}if(m==17){g=.2;return mix(cCou,cCou*.4+.02,smoothstep(.35,.45,abs(fract(p.y*11.)-.5))*step(p.y,.97));}
  if(m==20){g=.3;return cCoiffe;}if(m==21){g=.3;return cCoiffe*.78;}if(m==14){g=1.;return vec3(.012,.014,.02);}
  g=1.;if(m==12)return vec3(.95);return vec3(.008);}
@@ -278,7 +274,7 @@ function programme() {
   return p;
 }
 const prog = programme(); gl.useProgram(prog);
-const loc = {}; for (const k of 'R A Z T O J uT uC uCh uBa uLu uCo uCou uHs cPeau cPoils cHaut cBas cChau cCoiffe cCou'.split(' ')) loc[k] = gl.getUniformLocation(prog, k);
+const loc = {}; for (const k of 'R A Z T O J uT uC uCh uBa uLu uCo uCou uHs cPeau cPoils cBarbe cHaut cBas cChau cCoiffe cCou'.split(' ')) loc[k] = gl.getUniformLocation(prog, k);
 gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
 // Les vues : la figurine entière, la tête (portraits et tuiles), le buste, le corps en petit
@@ -293,7 +289,7 @@ function poser(e, vue, angle, w, h, j = [0, 0]) {
   gl.uniform2f(loc.R, w, h); gl.uniform1f(loc.A, angle); gl.uniform1f(loc.Z, v.Z); gl.uniform3f(loc.T, ...v.T); gl.uniform3f(loc.O, ...v.O); gl.uniform2f(loc.J, ...j);
   gl.uniform1f(loc.uT, e.taille); gl.uniform1f(loc.uC, e.carrure);
   gl.uniform1i(loc.uCh, e.cheveux); gl.uniform1i(loc.uBa, e.barbe); gl.uniform1i(loc.uLu, e.lunettes); gl.uniform1i(loc.uCo, e.coiffe); gl.uniform1i(loc.uCou, e.cou); gl.uniform1i(loc.uHs, e.hautForme);
-  gl.uniform3f(loc.cPeau, ...e.peau); gl.uniform3f(loc.cPoils, ...e.poils); gl.uniform3f(loc.cHaut, ...e.haut); gl.uniform3f(loc.cBas, ...e.bas); gl.uniform3f(loc.cChau, ...e.chaussures); gl.uniform3f(loc.cCoiffe, ...e.couleurCoiffe); gl.uniform3f(loc.cCou, ...e.couleurCou);
+  gl.uniform3f(loc.cPeau, ...e.peau); gl.uniform3f(loc.cPoils, ...e.poils); gl.uniform3f(loc.cBarbe, ...e.barbeCouleur); gl.uniform3f(loc.cHaut, ...e.haut); gl.uniform3f(loc.cBas, ...e.bas); gl.uniform3f(loc.cChau, ...e.chaussures); gl.uniform3f(loc.cCoiffe, ...e.couleurCoiffe); gl.uniform3f(loc.cCou, ...e.couleurCou);
 }
 
 // Petites images (tuiles, avatar) : dessinées hors écran puis recopiées
@@ -325,7 +321,7 @@ const RANGEES = {
   coupe: {titre: 'Coupe', cle: 'cheveux', vue: 'tete', options: ['Aucun', 'Ras', 'Courts', 'Bouclés', 'Longs', 'Chignon']},
   poils: {titre: 'Couleur', pots: POILS, cle: 'poils', si: e => e.cheveux > 0},
   barbe: {titre: 'Barbe', cle: 'barbe', vue: 'tete', options: ['Aucune', 'Moustache', 'Courte', 'Longue']},
-  poilsBarbe: {titre: 'Couleur de la barbe', pots: POILS, cle: 'poils', si: e => e.barbe > 0},
+  poilsBarbe: {titre: 'Couleur de la barbe', pots: POILS, cle: 'barbeCouleur', si: e => e.barbe > 0},
   lunettes: {titre: 'Lunettes', cle: 'lunettes', vue: 'tete', options: ['Aucune', 'Rondes', 'Carrées', 'Soleil']},
   coiffe: {titre: 'Sur la tête', cle: 'coiffe', vue: 'tete', options: ['Rien', 'Casquette', 'Bonnet', 'Bandeau']},
   couleurCoiffe: {titre: 'Sa couleur', pots: TISSUS, cle: 'couleurCoiffe', si: e => e.coiffe > 0},
@@ -340,6 +336,7 @@ const RANGEES = {
 };
 // Disposition « Pas à pas » : une étape après l'autre
 const ETAPES = [
+  {nom: 'Silhouette', cam: 'entiere', rangees: ['taille', 'carrure']},
   {nom: 'Peau', cam: 'buste', rangees: ['peau']},
   {nom: 'Cheveux', cam: 'tete', rangees: ['coupe', 'poils']},
   {nom: 'Visage', cam: 'tete', rangees: ['barbe', 'poilsBarbe', 'lunettes']},
@@ -347,7 +344,6 @@ const ETAPES = [
   {nom: 'Au cou', cam: 'buste', rangees: ['cou', 'couleurCou']},
   {nom: 'Haut', cam: 'buste', rangees: ['haut', 'couleurHaut']},
   {nom: 'Bas', cam: 'jambes', rangees: ['bas', 'baskets']},
-  {nom: 'Silhouette', cam: 'entiere', rangees: ['taille', 'carrure']},
 ];
 // Disposition « Toucher la figurine » : un repère par partie du corps (hauteur sur la figurine, côté de l'étiquette)
 const ZONES = [
@@ -368,7 +364,7 @@ const CAMS = {
 };
 
 // La figurine neutre, encore à peindre : le point de départ
-const DEPART = {peau: [.5, .5, .49], poils: [.13, .13, .135], haut: [.3, .31, .32], bas: [.1, .105, .11], chaussures: [.8, .8, .78], couleurCoiffe: [.3, .31, .32], couleurCou: [.68, .05, .035],
+const DEPART = {peau: [.5, .5, .49], poils: [.13, .13, .135], barbeCouleur: [.13, .13, .135], haut: [.3, .31, .32], bas: [.1, .105, .11], chaussures: [.8, .8, .78], couleurCoiffe: [.3, .31, .32], couleurCou: [.68, .05, .035],
   cheveux: 2, barbe: 0, lunettes: 0, coiffe: 0, cou: 0, hautForme: 0, taille: 1, carrure: 1};
 let etat = structuredClone(DEPART), enregistre = structuredClone(DEPART);
 const historique = [];
@@ -534,7 +530,7 @@ if (!mouvementsReduits) setTimeout(() => aide.classList.add('vu'), 900), setTime
 const des = a => a[Math.floor(Math.random() * a.length)];
 document.getElementById('hasard').addEventListener('click', () => {
   historique.push(structuredClone(etat));
-  etat = {peau: des(PEAUX).c, poils: des(POILS.slice(0, 7)).c, haut: des(TISSUS).c, bas: des(TISSUS).c, chaussures: des(TISSUS).c, couleurCoiffe: des(TISSUS).c, couleurCou: des(TISSUS).c,
+  etat = {peau: des(PEAUX).c, poils: des(POILS.slice(0, 7)).c, barbeCouleur: des(POILS.slice(0, 7)).c, haut: des(TISSUS).c, bas: des(TISSUS).c, chaussures: des(TISSUS).c, couleurCoiffe: des(TISSUS).c, couleurCou: des(TISSUS).c,
     cheveux: des([0, 1, 2, 2, 3, 4, 5]), barbe: des([0, 0, 1, 2, 3]), lunettes: des([0, 0, 1, 2, 3]), coiffe: des([0, 0, 1, 2, 3]), cou: des([0, 0, 1, 2]), hautForme: des([0, 1]), taille: des([.86, 1, 1, 1.1]), carrure: des([.85, 1, 1, 1.3])};
   changer(true);
 });

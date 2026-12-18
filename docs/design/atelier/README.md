@@ -32,3 +32,8 @@ Le PO : « l'écharpe est bizarre », « la sélection et les étapes […] nive
 - `portraitFigurine` / `imageFigurine` prennent la version d'apparence : les écrans ne changent pas. La vitrine du profil dessine la figurine personnalisée en direct.
 - Les figurines de la bande restent telles quelles. Sans 3D sur l'appareil : le portrait.
 - Rien ne touche au vote des Jungles.
+
+## Choix du PO (18/12, 21 h 17)
+- « Je préfère le pas à pas » : disposition A gardée, la bascule est retirée de la maquette.
+- « La silhouette je la mets au début » : Silhouette devient la 1re étape.
+- « La couleur de la barbe et les cheveux peut-être différente » : la barbe (et la moustache) a sa propre couleur ; les sourcils suivent les cheveux.
