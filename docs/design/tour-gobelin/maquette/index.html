@@ -33,6 +33,7 @@ canvas#jeu{position:fixed;inset:0;width:100%;height:100%;display:block;touch-act
 .pastille b{font:400 1.1rem var(--titre)}
 .pastille small{font-weight:400;color:var(--doux);font-size:.78rem}
 #hud .esp{flex:1}
+#bclass b{font:600 .95rem var(--police)}
 .rond{pointer-events:auto;flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--surface) 92%,transparent);box-shadow:0 6px 18px -8px rgb(0 0 0/.35)}
 .rond svg{width:20px;height:20px}
 #son.coupe .ondes{display:none}
@@ -54,6 +55,7 @@ canvas#jeu{position:fixed;inset:0;width:100%;height:100%;display:block;touch-act
 .racc .badge{position:absolute;top:-5px;right:8px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--action);color:#fff;font-size:.72rem;display:grid;place-items:center}
 .racc .badge[hidden]{display:none}
 .racc:disabled{opacity:.55}
+.racc[hidden],#raccourcis[hidden]{display:none}
 .racc .rech{font-size:.75rem;font-weight:400;color:var(--doux)}
 
 /* Carte du bas */
@@ -66,22 +68,40 @@ canvas#jeu{position:fixed;inset:0;width:100%;height:100%;display:block;touch-act
 .palier{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;font-size:.78rem;color:var(--doux)}
 .barre{grid-column:1/-1;height:7px;border-radius:4px;background:var(--creux);overflow:hidden}
 .barre i{display:block;height:100%;background:var(--vert);border-radius:4px;transition:width .3s}
-.achats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.achat{display:grid;align-content:center;justify-items:center;gap:2px;min-height:70px;padding:6px 4px;border-radius:16px;background:var(--creux);text-align:center;transition:transform .1s}
+.achats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.piste{position:relative;height:28px;margin:0 12px 0 6px}
+.piste .rail{position:absolute;left:0;right:0;top:6px;height:6px;border-radius:3px;background:var(--creux);overflow:hidden}
+.piste .rail i{display:block;height:100%;background:var(--vert);border-radius:3px;transition:width .3s}
+.piste span{position:absolute;top:0;transform:translateX(-50%);display:grid;justify-items:center;font-size:.66rem;font-weight:600;color:var(--doux);padding-top:16px}
+.piste span::before{content:"";position:absolute;top:3px;width:12px;height:12px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 2px var(--creux)}
+.piste span.ok::before{background:var(--vert);box-shadow:none}
+.piste span.deco::before{border-radius:3px;transform:rotate(45deg);width:11px;height:11px}
+.piste span.deco.ok::before{background:var(--or)}
+.caisse{display:inline-block;width:64px;height:10px;border-radius:3px;background:var(--creux);overflow:hidden;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--texte) 20%,transparent)}
+.caisse i{display:block;height:100%;background:var(--or)}
+
+.achat{position:relative;overflow:hidden;display:grid;align-content:end;justify-items:center;gap:1px;min-height:112px;padding:4px 4px 10px;border-radius:18px;background:var(--creux);text-align:center;transition:transform .1s}
+.achat .jauge{position:absolute;left:0;bottom:0;height:5px;background:var(--or);border-radius:0 3px 3px 0}
+.achat.fort .jauge{background:rgb(255 255 255/.6)}
+.achat .badge2{position:absolute;top:6px;right:6px;padding:1px 7px;border-radius:999px;background:var(--vert);color:#fff;font-size:.72rem;font-weight:600}
+.achat .place{width:46px;height:46px;margin-bottom:6px;border-radius:50%;display:grid;place-items:center;font:400 1.3rem var(--titre);color:var(--doux);box-shadow:inset 0 0 0 2px var(--doux);opacity:.6}
 .achat:active:not(:disabled){transform:scale(.96)}
 .achat.fort{background:var(--action);color:#fff}
-.achat:disabled{opacity:.45}
+.achat:disabled{opacity:1;color:color-mix(in srgb,var(--texte) 60%,transparent)}
+.achat:disabled canvas{filter:grayscale(.6);opacity:.7}
+.achat.fort:disabled{background:color-mix(in srgb,var(--action) 45%,var(--creux));color:#fff}
 .achat .nom{font-weight:600;font-size:.84rem;line-height:1.15}
 .achat .det{font-size:.72rem;opacity:.8;line-height:1.1}
 .achat .cout{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:.82rem}
 .achat .cout .piece{width:13px;height:13px}
-.achat canvas{width:34px;height:34px}
+.achat canvas{width:56px;height:56px;margin-bottom:2px}
 .achat.chef{grid-template-columns:auto 1fr;justify-items:start;text-align:left;column-gap:6px}
 .achat.chef canvas{grid-row:span 2}
-.qte{display:flex;gap:4px}
+.qte{display:flex;gap:4px;justify-content:center}
 .qte button{min-width:44px;min-height:30px;padding:0 8px;border-radius:999px;font-size:.78rem;font-weight:600;background:var(--creux)}
 .qte button[aria-pressed=true]{background:var(--texte);color:var(--surface)}
-.ligne2{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.8rem;color:var(--doux)}
+.ligne2{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.82rem;color:var(--doux)}
+.ligne2 b{color:var(--texte)}
 .alerte{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:color-mix(in srgb,var(--action) 16%,var(--surface));font-size:.86rem;font-weight:600}
 .alerte .bouton{width:auto;min-height:40px;margin-left:auto;padding:0 16px}
 .bouton{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;padding:0 20px;border-radius:999px;font-weight:600;background:var(--action);color:var(--sur-action)}
@@ -176,20 +196,7 @@ canvas.secoue{animation:tremble .5s infinite}
 body:not(.joue) #carte,body:not(.joue) #raccourcis,body:not(.joue) #roi,body:not(.joue) #hud .ligne+.ligne{visibility:hidden}
 
 /* Ordinateur */
-#cote{display:none}
 @media (min-width:900px){
-  #cote{display:block;position:fixed;left:16px;top:176px;width:260px;padding:14px;border-radius:20px;background:color-mix(in srgb,var(--surface) 92%,transparent);box-shadow:0 12px 30px -14px rgb(0 0 0/.4);cursor:pointer;z-index:2}
-  #cote h3{margin:0 0 8px;font:400 1rem var(--titre)}
-  #cote ol{list-style:none;margin:0;padding:0;display:grid}
-  #cote li{display:grid;grid-template-columns:1.4rem 30px 1fr auto;gap:8px;align-items:center;min-height:36px;font-size:.9rem}
-  #cote li+li{border-top:1px solid var(--creux)}
-  #cote li img{width:30px;height:30px;border-radius:50%;background:var(--creux)}
-  #cote li .r{color:var(--doux);font-weight:600;text-align:center}
-  #cote li b{font:400 .95rem var(--titre)}
-  #cote li.toi{background:var(--or);color:#2a1d02;border-radius:10px;padding-right:6px}
-  #cote li.toi .r{color:#2a1d02}
-  #cote .note{text-align:left;padding:0;background:none;color:var(--doux)}
-  #bclass{display:none}
   #carte{left:auto;right:16px;bottom:16px;border-radius:22px;width:25rem}
   #raccourcis{left:auto;right:16px;width:25rem;padding:0}
 }
@@ -204,7 +211,7 @@ body:not(.joue) #carte,body:not(.joue) #raccourcis,body:not(.joue) #roi,body:not
     <div class="pastille" title="Or du trésor"><span class="piece"></span><b id="vOr">0</b><small id="vPs">0/s</small></div>
     <span class="esp"></span>
     <button class="rond" id="son" aria-label="Son" title="Son"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><g class="ondes"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></g></svg></button>
-    <button class="rond" id="bclass" aria-label="Classement" title="Classement"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="12" width="5" height="9" rx="1"/><rect x="9.5" y="5" width="5" height="16" rx="1"/><rect x="16" y="9" width="5" height="12" rx="1"/></svg></button>
+    <button class="pastille" id="bclass" aria-label="Classement des plus hautes tours"><svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><rect x="3" y="12" width="5" height="9" rx="1"/><rect x="9.5" y="5" width="5" height="16" rx="1"/><rect x="16" y="9" width="5" height="12" rx="1"/></svg><b id="vRang">8e</b></button>
   </div>
   <div class="ligne">
     <span class="puce chaud" id="pFren" hidden></span>
@@ -216,16 +223,10 @@ body:not(.joue) #carte,body:not(.joue) #raccourcis,body:not(.joue) #roi,body:not
 
 <div id="roi" aria-live="polite"><img src="img/tete-gobelin.webp" alt="Le Roi gobelin"><div id="bulle"></div></div>
 
-<aside id="cote" aria-label="Classement">
-  <h3>Les plus hautes tours</h3>
-  <ol id="liste"></ol>
-  <p class="note">Classement d'exemple</p>
-</aside>
 
 <nav id="raccourcis" aria-label="Actions">
   <button class="racc" id="bGob"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="13.5" rx="7" ry="8.5" fill="#efe6cf" stroke="#7a6a45" stroke-width="1.5"/><circle cx="9.5" cy="11" r="1.6" fill="#7ab648"/><circle cx="14" cy="15.5" r="1.9" fill="#7ab648"/><circle cx="13.5" cy="8.5" r="1.1" fill="#7ab648"/></svg>Gobelins<span class="badge" id="nGob" hidden></span></button>
   <button class="racc" id="bExp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l5-9 4 5 3-4 6 8z" fill="currentColor" fill-opacity=".18"/><path d="M15 4v6"/><path d="M15 4h5l-1.5 1.5L20 7h-5"/></svg>Expéditions<span class="badge" id="nExp" hidden></span></button>
-  <button class="racc" id="bGong"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="7" fill="#f2b632" stroke="#a8730c"/><circle cx="12" cy="13" r="3" stroke="#a8730c"/><path d="M5 4h14" stroke-linecap="round"/><path d="M8 4l1 3M16 4l-1 3"/></svg><span id="tGong">Gong</span></button>
 </nav>
 
 <section id="carte" aria-live="polite"></section>
@@ -279,7 +280,7 @@ const R={
   rarete:[{nom:"Commun",p:.70,mult:1,traits:1,max:10},{nom:"Rare",p:.22,mult:1.5,traits:2,max:20},{nom:"Épique",p:.07,mult:2.5,traits:2,max:30},{nom:"Légendaire",p:.01,mult:4,traits:3,max:40}],
   garantie:30,
   xp:n=>20*1.35**(n-1),
-  incident:[50,80],pepite:[40,70],gongRecharge:90,
+  incident:[50,80],pepite:[40,70],gong:[70,120],gongDuree:14,
 };
 const METIERS=[
   {nom:"La décharge",quoi:"Les ouvriers fouillent les ordures et trouvent des piécettes.",prod:1,gob:6,etage:0,out:1,tenue:[.42,.3,.14]},
@@ -289,6 +290,8 @@ const METIERS=[
   {nom:"Le marché noir",quoi:"Ils revendent tout ce qui a été volé.",prod:1296,gob:39366,etage:79860,out:5,tenue:[.15,.12,.2]},
   {nom:"L'alchimie",quoi:"Ils changent le plomb en or. Parfois.",prod:7776,gob:354294,etage:878460,out:6,tenue:[.25,.15,.35]},
 ];
+/* Où travaillent les ouvriers de chaque métier, et ce qu'ils portent à la caisse */
+const STATIONS=[{x:[-1.4,-.15],z:-.08,porte:1},{x:[-.85,-.25],z:.02,porte:2},{x:[-.25,.35],z:-.22,porte:3},{x:[.15,.75],z:-.2,porte:4},{x:[-1.15,-.35],z:-.08,porte:5},{x:[-.8,-.1],z:-.08,porte:6}];
 const OUTILS=[{n:"Mains nues",c:[.4,.4,.4]},{n:"Bois",c:[.45,.28,.12]},{n:"Fer rouillé",c:[.45,.22,.1]},{n:"Fer",c:[.42,.43,.45]},{n:"Acier",c:[.55,.6,.7]},{n:"Or",c:[.9,.6,.1]},{n:"Mithril",c:[.5,.85,.95]}];
 const TRAITS={
   Costaud:"Chef : l'étage produit 25 % de plus.",Malin:"Chef : recruter coûte 15 % de moins.",Fouineur:"Expédition : 50 % de butin en plus.",
@@ -313,7 +316,7 @@ const CLE="tour-gobelin-v3";
 /* ---------- État ---------- */
 const etageNeuf=()=>({n:0,outil:0,caisse:0,feu:0,rats:0,chef:null});
 function neuf(){return{or:10,orTotal:0,etages:[Object.assign(etageNeuf(),{n:1})],monte:1,gobs:[],oeufs:[],exps:[],sansLeg:0,prochainId:1,record:1,vu:Date.now(),sel:{t:"e",i:0},qte:1,astuces:{},
-  tIncident:70,tPepite:35,gongPret:0,cadeaux:{}}}
+  tIncident:70,tPepite:35,tGong:60,cadeaux:{},premiereExp:true}}
 let S;
 function charger(){try{const x=JSON.parse(localStorage.getItem(CLE)||"null");if(x&&x.etages){S=Object.assign(neuf(),x);return}}catch(e){}S=neuf()}
 function sauver(){S.vu=Date.now();try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}}
@@ -379,8 +382,11 @@ const ppmD=()=>PPM*DPR;
 const imgEtage=(met,pal,fill=0)=>demander(`e${met}.${pal}.${fill}|`,()=>M.etage(met,pal,ppmD(),SS,fill/3));
 function lookOuvrier(i,v){const r=alea(i*31+v*7+3);return{peau:pick(r,PEAUX[0]),or:Math.floor(r()*4),nez:Math.floor(r()*3),dent:Math.floor(r()*3),coif:r()<.5?0:r()<.5?4:2,ventre:r()*.6,taille:.92+r()*.1,tenue:METIERS[i].tenue,tenue2:[.25,.2,.12]}}
 const POSES=[.05,.55,1];
-function imgOuvrier(i,v,f){const o=S.etages[i].outil;return demander(`o${i}.${v}.${o}.${f}|`,()=>M.piece(Object.assign(lookOuvrier(i,v),{out:o?METIERS[i].out:0,outM:OUTILS[Math.min(6,o)].c,pose:POSES[f]}),ppmD(),SS))}
-function imgGob(g,f,out=0){return demander(`g${g.id}|${out}.${f}`,()=>M.piece(Object.assign({},g.look,{out,outM:[.85,.6,.12],pose:POSES[f],ech:.48}),ppmD(),SS))}
+// une image : w0 w1 w2 (travail), m0 m1 (marche), p0 p1 (porte à deux mains)
+function pose(f,porte){const t=f[0],n=+f[1];if(t==="w")return{pose:POSES[n],pas:0};if(t==="m")return{pose:.3,pas:n?1:-1};return{porte,pas:n?1:-1}}
+function imgOuvrier(i,v,f){const o=S.etages[i].outil;return demander(`o${i}.${v}.${o}.${f}|`,()=>M.piece(Object.assign(lookOuvrier(i,v),{out:o?METIERS[i].out:0,outM:OUTILS[Math.min(6,o)].c},pose(f,STATIONS[i].porte)),ppmD(),SS))}
+function imgGob(g,f,out=0){return demander(`g${g.id}|${out}.${f}`,()=>M.piece(Object.assign({},g.look,{out,outM:[.85,.6,.12],ech:.48},pose(f,0)),ppmD(),SS))}
+const iconeOuvrier=(i,o)=>demander(`io${i}.${o}|`,()=>M.piece(Object.assign(lookOuvrier(i,0),{out:o?METIERS[i].out:0,outM:OUTILS[Math.min(6,o)].c,pose:.15,boite:[-1,1,-.1,2.3]}),112/(2.4*.42),1.5,-.3));
 function portrait(g,px){return demander(`g${g.id}|p${px}`,()=>M.piece(Object.assign({},g.look,{pose:.5,boite:[-.72,.72,.9,2.2]}),px/(1.44*.42),1.5,-.4))}
 const imgObj=(nom,o,ech=.42)=>demander(`x${nom}|`,()=>M.piece(Object.assign({ech},o),ppmD(),SS));
 
@@ -396,8 +402,8 @@ function taille(){
   if(pret3d&&Math.abs(avant-TW)>2){cache.clear();file.length=0;enFile.clear()}
   placerPanneaux();
 }
-function placerPanneaux(){const c=$("carte"),r=$("raccourcis");const hC=c.offsetHeight||240;const large=W>=900;
-  r.style.bottom=(large?hC+28:hC+10)+"px";bas=large?60:hC+64;haut=large?120:140;sol=H-bas;}
+function placerPanneaux(){const c=$("carte"),r=$("raccourcis");const hC=c.offsetHeight||240;const large=W>=900;const avecR=!r.hidden;
+  r.style.bottom=(large?hC+28:hC+10)+"px";bas=large?60:hC+(avecR?64:16);haut=large?120:140;sol=H-bas;}
 const yEtage=k=>1.3+k*M.HP; // dessus de la dalle de l'étage k (unités du monde)
 const ecranX=x=>gauche+(x-M.XG)*PPM;
 const ecranY=(y,z=0)=>sol-(y*M.CT-z*M.ST)*PPM+defil;
@@ -410,7 +416,7 @@ function viserEtage(k){const yc=(yEtage(k)+.7)*M.CT*PPM;defilVise=borneDefil(yc-
 
 /* ---------- Monde vivant : monte-charge, pépite, rats, feu, pièces ---------- */
 const monte={y:0,etat:"descend",cible:0,charge:0,arret:0};// y en étages (0 = décharge, kTresor = trésor)
-let pepite=null,pieces=[],flottants=[],tps=0,secousse=0;
+let gongEvt=null,pepite=null,pieces=[],flottants=[],tps=0,secousse=0;
 function majMonte(dt){
   const v=vitMonte(),kt=kTresor()-.25;
   if(monte.arret>0){monte.arret-=dt;return}
@@ -445,11 +451,16 @@ function avancer(dt){
   const chanceux=S.gobs.some(g=>g.role&&g.role.t==="chef"&&aTrait(g,"Chanceux"));
   if(!pepite&&nb()>=1){S.tPepite-=dt*(chanceux?1.6:1);if(S.tPepite<=0){S.tPepite=R.pepite[0]+Math.random()*(R.pepite[1]-R.pepite[0]);lancerPepite()}}
   if(pepite)majPepite(dt);
+  // le gong du roi apparaît de lui-même
+  if(gongEvt){gongEvt.t-=dt;if(gongEvt.t<=0){gongEvt=null;dire("Personne pour le gong ? Le Roi boude.",2.5)}}
+  else if(nb()>=2&&!$("gong").classList.contains("vu")){S.tGong-=dt;if(S.tGong<=0){S.tGong=R.gong[0]+Math.random()*(R.gong[1]-R.gong[0]);gongEvt={t:R.gongDuree};effet("gong");dire("Le gong est sorti ! Frappe-le en rythme.",3,"gong")}}
   // œufs, expéditions, blessés
   for(const o of S.oeufs)if(!o.pret&&t>=o.fin){o.pret=true;dire("Un œuf bouge. Va voir les gobelins.",3,"oeuf")}
   for(const x of S.exps)if(!x.retour&&t>=x.fin){x.retour=true;dire(`De retour du ${LIEUX.find(l=>l.id===x.lieu).nom.replace(/^Le |^La /,"")}. Ils ont des choses à raconter.`,3.5,"exp")}
   // cadeaux du roi : un œuf à 2, 4 et 6 étages
-  for(const k of[2,4,6])if(nb()>=k&&!S.cadeaux[k]){S.cadeaux[k]=1;donnerOeuf("roi",k===2?12:20);dire(k===2?"Tiens, un œuf. Ne me demande pas d'où il vient.":"Encore un œuf. Je les trouve sous mon trône.",4)}
+  // cadeaux du roi : un œuf à 10 ouvriers dans la décharge, puis à 3 et 5 étages
+  if(!S.cadeaux.d&&S.etages[0].n>=10){S.cadeaux.d=1;donnerOeuf("roi",8);dire("Dix ouvriers ! Tiens, un œuf. Ne me demande pas d'où il vient.",4.5,"cad")}
+  for(const k of[3,5])if(nb()>=k&&!S.cadeaux[k]){S.cadeaux[k]=1;donnerOeuf("roi",15);dire("Encore un œuf. Je les trouve sous mon trône.",4)}
   // particules
   for(const p of pieces){p.t+=dt;p.vy+=500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}pieces=pieces.filter(p=>p.t<1.1);
   for(const f of flottants){f.t+=dt;f.y-=28*dt}flottants=flottants.filter(f=>f.t<1.4);
@@ -472,6 +483,33 @@ function attraperPepite(){const p=pepite;pepite=null;const x=Math.random();effet
   else if(x<.8){donnerOeuf("pepite",20);dire("Il y avait un œuf dans la pépite. Ne pose pas de questions.",3)}
   else{turbo=30;dire("Le troll a mangé la pépite. Monte-charge ×3 pendant 30 s.",3)}
   carte(true)}
+
+/* ---------- Les ouvriers bougent : aller au poste, travailler, porter à la caisse ---------- */
+const anim={},chefs={};
+function cadre(o){if(o.etat==="travaille"){const c=(o.ph*1.6)%1;return"w"+(c<.45?0:c<.6?1:2)}if(o.etat==="attend")return"w1";
+  const n=(o.ph*2|0)%2;return(o.etat==="porte"?"p":"m")+n}
+function ouvriersAnim(k,n){const a=anim[k]||(anim[k]=[]);while(a.length<n){const j=a.length;const et=["va","travaille","porte"][j%3];a.push({j,x:-1.3+((j*.37)%1)*2,z:-.05+(j%3)*.12,etat:et,t:Math.random()*3,dir:1,ph:Math.random()})}a.length=n;return a}
+function chefAnim(k){return chefs[k]||(chefs[k]={j:9,x:.6,z:.33,etat:"attend",t:2,dir:-1,ph:0,cible:.6})}
+function poste(k,o,n){const st=STATIONS[k];return{x:st.x[0]+(st.x[1]-st.x[0])*(((o.j*.618)%1)*.9+.05),z:st.z+(o.j%3)*.14-(o.j%2)*.05}}
+function marcher(o,x,z,v,dt){const d=x-o.x;o.dir=d<0?-1:1;const pas=v*dt;o.ph+=dt*2.6*v/.6;if(Math.abs(d)<=pas){o.x=x;o.z+=(z-o.z)*Math.min(1,dt*6);return Math.abs(z-o.z)<.02}o.x+=Math.sign(d)*pas;o.z+=(z-o.z)*Math.min(1,dt*3);return false}
+function animer(dt){
+  for(let k=0;k<nb();k++){const e=S.etages[k],a=anim[k];if(!a)continue;const n=a.length,plein=e.caisse>=caisseMax(k)-1e-6;
+    for(const o of a){
+      if(e.feu>0){if(o.etat!=="panique"){o.etat="panique";o.cible=-1.3+Math.random()*2.2}if(marcher(o,o.cible,o.z,1.3,dt)||Math.abs(o.x-o.cible)<.02)o.cible=-1.3+Math.random()*2.2;continue}
+      if(o.etat==="panique")o.etat="va";
+      const p=poste(k,o,n);
+      if(o.etat==="va"){if(marcher(o,p.x,p.z,.6,dt)){o.etat=plein?"attend":"travaille";o.t=1.6+Math.random()*3.2;o.ph=Math.random()}}
+      else if(o.etat==="attend"){if(!plein){o.etat="travaille";o.t=2}o.dir=1}
+      else if(o.etat==="travaille"){o.ph+=dt*(1.3+.25*(o.j%3));o.t-=dt;o.dir=STATIONS[k].x[0]<-.5?-1:1;if(plein)o.etat="attend";else if(o.t<=0)o.etat="porte"}
+      else if(o.etat==="porte"){if(marcher(o,.98-(o.j%3)*.11,.22+(o.j%2)*.1,.45+.08*(o.j%3),dt)){o.etat="pose";o.t=.35;
+        if(ecranY(yEtage(k),0)>0&&ecranY(yEtage(k),0)<H)pieces.push({x:ecranX(1.12),y:ecranY(yEtage(k)+.3,.42),vx:(Math.random()-.5)*40,vy:-110,t:.45,petit:1})}}
+      else if(o.etat==="pose"){o.t-=dt;o.dir=1;if(o.t<=0)o.etat="va"}
+    }
+    const c=chefDe(k);if(c){const ch=chefAnim(k);
+      if(e.feu>0){if(marcher(ch,ch.cible,.33,1.3,dt)||Math.abs(ch.x-ch.cible)<.02)ch.cible=-1+Math.random()*1.8;ch.etat="panique";continue}
+      if(ch.etat==="attend"||ch.etat==="travaille"){ch.t-=dt;ch.ph+=dt*.9;if(ch.t<=0){ch.etat="va";ch.cible=-.9+Math.random()*1.6}}
+      else if(marcher(ch,ch.cible,.33,.45,dt)){ch.etat=Math.random()<.5?"travaille":"attend";ch.t=2+Math.random()*3}}}
+}
 
 /* ---------- Dessin ---------- */
 const etoiles=Array.from({length:70},(_,i)=>({x:(i*97%100)/100,y:(i*53%61)/100,r:.6+(i%3)*.5}));
@@ -513,19 +551,15 @@ function tour(){
     if(!dessinerEtageImg(imgEtage(k,pal),k,k))dessinerEtageImg(imgEtage(k,0),k,k);
     const yk=yEtage(k);
     // ouvriers et chef, de l'arrière vers l'avant
-    const montres=Math.min(e.n,6),liste=[];
-    for(let j=0;j<montres;j++)liste.push({j,x:POSX[j]+.08*Math.sin(tps*.4+j*2+k),z:POSZ[j]});
-    const c=chefDe(k);if(c)liste.push({chef:c,x:.85,z:.2});
+    const liste=ouvriersAnim(k,Math.min(e.n,6)).map(o=>({...o,img:imgOuvrier(k,o.j%3,cadre(o))}));
+    const c=chefDe(k);if(c){const ch=chefAnim(k);liste.push({...ch,chef:c,img:imgGob(c,cadre(ch),METIERS[k].out)})}
     liste.sort((a,b)=>a.z-b.z);
     for(const o of liste){
-      const travaille=e.feu>0?0:e.caisse>=caisseMax(k)-1e-6?0:1;
-      let f=1;if(travaille){const ph=(tps*(1.4+.2*((o.j||0)%3))+(o.j||0)*.37+k*.13)%1;f=ph<.45?0:ph<.6?1:2}
-      ombrePied(o.x,yk,o.z,.2);
-      const hop=travaille&&f===2?.0:0;
-      if(o.chef){const im=imgGob(o.chef,f,METIERS[k].out);poser(im,o.x,yk+hop,o.z,true);
-        // fanion du chef
-        const sx=ecranX(o.x),sy=ecranY(yk+.98,o.z);cx.fillStyle="#f2b632";cx.beginPath();cx.moveTo(sx-6,sy);cx.lineTo(sx+6,sy);cx.lineTo(sx,sy+7);cx.fill()}
-      else poser(imgOuvrier(k,o.j%3,f),o.x,yk+hop,o.z,o.j%2===1);
+      const saut=o.etat==="va"||o.etat==="porte"||o.etat==="panique"?Math.abs(Math.sin(o.ph*Math.PI*2))*.025:0;
+      ombrePied(o.x,yk,o.z,.2);poser(o.img,o.x,yk+saut,o.z,o.dir<0);
+      if(o.chef){const sx=ecranX(o.x),sy=ecranY(yk+1.02,o.z);cx.fillStyle="#f2b632";cx.beginPath();cx.moveTo(sx-6,sy);cx.lineTo(sx+6,sy);cx.lineTo(sx,sy+7);cx.fill()}
+      if(o.etat==="panique"&&o.j%2===0){cx.font="400 15px Bungee,sans-serif";cx.fillStyle="#c8321e";cx.textAlign="center";cx.fillText("!",ecranX(o.x),ecranY(yk+.95,o.z))}
+      if(o.etat==="attend"&&o.j===0){cx.font="600 13px Geologica,sans-serif";cx.fillStyle="rgba(40,40,60,.7)";cx.textAlign="center";cx.fillText("Zz",ecranX(o.x)+12+3*Math.sin(tps*2),ecranY(yk+.95+.05*Math.sin(tps*2),o.z))}
     }
     if(e.feu>0)flammes(k);
     if(e.rats>0)rats(k);
@@ -546,7 +580,7 @@ function tour(){
       cx.shadowColor="rgba(255,200,40,.9)";cx.shadowBlur=18;cx.drawImage(im,-w/2,-h/2,w,h);cx.restore();p.sx=sx;p.sy=sy}}
   for(let k=0;k<nb();k++)if(vis(k))etiquette(k);
   cx.restore();
-  for(const p of pieces){cx.fillStyle="#f2b632";cx.strokeStyle="#a8730c";cx.lineWidth=1.5;cx.beginPath();cx.ellipse(p.x,p.y,6,6*Math.abs(Math.cos(p.t*12)),0,0,7);cx.fill();cx.stroke()}
+  for(const p of pieces){const r=p.petit?4:6;cx.fillStyle="#f2b632";cx.strokeStyle="#a8730c";cx.lineWidth=1.5;cx.beginPath();cx.ellipse(p.x,p.y,r,r*Math.abs(Math.cos(p.t*12)),0,0,7);cx.fill();cx.stroke()}
   cx.textAlign="center";cx.font="600 15px Geologica,sans-serif";
   for(const f of flottants){cx.globalAlpha=Math.max(0,1-f.t/1.4);cx.fillStyle=f.c;cx.fillText(f.txt,f.x,f.y)}cx.globalAlpha=1;
 }
@@ -575,14 +609,21 @@ function flammes(k){const yk=yEtage(k),e=S.etages[k];e.flam=[];
 function rats(k){const e=S.etages[k],yk=yEtage(k);const im=imgObj("rat",{obj:6,angle:Math.PI/2},.5);
   for(const r of e.ratsPos.slice(0,e.rats)){r.x+=r.v*.016;if(r.x>1||r.x<-1.4)r.v*=-1;poser(im,r.x,yk,r.z,r.v<0);r.sx=ecranX(r.x);r.sy=ecranY(yk+.1,r.z)}}
 
+function gongFlottant(){if(!gongEvt)return;const x=W-52,y=haut+70,a=Math.sin(tps*3)*.15,r=26,fin=gongEvt.t<4?(Math.sin(tps*14)>0?1:.5):1;
+  cx.save();cx.globalAlpha=fin;cx.translate(x,y-40);cx.rotate(a);cx.strokeStyle="#5a3a1a";cx.lineWidth=5;cx.beginPath();cx.moveTo(-r-6,0);cx.lineTo(r+6,0);cx.stroke();
+  cx.lineWidth=2.5;cx.beginPath();cx.moveTo(-10,0);cx.lineTo(-6,40-r);cx.moveTo(10,0);cx.lineTo(6,40-r);cx.stroke();
+  cx.shadowColor="rgba(255,200,40,.9)";cx.shadowBlur=18+8*Math.sin(tps*6);const g=cx.createRadialGradient(-8,32,3,0,40,r);g.addColorStop(0,"#ffe9a0");g.addColorStop(.55,"#e8a52a");g.addColorStop(1,"#8a5a0c");
+  cx.fillStyle=g;cx.beginPath();cx.arc(0,40,r,0,7);cx.fill();cx.shadowBlur=0;cx.strokeStyle="rgba(120,70,10,.6)";cx.lineWidth=2;cx.beginPath();cx.arc(0,40,r*.5,0,7);cx.stroke();cx.restore();
+  cx.font="400 12px Bungee,sans-serif";cx.fillStyle=nuit()?"#fff":"#1f2416";cx.textAlign="center";cx.fillText("Gong !",x,y+38);gongEvt.x=x;gongEvt.y=y}
 let dernier=0;
 function boucle(now){
   const dt=Math.min(.1,(now-(dernier||now))/1000);dernier=now;
   if(enJeu)avancer(dt);
+  if(pret3d)animer(dt);
   if(pret3d)travailler(14);
   // défilement doux
   if(!glisse){if(Math.abs(vitesseDefil)>5){defilVise=borneDefil(defilVise+vitesseDefil*dt);vitesseDefil*=.92}defil+=(defilVise-defil)*Math.min(1,dt*(reduit?60:9))}
-  cx.setTransform(DPR,0,0,DPR,0,0);ciel();if(pret3d)tour();
+  cx.setTransform(DPR,0,0,DPR,0,0);ciel();if(pret3d)tour();if(enJeu)gongFlottant();
   if(enJeu){hud();if((tps*4|0)!==hud.k){hud.k=tps*4|0;carte();majBadges();if(feuilleOuverte)rafraichirFeuille()}}
   if(feuilleOuverte==="fiche"&&(++vitrineN%2===0))vitrine();
   if(bulleT>0){bulleT-=dt;if(bulleT<=0)$("roi").classList.remove("vu")}
@@ -598,6 +639,7 @@ cv.addEventListener("pointercancel",()=>{glisse=false;depart=null});
 cv.addEventListener("wheel",e=>{defilVise=borneDefil(defilVise-e.deltaY);e.preventDefault()},{passive:false});
 function toucher(x,y){
   if(!enJeu)return;
+  if(gongEvt&&gongEvt.x&&Math.hypot(x-gongEvt.x,y-gongEvt.y)<46){ouvrirGong();return}
   if(pepite&&pepite.sx&&Math.hypot(x-pepite.sx,y-pepite.sy)<38){attraperPepite();return}
   for(let k=0;k<nb();k++){const e=S.etages[k];
     if(e.rats>0&&e.ratsPos)for(const r of e.ratsPos.slice(0,e.rats))if(r.sx&&Math.hypot(x-r.sx,y-r.sy)<34){e.rats--;e.ratsPos.splice(e.ratsPos.indexOf(r),1);effet("pose");flottants.push({txt:"Ouste",x:r.sx,y:r.sy-10,t:0,c:"#5d634f"});if(!e.rats)dire("Plus de rats. Pour l'instant.",2);carte(true);return}
@@ -624,38 +666,42 @@ function astuces(){
   astuce("a4","Ton premier œuf ! Ouvre les gobelins.",S.oeufs.length>0)||
   astuce("a5","Nomme ce gobelin chef d'étage : il produira même quand tu n'es pas là.",S.gobs.length>0&&!S.gobs.some(g=>g.role))||
   astuce("a6","Le monte-charge est trop lent. Ma tour s'étouffe !",debitMonte()<prodTotale()*.9&&nb()>=2)||
-  astuce("a7","Envoie un gobelin en expédition. Il reviendra avec des œufs. Ou sans chaussures.",S.gobs.length>=2);
+  astuce("a7","Le marais est ouvert : envoie un gobelin en expédition. Il reviendra avec un œuf. Ou sans chaussures.",S.gobs.length>=1&&S.gobs[0].role);
 }
 
 /* ---------- Haut de l'écran ---------- */
 function hud(){$("vOr").textContent=fmt(S.or);const p=Math.min(prodTotale(),debitMonte());$("vPs").textContent=fmt(p)+"/s";
   $("pFren").hidden=frenesie<=0;if(frenesie>0)$("pFren").textContent=`Frénésie ×${frenMult%1?frenMult.toFixed(2).replace(".",","):frenMult} · ${Math.ceil(frenesie)} s`;
   $("pTurbo").hidden=turbo<=0;if(turbo>0)$("pTurbo").textContent=`Monte-charge ×3 · ${Math.ceil(turbo)} s`;
-  const g=S.gongPret-maintenant();$("bGong").disabled=g>0;$("tGong").innerHTML=g>0?`Gong <span class="rech">${Math.ceil(g)} s</span>`:"Gong";
   if(S.record<nb()){S.record=nb();liste()}}
-function majBadges(){const o=S.oeufs.filter(o=>o.pret).length;$("nGob").hidden=!o;$("nGob").textContent=o;const x=S.exps.filter(x=>x.retour).length;$("nExp").hidden=!x;$("nExp").textContent=x}
+function majRaccourcis(){const g=S.gobs.length>0||S.oeufs.length>0,x=S.gobs.length>0;$("bGob").hidden=!g;$("bExp").hidden=!x;$("raccourcis").hidden=!g;placerPanneaux()}
+function majBadges(){majRaccourcis();const o=S.oeufs.filter(o=>o.pret).length;$("nGob").hidden=!o;$("nGob").textContent=o;const x=S.exps.filter(x=>x.retour).length;$("nExp").hidden=!x;$("nExp").textContent=x}
 
 /* ---------- La carte du bas ---------- */
 let carteSig="";
 function carte(force){
   const s=S.sel;let html="",sig="";
   if(s.t==="e"&&S.etages[s.i]){const i=s.i,e=S.etages[i],m=METIERS[i],q=combien(i),pg=prixGob(i,q),po=prixOutil(i),pp=prochainPalier(e.n),c=chefDe(i);
-    const pmax=e.outil>=OUTILS.length-1;
-    sig=[i,Math.floor(S.or>=pg),Math.floor(S.or>=po),e.n,e.outil,e.feu,e.rats,S.qte,c&&c.id,c&&c.pret>maintenant()?Math.ceil(c.pret-maintenant()):0,fmt(prodEtage(i)),Math.round(e.caisse/caisseMax(i)*10)].join();
+    const pmax=e.outil>=OUTILS.length-1,jg=Math.min(1,S.or/pg),jo=pmax?1:Math.min(1,S.or/po);
+    sig=[i,Math.round(jg*20),Math.round(jo*20),e.n,e.outil,e.feu,e.rats,S.qte,c&&c.id,c&&c.pret>maintenant()?Math.ceil(c.pret-maintenant()):0,fmt(prodEtage(i)),Math.round(e.caisse/caisseMax(i)*10)].join();
     if(!force&&sig===carteSig)return;
     const alerte=e.feu?`<div class="alerte">Au feu ! Encore ${e.feu} coup${e.feu>1?"s":""}.<button class="bouton" data-a="eteindre">Éteindre</button></div>`:e.rats?`<div class="alerte">${e.rats} rat${e.rats>1?"s":""} dans la caisse. Touche-les.</div>`:"";
     let chefH;
-    if(c){const pv=POUVOIRS[c.pouvoir],rest=Math.max(0,(c.pret||0)-maintenant());chefH=`<button class="achat chef" data-a="pouvoir" ${rest>0?"disabled":""}><canvas data-portrait="${c.id}" width="68" height="68"></canvas><span class="nom">${esc(pv.n)}</span><span class="det">${rest>0?"Prêt dans "+Math.ceil(rest)+" s":esc(c.nom)}</span></button>`}
-    else chefH=`<button class="achat" data-a="chef" ${S.gobs.length?"":"disabled"}><span class="nom">Nommer un chef</span><span class="det">${S.gobs.length?"Il produit même absent":"Il faut un gobelin"}</span></button>`;
+    if(c){const pv=POUVOIRS[c.pouvoir],rest=Math.max(0,(c.pret||0)-maintenant());chefH=`<button class="achat" data-a="pouvoir" ${rest>0?"disabled":""}><canvas data-portrait="${c.id}" width="112" height="112"></canvas><span class="nom">${esc(pv.n)}</span><span class="det">${rest>0?"dans "+Math.ceil(rest)+" s":esc(c.nom)}</span></button>`}
+    else chefH=`<button class="achat vide" data-a="chef" ${S.gobs.length?"":"disabled"}><span class="place">?</span><span class="nom">Chef</span><span class="det">${S.gobs.length?"Nommer":"Il faut un gobelin"}</span></button>`;
+    // la piste des paliers : ×2 à 10, 25, 50, 100, 200 ; nouveau décor à 25 et 100
+    const P=[0,...R.paliers],seg=P.findIndex((v,j)=>e.n<(P[j+1]??Infinity));const av=seg<0||seg>=R.paliers.length?1:(seg+(e.n-P[seg])/(P[seg+1]-P[seg]))/R.paliers.length;
+    const piste=`<div class="piste" aria-label="${e.n} ouvriers">${'<div class="rail"><i style="width:'+av*100+'%"></i></div>'}${R.paliers.map((v,j)=>`<span class="${e.n>=v?"ok":""} ${R.pal.includes(v)?"deco":""}" style="left:${(j+1)/R.paliers.length*100}%">${v}</span>`).join("")}</div>`;
     html=`<div class="tete"><h2>${m.nom}</h2><span class="prod">${pieceHTML}${fmt(prodEtage(i))}/s</span></div>
-    ${alerte||`<p class="quoi">${m.quoi}</p>`}
-    <div class="palier"><span>${e.n} ouvrier${e.n>1?"s":""}${pp?` · à ${pp}, production ×2`:" · tous les paliers atteints"}</span><span>Caisse ${Math.round(e.caisse/caisseMax(i)*100)} %</span><div class="barre"><i style="width:${pp?Math.min(100,e.n/pp*100):100}%"></i></div></div>
+    ${alerte}
+    <div class="ligne2"><span><b>${e.n}</b> ouvrier${e.n>1?"s":""}${pp?` · ×2 à ${pp}${R.pal.includes(pp)?", nouveau décor":""}`:""}</span><span class="caisse" title="Caisse"><i style="width:${Math.round(e.caisse/caisseMax(i)*100)}%"></i></span></div>
+    ${piste}
     <div class="achats">
-      <button class="achat fort" data-a="recruter" ${S.or<pg?"disabled":""}><span class="nom">+${q} ouvrier${q>1?"s":""}</span><span class="cout">${pieceHTML}${fmt(pg)}</span></button>
-      <button class="achat" data-a="outil" ${pmax||S.or<po?"disabled":""}><span class="nom">${pmax?"Outils au max":"Outils en "+OUTILS[e.outil+1].n.toLowerCase()}</span><span class="det">${pmax?OUTILS[e.outil].n:"production ×2"}</span>${pmax?"":`<span class="cout">${pieceHTML}${fmt(po)}</span>`}</button>
+      <button class="achat fort" data-a="recruter" ${S.or<pg?"disabled":""}><canvas data-icone="${i}.${e.outil}" width="112" height="112"></canvas><span class="nom">+${q} ouvrier${q>1?"s":""}</span><span class="cout">${pieceHTML}${fmt(pg)}</span><i class="jauge" style="width:${jg*100}%"></i></button>
+      <button class="achat" data-a="outil" ${pmax||S.or<po?"disabled":""}>${pmax?"":`<canvas data-icone="${i}.${e.outil+1}" width="112" height="112"></canvas>`}<span class="nom">${pmax?"Outils au max":OUTILS[e.outil+1].n}</span>${pmax?`<span class="det">${OUTILS[e.outil].n}</span>`:`<span class="cout">${pieceHTML}${fmt(po)}</span><span class="badge2">×2</span>`}<i class="jauge" style="width:${jo*100}%"></i></button>
       ${chefH}
     </div>
-    <div class="ligne2"><div class="qte" role="group" aria-label="Combien">${[1,10,"max"].map(v=>`<button data-q="${v}" aria-pressed="${S.qte===v}">${v==="max"?"Max":"×"+v}</button>`).join("")}</div><span>${OUTILS[e.outil].n}${c?" · chef "+esc(c.nom):""}</span></div>`;
+    <div class="qte" role="group" aria-label="Combien recruter">${[1,10,"max"].map(v=>`<button data-q="${v}" aria-pressed="${S.qte===v}">${v==="max"?"Max":"×"+v}</button>`).join("")}</div>`;
   }else if(s.t==="b"&&echafaudage()){const p=prixEtage(),m=METIERS[nb()];sig="b"+Math.floor(S.or>=p);if(!force&&sig===carteSig)return;
     html=`<div class="tete"><h2>Nouvel étage</h2></div><p class="quoi">${m.nom} : ${m.quoi.charAt(0).toLowerCase()+m.quoi.slice(1)}</p>
     <button class="bouton" data-a="construire" ${S.or<p?"disabled":""}>Construire ${m.nom.replace(/^L'/,"l'").replace(/^La /,"la ").replace(/^Le /,"le ")}<span class="prix">${pieceHTML}${fmt(p)}</span></button>`;
@@ -670,9 +716,10 @@ function carte(force){
     <button class="bouton second" data-a="classement">Voir les autres tours</button>`;
   }
   carteSig=sig;$("carte").innerHTML=html;
-  $("carte").querySelectorAll("[data-portrait]").forEach(peindrePortrait);
+  $("carte").querySelectorAll("[data-portrait]").forEach(peindrePortrait);$("carte").querySelectorAll("[data-icone]").forEach(peindreIcone);
   placerPanneaux();
 }
+function peindreIcone(c){const [i,o]=c.dataset.icone.split(".").map(Number);const im=iconeOuvrier(i,o);const x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);if(im){const k=Math.min(c.width/im.width,c.height/im.height);x.drawImage(im,(c.width-im.width*k)/2,c.height-im.height*k,im.width*k,im.height*k)}else setTimeout(()=>{if(c.isConnected)peindreIcone(c)},120)}
 function peindrePortrait(c){const g=gob(+c.dataset.portrait);if(!g)return;const im=portrait(g,c.width);const x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);if(im)x.drawImage(im,(c.width-im.width)/2,c.height-im.height);else setTimeout(()=>peindrePortrait(c),120)}
 $("carte").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.q){S.qte=b.dataset.q==="max"?"max":+b.dataset.q;carte(true);return}
@@ -781,7 +828,7 @@ function partir(){const l=LIEUX.find(l=>l.id===compo.lieu);if(!compo.eq.length)r
   dire(`${x.eq.map(id=>gob(id).nom).join(", ")} ${x.eq.length>1?"partent":"part"}. Ne revenez pas les mains vides.`,3);compo=null;carte(true);sauver();ouvrirExps()}
 function recit(id){const x=S.exps.find(x=>x.id===id);if(!x)return;const l=LIEUX.find(y=>y.id===x.lieu);const eq=x.eq.map(gob).filter(Boolean);
   const fouineur=eq.some(g=>aTrait(g,"Fouineur"));let orG=x.prod*l.mul*(1+.25*(eq.length-1))*(fouineur?1.5:1);
-  const oeuf=Math.random()<l.oeuf*(fouineur?1.2:1)+.05*(eq.length-1);const lignes=[];
+  const oeuf=S.premiereExp||Math.random()<l.oeuf*(fouineur?1.2:1)+.05*(eq.length-1);S.premiereExp=false;const lignes=[];
   const a=eq[Math.floor(Math.random()*eq.length)];lignes.push(l.recits[Math.floor(Math.random()*l.recits.length)].replace("{a}",a.nom));
   const avecTrait=eq.find(g=>g.traits.some(t=>RECITS_TRAIT[t])&&g!==a)||eq.find(g=>g.traits.some(t=>RECITS_TRAIT[t]));
   if(avecTrait&&Math.random()<.8){const t=avecTrait.traits.find(t=>RECITS_TRAIT[t]);lignes.push(RECITS_TRAIT[t].replace("{a}",avecTrait.nom))}
@@ -797,7 +844,7 @@ function recit(id){const x=S.exps.find(x=>x.id===id);if(!x)return;const l=LIEUX.
 /* ---------- Le gong du roi ---------- */
 const gong={actif:false,t:0,coups:[],touche:0,rate:0,secoue:0};
 const BATT=60/138*2,NB=8;
-function ouvrirGong(){if(S.gongPret>maintenant())return;Object.assign(gong,{actif:true,t:-1.2,coups:[],touche:0,rate:0,secoue:0,fini:false});$("scG").textContent="0 / 8";$("sG").textContent="Frappe quand l'anneau touche le gong.";$("gong").classList.add("vu");requestAnimationFrame(dessinGong)}
+function ouvrirGong(){gongEvt=null;Object.assign(gong,{actif:true,t:-1.2,coups:[],touche:0,rate:0,secoue:0,fini:false});$("scG").textContent="0 / 8";$("sG").textContent="Frappe quand l'anneau touche le gong.";$("gong").classList.add("vu");requestAnimationFrame(dessinGong)}
 function dessinGong(now){if(!gong.actif)return;const c=$("cGong"),x=c.getContext("2d"),w=c.width,r0=w*.28;
   gong.t+=1/60;gong.secoue*=.9;x.clearRect(0,0,w,w);
   x.save();x.translate(w/2+Math.sin(gong.t*50)*gong.secoue*6,w/2);
@@ -812,23 +859,23 @@ function dessinGong(now){if(!gong.actif)return;const c=$("cGong"),x=c.getContext
   requestAnimationFrame(dessinGong)}
 function frapperGong(){if(!gong.actif||gong.fini)return;let best=-1,bd=9;for(let n=0;n<NB;n++){if(gong.coups[n]!==undefined)continue;const d=Math.abs(n*BATT-gong.t);if(d<bd){bd=d;best=n}}
   gong.secoue=1;effet("gong");if(best>=0&&bd<.17){gong.coups[best]=true;gong.touche++}else if(best>=0&&bd<.4){gong.coups[best]=false;gong.rate++}$("scG").textContent=gong.touche+" / 8"}
-function finGong(){gong.fini=true;const m=1+.25*gong.touche;S.gongPret=maintenant()+R.gongRecharge;if(gong.touche>0){frenesie=20;frenMult=m}
+function finGong(){gong.fini=true;const m=1+.25*gong.touche;if(gong.touche>0){frenesie=20;frenMult=m}
   $("sG").textContent=gong.touche>=7?"Magnifique. Le Roi en pleure.":gong.touche>=4?"Pas mal. Le Roi tape du pied.":gong.touche?"Le Roi a mal aux oreilles.":"Le Roi fait semblant de ne pas avoir entendu.";
   $("scG").textContent=gong.touche?`Tout produit ×${m.toFixed(2).replace(".",",")} pendant 20 s`:"Rien cette fois";
   setTimeout(()=>{gong.actif=false;$("gong").classList.remove("vu")},1600);sauver()}
 $("cGong").addEventListener("pointerdown",frapperGong);
-$("bGong").addEventListener("click",ouvrirGong);
 $("bGob").addEventListener("click",()=>ouvrirGobs());
 $("bExp").addEventListener("click",()=>ouvrirExps());
 
 /* ---------- Classement ---------- */
 function rangs(){return[...AUTRES.map(a=>({...a})),{r:"nain",nom:"Toi",rec:Math.max(S.record,nb()),toi:1}].sort((a,b)=>b.rec-a.rec)}
 const tetes={};for(const a of[...AUTRES.map(a=>a.r),"nain"]){const im=new Image();im.src=`img/tete-${a}.webp`;tetes[a]=im}
-function liste(){$("liste").innerHTML=rangs().map((a,i)=>`<li class="${a.toi?"toi":""}"><span class="r">${i+1}</span><img src="img/tete-${a.r}.webp" alt=""><span>${esc(a.nom)}</span><b>${a.rec}</b></li>`).join("")}
+let rangAvant=0;
+function liste(){const L=rangs(),r=L.findIndex(a=>a.toi)+1;$("vRang").textContent=r===1?"1er":r+"e";if(rangAvant&&r<rangAvant&&enJeu){const d=L[r];dire(d?`Tu passes devant ${d.nom.replace(/^Le /,"le ").replace(/^L'/,"l'")}. Il ne va pas aimer.`:"",3.5)}rangAvant=r}
 function horizon(){const L=rangs(),mx=Math.max(...L.map(a=>a.rec));
   $("ciel").innerHTML=L.map(a=>`<div class="col ${a.toi?"toi":""}"><img src="img/tete-${a.r}.webp" alt=""><span class="n">${a.rec}</span><div class="t" style="height:${a.rec/mx*72}%"></div></div>`).join("");
   $("noms").innerHTML=L.map(a=>`<span>${esc(a.nom.replace(/^Le |^La |^L'/,""))}</span>`).join("");$("horizon").classList.add("vu")}
-$("bclass").addEventListener("click",horizon);$("cote").addEventListener("click",horizon);
+$("bclass").addEventListener("click",horizon);
 document.querySelectorAll("[data-fermer]").forEach(b=>b.addEventListener("click",fermer));
 
 /* ---------- L'absence ---------- */
@@ -837,7 +884,7 @@ function absence(sec,force){
   const chefs=S.etages.map((e,i)=>chefDe(i)?prodEtage(i,true):0).reduce((a,b)=>a+b,0);
   const debit=debitMonte(),g=Math.min(chefs,debit)*sec;
   const t=maintenant();for(const o of S.oeufs)o.fin-=sec;for(const x of S.exps){x.fin-=sec;x.debut-=sec}for(const gg of S.gobs){gg.blesse-=sec;if(gg.pret)gg.pret-=sec;if(gg.role&&gg.role.t==="chef")gagnerXp(gg,sec)}
-  S.gongPret-=sec;S.or+=g;S.orTotal+=g;
+  S.or+=g;S.orTotal+=g;
   const sansChef=S.etages.filter((e,i)=>!chefDe(i)).length;
   avancer(0);const oe=S.oeufs.filter(o=>o.pret||o.fin<=t).length,ex=S.exps.filter(x=>x.retour||x.fin<=t).length;
   const lignes=[];if(chefs>debit)lignes.push("Le troll n'a pas pu tout monter. Un monte-charge plus grand rapporterait plus.");
@@ -918,7 +965,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden){sauver();i
   imgEtage(-1,0);for(let k=0;k<S.etages.length;k++)imgEtage(k,palVisuel(S.etages[k].n));imgEtage(9,0);imgEtage(10,2,0);
   travailler(1e9);$("chargement").hidden=true;$("jouer").disabled=false;
   carte(true);liste();
-  if(TEST){window.__tour={S:()=>S,R,set:o=>Object.assign(S,o),demarrer,avancer,absence,construire,recruter,donnerOeuf,eclore,choisir,ouvrirGobs,ouvrirExps,incident,lancerPepite,attraperPepite,ouvrirGong,fermer,carte,fiche,nommerChef,gob,file:()=>file.length,travailler,monte:()=>monte,debitMonte,prodTotale,eteindre,viserEtage,etat:()=>({W,H,TW,haut,bas,sol,defil})}}
+  if(TEST){window.__tour={S:()=>S,R,set:o=>Object.assign(S,o),demarrer,avancer,absence,construire,recruter,donnerOeuf,eclore,choisir,ouvrirGobs,ouvrirExps,incident,lancerPepite,attraperPepite,ouvrirGong,fermer,carte,fiche,nommerChef,gob,file:()=>file.length,travailler,anim:()=>anim,monte:()=>monte,debitMonte,prodTotale,eteindre,viserEtage,etat:()=>({W,H,TW,haut,bas,sol,defil})}}
   if(new URLSearchParams(location.search).has("jouer"))demarrer();else $("debut").classList.add("vu");
 })();
 requestAnimationFrame(boucle);

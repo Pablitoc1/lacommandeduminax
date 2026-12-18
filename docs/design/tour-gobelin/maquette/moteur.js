@@ -33,18 +33,28 @@ void camera(out vec3 ro,out vec3 rd){vec2 f=(gl_FragCoord.xy+J)/R;float sx=mix(u
 /* ---------- Les pièces : gobelins, le Roi, le troll, les objets ---------- */
 const PIECES = LIB + `
 uniform int uObj,uOr,uNez,uDent,uCoif,uOut,uYeux,uLeg;
-uniform float uVentre,uTaille,uPose,uFill,uFis;
+uniform float uVentre,uTaille,uPose,uFill,uFis,uPas;uniform int uPorte;
 uniform vec3 uPeau,uTenue,uTenue2,uOutM;
 // Le gobelin : pieds nus, tunique, grosse tête et grandes oreilles, comme le Roi
 H gob(vec3 p){H h=H(1e3,0);p/=uTaille;vec3 q=vec3(abs(p.x),p.yz);float v=uVentre;
  // jambes et pieds
- float ja=cap(q,vec3(.15,.12,0),vec3(.13,.36,0),.078);ja=smin(ja,ell(q-vec3(.17,.065,.085),vec3(.11,.07,.18)),.05);
- for(int i=0;i<3;i++)ja=smin(ja,length(q-vec3(.11+.06*float(i),.055,.245-.02*float(i)))-.042,.02);U(h,smax(ja,-p.y+.004,.02),1);
+ float ph=uPas*(p.x>0.?1.:-1.);vec3 ql=q-vec3(0,max(ph,0.)*.07,ph*.15);vec3 qh=q-vec3(0,0,ph*.06);
+ float ja=smin(cap(qh,vec3(.15,.36,0),vec3(.14,.2,0),.078),cap(ql,vec3(.14,.22,0),vec3(.13,.12,0),.076),.04);ja=smin(ja,ell(ql-vec3(.17,.065,.085),vec3(.11,.07,.18)),.05);
+ for(int i=0;i<3;i++)ja=smin(ja,length(ql-vec3(.11+.06*float(i),.055,.245-.02*float(i)))-.042,.02);U(h,smax(ja,-p.y+.004,.02),1);
  // culotte, tunique, ventre, ceinture
  U(h,smax(rc(p,vec3(0,.33,0),vec3(0,.52,0),.22+.03*v,.25+.05*v),.3-p.y,.03),4);
  float tu=rc(p,vec3(0,.46,0),vec3(0,.82,0),.27+.07*v,.22);tu=smin(tu,ell(p-vec3(0,.56,.06+.04*v),vec3(.25+.09*v,.24+.04*v,.22+.12*v)),.08);
  tu=smax(tu,.42-p.y+.02*sin(atan(p.x,p.z)*8.),.03);U(h,tu,5);
  U(h,length(vec2(length(p.xz*vec2(1.,1.+.3*v))-.27-.08*v,(p.y-.5)*.7))-.025,7);U(h,box(p-vec3(0,.5,.28+.14*v),vec3(.05,.045,.02),.01),8);
+ if(uPorte>0){vec3 qa=q;U(h,os(qa,vec3(.25,.78,0),vec3(.34,.62,.2),vec3(.2,.66,.38),.075,.068,.06),1);U(h,length(qa-vec3(.18,.67,.41))-.07,1);
+  vec3 b=p-vec3(0,.7,.45);
+  if(uPorte==1)U(h,ell(b,vec3(.2,.17,.15))+.01*sin(p.y*40.)*sin(p.x*30.),23);
+  if(uPorte==2){U(h,box(b,vec3(.17,.06,.1),.02),8);U(h,box(b-vec3(0,.11,0),vec3(.12,.05,.08),.02),8);}
+  if(uPorte==3){U(h,box(b-vec3(.12,0,0),vec3(.28,.022,.04),.01),14);U(h,box(b-vec3(-.2,0,0),vec3(.025,.02,.11),.01),8);U(h,cap(b,vec3(-.22,0,0),vec3(-.34,0,0),.025),19);}
+  if(uPorte==4){U(h,cylx(b,.15-.03*smoothstep(.05,.18,abs(b.x)),.19),19);U(h,cylx(b-vec3(.12,0,0),.145,.012),14);U(h,cylx(b+vec3(.12,0,0),.145,.012),14);}
+  if(uPorte==5){U(h,box(b,vec3(.18,.15,.14),.015),19);U(h,box(b-vec3(0,.16,0),vec3(.19,.015,.15),.01),14);}
+  if(uPorte==6){U(h,smin(length(b)-.11,cap(b,vec3(0),vec3(0,.17,0),.035),.04),24);U(h,cap(b,vec3(0,.18,0),vec3(0,.22,0),.04),19);}
+ }else{
  // bras gauche, le long du corps
  U(h,os(p,vec3(.25,.78,0),vec3(.4,.6,.04),vec3(.38,.46,.14),.075,.068,.06),1);U(h,ell(p-vec3(.37,.43,.17),vec3(.08,.075,.08)),1);
  // bras droit : il lève l'outil (uPose 0) et frappe (uPose 1)
@@ -59,6 +69,7 @@ H gob(vec3 p){H h=H(1e3,0);p/=uTaille;vec3 q=vec3(abs(p.x),p.yz);float v=uVentre
  if(uOut==4){vec3 b=ha+vec3(0,.08,.04);U(h,max(cyl(b-p,.085,.1),-cyl(b-p+vec3(0,-.02,0),.065,.1)),20);U(h,ell(p-b-vec3(0,.11,0),vec3(.095,.045,.095))+.004*sin(p.x*60.)*sin(p.z*60.),22);U(h,anneau((p-b-vec3(-.1,0,0)).zyx,.05,.014),20);}
  if(uOut==5){U(h,ell(p-vec3(-.12,.92,-.24),vec3(.26,.24,.22))+.01*sin(p.y*30.)*sin(p.x*25.),23);U(h,length(p-vec3(-.02,1.08,-.15))-.04,8);}
  if(uOut==6){vec3 b=ha+vec3(0,.1,.03);U(h,smin(length(p-b)-.07,cap(p,b,b+vec3(0,.1,0),.025),.03),24);U(h,cap(p,b+vec3(0,.12,0),b+vec3(0,.15,0),.03),19);}
+ }
  //@tete
  float te=ell(p-vec3(0,1.33,0),vec3(.51,.43,.43));te=smin(te,ell(p-vec3(0,1.14,.12),vec3(.3,.17,.27)),.12);
  // oreilles : 0 pointues, 1 tombantes, 2 en chou, 3 immenses percées
@@ -316,7 +327,7 @@ function init(roiGlsl) {
   const roi = roiGlsl.replace('H map(', 'H mapRoi(').replace('vec3 mat(int m', 'vec3 matRoi(int m');
   progP = compiler(PIECES.replace('ROI_GLSL', roi));
   progE = compiler(ETAGES);
-  locP = locs(progP, 'R uCrop uTilt uA uEch J uObj uOr uNez uDent uCoif uOut uYeux uLeg uVentre uTaille uPose uFill uFis uPeau uTenue uTenue2 uOutM');
+  locP = locs(progP, 'R uCrop uTilt uA uEch J uObj uOr uNez uDent uCoif uOut uYeux uLeg uVentre uTaille uPose uFill uFis uPas uPorte uPeau uTenue uTenue2 uOutM');
   locE = locs(progE, 'R uCrop uTilt uA uEch J uMet uPal uFill');
   gl.disable(gl.BLEND);
   return true;
@@ -335,7 +346,7 @@ function copier(w, h, ss) {
 }
 
 /* Un gobelin, le Roi, le troll ou un objet. g : description. ppm : pixels par unité du monde. */
-const DEF = {obj: 0, or: 0, nez: 0, dent: 0, coif: 0, out: 0, yeux: 0, leg: 0, ventre: 0, taille: 1, pose: .5, fill: 0, fis: 0,
+const DEF = {pas: 0, porte: 0, obj: 0, or: 0, nez: 0, dent: 0, coif: 0, out: 0, yeux: 0, leg: 0, ventre: 0, taille: 1, pose: .5, fill: 0, fis: 0,
   peau: [.15, .36, .085], tenue: [.4, .25, .1], tenue2: [.25, .2, .12], outM: [.45, .45, .47], ech: .42, angle: -.55};
 const BOITES = {0: [-.95, .95, -.32, 2.3], 1: [-.85, .9, -.3, 2.1], 2: [-1.05, 1.05, -.35, 2.05], 3: [-.42, .42, -.18, 1.38], 4: [-.45, .45, -.15, .85], 5: [-.3, .3, -.1, .45], 6: [-.35, .35, -.15, .45]};
 function piece(gd, ppm, ss = 2, angle) {
@@ -346,7 +357,7 @@ function piece(gd, ppm, ss = 2, angle) {
     gl.uniform1f(l.uA, angle ?? g.angle); gl.uniform1f(l.uEch, e);
     gl.uniform1i(l.uObj, g.obj); gl.uniform1i(l.uOr, g.or); gl.uniform1i(l.uNez, g.nez); gl.uniform1i(l.uDent, g.dent); gl.uniform1i(l.uCoif, g.coif);
     gl.uniform1i(l.uOut, g.out); gl.uniform1i(l.uYeux, g.yeux); gl.uniform1i(l.uLeg, g.leg);
-    gl.uniform1f(l.uVentre, g.ventre); gl.uniform1f(l.uTaille, g.taille); gl.uniform1f(l.uPose, g.pose); gl.uniform1f(l.uFill, g.fill); gl.uniform1f(l.uFis, g.fis);
+    gl.uniform1f(l.uVentre, g.ventre); gl.uniform1f(l.uTaille, g.taille); gl.uniform1f(l.uPose, g.pose); gl.uniform1f(l.uFill, g.fill); gl.uniform1f(l.uFis, g.fis); gl.uniform1f(l.uPas, g.pas); gl.uniform1i(l.uPorte, g.porte);
     gl.uniform3f(l.uPeau, ...g.peau); gl.uniform3f(l.uTenue, ...g.tenue); gl.uniform3f(l.uTenue2, ...g.tenue2); gl.uniform3f(l.uOutM, ...g.outM);
   });
   const c = copier(w, h, ss); c.pied = -crop[2] / (crop[3] - crop[2]); c.cx = -crop[0] / (crop[1] - crop[0]); return c;
