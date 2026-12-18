@@ -103,7 +103,7 @@ Les critères du brief concernés sont couverts ; lint, tests unitaires et tests
 - Lire, écrire ou afficher un mot de passe, une clé SSH ou un secret. C'est le PO qui les saisit.
 - Ajouter un service externe sans l'accord du PO.
 - Envoyer des messages ou des e-mails à de vraies personnes.
-- Écrire un prénom, un nom ou un e-mail réel dans le dépôt (code, tests, docs, commits). Les figurines portent leur rôle ; les prénoms affichés viennent du réglage `BANDE_PRENOMS` du serveur.
+- Écrire un prénom, un nom ou un e-mail réel dans le dépôt (code, tests, docs, commits). Les figurines portent leur rôle et s'affichent par leur surnom (`src/lib/bande.ts`) ; aucun prénom n'est affiché.
 - Supprimer des données de production.
 - Désactiver un test, une règle de sécurité ou une vérification pour « faire passer ».
 

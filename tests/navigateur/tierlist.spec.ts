@@ -41,14 +41,14 @@ async function classer(page: Page, lignes: number[]) {
 }
 
 test("sans compte : créer, classer et récupérer l'image", async ({ page, request }) => {
-  const chemin = await creerTierlistDeLaBande(page, "Qui survit aux zombies", ["Gobelin", "Parrain", "Ours", "Durag"]);
-  await expect(page.locator(".tl-carte b")).toHaveText("Gobelin");
+  const chemin = await creerTierlistDeLaBande(page, "Qui survit aux zombies", ["Roi gobelin", "Parrain", "Ours", "Dealer"]);
+  await expect(page.locator(".tl-carte b")).toHaveText("Le Roi gobelin");
   await toutTientSansDefiler(page);
   await page.locator('[data-ligne="0"]').click();
-  await expect(page.locator(".tl-carte b")).toHaveText("Parrain");
-  // Annuler remet Gobelin en jeu.
+  await expect(page.locator(".tl-carte b")).toHaveText("Le Parrain");
+  // Annuler remet le Roi gobelin en jeu.
   await page.getByRole("button", { name: "Annuler la dernière" }).click();
-  await expect(page.locator(".tl-carte b")).toHaveText("Gobelin");
+  await expect(page.locator(".tl-carte b")).toHaveText("Le Roi gobelin");
   await classer(page, [0, 1, 4, 2, 3]);
   await expect(page.getByRole("button", { name: "Partager l'image" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Créer un compte pour comparer" })).toBeVisible();
@@ -75,7 +75,7 @@ test("sans compte : créer, classer et récupérer l'image", async ({ page, requ
 test("avec un compte : la comparaison, le jumeau, l'ardoise d'un ami", async ({ browser }) => {
   const a = await browser.newPage({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
   const pseudoA = await creerCompte(a, "tla");
-  const chemin = await creerTierlistDeLaBande(a, "Qui arrive à l'heure", ["Nain", "Chat", "Coureur", "Gorille"]);
+  const chemin = await creerTierlistDeLaBande(a, "Qui arrive à l'heure", ["Nain", "Chat", "Roi du mercato", "Gorille"]);
   await classer(a, [0, 1, 2, 3, 4]);
   await expect(a.getByText("Personne d'autre ne l'a faite")).toBeVisible();
 

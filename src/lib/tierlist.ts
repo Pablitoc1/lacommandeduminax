@@ -72,7 +72,6 @@ export const MAX_CARTES = 30;
 export const LONGUEUR_TITRE = 80;
 
 export const FIGURINES_BANDE: readonly string[] = bande.ids;
-export const nomFigurine = (id: string) => id.charAt(0).toUpperCase() + id.slice(1);
 export const teteFigurine = (id: string) => imageBande(`/bande/tetes/${id}.webp`);
 export const grandeFigurine = (id: string) => imageBande(`/bande/figurines/${id}.webp`);
 

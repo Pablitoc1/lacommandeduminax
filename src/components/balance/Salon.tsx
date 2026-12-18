@@ -24,7 +24,9 @@ import { TYPES_CHERCHABLES } from "@/lib/tierlist";
 import type { Resultat } from "@/lib/types";
 import { Icone } from "@/components/ui/Icone";
 import { MessageErreur } from "@/components/ui/Erreur";
+import { BoutonSon } from "@/components/son/BoutonSon";
 import { Cadran, type TeteCadran } from "./Cadran";
+import { useSonsSalon, useTicFinal } from "./sons";
 
 type Compte = { nom: string; figurine: string } | null;
 type Reponse = Resultat<{ moi?: string }>;
@@ -50,6 +52,7 @@ export function Salon({ code, compte, present, ferme: dejaFerme, noms }: { code:
   const [ferme, setFerme] = useState(dejaFerme);
   const [erreur, setErreur] = useState<string | null>(null);
   const decalage = useRef(0);
+  useSonsSalon(vue);
 
   // Un membre connecté rejoint tout seul, avec son nom et sa figurine.
   useEffect(() => {
@@ -127,18 +130,22 @@ function Ferme() {
 
 function Quitter({ code, agir }: { code?: string; agir?: (g: Geste) => Promise<Reponse> }) {
   const router = useRouter();
+  // Le réglage du son reste à portée pendant tout le jeu, à côté de la sortie.
   return (
-    <button
-      type="button"
-      className="bl-rond"
-      aria-label="Quitter le salon"
-      onClick={async () => {
-        if (code && agir) await agir({ type: "quitter" });
-        router.push("/jouer");
-      }}
-    >
-      <Icone nom="sortie" />
-    </button>
+    <span className="bl-coin">
+      <BoutonSon className="bl-rond" />
+      <button
+        type="button"
+        className="bl-rond"
+        aria-label="Quitter le salon"
+        onClick={async () => {
+          if (code && agir) await agir({ type: "quitter" });
+          router.push("/jouer");
+        }}
+      >
+        <Icone nom="sortie" />
+      </button>
+    </span>
   );
 }
 
@@ -408,8 +415,9 @@ function useMaintenant(actif: boolean, decalage: React.RefObject<number>) {
 
 function Minuteur({ finLe, duree, decalage }: { finLe: number | null; duree: number; decalage: React.RefObject<number> }) {
   const maintenant = useMaintenant(finLe !== null, decalage);
+  const reste = finLe === null ? 0 : Math.max(0, (finLe - maintenant) / 1000);
+  useTicFinal(finLe === null || !duree ? null : Math.ceil(reste));
   if (finLe === null || !duree) return null;
-  const reste = Math.max(0, (finLe - maintenant) / 1000);
   const part = Math.min(100, (reste / duree) * 100);
   return (
     <div className="bl-minuteur" role="timer" aria-label={`${Math.ceil(reste)} secondes`} data-presse={reste <= 5 ? "" : undefined} style={{ "--part": `${part}%` } as React.CSSProperties}>
@@ -612,7 +620,7 @@ function DonnerIndice({ vue, agir, noms, decalage, duree }: { vue: VueSalon; agi
 
 const NOMS_TYPES: Record<(typeof TYPES_CHERCHABLES)[number], string> = { film: "Film", album: "Son", anime: "Anime", jeu: "Jeu", livre: "Livre" };
 
-function ChercherOeuvre({ choisie, onChoisir }: { choisie: { titre: string; image: string | null } | null; onChoisir: (o: { titre: string; image: string | null }) => void }) {
+export function ChercherOeuvre({ choisie, onChoisir }: { choisie: { titre: string; image: string | null } | null; onChoisir: (o: { titre: string; image: string | null }) => void }) {
   const [type, setType] = useState<(typeof TYPES_CHERCHABLES)[number]>("film");
   const [q, setQ] = useState("");
   const [resultats, setResultats] = useState<{ cle: string; titre: string; image: string | null }[]>([]);

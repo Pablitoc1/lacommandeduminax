@@ -1,6 +1,6 @@
-/** Prénoms de la bande lus hors du dépôt (variable BANDE_PRENOMS) : lecture, reconnaissance d'un pseudo, textes de l'archive. */
+/** Figurines : surnoms affichés, prénoms lus hors du dépôt (variable BANDE_PRENOMS) seulement pour reconnaître un pseudo. */
 import { describe, expect, it } from "vitest";
-import { avecPrenoms, figurineActuelle, figurineDuNom, lirePrenoms, nomsFigurines, prenomDe } from "@/lib/bande";
+import { avecSurnoms, figurineActuelle, figurineDuNom, lirePrenoms, nomsFigurines, surnomDansPhrase, surnomDe } from "@/lib/bande";
 
 // Prénoms inventés pour le test.
 const p = lirePrenoms("nain=Bastien; gobelin=Élio ; randonneur=Octave/Tavo ; inconnu=Personne; ours=");
@@ -11,10 +11,20 @@ describe("prénoms de la bande", () => {
     expect(lirePrenoms(undefined)).toEqual({});
   });
 
-  it("affiche le prénom, sinon le nom du rôle", () => {
-    expect(prenomDe(p, "gobelin")).toBe("Élio");
-    expect(prenomDe(p, "ours")).toBe("Ours");
-    expect(nomsFigurines({}).parrain).toBe("Parrain");
+  it("affiche le surnom, jamais le prénom, sinon le nom du rôle", () => {
+    expect(surnomDe("gobelin")).toBe("Le Roi gobelin");
+    expect(surnomDe("pirate")).toBe("Pirate");
+    expect(nomsFigurines().parrain).toBe("Le Parrain");
+    expect(Object.values(nomsFigurines())).not.toContain("Élio");
+  });
+
+  it("place le surnom dans une phrase", () => {
+    expect(surnomDansPhrase("nain")).toBe("le Nain");
+    expect(surnomDansPhrase("nain", { debut: true })).toBe("Le Nain");
+    expect(surnomDansPhrase("nain", { de: "de " })).toBe("du Nain");
+    expect(surnomDansPhrase("ours", { de: "de " })).toBe("de l'Ours");
+    expect(surnomDansPhrase("ours", { de: "De " })).toBe("De l'Ours");
+    expect(surnomDansPhrase("pirate", { de: "de " })).toBe("de Pirate");
   });
 
   it("reconnaît un pseudo par son prénom, un surnom ou le rôle", () => {
@@ -32,10 +42,10 @@ describe("prénoms de la bande", () => {
     expect(figurineActuelle(p, null)).toBeNull();
   });
 
-  it("remplace les rôles dans les textes de l'archive, avec l'élision", () => {
-    expect(avecPrenoms(p, "Le mariage de {gobelin}")).toBe("Le mariage d'Élio");
-    expect(avecPrenoms(p, "Le mariage de {nain}")).toBe("Le mariage de Bastien");
-    expect(avecPrenoms({}, "Le mariage de {gobelin}")).toBe("Le mariage de Gobelin");
-    expect(avecPrenoms(p, "Rien {inconnu}")).toBe("Rien {inconnu}");
+  it("remplace les rôles dans les textes de l'archive par les surnoms", () => {
+    expect(avecSurnoms("Le mariage de {gobelin}")).toBe("Le mariage du Roi gobelin");
+    expect(avecSurnoms("Le mariage de {ours}")).toBe("Le mariage de l'Ours");
+    expect(avecSurnoms("{nain} a raison")).toBe("Le Nain a raison");
+    expect(avecSurnoms("Rien {inconnu}")).toBe("Rien {inconnu}");
   });
 });

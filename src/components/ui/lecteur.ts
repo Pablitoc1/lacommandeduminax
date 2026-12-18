@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { attenuer } from "@/components/son/moteur";
 
 /**
  * Le lecteur des extraits musicaux, commun à tout le site : un seul son à la fois.
@@ -18,6 +19,7 @@ const ARRET: EtatLecture = { morceau: null, etat: "arret", progres: 0, joue: nul
 
 function changer(suite: Partial<EtatLecture>) {
   etat = { ...etat, ...suite };
+  attenuer("extrait", etat.morceau !== null && etat.etat !== "erreur");
   abonnes.forEach((f) => f());
 }
 
@@ -57,12 +59,6 @@ export function jouer(morceau: Morceau): void {
       })
       .catch(() => {});
   }
-}
-
-/** Joue l'extrait, sauf s'il est déjà en cours (choisir un artiste fait entendre son titre le plus connu). */
-export function ecouter(morceau: Morceau): void {
-  if (etat.morceau?.cle === morceau.cle && etat.etat !== "erreur") return;
-  jouer(morceau);
 }
 
 export function arreter(): void {

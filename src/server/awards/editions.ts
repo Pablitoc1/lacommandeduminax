@@ -2,8 +2,7 @@ import "server-only";
 import { and, asc, desc, eq, inArray, isNull, lt } from "drizzle-orm";
 import { ETAPES_DATEES, type CalendrierDTO, type EditionResumeDTO, type Id, type MembreDTO, type OeuvreDTO, type Phase, type QuestionDTO, type ResultatQuestionDTO, type SourceQuestion, type ThemeDTO, type TypeOeuvre } from "@/lib/types";
 import { compte, edition, membre, oeuvre, question, resultat, suggestion, theme } from "../../../db/schema";
-import { avecPrenoms } from "@/lib/bande";
-import { prenomsBande } from "../bande";
+import { avecSurnoms } from "@/lib/bande";
 import { db } from "../db";
 import { imageCatalogue } from "../catalogue/adresses";
 import { completerImages } from "../catalogue/service";
@@ -69,10 +68,9 @@ async function lAnDernier(e: LigneEdition): Promise<Map<string, string[]>> {
     .innerJoin(question, eq(question.id, resultat.questionId))
     .where(eq(question.editionId, precedente.id))
     .orderBy(asc(question.code), asc(resultat.ordre));
-  const prenoms = prenomsBande();
   for (const l of lignes) {
     const liste = parCode.get(l.code) ?? [];
-    if (liste.length < 4) liste.push(avecPrenoms(prenoms, l.libelle));
+    if (liste.length < 4) liste.push(avecSurnoms(l.libelle));
     parCode.set(l.code, liste);
   }
   return parCode;
@@ -89,7 +87,6 @@ export async function questionsEdition(e: LigneEdition): Promise<QuestionDTO[]> 
       .orderBy(asc(theme.ordre), asc(question.ordre)),
     lAnDernier(e),
   ]);
-  const prenoms = prenomsBande();
   return lignes.map(({ q, theme: nomTheme }) => ({
     id: q.id,
     code: q.code,
@@ -101,8 +98,8 @@ export async function questionsEdition(e: LigneEdition): Promise<QuestionDTO[]> 
     etape: q.etape,
     maxChoix: q.maxChoix,
     maxVote: q.maxVote,
-    // Une option peut citer la bande (« Le mariage de {gobelin} ») : le prénom vient du serveur.
-    options: q.options?.map((o) => avecPrenoms(prenoms, o)) ?? null,
+    // Une option peut citer un membre (« Le mariage de {gobelin} ») : il devient son surnom.
+    options: q.options?.map((o) => avecSurnoms(o)) ?? null,
     secrete: q.secrete,
     lAnDernier: precedents.get(q.code) ?? null,
   }));
@@ -158,7 +155,6 @@ export async function resultatsTexte(questions: QuestionDTO[]): Promise<Resultat
   const cles = [...new Set(lignes.flatMap((l) => (l.candidatCle && !l.candidatCle.startsWith("membre:") ? [l.candidatCle] : [])))];
   const oeuvres = cles.length ? await db().select().from(oeuvre).where(inArray(oeuvre.cle, cles)) : [];
   await completerImages(oeuvres);
-  const prenoms = prenomsBande();
   const parCle = new Map(oeuvres.map((o) => [o.cle, { genre: "oeuvre" as const, cle: o.cle, oeuvre: oeuvreDTO(o) }]));
   return questions
     .map((q) => ({ question: q, lignes: lignes.filter((l) => l.questionId === q.id) }))
@@ -167,6 +163,6 @@ export async function resultatsTexte(questions: QuestionDTO[]): Promise<Resultat
       question: q,
       nbReponses: 0,
       // archive : chiffres inconnus (0)
-      totaux: ls.map((l) => ({ libelle: avecPrenoms(prenoms, l.libelle), nb: l.nb ?? 0, ...(l.candidatCle && parCle.has(l.candidatCle) ? { candidat: parCle.get(l.candidatCle) } : {}) })),
+      totaux: ls.map((l) => ({ libelle: avecSurnoms(l.libelle), nb: l.nb ?? 0, ...(l.candidatCle && parCle.has(l.candidatCle) ? { candidat: parCle.get(l.candidatCle) } : {}) })),
     }));
 }

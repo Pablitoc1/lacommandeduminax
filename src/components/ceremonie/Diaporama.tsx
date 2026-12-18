@@ -175,8 +175,9 @@ export function Diaporama({ palmares, retour, depart = 0 }: { palmares: Palmares
     return () => window.removeEventListener("keydown", touche);
   }, [aller, index, pas.length, pleinEcran, basculerSon, enLecture]);
 
+  // Pas de son de bouton pendant le spectacle : seulement la sonnette et le compte à rebours.
   return (
-    <div ref={racine} className="ceremonie fixed inset-0 flex flex-col items-center justify-center">
+    <div ref={racine} className="ceremonie fixed inset-0 flex flex-col items-center justify-center" data-son="aucun">
       <div
         className="c-scene relative"
         onClick={(e) => {

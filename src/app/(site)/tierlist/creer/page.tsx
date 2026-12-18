@@ -14,7 +14,7 @@ export default function PageCreer() {
   );
 }
 
-/** Les prénoms de la bande sont lus à chaque requête (réglage du serveur, jamais dans le dépôt). */
+/** Les surnoms des figurines (`src/lib/bande.ts`). */
 async function AvecNoms() {
   return (
     <NomsBande noms={await nomsBande()}>

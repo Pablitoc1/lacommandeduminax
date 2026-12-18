@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type TouchEvent } from "react";
 import type { CandidatDTO, CandidatEntree, EditionDTO, Id, QuestionDTO, Valeur, ValeurEntree } from "@/lib/types";
 import { proposer, repondre, voter } from "@/server/actions/edition";
 import { BarreLecture } from "@/components/ui/Extrait";
+import { jouerEffet } from "@/components/son/effets";
 import { Icone } from "@/components/ui/Icone";
 import { arreter } from "@/components/ui/lecteur";
 import { useEnregistrement } from "./enregistrement";
@@ -178,6 +179,8 @@ export function Questionnaire({ edition, moiId, depart }: { edition: EditionDTO;
     const cible = derniere ? "recap" : position + 1;
     if (!faite || !sousCloche || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return aller(cible);
     setFerme(true);
+    // La cloche touche l'assiette un peu avant la fin de sa chute.
+    window.setTimeout(() => jouerEffet("couvercle"), DUREE_CLOCHE * 0.55);
     window.setTimeout(() => {
       setFerme(false);
       aller(cible);
@@ -371,7 +374,8 @@ export function Questionnaire({ edition, moiId, depart }: { edition: EditionDTO;
         <Animateur {...animateur} variante="scene" />
         {/* Toujours là, même vide : les boutons restent à la même place d'une question à l'autre. */}
         <div ref={setCibleAssiette} className="commande-assiette" />
-        <nav aria-label="Questions" className="bas-questions">
+        {/* Une question après l'autre : un petit tic, pas la sonnette à chaque fois (la cloche a son propre son). */}
+        <nav aria-label="Questions" className="bas-questions" data-son="toucher">
           {etat.etat === "erreur" && (
             <p role="alert" className="erreur w-full">
               <Icone nom="alerte" />

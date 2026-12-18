@@ -103,7 +103,7 @@ describe.skipIf(!avecBase)("tierlist (base réelle)", async () => {
     expect(cle).toBeTruthy();
     const t = await service.lire(id);
     expect(t.auteur).toBeNull();
-    expect(t.cartes.map((c) => c.titre)).toEqual(["Parrain", "Ours", "Tacos", "Grec"]);
+    expect(t.cartes.map((c) => c.titre)).toEqual(["Le Parrain", "L'Ours", "Tacos", "Grec"]);
     expect(t.lignes).toEqual(["S", "A", "B", "C", "D"]);
     expect((await service.lister(null)).some((x) => x.id === id)).toBe(true);
   });

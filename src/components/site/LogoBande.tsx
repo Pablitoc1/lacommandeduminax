@@ -8,6 +8,7 @@ import type { Scene, Tete } from "./tetes3d";
 const DEMI_TOUR = 2800; // durée, en ms, pour passer d'un visage au suivant
 const DE_FACE = 1200; // la première tête reste de face : la suivante ne se charge qu'ensuite, sans alourdir l'arrivée
 const { ids, version } = bande;
+const RELANCES = [400, 1500, 5000, 15000, 60000]; // attente, en ms, avant de redessiner une tête perdue (1re fois, 2e…)
 
 /**
  * Le logo : une tête de la bande qui tourne comme une planète, la suivante arrive par derrière.
@@ -20,6 +21,7 @@ export function LogoBande({ className }: { className?: string }) {
   const toile = useRef<HTMLCanvasElement>(null);
   const [pageFinie, setPageFinie] = useState(false);
   const [essai, setEssai] = useState(0);
+  const pertes = useRef(0); // pertes de suite, remises à zéro quand une tête a tenu un moment
 
   // Le logo passe après la page : rien n'est demandé ni dessiné tant qu'elle n'a pas fini de charger.
   useEffect(() => {
@@ -65,6 +67,7 @@ export function LogoBande({ className }: { className?: string }) {
     }
 
     function poser(tete: Tete, suivante: Tete | null) {
+      if (scene!.perdue()) return perdue();
       // Lent de face, vif de profil : on a le temps de reconnaître chacun.
       const angle = Math.PI * (avance - (0.45 * Math.sin(2 * Math.PI * avance)) / (2 * Math.PI));
       scene!.effacer(Math.round(c!.clientWidth * Math.min(devicePixelRatio || 1, 3)));
@@ -74,12 +77,15 @@ export function LogoBande({ className }: { className?: string }) {
     }
 
     function image(t: number) {
+      // Perdue sans prévenir (cela arrive avec Safari) : même chose que l'évènement.
+      if (scene?.perdue()) return perdue();
       boucle = requestAnimationFrame(image);
       const ecart = Math.min(t - avant, 100);
       avant = t;
       const tete = prete(personne);
       if (!tete) return;
       montree ||= t;
+      if (t - montree > 30000) pertes.current = 0;
       // Tant que la suivante n'est pas là, on attend de face.
       const suivante = t - montree < DE_FACE ? null : prete(personne + 1);
       if (suivante) avance += ecart / DEMI_TOUR;
@@ -102,25 +108,53 @@ export function LogoBande({ className }: { className?: string }) {
       if (tete) poser(tete, null);
     }
 
-    // Un téléphone peut reprendre la carte graphique à une page mise de côté : on repart sur une toile neuve.
-    c.addEventListener("webglcontextlost", () => {
+    // Safari et les téléphones reprennent parfois la carte graphique (trop de 3D ouvertes, onglet mis de côté) :
+    // la toile devient vide. La sonnette revient tout de suite, puis on repart sur une toile neuve, de plus en plus tard.
+    let relance = 0;
+    function perdue(e?: Event) {
+      e?.preventDefault();
+      if (arret.signal.aborted) return;
+      arret.abort();
       cancelAnimationFrame(boucle);
-      if (essai < 3) setEssai(essai + 1);
-    }, { signal: arret.signal });
+      delete c!.dataset.pret;
+      const attente = RELANCES[Math.min(pertes.current++, RELANCES.length - 1)];
+      relance = window.setTimeout(() => setEssai((n) => n + 1), attente);
+    }
+    c.addEventListener("webglcontextlost", perdue);
 
     void import("./tetes3d").then(({ creerScene }) => {
       if (arret.signal.aborted) return;
       scene = creerScene(c);
       if (scene) lancer();
+      // Pas de toile 3D alors que l'appareil sait en faire : le navigateur en a déjà trop d'ouvertes, on réessaie plus tard.
+      else if (typeof WebGL2RenderingContext !== "undefined") perdue();
     }, () => {});
     calme.addEventListener("change", lancer);
     return () => {
       arret.abort();
       cancelAnimationFrame(boucle);
+      clearTimeout(relance);
+      c.removeEventListener("webglcontextlost", perdue);
       calme.removeEventListener("change", lancer);
       scene?.fermer();
     };
   }, [pageFinie, essai]);
+
+  // Revenu sur l'onglet ou sur la page : si la tête s'était perdue, on la relance sans attendre.
+  useEffect(() => {
+    if (!pageFinie) return;
+    function retour() {
+      if (document.visibilityState !== "visible") return;
+      const c = toile.current;
+      if (c && !c.dataset.pret) setEssai((n) => n + 1);
+    }
+    document.addEventListener("visibilitychange", retour);
+    window.addEventListener("pageshow", retour);
+    return () => {
+      document.removeEventListener("visibilitychange", retour);
+      window.removeEventListener("pageshow", retour);
+    };
+  }, [pageFinie]);
 
   return (
     <span className={`logo-bande ${className ?? ""}`} aria-hidden="true">

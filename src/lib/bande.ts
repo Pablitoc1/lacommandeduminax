@@ -1,18 +1,30 @@
 /**
- * Les prénoms de la bande ne sont jamais dans le dépôt (décision du PO du 17/12 : aucun nom sur git).
- * Le dépôt ne connaît que les rôles des figurines (`bande.json` : nain, gobelin…). Sur le serveur, la variable
- * BANDE_PRENOMS relie chaque rôle à ses prénoms : « nain=Prénom;gobelin=Prénom;randonneur=Prénom/Surnom ».
- * Le premier prénom est affiché, les suivants servent seulement à reconnaître un pseudo.
- * Sans la variable (tests, copie locale), le nom affiché est celui du rôle (« Gobelin »).
+ * Les figurines s'appellent par leur surnom (« Le Roi gobelin »), jamais par un prénom (le PO, 18/12).
+ * Les prénoms ne sont jamais dans le dépôt (le PO, 17/12 : aucun nom sur git) ni affichés. Sur le serveur, la variable
+ * BANDE_PRENOMS relie chaque rôle à ses prénoms : « nain=Prénom;gobelin=Prénom;randonneur=Prénom/Autre ».
+ * Elle sert seulement à reconnaître la figurine d'un pseudo et les figurines enregistrées avant le 17/12.
  */
 import bande from "../components/site/bande.json";
 
-/** Rôle de la figurine → prénoms (le premier est affiché). */
+/** Rôle de la figurine → prénoms (pour reconnaître un pseudo, jamais affichés). */
 export type Prenoms = Record<string, string[]>;
 
 const ROLES: readonly string[] = bande.ids;
 
 export const nomRole = (id: string) => id.charAt(0).toUpperCase() + id.slice(1);
+
+/** Le surnom de chaque figurine, tel que les amis le voient. Une figurine absente d'ici s'appelle comme son rôle. */
+export const SURNOMS: Readonly<Record<string, string>> = {
+  nain: "Le Nain",
+  gobelin: "Le Roi gobelin",
+  chat: "Le Chat",
+  parrain: "Le Parrain",
+  randonneur: "Le Randonneur",
+  coureur: "Le Roi du mercato",
+  gorille: "Le Gorille",
+  ours: "L'Ours",
+  durag: "Le Dealer",
+};
 
 /** « Élodie » → « elodie » : pour comparer un pseudo à un prénom. */
 export const sansAccents = (t: string) =>
@@ -33,11 +45,32 @@ export function lirePrenoms(texte: string | undefined): Prenoms {
   return p;
 }
 
-/** Le nom affiché d'une figurine : son prénom, sinon le nom de son rôle. */
-export const prenomDe = (p: Prenoms, role: string) => p[role]?.[0] ?? nomRole(role);
+/** Le nom affiché d'une figurine : son surnom, sinon le nom de son rôle. */
+export const surnomDe = (role: string) => SURNOMS[role] ?? nomRole(role);
+
+/** Un surnom sans son article, pour les étiquettes serrées sous une tête : « Roi du mercato », « Ours ». */
+export const sansArticle = (nom: string) => nom.replace(/^(Le |La |L'|Les )/, "").replace(/^./, (c) => c.toUpperCase());
 
 /** Rôle → nom affiché, pour toutes les figurines (envoyé aux écrans qui en ont besoin). */
-export const nomsFigurines = (p: Prenoms): Record<string, string> => Object.fromEntries(ROLES.map((r) => [r, prenomDe(p, r)]));
+export const nomsFigurines = (): Record<string, string> => Object.fromEntries(ROLES.map((r) => [r, surnomDe(r)]));
+
+/**
+ * Un surnom au milieu d'une phrase : « le Roi gobelin », « l'Ours ». Après « de » : « du Nain », « de l'Ours », « d'Ours ».
+ * En tête de phrase (`debut`), il garde sa majuscule.
+ */
+export function surnomDansPhrase(role: string, { de, debut }: { de?: "de " | "De "; debut?: boolean } = {}): string {
+  const nom = surnomDe(role);
+  const article = /^(Le |La |L'|Les )/.exec(nom)?.[1];
+  const reste = article ? nom.slice(article.length) : nom;
+  if (de) {
+    const D = de[0];
+    if (article === "Le ") return `${D}u ${reste}`;
+    if (article === "Les ") return `${D}es ${reste}`;
+    if (article) return `${de}${article.toLowerCase()}${reste}`;
+    return /^[aeiouyhàâéèêëîïôöùûü]/i.test(nom) ? `${D}'${nom}` : `${de}${nom}`;
+  }
+  return article && !debut ? `${article.toLowerCase()}${reste}` : nom;
+}
 
 /** La figurine d'un pseudo ou d'un nom affiché (premier mot) : son rôle, ou un de ses prénoms. */
 export function figurineDuNom(p: Prenoms, nom: string | null | undefined): string | null {
@@ -57,12 +90,10 @@ export function figurineActuelle(p: Prenoms, id: string | null | undefined): str
   return ROLES.find((r) => p[r]?.some((x) => sansAccents(x) === id)) ?? null;
 }
 
-/** Un texte de l'archive qui cite la bande : « {gobelin} » devient le prénom (« de {ours} » devient « d'… » devant une voyelle). */
-export function avecPrenoms(p: Prenoms, texte: string): string {
-  return texte.replace(/\b(de |De )?\{([a-z]+)\}/g, (tout, de: string | undefined, role: string) => {
+/** Un texte qui cite un membre : « {gobelin} » devient son surnom (« Le mariage de {nain} » devient « Le mariage du Nain »). */
+export function avecSurnoms(texte: string): string {
+  return texte.replace(/(?:\b(de |De ))?\{([a-z]+)\}/g, (tout, de: "de " | "De " | undefined, role: string, position: number) => {
     if (!ROLES.includes(role)) return tout;
-    const nom = prenomDe(p, role);
-    if (!de) return nom;
-    return /^[aeiouyhàâéèêëîïôöùûü]/i.test(nom) ? `${de[0]}'${nom}` : `${de}${nom}`;
+    return surnomDansPhrase(role, { de, debut: position === 0 });
   });
 }
