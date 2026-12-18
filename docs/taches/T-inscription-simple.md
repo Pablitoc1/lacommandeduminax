@@ -3,7 +3,7 @@ responsable: claude (designer)
 statut: maquette proposée, en attente du PO
 dépend de: —
 branche: claude/project-thread-u4h369
-pr: à venir
+pr: 56
 ---
 # Créer un compte plus simple et plus beau
 
