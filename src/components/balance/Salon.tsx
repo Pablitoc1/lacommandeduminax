@@ -167,7 +167,7 @@ function Rejoindre({ code, onRejoint, onFerme }: { code: string; onRejoint: () =
     } catch {
       /* rien de gardé */
     }
-  }, []);
+  }, [champ]);
   const choix = [...FIGURINES, FIGURINE_BASE];
   return (
     <form

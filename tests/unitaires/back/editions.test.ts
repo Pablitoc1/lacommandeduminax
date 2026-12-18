@@ -64,12 +64,54 @@ describe.skipIf(!avecBase)("import des éditions (base réelle)", async () => {
     expect(apres.map((q) => q.id).sort()).toEqual(avant.map((q) => q.id).sort());
   });
 
-  it("protège une édition ouverte : textes corrigés, forme et liste des questions intactes", async () => {
+  it("aux propositions, suit le fichier sans rien perdre : questions ajoutées, retirées ou changées si personne n'y a répondu", async () => {
     const [e] = await db().select().from(schema.edition).where(eq(schema.edition.groupeId, groupe.id));
     await db().update(schema.edition).set({ phase: "propositions" }).where(eq(schema.edition.id, e.id));
+    const [ami] = await db().insert(schema.compte).values({ identifiant: `t-import-${Date.now().toString(36)}`, nomAffiche: "import" }).returning();
+    const avant = await awards.questionsEdition((await awards.lireEdition(e.id))!);
+    const id = (code: string) => avant.find((q) => q.code === code)!.id;
+    // Quelqu'un a déjà donné sa note et répondu au moment ; personne n'a écrit son mot.
+    await db().insert(schema.reponseSignee).values([
+      { questionId: id("note"), compteId: ami.id, valeur: 7 },
+      { questionId: id("moment"), compteId: ami.id, valeur: "un souvenir" },
+    ]);
+    const modifie = copie(f2026);
+    const ton = modifie.themes[0].questions;
+    const note = ton.find((q) => q.code === "note")!;
+    note.titre = "Ton année 2026, en note";
+    note.secrete = true; // déjà des réponses : la forme reste
+    ton.find((q) => q.code === "mot")!.secrete = true; // personne : la forme suit
+    modifie.themes[0].questions = ton.filter((q) => q.code !== "moment"); // retirée, mais déjà des réponses : gardée
+    modifie.themes.at(-1)!.questions = []; // un thème vidé disparaît
+    modifie.themes[1].questions.push({ ...note, code: "nouvelle", titre: "Nouvelle", secrete: false });
+    const r = await importerEdition(db(), modifie, groupe.id);
+    expect(r.avertissements.join(" ")).toMatch(/note : déjà des réponses, changement ignoré \(secrete\)/);
+    expect(r.avertissements.join(" ")).toMatch(/déjà des réponses, questions gardées malgré leur retrait du fichier : moment/);
+    const apres = await awards.questionsEdition((await awards.lireEdition(e.id))!);
+    expect(apres.find((q) => q.code === "note")).toMatchObject({ titre: "Ton année 2026, en note", secrete: false });
+    expect(apres.find((q) => q.code === "mot")?.secrete).toBe(true);
+    expect(apres.some((q) => q.code === "moment")).toBe(true);
+    expect(apres.some((q) => q.code === "nouvelle")).toBe(true);
+    const vide = f2026.themes.at(-1)!;
+    expect(f2026.themes.at(-1)!.questions.some((q) => apres.some((a) => a.code === q.code))).toBe(false);
+    expect(awards.enThemes(apres).map((t) => t.nom)).not.toContain(vide.nom);
+    expect((await awards.lireEdition(e.id))!.phase).toBe("propositions");
+
+    // Le fichier d'origine revient : « moment » retrouve sa place, « nouvelle » part (personne n'y a répondu).
+    const retour = await importerEdition(db(), f2026, groupe.id);
+    expect(retour.avertissements).toEqual([]);
+    const remis = await awards.questionsEdition((await awards.lireEdition(e.id))!);
+    expect(remis.some((q) => q.code === "nouvelle")).toBe(false);
+    expect(awards.enThemes(remis).map((t) => t.nom)).toContain(vide.nom);
+    await db().delete(schema.compte).where(eq(schema.compte.id, ami.id));
+  });
+
+  it("après les propositions, protège l'édition : textes corrigés, forme et liste des questions intactes", async () => {
+    const [e] = await db().select().from(schema.edition).where(eq(schema.edition.groupeId, groupe.id));
+    await db().update(schema.edition).set({ phase: "vote" }).where(eq(schema.edition.id, e.id));
     const modifie = copie(f2026);
     const note = modifie.themes[0].questions[0];
-    note.titre = "Ton année 2026, en note";
+    note.titre = "Ton année 2026, notée";
     note.secrete = true;
     modifie.themes[0].questions.splice(1, 1); // « mot » retiré
     modifie.themes[0].questions.push({ ...note, code: "nouvelle", titre: "Nouvelle" });
@@ -79,10 +121,11 @@ describe.skipIf(!avecBase)("import des éditions (base réelle)", async () => {
     expect(r.avertissements.join(" ")).toMatch(/mot/);
     const questions = await awards.questionsEdition((await awards.lireEdition(e.id))!);
     const n = questions.find((q) => q.code === "note")!;
-    expect(n.titre).toBe("Ton année 2026, en note");
+    expect(n.titre).toBe("Ton année 2026, notée");
     expect(n.secrete).toBe(false);
     expect(questions.some((q) => q.code === "mot")).toBe(true);
     expect(questions.some((q) => q.code === "nouvelle")).toBe(false);
+    await db().update(schema.edition).set({ phase: "propositions" }).where(eq(schema.edition.id, e.id));
   });
 
   it("en préproduction, une édition ouverte suit le fichier : remise en préparation seulement si la forme change", async () => {

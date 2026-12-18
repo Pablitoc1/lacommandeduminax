@@ -133,7 +133,7 @@ function Rejoindre({ code, onRejoint, onFerme }: { code: string; onRejoint: () =
     } catch {
       /* rien de gardé */
     }
-  }, []);
+  }, [champ]);
   return (
     <form
       className="bl-rejoindre"
