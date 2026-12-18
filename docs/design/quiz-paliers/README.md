@@ -35,7 +35,7 @@ Accueil (cabine qui s'ouvre, trois règles en image, salon), partie, fin (gain, 
 - Ordinateur : la liste des étages et des gains à gauche, la cabine y monte ; choix en 2 x 2 ; touches 1 à 4 ou A à D.
 
 ## Son
-Effets seulement, en Web Audio, aucun fichier : sonnerie d'arrivée à deux notes à chaque étage, portes, montée, tic des 5 dernières secondes, battements du verrouillage, juste, faux, chute, jokers, sommet. Pas de musique : la boucle bossa de la première version a été refusée par le PO (18/12). La petite musique du jeu (règle du PO : chaque jeu a la sienne) se fera sur la planche d'écoute du fil son, puis passera par `jouerEffet`.
+Effets seulement, en Web Audio, aucun fichier : sonnerie d'arrivée à deux notes à chaque étage, portes, montée, tic des 5 dernières secondes, battements du verrouillage, juste, faux, chute, jokers, sommet. La boucle bossa de la première version a été refusée par le PO (18/12). Musique du jeu : thé dansant d'hôtel années 30 au vibraphone (partition « etage » de `src/components/son/musique.ts`), validée par le PO à l'écoute le 18/12 (« la music est ok »).
 
 ## Sur le site (construit le 18/12)
 **Règle du PO (18/12) : tout jeu à plusieurs en direct passe par le système de salons existant.** Dernier étage utilise les salons de La balance : codes communs à tous les jeux, jeton d'appareil, flux SSE, jouable sans compte (pseudo et figurine). Le gain est fictif ; il pourrait devenir la monnaie maison prévue dans la progression.
@@ -45,6 +45,6 @@ Choix pris par Claude en construisant (à revoir avec le PO s'il le souhaite) :
 - réglages du salon, par l'hôte : temps « Court », « Normal » (20 à 45 s) ou « Long », et jokers « Avec » ou « Sans » ;
 - seul le capitaine joue les jokers (voir plus haut) ;
 - 120 questions de culture générale, 40 par niveau ; un salon ne repose pas une question déjà vue tant qu'il en reste ;
-- effets sonores du site (cloche à l'ouverture des portes, couvercle au verrou, juste, faux, joker, victoire) ; **pas de musique** tant que le PO n'a pas écouté la sienne sur la planche.
+- effets sonores du site (cloche à l'ouverture des portes, couvercle au verrou, juste, faux, joker, victoire) ; musique « etage », validée par le PO le 18/12.
 
 Réglages dans `src/lib/etage.ts` : gains, étages de sécurité, temps par étage, temps du suspense et de la lecture.

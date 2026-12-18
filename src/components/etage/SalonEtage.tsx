@@ -28,7 +28,7 @@ export function SalonEtage({ code, compte, present, noms }: { code: string; comp
   const [erreur, setErreur] = useState<string | null>(null);
   const decalage = useRef(0);
   useSonsEtage(vue);
-  useAmbiance(null);
+  useAmbiance("etage");
 
   useEffect(() => {
     if (rejoint || !compte || ferme) return;

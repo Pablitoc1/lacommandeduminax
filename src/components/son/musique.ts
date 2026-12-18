@@ -5,13 +5,13 @@
  *
  * Une ambiance pour le site (le comptoir), une pour les awards (les Jungles, jazz de salon avec la cloche)
  * et une par jeu (le PO, 18/12) : polar pour le contrat, jeu télévisé pour la balance, hip-hop à la craie
- * pour la Tierlist, salle d'attente pour la file, petite console pour la course du rat, taverne pour le nain.
+ * pour la Tierlist, salle d'attente pour la file, petite console pour la course du rat, taverne pour le nain, thé dansant d'hôtel pour Dernier étage.
  * Règle du PO (18/12) : chaque nouveau jeu a sa petite musique dans son thème. Fondu de l'une à l'autre.
  */
 import { auDemarrage, voiesAudio } from "./moteur";
 import { reglages, suivreReglages } from "./reglages";
 
-export type Ambiance = "comptoir" | "jungles" | "contrat" | "balance" | "tierlist" | "file" | "course" | "nain";
+export type Ambiance = "comptoir" | "jungles" | "contrat" | "balance" | "tierlist" | "file" | "course" | "nain" | "etage";
 
 type Mesure = {
   accord: number[];
@@ -200,6 +200,32 @@ const PARTITIONS: Record<Ambiance, Partition> = {
     cloche: false,
     feutre: 2800,
     vinyle: 0.2,
+  },
+  // Dernier étage : thé dansant dans le hall d'un grand hôtel des années 30, vibraphone qui scintille, contrebasse qui monte les étages.
+  etage: {
+    tempo: 104,
+    swing: 0.3,
+    mesures: [
+      { accord: [53, 55, 58, 62], basse: [46, 50, 53, 50] }, // Si♭6
+      { accord: [55, 59, 62, 65], basse: [43, 47, 50, 47] }, // Sol7
+      { accord: [55, 58, 60, 63], basse: [48, 51, 55, 51] }, // Dom7
+      { accord: [57, 60, 63, 65], basse: [41, 45, 48, 45] }, // Fa7
+      { accord: [53, 57, 60, 62], basse: [38, 41, 45, 41] }, // Rém7
+      { accord: [55, 59, 62, 65], basse: [43, 47, 50, 53] }, // Sol7
+      { accord: [55, 58, 60, 63], basse: [48, 46, 45, 44] }, // Dom7
+      { accord: [57, 60, 63, 65], basse: [41, 43, 45, 46] }, // Fa7, la basse remonte vers Si♭
+    ],
+    clavier: "vibra",
+    relances: [[3, 0.3], [6, 0.2]],
+    arpege: true,
+    melodie: 0.12,
+    basse: "pizz",
+    grosseCaisse: [0, 4],
+    caisseClaire: [2, 6],
+    charleston: "temps",
+    cloche: false,
+    feutre: 2400,
+    vinyle: 0.7,
   },
   // La course du rat : ça file, petite console, arpèges et basse qui pousse.
   course: {
