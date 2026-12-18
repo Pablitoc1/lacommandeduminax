@@ -355,7 +355,7 @@ function RechercheOeuvre({
           {catalogue.sources.map((s, i) => (
             <span key={s.nom}>
               {i > 0 && ", "}
-              <a href={s.site} target="_blank" rel="noreferrer noopener" className="underline">
+              <a href={s.site} target="_blank" rel="noreferrer noopener" className="lien">
                 {s.nom}
               </a>
             </span>

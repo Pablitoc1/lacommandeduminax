@@ -12,6 +12,21 @@ Un comptoir clair et presque vide. Ce que la bande partage est posé dessus. Une
 4. **Pas de boîte autour des œuvres.** L'image, le titre, l'auteur, la personne. C'est l'espace qui sépare.
 5. **44 px au minimum** pour tout ce qui se touche.
 6. **Sans figurine, un nom garde son initiale.** Les figurines 3D arriveront plus tard, une seule grande par écran.
+7. **Jamais un texte souligné pour agir.** Tout ce qui se touche a une forme : pilule, rond, ligne de liste ou case.
+
+## Les boutons
+Une seule famille : la pilule aux lettres fortes (PO, 18/12/2026 : « aucun bouton ne soit juste un texte souligné »).
+
+| Classe | Quand | Survol, appui |
+|---|---|---|
+| `.bouton` | l'action de l'écran, rouge, une seule | rouge plus sombre, s'enfonce |
+| `.bouton.second` | une autre action à côté, contour | se remplit de `--creux` |
+| `.bouton.texte` | discret : Passer, Annuler, Tout voir, Télécharger. Une teinte légère de la couleur du texte, qui suit donc toutes les sections (jaune, ardoise, contrat, sombre) | la teinte fonce |
+| `.rond` | une icône seule (fermer, retour, son) | se remplit de `--creux` |
+| `.petit` (avec `.bouton`) | 44 px de haut au lieu de 52, lettres de 14 | |
+| `.lien` | un lien au milieu d'une phrase (sources du catalogue) : petite pilule teintée | la teinte fonce |
+
+Choisir : `.pastille` (contour, pleine quand choisie), segments sur un rail `--creux` (le choisi plein), `button.oeuvre` (cadre épais et coche). Survol : `--creux`. Désactivé : `--creux` et texte doux.
 
 ## Brancher sur les écrans
 | Fichier | Rôle |
@@ -35,7 +50,7 @@ Dans le site : copier `tokens.css`, `tailwind.css` et `composants.css` dans `src
 
 | Besoin de l'écran | Composant |
 |---|---|
-| Connexion, inscription | `.champ`, `.bouton`, `.bouton.texte` |
+| Connexion, inscription | `.champ`, `.bouton`, `.bouton.texte` (discret) |
 | Choisir dans une liste d'œuvres | `.grille`, `button.oeuvre` avec `aria-pressed` et `.coche` |
 | Avancer question par question | `.avance`, un seul `.bouton` en bas |
 | Passer une question | `.bouton.texte` |
