@@ -1,0 +1,9 @@
+/* Un défi reçu (Le nain et les 5 questions) : une bande posée en haut de l'écran, sur toutes les pages hors jeux. */
+.defi{position:fixed;top:calc(env(safe-area-inset-top) + var(--e2));left:50%;translate:-50% 0;z-index:35;display:flex;align-items:center;gap:var(--e2);width:min(calc(100% - 2 * var(--marge)),28rem);padding:var(--e2) var(--e2) var(--e2) var(--e2);border-radius:var(--r-feuille);background:var(--jaune);color:var(--jaune-texte);box-shadow:var(--ombre-feuille);animation:defi-arrive .45s var(--courbe)}
+.defi img{flex:none;width:2.75rem;height:2.75rem;border-radius:50%;background:var(--surface)}
+.defi p{flex:1;min-width:0;font-size:var(--t-petit);line-height:1.25;overflow-wrap:anywhere}
+.defi b{font-weight:var(--fort)}
+.defi .bouton{flex:none;min-height:var(--cible);padding-inline:var(--e4)}
+.defi-plus-tard{flex:none;min-height:var(--cible);padding:0 var(--e2);border-radius:var(--r-bouton);font-size:var(--t-petit);font-weight:var(--fort);color:var(--jaune-texte-doux)}
+@keyframes defi-arrive{from{opacity:0;transform:translateY(-1.5rem)}}
+@media (prefers-reduced-motion:reduce){.defi{animation:none}}
