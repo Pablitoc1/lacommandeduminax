@@ -8,3 +8,7 @@ Donc :
 - Plus d'objets de décor : sapin, cadeaux, bonhomme de neige, Père Noël, dans le style des figurines.
 - La musique de Noël est validée.
 - Réglage « Décor de saison » dans Réglages, allumé par défaut.
+
+Suite, le même soir :
+- 22 h 40, sur la version 2 : « la scène du bas n'est absolument pas visible, j'aime beaucoup les modèles, bah du coup utilise-les un peu plus partout en déco ». Les objets sont posés sur le menu du téléphone, à côté du nom du site, du titre « Jeux », sur les cartes de jeux et autour de la figurine du profil.
+- 22 h 53, sur la version 3 : « c'est top ». Envoi en préproduction.

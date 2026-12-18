@@ -1,6 +1,6 @@
 ---
 responsable: claude (designer, dev-front)
-statut: Noël v2 construit (bonnet 3D, scène du bas, réglage), à valider par le PO sur la maquette v2
+statut: Noël validé par le PO (« c'est top », 18/12 22 h 53), fusionné vers la préproduction
 dépend de: la demande du PO du 18/12 (« le site change de thème global selon la période »)
 branche: claude/project-thread-91stpd
 ---
