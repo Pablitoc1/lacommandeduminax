@@ -75,7 +75,7 @@ export function EntreeEtage() {
   const [ouverte, setOuverte] = useState(false);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
-  useAmbiance(null);
+  useAmbiance("etage");
 
   useEffect(() => {
     const t = setTimeout(() => setOuverte(true), 350);

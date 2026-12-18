@@ -1,6 +1,6 @@
 ---
 responsable: claude (dev-back, dev-front, testeur)
-statut: fini, en préproduction après fusion ; musique à faire écouter au PO
+statut: fini, en préproduction, musique comprise
 dépend de: docs/design/quiz-paliers/README.md (maquette, « go le jeu à l'air top » du PO le 18/12)
 branche: claude/project-thread-gbhyx3
 ---
@@ -17,4 +17,4 @@ Fini quand : une montée se joue à plusieurs appareils par le lien, sans compte
 - L'historique note chaque montée (gain, étage, questions, unanimités, jokers), jamais les questions.
 
 ## Reste
-- La musique du jeu : partition à faire écouter au PO sur la planche d'écoute avant de la brancher (`useAmbiance`).
+- La musique du jeu : partition « etage » validée par le PO le 18/12 et branchée (`useAmbiance("etage")`).
