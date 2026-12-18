@@ -11,7 +11,6 @@
 /* Le titre d'une question : grand, mais plus court que le titre d'un écran */
 .titre-question{font-size:clamp(1.75rem,1.35rem + 1.7vw,2.5rem);font-weight:var(--fort);line-height:1.08;letter-spacing:var(--serre);text-wrap:balance}
 
-.lien{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:var(--filet)}
 
 /* Œuvre sans image : la place de la pochette, avec l'initiale */
 .pochette-vide{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:var(--r-image);margin-bottom:var(--e3);background:var(--creux);font-size:var(--t-section);font-weight:var(--fort);color:var(--texte-doux)}
@@ -176,3 +175,5 @@ img.portrait-figurine.portrait-figurine{object-fit:contain;border-radius:0;box-s
 /* Visiteur au téléphone : logo, Apparence, Son et Connexion tiennent sur une ligne, le nom sur deux lignes, chaque bouton à 44 px. */
 @media (max-width:47.99rem){.haut>.rond{flex:none}.haut .bouton-apparence{margin-right:0}.haut .bouton-apparence~.bouton.second{padding-inline:var(--e3)}.haut:has(.bouton-apparence) .logo{font-size:1rem;gap:var(--e1)}.haut:has(.bouton-apparence) .logo>span{white-space:nowrap}.haut:has(.bouton-apparence) .logo-bande{width:3rem}}
 @media (max-width:23.75rem){.haut .bouton-apparence~.bouton.second{padding-inline:var(--e3)}.haut .bouton-apparence{margin-right:calc(var(--e2)*-1)}.haut:has(.bouton-apparence) .logo{gap:var(--e1)}}
+/* Un bouton calé à gauche ou au centre d'une pile en grille (les classes self-* ne jouent que dans une colonne flex). */
+.bouton.self-start{justify-self:start}.bouton.self-center{justify-self:center}

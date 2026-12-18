@@ -1,9 +1,9 @@
 ---
 responsable: claude (designer, dev-front)
-statut: en cours
+statut: en relecture
 dépend de: T-da-design-system
 branche: claude/project-thread-sab17o
-pr:
+pr: 53
 ---
 # Une vraie DA pour tous les boutons, sélections et suggestions
 

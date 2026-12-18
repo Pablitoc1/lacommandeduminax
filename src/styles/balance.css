@@ -117,6 +117,7 @@
 .bl-segments button{flex:1;min-height:38px;padding:0 var(--e2);border-radius:var(--r-bouton);font-size:var(--t-petit);font-weight:var(--fort);white-space:nowrap;color:var(--texte)}
 .bl-segments button[aria-checked=true]{background:var(--texte);color:var(--fond)}
 .bl-segments button:disabled{color:var(--texte-doux);cursor:default}
+.bl-segments button{transition:background var(--vite)}@media (hover:hover){.bl-segments button:not([aria-checked=true],:disabled):hover{background:color-mix(in srgb,var(--texte) 10%,transparent)}}
 .bl-genres button{min-height:var(--cible)}
 
 /* Le salon avant la partie */
