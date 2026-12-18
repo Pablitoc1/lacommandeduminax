@@ -3,7 +3,7 @@ responsable: claude (designer, puis dev-front et dev-back)
 statut: maquette en attente du PO
 dépend de: -
 branche: claude/project-thread-mrlobr
-pr: à venir
+pr: 67
 ---
 # Créer et modifier sa figurine (l'atelier)
 Fichiers : `docs/design/atelier/` ; ensuite `src/components/comptes/`, `src/lib/figurines.ts`, `src/server/figurine.ts`, `db/` (colonne `compte.apparence`), `tests/`.
