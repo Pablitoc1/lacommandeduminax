@@ -4,8 +4,6 @@ import {
   CHOIX_INDICE,
   CHOIX_POSE,
   CHOIX_TOURS,
-  LETTRES_CODE,
-  LONGUEUR_CODE,
   MAX_JOUEURS,
   MIN_JOUEURS,
   REGLAGES_DEFAUT,
@@ -20,6 +18,7 @@ import {
   type VueSalon,
 } from "@/lib/balance";
 import type { CodeErreur } from "@/lib/types";
+import { codeLibre, declarerCodes } from "./codes";
 
 /**
  * Les salons de La balance (docs/briefs/la-balance.md), tenus dans la mémoire du serveur.
@@ -246,13 +245,9 @@ export function fournirClassiques(c: readonly Carte[]) {
 const classiques = () => paquetClassique;
 
 function nouveauCode(): string {
-  const salons = etat().salons;
-  for (let essai = 0; essai < 50; essai++) {
-    let c = "";
-    for (let i = 0; i < LONGUEUR_CODE; i++) c += LETTRES_CODE[randomInt(LETTRES_CODE.length)];
-    if (!salons.has(c)) return c;
-  }
-  throw new ErreurSalon("TROP_DE_TENTATIVES", "Trop de salons ouverts. Réessaie dans un moment.");
+  const c = codeLibre();
+  if (!c) throw new ErreurSalon("TROP_DE_TENTATIVES", "Trop de salons ouverts. Réessaie dans un moment.");
+  return c;
 }
 
 /** Ouvre un salon vide ; le premier qui le rejoint en devient l'hôte. */
@@ -283,6 +278,7 @@ export function creerSalon(nbNosCartes: number, maintenant = Date.now()): string
 export function existe(code: string): boolean {
   return etat().salons.has(code);
 }
+declarerCodes("balance", existe);
 
 /** Le joueur de cet appareil dans ce salon, s'il l'a déjà rejoint. */
 export function joueurPresent(code: string, jeton: string): boolean {

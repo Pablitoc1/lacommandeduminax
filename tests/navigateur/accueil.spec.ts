@@ -223,10 +223,10 @@ test("l'écran Jeux : toutes les cartes et un seul champ pour rejoindre une part
   await page.goto("/jeux");
   await expect(page.getByRole("heading", { level: 1, name: "Jeux" })).toHaveClass(/cache/);
   const grille = page.locator(".grille-jeux .carte-jeu");
-  // Sans compte : pas de contrat, La balance et la Tierlist ouvertes, La file bientôt.
+  // Sans compte : pas de contrat ; La balance, la Tierlist et La file ouvertes.
   await expect(grille.filter({ hasText: "Le contrat" })).toHaveCount(0);
   await expect(grille.filter({ hasText: "La balance" })).toHaveAttribute("href", "/jouer");
-  await expect(grille.filter({ hasText: "La file" })).toHaveAttribute("data-bientot", "");
+  await expect(grille.filter({ hasText: "La file" })).toHaveAttribute("href", "/jouer/file");
   const rejoindre = page.getByRole("button", { name: "Rejoindre" });
   await expect(rejoindre).toBeDisabled();
   await page.getByRole("textbox", { name: "Code d'une partie" }).fill("abcd");
