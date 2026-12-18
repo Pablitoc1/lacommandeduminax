@@ -378,3 +378,102 @@ export type RecapDTO = {
 
 /** Mes récaps, pour le profil : une ligne par édition où j'ai répondu. */
 export type RecapResumeDTO = { editionId: Id; nom: string; annee: number; numero: number };
+
+// --- Récaps en cartes -------------------------------------------------------
+
+/**
+ * Un récap en paquet de cartes (maquette validée par le PO le 18/12, `docs/design/recap/v3/`, contrat :
+ * `docs/architecture/recap-cartes.md`). Le même paquet sert l'écran, les images et l'export.
+ * Calculé par `src/lib/cartes/` à partir de `RecapDTO` (mon récap) ou de `PalmaresDTO` (tout le monde).
+ */
+export type CouleurCarte = "jaune" | "nuit" | "creme" | "ocre";
+export type FormeCouverture = "portrait" | "carre" | "cercle";
+
+/** La marque posée sur une œuvre après la cérémonie : « Gagnant » (`or`, avec le tampon 1er), « 2e », « Nommé », « Élu »… */
+export type MarqueCarte = { texte: string; or: boolean };
+
+/** Une œuvre sur une carte. `autres` : combien d'autres l'ont aussi proposée (après la cérémonie, mon récap seul). */
+export type OeuvreCarte = { candidat: CandidatDTO; forme: FormeCouverture; marque: MarqueCarte | null; autres: number | null };
+
+/** La grande chose de la carte, sous son titre. */
+export type HerosCarte =
+  | { type: "oeuvre"; libelle: string; oeuvre: OeuvreCarte; sous: string | null }
+  /** Plusieurs propositions en éventail (tout le monde, sans classement) ; la carte affiche les 5 premières et le compte. */
+  | { type: "eventail"; libelle: string; oeuvres: OeuvreCarte[] }
+  | { type: "chiffre"; libelle: string; chiffre: string; sur: string; sous: string | null }
+  | { type: "tete"; libelle: string; membre: MembreDTO; titre: string; sous: string | null };
+
+/**
+ * Une ligne de carte : une œuvre (sa vignette et son nom), un texte, ou les deux (la vignette de la première, et `texte` à la place
+ * du nom quand il y a plusieurs propositions). `secret` : réponse secrète (cadenas ; cachée sur les images sauf choix contraire).
+ */
+export type LigneCarte = { libelle: string; oeuvre: OeuvreCarte | null; texte: string | null; marque: MarqueCarte | null; secret: boolean };
+
+/** Une partie du détail d'une carte : toutes les réponses d'une question. */
+export type DetailCarte = { libelle: string; secret: boolean; oeuvres: OeuvreCarte[]; puces: string[]; texte: string | null };
+
+/** La carte de l'année (`id` "global") : le résumé, son détail est le ticket. */
+export type ResumeCarte = {
+  note: string | null;
+  sur: string;
+  mot: { libelle: string; texte: string; secret: boolean } | null;
+  /** Les 6 thèmes et l'œuvre phare de chacun. */
+  tuiles: { nom: string; oeuvre: OeuvreCarte }[];
+  chiffres: string[];
+};
+
+export type CarteDTO = {
+  /** Stable d'une édition à l'autre : "annee", "autres", "musique", "series", "anime", "cinema", "jeux", "culture", "top", "predictions", "suite", "global". */
+  id: string;
+  /** Le nom court, sous la carte en petit (« Musique », « Toi et les autres »). */
+  nom: string;
+  /** Le grand titre, sans l'année ni l'édition, déjà en haut de la carte (« Ma musique », « Musique »). */
+  titre: string;
+  couleur: CouleurCarte;
+  /** Arrive face cachée la première fois (« Toi et les autres », après la cérémonie). Les autres arrivent retournées. */
+  nouvelle: boolean;
+  /** « La suite » avant la cérémonie : ni détail, ni partage. */
+  fermee: boolean;
+  heros: HerosCarte | null;
+  /** Des mots en pastilles sous le héros (les mots de l'année de tout le monde). */
+  mots: { libelle: string; mots: string[] } | null;
+  /** Trois lignes au plus : le reste va dans `details`. */
+  lignes: LigneCarte[];
+  details: DetailCarte[];
+  /** Seulement pour la carte de l'année. */
+  resume: ResumeCarte | null;
+};
+
+/** Une ligne du ticket. `libelle` vide : une autre réponse de la même question. */
+export type LigneTicket = { libelle: string; valeur: string; sous: string | null; marque: MarqueCarte | null; secret: boolean };
+
+/** Le ticket de La Commande du Minax : toutes les réponses, ligne par ligne (le détail de la carte de l'année, et une image longue). */
+export type TicketDTO = {
+  titre: string;
+  infos: { libelle: string; valeur: string }[];
+  sections: { nom: string; lignes: LigneTicket[] }[];
+  totaux: { libelle: string; valeur: string }[];
+  grand: { libelle: string; valeur: string };
+};
+
+/**
+ * Un paquet : mon récap (`source` "recap", pour le compte connecté seul) ou celui de tout le monde (`source` "tous",
+ * une édition publiée, archive comprise). Jamais un vote ; les réponses secrètes portent `secret`.
+ */
+export type PaquetDTO = {
+  editionId: Id;
+  nomEdition: string;
+  annee: number;
+  /** Le numéro d'édition, pour le tampon (II dès la 2e ; rien pour la 1re). */
+  numero: number;
+  source: "recap" | "tous";
+  /** Qui signe les cartes ; null : tout le monde (les têtes de la bande en pied). */
+  membre: MembreDTO | null;
+  /** Sous le titre de l'écran : « Mon récap », « Mon récap, complété après la cérémonie », « Le récap de tout le monde ». */
+  sousTitre: string;
+  cartes: CarteDTO[];
+  ticket: TicketDTO;
+};
+
+/** Ce qu'on exporte (`GET /api/editions/<id>/cartes/...`, voir `docs/architecture/recap-cartes.md`). */
+export type ExportCartes = "carte" | "ticket" | "toutes" | "pdf";
