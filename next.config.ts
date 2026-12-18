@@ -28,6 +28,8 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   // Bibliothèques natives à charger telles quelles côté serveur.
   serverExternalPackages: ["sharp", "@node-rs/argon2"],
+  // Les polices des images des récaps en cartes sont lues sur le disque : à copier dans la version autonome.
+  outputFileTracingIncludes: { "/api/editions/\\[id\\]/cartes/**": ["src/server/cartes/polices/*"] },
   // Réglages par défaut de Next.js 16.5 (create-next-app).
   cacheComponents: true,
   partialPrefetching: true,

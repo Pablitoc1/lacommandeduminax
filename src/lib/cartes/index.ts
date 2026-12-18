@@ -2,3 +2,4 @@
 export { paquetPerso } from "./perso";
 export { paquetTous } from "./tous";
 export { paquetExemple } from "./exemple";
+export { sansSecrets, SECRET } from "./secrets";
