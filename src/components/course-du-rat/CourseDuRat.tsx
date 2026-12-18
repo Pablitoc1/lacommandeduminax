@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { LienEntree } from "@/components/comptes/LienEntree";
 import { BoutonReglages } from "@/components/site/Reglages";
+import { attenuer } from "@/components/son/moteur";
 import { Icone } from "@/components/ui/Icone";
 import { enEuros, type ClassementCourse } from "@/lib/course-du-rat";
 import { FIGURINE_BASE, portraitFigurine } from "@/lib/figurines";
@@ -81,6 +82,11 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
   const scene = useRef<HTMLDivElement>(null);
   const moteur = useRef<Moteur | null>(null);
   const [ecran, setEcran] = useState<Ecran>("menu");
+  // En pause ou à la fin, la musique se fait toute petite.
+  useEffect(() => {
+    attenuer("course", ecran === "pause" || ecran === "fin");
+    return () => attenuer("course", false);
+  }, [ecran]);
   const [classement, setClassement] = useState(classementInitial);
   const memo = useSyncExternalStore(suivreMemo, memoActuel, () => MEMO_VIDE);
   const [fin, setFin] = useState<Fin | null>(null);

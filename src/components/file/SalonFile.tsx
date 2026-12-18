@@ -26,6 +26,7 @@ import { MessageErreur } from "@/components/ui/Erreur";
 import { Coche, Quitter, Sonnette, envoyerFile, type Agir } from "./commun";
 import { PartieFile } from "./PartieFile";
 import { useSonsFile } from "./sons";
+import { useAmbiance } from "@/components/son/useAmbiance";
 import { useSaisieRattrapee } from "@/components/ui/useSaisieRattrapee";
 
 type Compte = { nom: string; figurine: string } | null;
@@ -39,6 +40,7 @@ export function SalonFile({ code, compte, present, ferme: dejaFerme, noms }: { c
   const [rejoint, setRejoint] = useState(present);
   const [vue, setVue] = useState<VueFile | null>(null);
   const [ferme, setFerme] = useState(dejaFerme);
+  useAmbiance("file");
   const [erreur, setErreur] = useState<string | null>(null);
   const decalage = useRef(0);
   useSonsFile(vue);

@@ -27,6 +27,7 @@ import { MessageErreur } from "@/components/ui/Erreur";
 import { BoutonReglages } from "@/components/site/Reglages";
 import { Cadran, type TeteCadran } from "./Cadran";
 import { useSonsSalon, useTicFinal } from "./sons";
+import { useAmbiance } from "@/components/son/useAmbiance";
 import { useSaisieRattrapee } from "@/components/ui/useSaisieRattrapee";
 
 type Compte = { nom: string; figurine: string } | null;
@@ -54,6 +55,7 @@ export function Salon({ code, compte, present, ferme: dejaFerme, noms }: { code:
   const [erreur, setErreur] = useState<string | null>(null);
   const decalage = useRef(0);
   useSonsSalon(vue);
+  useAmbiance("balance");
 
   // Un membre connecté rejoint tout seul, avec son nom et sa figurine.
   useEffect(() => {
