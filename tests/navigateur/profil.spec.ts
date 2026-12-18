@@ -121,3 +121,31 @@ test("nom affiché et mot de passe se changent ; l'ancien mot de passe ne marche
   await expect(connecteEnTantQue(autre, nom)).toBeVisible();
   await contexte.close();
 });
+
+// Retour du PO (18/12) : au premier passage sur chaque figurine, l'ancienne retombait puis la nouvelle la remplaçait d'un coup.
+test("vitrine : une figurine pas encore téléchargée n'arrive qu'une fois prête ; ouvrir le choix précharge les autres", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await creerCompte(page, "vitrine");
+  const demandes: string[] = [];
+  await page.route(/\/bande\/corps\//, async (r) => { demandes.push(new URL(r.request().url()).pathname); await new Promise((f) => setTimeout(f, 1500)); await r.continue(); });
+  await page.goto("/profil");
+  const v = page.getByRole("region", { name: "Ma figurine" });
+  await expect(page.locator(".pf-figurine.prete")).toBeVisible({ timeout: 20000 });
+  await v.getByRole("button", { name: "Changer de figurine" }).click();
+  await v.getByRole("button", { name: "Figurine suivante" }).click();
+  // Pendant le téléchargement : l'ancienne est effacée (pas de chute de l'ancienne).
+  await expect(page.locator(".pf-anim.attend")).toHaveCount(1);
+  await expect(page.locator(".pf-anim.arrive")).toHaveCount(0);
+  await expect(page.locator(".pf-anim.attend")).toHaveCount(0, { timeout: 15000 });
+  // Préchargement : toutes les autres finissent demandées, chacune une seule fois.
+  await expect.poll(() => new Set(demandes).size, { timeout: 30000 }).toBe(10);
+  expect(demandes).toHaveLength(10);
+  await page.waitForTimeout(2500);
+  await v.getByRole("button", { name: "Figurine suivante" }).click();
+  await expect(page.locator(".pf-anim.arrive")).toHaveCount(1);
+  expect(await page.locator(".pf-anim.attend").count()).toBe(0);
+  // Prendre : elle reste montrée pendant l'enregistrement, sans revenir un instant à l'ancienne.
+  const choisie = await v.locator(".pf-plaque").textContent();
+  await v.getByRole("button", { name: "Prendre" }).click();
+  for (let i = 0; i < 15; i++) { expect(await v.locator(".pf-plaque").textContent()).toBe(choisie); await page.waitForTimeout(50); }
+});

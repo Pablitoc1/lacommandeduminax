@@ -32,6 +32,8 @@
 .pf-anim.saute .pf-corps{animation:pf-saute .62s cubic-bezier(.3,.7,.4,1)}
 .pf-anim.saute .pf-ombre{animation:pf-ombre .62s cubic-bezier(.3,.7,.4,1)}
 .pf-anim.arrive .pf-corps{animation:pf-arrive .5s cubic-bezier(.3,1.4,.5,1)}
+/* Pendant qu'une nouvelle figurine se télécharge, l'ancienne s'efface : rien ne retombe deux fois */
+.pf-anim.attend .pf-corps{opacity:0;transition-duration:.12s}
 @keyframes pf-saute{12%{translate:0 2%;scale:1.04 .95}45%{translate:0 -13%;scale:.98 1.03}78%{translate:0 0;scale:1.03 .97}}
 @keyframes pf-ombre{45%{transform:scale(.7);opacity:.5}}
 @keyframes pf-arrive{0%{translate:0 -14%;opacity:0}60%{opacity:1}}
