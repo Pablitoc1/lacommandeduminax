@@ -4,6 +4,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icone } from "@/components/ui/Icone";
+import { BoutonSon } from "@/components/son/BoutonSon";
+import { useTicFinal } from "./sons";
 import { texteSecondes, type GesteFile, type ReponseFile } from "@/lib/file";
 import { portraitFigurine } from "@/lib/figurines";
 import type { Resultat } from "@/lib/types";
@@ -35,13 +37,14 @@ export function useMaintenant(actif: boolean, decalage: Decalage, pas = 250) {
 /** L'anneau du minuteur, à gauche du bouton : toujours à la même place. Sans minuteur, un anneau plein et « ∞ ». */
 export function Minuteur({ finLe, duree, decalage }: { finLe: number | null; duree: number; decalage: Decalage }) {
   const maintenant = useMaintenant(finLe !== null, decalage);
+  const reste = finLe === null ? 0 : Math.max(0, (finLe - maintenant) / 1000);
+  useTicFinal(finLe === null || !duree ? null : Math.ceil(reste));
   if (finLe === null || !duree)
     return (
       <div className="lf-minuteur" role="timer" aria-label="Sans minuteur">
         <span>∞</span>
       </div>
     );
-  const reste = Math.max(0, (finLe - maintenant) / 1000);
   const part = Math.min(100, (reste / duree) * 100);
   return (
     <div className="lf-minuteur" role="timer" aria-label={`${Math.ceil(reste)} secondes`} data-presse={reste <= 5 ? "" : undefined} style={{ "--part": `${part}%` } as React.CSSProperties}>
@@ -132,21 +135,23 @@ export function Reponse({ reponse, noms, vide = "…" }: { reponse: ReponseFile 
   );
 }
 
-/** Quitter le salon pour de bon, retour aux jeux. */
+/** Quitter le salon pour de bon, retour aux jeux. Le réglage du son reste à portée, à côté. */
 export function Quitter({ agir }: { agir?: Agir }) {
   const router = useRouter();
   return (
-    <button
-      type="button"
-      className="bl-rond"
-      aria-label="Quitter le salon"
-      onClick={async () => {
-        if (agir) await agir({ type: "quitter" });
-        router.push("/jeux");
-      }}
-    >
-      <Icone nom="sortie" />
-    </button>
+    <span className="bl-coin">
+      <BoutonSon className="bl-rond" />
+      <button
+        type="button"
+        className="bl-rond"
+        aria-label="Quitter le salon"
+        onClick={async () => {
+          if (agir) await agir({ type: "quitter" });
+          router.push("/jeux");
+        }}
+      >
+        <Icone nom="sortie" />
+      </button>
+    </span>
   );
 }
-

@@ -25,6 +25,7 @@ import { Icone } from "@/components/ui/Icone";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { Coche, Quitter, Sonnette, envoyerFile, type Agir } from "./commun";
 import { PartieFile } from "./PartieFile";
+import { useSonsFile } from "./sons";
 
 type Compte = { nom: string; figurine: string } | null;
 const MEMOIRE = "balance:visiteur";
@@ -39,6 +40,7 @@ export function SalonFile({ code, compte, present, ferme: dejaFerme, noms }: { c
   const [ferme, setFerme] = useState(dejaFerme);
   const [erreur, setErreur] = useState<string | null>(null);
   const decalage = useRef(0);
+  useSonsFile(vue);
 
   useEffect(() => {
     if (rejoint || !compte || ferme) return;

@@ -7,6 +7,7 @@ import { FIGURINES, imageBande, portraitFigurine } from "@/lib/figurines";
 import { Icone } from "@/components/ui/Icone";
 import { ChercherOeuvre } from "@/components/balance/Salon";
 import { Affiche, Bas, Coche, Haut, Membre, Micro, Minuteur, Mot, Oeil, Quitter, Reponse, Sonnette, useMaintenant, type Agir, type Decalage } from "./commun";
+import { useSonsAppel } from "./sons";
 
 type Props = { vue: VueFile; agir: Agir; noms: Record<string, string>; decalage: Decalage };
 
@@ -34,6 +35,7 @@ export function PartieFile({ vue, agir, noms, decalage }: Props) {
   const voir = () => setVuPour(vu ? null : m.numero);
   const appel = useAppel(vue, decalage);
   const fini = vue.phase === "appel" && appel.fini;
+  useSonsAppel(appel.appeles, fini);
   const nuls = m.nuls?.length ?? 0;
   const derniereAppelee = vue.phase === "appel" && appel.appeles > 0 ? m.tickets?.[m.file[appel.appeles - 1]] : null;
   const bulle =
