@@ -64,3 +64,11 @@ Pendant le lancement, Claude ne fusionne rien dans `main` (la version en prépro
 
 ## Après le lancement
 Claude vérifie la production : `/api/sante`, accueil, Jeux, La course du rat, page The Jungles, et regarde avec toi les lignes « attention » s'il y en a eu. Résultat écrit en bas de ce dossier.
+
+## Vérification après le lancement (18/12, 12 h 20)
+Production lancée par le PO depuis son Mac le 18/12 vers 12 h 15 (heure de Paris), version `984ffc71`.
+- `https://lacommandeduminax.com/api/sante` : `{"statut":"ok"}`.
+- Accueil, Jeux, La course du rat, The Jungles, Tierlist, La balance, La file, connexion : réponse 200, sans erreur du serveur dans la page.
+- Jeux : les quatre cartes (La balance, Tierlist, La file, La course du rat) sont dans la page envoyée par le serveur.
+- Préproduction : toujours en service.
+- Reste : les lignes « attention » de l'import, si le PO en a vu ; IPv6 des visiteurs en 4G/5G (journal de Caddy) ; clés YouTube et TMDB.
