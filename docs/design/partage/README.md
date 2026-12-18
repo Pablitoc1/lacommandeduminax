@@ -13,8 +13,8 @@ Maquette du 18/12 (canvas « Aperçu du lien et bouton Inviter », artifact `9b5
 - Les figurines sont des images fixes de `src/server/apercu/images/` (ombre comprise), tirées de `docs/design/comptoir/images/`. Si une figurine change, refaire ces images.
 
 ## Inviter
-- **Carte à l'accueil**, sous les jeux : « Fais venir tes potes » et un bouton Inviter (`src/components/partage/CarteInviter.tsx`).
-- **Icône dans le haut du site**, juste avant Réglages, pour les membres connectés (`BoutonInviter.tsx`). Les visiteurs n'ont que la carte (pas la place à côté de « Connexion » au téléphone).
+- **Carte à l'accueil**, sous les jeux, sur tablette et ordinateur : « Fais venir tes potes » et un bouton Inviter (`src/components/partage/CarteInviter.tsx`). Au téléphone, elle est cachée : l'accueil doit tenir sans défiler en 390 x 664, au-dessus du menu du bas.
+- **Icône dans le haut du site**, juste avant Réglages, pour tout le monde, visiteurs compris (`BoutonInviter.tsx`). C'est la seule entrée au téléphone. Les figurines de la carte sont un fond (`::after`) : une image débordante compterait dans la hauteur de la page.
 - Au téléphone : la feuille de partage du téléphone (`navigator.share`), avec les applis de chacun.
 - Sur ordinateur (ou si le téléphone refuse) : une fenêtre avec l'aperçu que verront les amis, le lien à copier (bouton rouge, l'action de la fenêtre) et un code à scanner (bibliothèque `uqr`, dessiné par notre serveur).
 

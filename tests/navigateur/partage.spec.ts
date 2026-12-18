@@ -51,24 +51,28 @@ test("Inviter, au téléphone : la feuille de partage du téléphone reçoit le 
     (window as unknown as { partages: ShareData[] }).partages = [];
     Object.defineProperty(navigator, "share", { value: async (d: ShareData) => void (window as unknown as { partages: ShareData[] }).partages.push(d) });
   });
+  // Visiteur : au téléphone, la carte de l'accueil laisse la place (l'accueil tient sans défiler), l'icône du haut partage.
   await page.goto("/");
-  await page.getByRole("button", { name: "Inviter", exact: true }).click();
+  await expect(page.locator(".carte-inviter")).toBeHidden();
+  await page.locator("header.haut").getByRole("button", { name: "Inviter des amis" }).click();
   const partages = await page.evaluate(() => (window as unknown as { partages: ShareData[] }).partages);
   expect(partages).toHaveLength(1);
   expect(partages[0].url).toBe(new URL(page.url()).origin);
   await expect(page.getByRole("dialog", { name: "Inviter" })).toBeHidden();
 });
 
-test("membre : l'icône Inviter est dans le haut, à côté de Réglages, et tient sur une ligne", async ({ page }) => {
-  await creerCompte(page, "inviter");
-  await page.goto("/jeux");
-  const haut = page.locator("header.haut");
-  const inviter = haut.getByRole("button", { name: "Inviter des amis" });
-  const reglages = haut.getByRole("button", { name: "Réglages" });
-  await expect(inviter).toBeVisible();
-  const [a, b] = [await inviter.boundingBox(), await reglages.boundingBox()];
-  expect(a && b && a.x < b.x && Math.abs(a.y - b.y) < 4).toBe(true);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await inviter.click();
+test("visiteur puis membre : l'icône Inviter est dans le haut, à côté de Réglages, et tient sur une ligne", async ({ page }) => {
+  for (const qui of ["visiteur", "membre"]) {
+    if (qui === "membre") await creerCompte(page, "inviter");
+    await page.goto("/jeux");
+    const haut = page.locator("header.haut");
+    const inviter = haut.getByRole("button", { name: "Inviter des amis" });
+    const reglages = haut.getByRole("button", { name: "Réglages" });
+    await expect(inviter, qui).toBeVisible();
+    const [a, b] = [await inviter.boundingBox(), await reglages.boundingBox()];
+    expect(a && b && a.x < b.x && Math.abs(a.y - b.y) < 4, qui).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), qui).toBe(true);
+  }
+  await page.locator("header.haut").getByRole("button", { name: "Inviter des amis" }).click();
   if (!test.info().project.use.isMobile) await expect(page.getByRole("dialog", { name: "Inviter" })).toBeVisible();
 });
