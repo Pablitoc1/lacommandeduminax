@@ -2,7 +2,11 @@
 // Chargé dans moteur.html par cuire.mjs : réutilise COMMUN et FIN.
 const SANS_MAIN = FIN.slice(0, FIN.indexOf("void main()")).replace("return map(p);}", "H h=map(p);h.d=max(h.d-.0015,Z0-p.z);return h;}");
 const BASE = COMMUN.replace(/layout\(location=0\)out vec4 o0;layout\(location=1\)out vec4 o1;/, "uniform float Z0,T;uniform int KE;uniform vec3 O;uniform sampler2D P,N;int K=-1;layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;layout(location=2)out vec4 o2;")
-  .replace("void U(inout H h,float d,int m){", "void U(inout H h,float d,int m){if(K>=0&&m!=K)return;");
+  .replace("void U(inout H h,float d,int m){", "int KO=0;void U(inout H h,float d,int m){if(K>=0&&m+KO!=K)return;");
+// Un personnage dans le personnage (le compagnon du randonneur) numérote ses matières à part, décalées de N à l'arrivée (a.m+N) :
+// pendant qu'on le dessine, KO=N, pour que le tri par matière reconnaisse les siennes au lieu de toutes les écarter.
+const IMBRIQUES = /H a=(\w+)\(([^;]*)\);U\(h,a\.d\*(\w+),a\.m\+(\d+)\);/g;
+const avecImbriques = (src) => src.replace(IMBRIQUES, "KO=$4;H a=$1($2);KO=0;U(h,a.d*$3,a.m+$4);");
 const MAINS = {
   // Une tranche de la grille : distance à la matière demandée.
   grille: "void main(){K=KE;vec2 u=floor(gl_FragCoord.xy);o0=vec4(scene(O+vec3(u*T,0)).d,0,0,0);}",
@@ -19,7 +23,7 @@ function progCuisson(id, src, nom) {
   const cle = id + nom;
   if (progs[cle]) return progs[cle];
   const p = gl.createProgram();
-  for (const [t, s] of [[gl.VERTEX_SHADER, "#version 300 es\nvoid main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}"], [gl.FRAGMENT_SHADER, BASE + src + SANS_MAIN + MAINS[nom]]]) {
+  for (const [t, s] of [[gl.VERTEX_SHADER, "#version 300 es\nvoid main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}"], [gl.FRAGMENT_SHADER, BASE + avecImbriques(src) + SANS_MAIN + MAINS[nom]]]) {
     const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h);
     if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h));
     gl.attachShader(p, h);
@@ -61,14 +65,14 @@ function surface(d, n, o, pas) {
   return { V: Float64Array.from(V), F: Int32Array.from(F) };
 }
 // Simplifie le maillage là où il est lisse, garde le détail là où il y en a (erreur quadrique).
-function simplifier({ V, F }, tolerance, maxArete, ombre, nettete) {
+function simplifier({ V, F }, tolerance, maxArete, ombre, nettete, teinte, couleur) {
   const n = V.length / 3, Q = new Float64Array(n * 10), T = Array.from({ length: n }, () => []), vif = new Uint8Array(F.length / 3).fill(1), version = new Uint32Array(n);
   const plan = (a, b, c) => { const ux = V[b * 3] - V[a * 3], uy = V[b * 3 + 1] - V[a * 3 + 1], uz = V[b * 3 + 2] - V[a * 3 + 2], vx = V[c * 3] - V[a * 3], vy = V[c * 3 + 1] - V[a * 3 + 1], vz = V[c * 3 + 2] - V[a * 3 + 2]; let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; const l = Math.hypot(x, y, z) || 1e-12; x /= l; y /= l; z /= l; return [x, y, z, -(x * V[a * 3] + y * V[a * 3 + 1] + z * V[a * 3 + 2])]; };
   for (let f = 0; f < vif.length; f++) { const [a, b, c] = [F[f * 3], F[f * 3 + 1], F[f * 3 + 2]], [x, y, z, w] = plan(a, b, c), q = [x * x, x * y, x * z, x * w, y * y, y * z, y * w, z * z, z * w, w * w]; for (const i of [a, b, c]) { T[i].push(f); for (let k = 0; k < 10; k++) Q[i * 10 + k] += q[k]; } }
   const tas = [], monter = (e) => { tas.push(e); let i = tas.length - 1; while (i) { const p = (i - 1) >> 1; if (tas[p][0] <= tas[i][0]) break; [tas[p], tas[i]] = [tas[i], tas[p]]; i = p; } };
   const tirer = () => { const r = tas[0], e = tas.pop(); if (tas.length) { tas[0] = e; let i = 0; for (;;) { let j = 2 * i + 1; if (j >= tas.length) break; if (j + 1 < tas.length && tas[j + 1][0] < tas[j][0]) j++; if (tas[i][0] <= tas[j][0]) break; [tas[i], tas[j]] = [tas[j], tas[i]]; i = j; } } return r; };
   const cout = (a, b) => { const q = []; for (let k = 0; k < 10; k++) q.push(Q[a * 10 + k] + Q[b * 10 + k]); const val = (x, y, z) => q[0] * x * x + 2 * q[1] * x * y + 2 * q[2] * x * z + 2 * q[3] * x + q[4] * y * y + 2 * q[5] * y * z + 2 * q[6] * y + q[7] * z * z + 2 * q[8] * z + q[9]; let m = null; for (const t of [0.5, 0, 1]) { const p = [0, 1, 2].map((k) => V[a * 3 + k] * (1 - t) + V[b * 3 + k] * t), c = val(...p); if (!m || c < m[0] - 1e-12) m = [c, p]; } return m; };
-  const ajouter = (a, b) => { if (Math.hypot(V[a * 3] - V[b * 3], V[a * 3 + 1] - V[b * 3 + 1], V[a * 3 + 2] - V[b * 3 + 2]) > maxArete) return; const [c, p] = cout(a, b); const l = Math.hypot(V[a * 3] - V[b * 3], V[a * 3 + 1] - V[b * 3 + 1], V[a * 3 + 2] - V[b * 3 + 2]); const o = (ombre[a] - ombre[b]) * tolerance * nettete, e = c + o * o; if (e < tolerance * tolerance) monter([e + l * l * tolerance * tolerance, a, b, version[a], version[b], p]); };
+  const ajouter = (a, b) => { if (Math.hypot(V[a * 3] - V[b * 3], V[a * 3 + 1] - V[b * 3 + 1], V[a * 3 + 2] - V[b * 3 + 2]) > maxArete) return; const [c, p] = cout(a, b); const l = Math.hypot(V[a * 3] - V[b * 3], V[a * 3 + 1] - V[b * 3 + 1], V[a * 3 + 2] - V[b * 3 + 2]); const o = (ombre[a] - ombre[b]) * tolerance * nettete, t = couleur ? Math.hypot(teinte[a * 3] - teinte[b * 3], teinte[a * 3 + 1] - teinte[b * 3 + 1], teinte[a * 3 + 2] - teinte[b * 3 + 2]) * tolerance * couleur : 0, e = c + o * o + t * t; if (e < tolerance * tolerance) monter([e + l * l * tolerance * tolerance, a, b, version[a], version[b], p]); };
   for (let f = 0; f < vif.length; f++) for (const [i, j] of [[0, 1], [1, 2], [2, 0]]) if (F[f * 3 + i] < F[f * 3 + j]) ajouter(F[f * 3 + i], F[f * 3 + j]);
   const voisins = (a) => { const s = new Set(); for (const f of T[a]) if (vif[f]) for (let k = 0; k < 3; k++) s.add(F[f * 3 + k]); s.delete(a); return s; };
   while (tas.length) {
@@ -118,9 +122,9 @@ function suite(tris) {
   }
   return r;
 }
-async function cuireTete({ id, src, boule, tolerance, maxArete, nettete, passes }) {
+async function cuireTete({ id, src, boule, tolerance, maxArete, nettete, passes, couleur = 0, matieres = 20 }) {
   const [by, coupe, k] = boule, bz = coupe - 0.05, R = 1.3 / Math.min(k, 1), pos = [], mats = [], tri = [], tranches = new Set();
-  for (let m = 1; m <= 20; m++) {
+  for (let m = 1; m <= matieres; m++) {
     const n0 = 88, pas0 = (2 * R) / (n0 - 1), o0 = [-R, by - R, bz - 2 * pas0], d0 = grille(id, src, bz, m, o0, [n0, n0, n0], pas0), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
     for (let z = 0, i = 0; z < n0; z++) for (let y = 0; y < n0; y++) for (let x = 0; x < n0; x++, i++) if (d0[i] < pas0) { [x, y, z].forEach((v, j) => { const c = o0[j] + v * pas0; lo[j] = Math.min(lo[j], c); hi[j] = Math.max(hi[j], c); }); }
     if (lo[0] > hi[0]) continue;
@@ -130,7 +134,9 @@ async function cuireTete({ id, src, boule, tolerance, maxArete, nettete, passes 
     const ns = s.V.length / 3, ws = 1024, hs = Math.ceil(ns / ws), e = new Float32Array(ws * hs * 4); for (let i = 0; i < ns; i++) e.set([s.V[i * 3], s.V[i * 3 + 1], s.V[i * 3 + 2], m], i * 4);
     const r0 = eclairer(id, src, bz, e, ws, hs, 160); deborder(s.F, r0.P, [r0.L[0]], 40);
     const ombre = new Float32Array(ns); for (let i = 0; i < ns; i++) ombre[i] = r0.L[0][i * 4] / 160 / 0.2821;
-    const { V, F } = simplifier(s, tolerance, maxArete, ombre, nettete), neuf = new Map();
+    // La couleur aussi (avec `couleur`) : un col, des rayures ou un numéro de maillot ne sont faits que de couleur, sans relief à garder.
+    const teinte = new Float32Array(ns * 3); if (couleur) for (let i = 0; i < ns; i++) for (let j = 0; j < 3; j++) teinte[i * 3 + j] = Math.sqrt(Math.max(0, r0.C[i * 4 + j]));
+    const { V, F } = simplifier(s, tolerance, maxArete, ombre, nettete, teinte, couleur), neuf = new Map();
     // Le modèle déborde un peu derrière : on le tranche net, sinon le bord de la face est dentelé.
     const point = (v) => { if (!neuf.has(v)) { neuf.set(v, pos.length / 3); pos.push(V[v * 3], V[v * 3 + 1], V[v * 3 + 2]); mats.push(m); } return neuf.get(v); };
     const bord = (a, b) => { const c = Math.min(a, b) + "/" + Math.max(a, b); if (!neuf.has(c)) { const t = (coupe - V[a * 3 + 2]) / (V[b * 3 + 2] - V[a * 3 + 2]); neuf.set(c, pos.length / 3); tranches.add(pos.length / 3); pos.push(V[a * 3] + (V[b * 3] - V[a * 3]) * t, V[a * 3 + 1] + (V[b * 3 + 1] - V[a * 3 + 1]) * t, coupe); mats.push(m); } return neuf.get(c); };

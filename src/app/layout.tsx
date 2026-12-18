@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import "./globals.css";
 import { Son } from "@/components/son/Son";
-import { Presence } from "@/components/site/Presence";
+import { TempsPasse } from "@/components/site/TempsPasse";
 import { ReposerApparence } from "@/components/site/ReposerApparence";
 import { COULEUR_BARRE, SCRIPT_APPARENCE } from "@/components/site/apparence";
 
@@ -45,7 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Suspense>
         {/* Temps passé sur le site, pour les comptes : un petit envoi par minute, page visible seulement. */}
         <Suspense fallback={null}>
-          <Presence />
+          <TempsPasse />
         </Suspense>
         {children}
       </body>

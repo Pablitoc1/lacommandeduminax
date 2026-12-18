@@ -1,19 +1,7 @@
-import { origineAcceptee } from "@/server/auth/requete";
-import { signalPresence } from "@/server/activite/presence";
+import { adresseIp } from "@/server/auth/requete";
+import { presence } from "@/server/salons/nain/service";
 
-/**
- * Temps passé sur le site (src/components/site/Presence.tsx) : un petit envoi par minute, page visible seulement.
- * Réponse : `{ suivre }` ; false pour un visiteur sans compte, qui arrête d'envoyer.
- */
-export async function POST(requete: Request): Promise<Response> {
-  const entetes = { "Cache-Control": "no-store" };
-  if (!origineAcceptee(requete.headers.get("origin"))) return Response.json({ suivre: false }, { status: 403, headers: entetes });
-  const texte = await requete.text();
-  let brut: unknown = null;
-  if (texte.length <= 1000) {
-    try {
-      brut = JSON.parse(texte);
-    } catch {}
-  }
-  return Response.json(await signalPresence(brut), { headers: entetes });
+/** Un membre connecté se signale (toutes les 20 s) : qui est en ligne, et les défis qui l'attendent. Réponse : `Presence`. */
+export async function GET(): Promise<Response> {
+  return Response.json(await presence(await adresseIp()), { headers: { "Cache-Control": "no-store" } });
 }

@@ -47,7 +47,7 @@ describe.skipIf(!avecBase)("activité (base réelle)", async () => {
   const { creerSession } = await import("@/server/auth/sessions");
   const comptes = await import("@/server/auth/comptes");
   const service = await import("@/server/activite/service");
-  const { signalPresence } = await import("@/server/activite/presence");
+  const { signalTemps } = await import("@/server/activite/temps");
 
   const s = randomBytes(3).toString("hex");
   async function compteDeTest(nom: string) {
@@ -121,15 +121,15 @@ describe.skipIf(!avecBase)("activité (base réelle)", async () => {
   it("le signal de présence ne compte que les comptes, et seulement les parties du site connues", async () => {
     vi.stubEnv("DONNEES", "base");
     cookie.valeur = undefined;
-    expect(await signalPresence({ zones: { accueil: 30 } })).toEqual({ suivre: false });
+    expect(await signalTemps({ zones: { accueil: 30 } })).toEqual({ suivre: false });
     expect(service._enAttente().size).toBe(0);
 
     cookie.valeur = ben.jeton;
-    expect(await signalPresence({ zones: { tierlist: 30, "../../x": 20 } })).toEqual({ suivre: true });
+    expect(await signalTemps({ zones: { tierlist: 30, "../../x": 20 } })).toEqual({ suivre: true });
     expect([...service._enAttente().keys()].map((k) => k.split("|")[2])).toEqual(["tierlist"]);
     // Trop de secondes d'un coup ou un format inconnu : rien n'est compté.
-    expect(await signalPresence({ zones: { tierlist: 5000 } })).toEqual({ suivre: true });
-    expect(await signalPresence("n'importe quoi")).toEqual({ suivre: true });
+    expect(await signalTemps({ zones: { tierlist: 5000 } })).toEqual({ suivre: true });
+    expect(await signalTemps("n'importe quoi")).toEqual({ suivre: true });
     expect([...service._enAttente().values()]).toEqual([30]);
     await service.ecrireTemps();
     cookie.valeur = undefined;

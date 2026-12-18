@@ -3,13 +3,14 @@ import type { Ambiance } from "./musique";
 /**
  * L'ambiance de chaque page : une par jeu, les Jungles la leur, le reste du site le comptoir.
  * La cérémonie et les récaps ont leurs propres sons (sonnette, extraits) : pas de musique par-dessus.
- * Un salon (`/jouer/CODE`) peut être La balance ou La file : le salon impose la sienne (imposerAmbiance).
+ * Un salon (`/jouer/CODE`) peut être La balance, La file ou le nain : le salon impose la sienne (imposerAmbiance).
  */
 export function ambiancePour(chemin: string): Ambiance | null {
   if (/^\/(ceremonie|recap)(\/|$)/.test(chemin)) return null;
   if (/^\/contrat(\/|$)/.test(chemin)) return "contrat";
   if (/^\/tierlist(\/|$)/.test(chemin)) return "tierlist";
   if (/^\/jouer\/file(\/|$)/.test(chemin)) return "file";
+  if (/^\/jouer\/nain(\/|$)/.test(chemin)) return "nain";
   if (/^\/jouer(\/|$)/.test(chemin)) return "balance";
   if (/^\/jeux\/course-du-rat(\/|$)/.test(chemin)) return "course";
   if (/^\/(jungles|historique)(\/|$)/.test(chemin)) return "jungles";

@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Le nain et les 5 questions</title>
+<meta name="claude:search" content="Maquette jouable d'un quiz en duel, un contre un : cinq questions de culture générale à quatre choix, quinze secondes maximum par question, on défie quelqu'un en ligne ou par lien, plus de points pour une bonne réponse rapide. Un nain en figurine 3D, mégaphone à la main, anime la partie depuis le comptoir, réagit aux réponses et chambre le perdant. Jeu de questions-réponses façon jeu télévisé, adversaire simulé.">
+<style>
+@font-face{font-family:Geologica;src:url(polices/geologica-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Geologica;src:url(polices/geologica-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Bungee;src:url(polices/bungee.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;
+  --fond:#e4e8ea;--surface:#f6f8f8;--creux:#d3dadd;--texte:#16191b;--texte-doux:#525c61;--trait:#78858d;
+  --action:#c62a1b;--action-presse:#a32014;--sur-action:#fff;--alerte:#7d4300;--succes:#2f7d4f;--voile:rgb(22 25 27/.48);
+  --jaune:#f1d68c;--jaune-creux:#e2c36c;--jaune-texte:#1d1708;--jaune-doux:#594817;
+  --ombre-objet:0 18px 36px -18px rgb(26 38 44/.4),0 2px 3px rgb(26 38 44/.16);--ombre-feuille:0 24px 60px -12px rgb(26 38 44/.4);
+  --police:Geologica,ui-sans-serif,system-ui,sans-serif;--titre:Bungee,var(--police);--courbe:cubic-bezier(.2,.8,.3,1)}
+:root[data-theme=dark],:root[data-theme=sombre]{color-scheme:dark;
+  --fond:#14181a;--surface:#1f2528;--creux:#2c3437;--texte:#edf0f0;--texte-doux:#a5afb3;--trait:#6d7a80;
+  --action:#d23a2a;--action-presse:#b32b1d;--alerte:#f2a44f;--succes:#3f9a64;--voile:rgb(0 0 0/.62);
+  --jaune:#322916;--jaune-creux:#45391c;--jaune-texte:#f3dc9a;--jaune-doux:#c8b27a;
+  --ombre-objet:0 18px 36px -18px rgb(0 0 0/.7),0 2px 3px rgb(0 0 0/.4);--ombre-feuille:0 24px 60px -12px rgb(0 0 0/.7)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-theme=clair]){color-scheme:dark;
+  --fond:#14181a;--surface:#1f2528;--creux:#2c3437;--texte:#edf0f0;--texte-doux:#a5afb3;--trait:#6d7a80;
+  --action:#d23a2a;--action-presse:#b32b1d;--alerte:#f2a44f;--succes:#3f9a64;--voile:rgb(0 0 0/.62);
+  --jaune:#322916;--jaune-creux:#45391c;--jaune-texte:#f3dc9a;--jaune-doux:#c8b27a;
+  --ombre-objet:0 18px 36px -18px rgb(0 0 0/.7),0 2px 3px rgb(0 0 0/.4);--ombre-feuille:0 24px 60px -12px rgb(0 0 0/.7)}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--fond);color:var(--texte);font:16px/1.4 var(--police);-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
+svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,p{margin:0}
+
+#app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.haut{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:12px;padding:10px 16px 8px;width:min(100%,76rem);margin:0 auto}
+.rond{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--surface);box-shadow:inset 0 0 0 2px var(--creux);transition:transform .12s}
+.rond:active{transform:scale(.94)}
+#reglages{grid-column:3}
+#avance{display:flex;gap:6px;justify-content:center;list-style:none;margin:0;padding:0}
+#avance li{width:clamp(24px,7vw,44px);height:8px;border-radius:4px;background:var(--creux);transition:background .3s}
+#avance li.fait{background:var(--texte)}
+#avance li.ici{background:var(--texte);animation:clignote 1.2s ease-in-out infinite}
+@keyframes clignote{50%{opacity:.35}}
+#app:not([data-phase=jeu]) #avance,#app[data-phase=accueil] #quitter{visibility:hidden}
+
+.ecran{display:none;min-height:0;padding:0 16px 16px;margin:0 auto;width:100%}
+#app[data-phase=accueil] #accueil,#app[data-phase=fin] #fin{display:flex}
+#app[data-phase=jeu] #jeu{display:grid}
+
+.bouton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 28px;border-radius:999px;font-weight:600;background:var(--action);color:var(--sur-action);transition:transform .12s,background .12s,opacity .2s}
+.bouton:active{transform:scale(.97);background:var(--action-presse)}
+.bouton:disabled{opacity:.4;cursor:default;transform:none;background:var(--action)}
+.bouton.second{background:var(--surface);color:var(--texte);box-shadow:inset 0 0 0 2px var(--texte)}
+.carte{background:var(--surface);border-radius:24px;box-shadow:var(--ombre-objet)}
+
+/* Le nain et sa bulle */
+.scene{flex:1 1 0;min-height:88px;max-height:250px;width:100%;display:flex;align-items:flex-end;gap:8px;position:relative}
+#nain{height:100%;aspect-ratio:274/273;flex:none;position:relative;transform-origin:50% 94%;animation:respire 2.6s ease-in-out infinite}
+#nain img,#nain .tour{position:absolute;inset:0;width:100%;height:100%;display:block}
+#nain .tour{background:url(img/nain-tour.webp) 0 0/600% 400% no-repeat;visibility:hidden}
+#nain.tourne img{visibility:hidden}
+#nain.tourne .tour{visibility:visible}
+#nain.saute{animation:saute .7s var(--courbe)}
+#nain.parle{animation:parle .5s ease-out}
+#nain.boude{animation:boude .7s ease-in-out}
+@keyframes respire{50%{transform:scale(1.012,.985)}}
+@keyframes parle{25%{transform:scale(1.04,.95)}55%{transform:translateY(-6%) scale(.98,1.03)}100%{transform:none}}
+@keyframes saute{20%{transform:scale(1.08,.9)}50%{transform:translateY(-16%) scale(.96,1.05)}80%{transform:scale(1.04,.96)}}
+@keyframes boude{20%{transform:rotate(-7deg)}45%{transform:rotate(6deg)}70%{transform:rotate(-4deg)}100%{transform:none}}
+#bulle{align-self:center;margin-bottom:6%;position:relative;background:var(--surface);color:var(--texte);border-radius:18px;padding:10px 14px;font-weight:600;font-size:clamp(.9375rem,.85rem + .35vw,1.0625rem);line-height:1.3;box-shadow:var(--ombre-objet);max-width:22rem;transform-origin:0 70%}
+#bulle::before{content:"";position:absolute;left:-9px;bottom:16px;border:10px solid transparent;border-right-color:var(--surface);border-left:0}
+#bulle.pop{animation:pop .32s var(--courbe)}
+@keyframes pop{from{transform:scale(.85);opacity:.3}}
+
+/* Accueil */
+#accueil{flex-direction:column;align-items:center;gap:clamp(8px,1.8dvh,18px);width:min(100%,34rem)}
+.titre{font:400 clamp(2.1rem,1.4rem + 3.4vw,3.4rem)/.92 var(--titre);text-align:center;letter-spacing:.01em;display:grid;justify-items:center;gap:.08em}
+.titre .bas{font-size:.56em;display:flex;align-items:center;gap:.28em}
+.tampon{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--texte);color:var(--fond);font-size:1.25em;rotate:-10deg;box-shadow:0 0 0 .06em var(--fond),0 .1em .2em -.06em rgb(29 23 8/.5)}
+#accueil .scene{justify-content:center;max-height:220px}
+.regles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.regles li{display:grid;justify-items:center;align-content:start;gap:6px;text-align:center;font-size:.8125rem;line-height:1.25;color:var(--texte-doux)}
+.regles small{display:block;font-size:inherit}
+.regles b{color:var(--texte);font-weight:600;font-size:.875rem;display:block}
+.vis{height:34px;display:grid;place-items:center}
+.vis-cinq{display:flex;gap:3px}
+.vis-cinq i{width:12px;height:22px;border-radius:3px;background:var(--texte)}
+.vis-cinq i:nth-child(n+3){background:var(--creux)}
+.vis-chrono{width:34px;height:34px;border-radius:50%;background:conic-gradient(var(--texte) 0 72%,var(--creux) 0);display:grid;place-items:center}
+.vis-chrono span{width:26px;height:26px;border-radius:50%;background:var(--fond);display:grid;place-items:center;font:400 .7rem var(--titre);color:var(--texte)}
+.vis-points{width:6.5rem;display:grid;gap:3px}
+.vis-points i{height:9px;border-radius:5px;background:var(--succes)}
+.vis-points i+i{width:50%}
+.vis-points em{font-style:normal}
+.vis-points span{display:flex;justify-content:space-between;font:400 .625rem var(--titre);color:var(--texte)}
+.salon{width:100%;padding:12px 14px 14px;display:grid;gap:10px}
+.lien{min-height:36px;padding:0 14px;border-radius:999px;box-shadow:inset 0 0 0 2px var(--texte);color:var(--texte);font-weight:600;font-size:.8125rem}
+#enligne{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#enligne button{display:grid;justify-items:center;align-content:start;gap:5px;padding:8px 2px 8px;border-radius:16px;font-size:.8125rem;font-weight:600;line-height:1.15;text-align:center;transition:background .15s}
+#enligne .t{position:relative;width:56px;height:56px}
+#enligne .t img{width:100%;height:100%;border-radius:50%;background:var(--creux);display:block;transition:box-shadow .15s}
+#enligne .t::after{content:"";position:absolute;right:1px;bottom:1px;width:13px;height:13px;border-radius:50%;background:var(--succes);box-shadow:0 0 0 2.5px var(--surface)}
+#enligne button[aria-checked=true]{background:var(--jaune);color:var(--jaune-texte)}
+#enligne button[aria-checked=true] .t img{box-shadow:0 0 0 3px var(--texte)}
+#enligne button[aria-checked=true] .t::after{box-shadow:0 0 0 2.5px var(--jaune)}
+#defi{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px 10px}
+#defi[hidden]{display:none}
+#defi p{grid-column:1/-1;text-align:center;font-size:.875rem;color:var(--texte-doux);min-height:1.3em}
+.boite-defi{position:relative;width:60px;height:60px}
+.boite-defi .tete{width:100%;height:100%}
+.boite-defi .points-attente{position:absolute;right:-6px;bottom:-2px;padding:5px 6px;border-radius:999px;background:var(--texte);gap:3px}
+.boite-defi .points-attente i{width:5px;height:5px;background:var(--fond)}
+#defi.accepte .points-attente{display:none}
+#defi.accepte .boite-defi .tete{box-shadow:0 0 0 3px var(--succes)}
+.salon .code{grid-column:1/-1;display:flex;justify-content:space-between;font-size:.8125rem;color:var(--texte-doux)}
+.salon .code b{color:var(--texte);font:400 .875rem var(--titre);letter-spacing:.06em}
+.place{display:grid;justify-items:center;gap:4px;text-align:center;font-weight:600;font-size:.9375rem}
+.place .tete{width:60px;height:60px;border-radius:50%;background:var(--creux)}
+.place.toi .tete{box-shadow:0 0 0 3px var(--jaune-creux)}
+.place .vide{width:60px;height:60px;border-radius:50%;border:2px dashed var(--trait);display:grid;place-items:center}
+.place .nom{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.place .attente{color:var(--texte-doux);font-weight:400}
+.contre{font:400 .8125rem var(--titre);color:var(--texte-doux)}
+.points-attente{display:flex;gap:4px}
+.points-attente i{width:6px;height:6px;border-radius:50%;background:var(--trait);animation:rebond 1s infinite}
+.points-attente i:nth-child(2){animation-delay:.15s}.points-attente i:nth-child(3){animation-delay:.3s}
+@keyframes rebond{30%{transform:translateY(-4px)}60%{transform:none}}
+.choisir{grid-column:1/-1;display:grid;gap:4px;border-top:1px solid var(--creux);padding-top:8px;margin-top:4px}
+.choisir span{font-size:.8125rem;color:var(--texte-doux)}
+#accueil .bouton{width:100%}
+
+/* Jeu */
+#jeu{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"toi adv" "centre centre";gap:10px;width:min(100%,40rem);align-content:stretch}
+.joueur{grid-area:toi;position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:8px;align-items:center;background:var(--surface);border-radius:18px;padding:6px 10px 6px 6px;align-self:start}
+.joueur.toi{background:var(--jaune);color:var(--jaune-texte)}
+.joueur.adv{grid-area:adv;grid-template-columns:minmax(0,1fr) 44px;padding:6px 6px 6px 10px;text-align:right}
+.joueur.adv .boite{grid-column:2;grid-row:1}
+.joueur.adv .infos{grid-column:1;grid-row:1;justify-items:end}
+.boite{position:relative;width:44px;height:44px}
+.boite .tete{width:100%;height:100%;border-radius:50%;background:var(--creux);display:block}
+.etat{position:absolute;right:-4px;bottom:-3px;height:20px;min-width:20px;border-radius:10px;background:var(--texte);color:var(--fond);display:none;place-items:center;padding:0 4px;box-shadow:0 0 0 2px var(--surface)}
+.toi .etat{box-shadow:0 0 0 2px var(--jaune)}
+.etat svg{width:13px;height:13px;stroke-width:3}
+.etat .points-attente i{width:4px;height:4px;background:var(--fond)}
+.etat .points-attente{gap:2px}
+.joueur[data-etat=reflechit] .etat,.joueur[data-etat=repondu] .etat{display:grid}
+.joueur[data-etat=reflechit] .etat svg,.joueur[data-etat=repondu] .etat .points-attente{display:none}
+.joueur[data-etat=repondu] .etat{animation:pop .3s var(--courbe)}
+.infos{display:grid;gap:2px}
+.infos .nom{font-size:.8125rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ligne{display:flex;align-items:center;gap:8px}
+.adv .ligne{flex-direction:row-reverse}
+.score{font:400 1.25rem/1 var(--titre);font-variant-numeric:tabular-nums}
+.pastilles{display:flex;gap:3px;list-style:none;margin:0;padding:0}
+.pastilles li{width:8px;height:8px;border-radius:50%;background:color-mix(in srgb,currentColor 18%,transparent)}
+.pastilles li.j{background:var(--succes)}
+.pastilles li.f{background:currentColor;opacity:.55;border-radius:2px;transform:rotate(45deg) scale(.8)}
+.statut{display:none;font-size:.8125rem;color:var(--texte-doux)}
+.toi .statut{color:var(--jaune-doux)}
+.gain{position:absolute;top:-6px;font:400 1rem var(--titre);color:var(--succes);opacity:0;pointer-events:none}
+.toi .gain{right:12px}.adv .gain{left:12px}
+.gain.vu{animation:monte 1.6s var(--courbe)}
+@keyframes monte{0%{opacity:0;transform:translateY(10px)}15%{opacity:1}70%{opacity:1;transform:translateY(-14px)}100%{opacity:0;transform:translateY(-22px)}}
+
+.centre{grid-area:centre;display:flex;flex-direction:column;min-height:0;gap:10px}
+.centre .scene{max-height:200px;padding-left:4px;margin-bottom:-12px;z-index:1}
+.question{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:16px 16px 16px 18px;min-height:clamp(88px,15dvh,150px)}
+.question .tag{position:absolute;top:-11px;right:18px;padding:3px 10px 2px;border-radius:999px;background:var(--texte);color:var(--fond);font:400 .75rem var(--titre);display:none;rotate:3deg}
+.question.double .tag{display:block}
+#enonce{font-size:clamp(1.0625rem,.92rem + .75vw,1.5rem);font-weight:600;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+#enonce.pret{font:400 clamp(1.6rem,1.3rem + 1.5vw,2.4rem)/1 var(--titre)}
+.chrono{width:58px;height:58px;position:relative;flex:none}
+.chrono svg{width:100%;height:100%;transform:rotate(-90deg)}
+.chrono circle{fill:none;stroke-width:6}
+.chrono .piste{stroke:var(--creux)}
+.chrono .reste{stroke:var(--texte);stroke-linecap:round;transition:stroke .3s}
+.chrono span{position:absolute;inset:0;display:grid;place-items:center;font:400 1.25rem var(--titre);font-variant-numeric:tabular-nums}
+.chrono.presse .reste{stroke:var(--alerte)}
+.chrono.presse span{color:var(--alerte);animation:bat 1s ease-in-out infinite}
+@keyframes bat{15%{transform:scale(1.15)}}
+.choix{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.choix button{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:clamp(48px,8.4dvh,66px);padding:6px 10px 6px 8px;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 2px var(--creux),0 3px 0 var(--creux);text-align:left;font-weight:600;line-height:1.2;transition:opacity .25s,background .25s,box-shadow .2s,transform .1s}
+.choix[data-etat=ouvert] button:hover{box-shadow:inset 0 0 0 2px var(--trait),0 3px 0 var(--trait)}
+.choix[data-etat=ouvert] button:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px var(--trait),0 1px 0 var(--trait)}
+.choix[data-etat=attente] button{cursor:default}
+.choix[data-etat=attente] .txt{visibility:hidden}
+.lettre{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--fond);font:400 .9375rem var(--titre);transition:background .25s,color .25s}
+.choix[data-etat=verrou] button,.choix[data-etat=revele] button{cursor:default}
+.choix[data-etat=verrou] button:not(.pris){opacity:.45}
+.choix button.pris{box-shadow:inset 0 0 0 3px var(--texte),0 3px 0 var(--texte)}
+.choix button.pris .lettre{background:var(--texte);color:var(--fond)}
+.choix[data-etat=revele] button{opacity:.45}
+.choix[data-etat=revele] button.juste{opacity:1;background:var(--succes);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--succes) 60%,#000);animation:pop .35s var(--courbe)}
+.choix[data-etat=revele] button.juste .lettre{background:rgb(255 255 255/.22);color:#fff}
+.choix[data-etat=revele] button.faux{opacity:1;box-shadow:inset 0 0 0 3px var(--alerte),0 3px 0 var(--alerte)}
+.choix[data-etat=revele] button.faux .lettre{background:var(--alerte);color:var(--surface)}
+.pions{display:flex;padding-left:8px}
+.pions img{width:30px;height:30px;border-radius:50%;background:var(--creux);box-shadow:0 0 0 2px var(--surface);margin-left:-8px;animation:pop .3s var(--courbe)}
+.juste .pions img{box-shadow:0 0 0 2px var(--succes)}
+
+/* Fin */
+#fin{flex-direction:column;align-items:center;gap:clamp(8px,1.8dvh,18px);width:min(100%,34rem)}
+#fin .scene{justify-content:center;max-height:230px}
+#verdict{font:400 clamp(2.4rem,1.8rem + 3vw,3.6rem)/1 var(--titre);text-align:center}
+.podium{width:100%;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.bloc{display:grid;justify-items:center;gap:4px;text-align:center;padding:10px 6px;border-radius:18px;position:relative}
+.bloc.toi{background:var(--jaune);color:var(--jaune-texte)}
+.bloc .tete{width:64px;height:64px;border-radius:50%;background:var(--creux)}
+.bloc .nom{font-weight:600;font-size:.875rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bloc .score{font-size:1.75rem}
+.bloc .stat{font-size:.75rem;opacity:.8}
+.bloc .vainqueur{position:absolute;top:4px;right:2px;padding:3px 7px 1px;border:2px solid currentColor;border-radius:6px;font:400 .625rem var(--titre);rotate:12deg;display:none;background:inherit}
+.bloc.gagne .vainqueur{display:block;animation:tamponne .4s var(--courbe) .3s both}
+@keyframes tamponne{from{transform:scale(2.2);opacity:0}}
+.boutons{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;width:100%}
+
+/* Réglages */
+.feuille{border:0;padding:0;background:var(--surface);color:var(--texte);width:min(100%,24rem);max-width:none;border-radius:24px;box-shadow:var(--ombre-feuille);margin:auto auto 0;border-end-start-radius:0;border-end-end-radius:0;width:100%}
+.feuille::backdrop{background:var(--voile)}
+.feuille form{padding:18px 20px calc(20px + env(safe-area-inset-bottom));display:grid;gap:16px}
+.feuille .tete-f{display:flex;justify-content:space-between;align-items:center}
+.feuille h2{font-size:1.25rem}
+.feuille fieldset{border:0;margin:0;padding:0;display:grid;gap:10px}
+.feuille legend{font-weight:600;padding:0;margin-bottom:8px;font-size:.875rem;color:var(--texte-doux)}
+.reglage{display:grid;grid-template-columns:5rem minmax(0,1fr);align-items:center;gap:12px;font-size:.9375rem}
+.reglage input{width:100%;height:44px;accent-color:var(--texte);margin:0}
+.segments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:999px;background:var(--creux)}
+.segments button{min-height:40px;border-radius:999px;font-size:.875rem;font-weight:600}
+.segments button[aria-pressed=true]{background:var(--surface);box-shadow:0 1px 3px rgb(0 0 0/.18)}
+.feuille .note{font-size:.8125rem;color:var(--texte-doux)}
+
+@media (min-width:960px) and (min-height:560px){
+  #jeu{grid-template-columns:13rem minmax(0,40rem) 13rem;grid-template-rows:minmax(0,1fr);grid-template-areas:"toi centre adv";column-gap:clamp(16px,3vw,44px);width:min(100%,76rem);justify-content:center}
+  .joueur,.joueur.adv{grid-template-columns:1fr;justify-items:center;text-align:center;padding:18px 14px 16px;gap:8px;align-self:center}
+  .joueur .boite,.joueur.adv .boite{width:96px;height:96px;grid-column:1;grid-row:1}
+  .joueur.adv .infos{grid-column:1;grid-row:2;justify-items:center}
+  .infos{justify-items:center;gap:6px}
+  .infos .nom{font-size:.9375rem}
+  .ligne,.adv .ligne{flex-direction:column;gap:8px}
+  .score{font-size:2.25rem}
+  .pastilles li{width:10px;height:10px}
+  .statut{display:block;min-height:1.2em}
+  .etat{height:26px;min-width:26px;border-radius:13px}
+  .etat svg{width:16px;height:16px}
+  .gain,.toi .gain,.adv .gain{left:50%;right:auto;translate:-50% 0;top:-14px;font-size:1.25rem}
+  .choix{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+  .choix button{min-height:clamp(64px,10dvh,84px);padding:10px 14px 10px 12px;font-size:1.0625rem}
+  .lettre{width:36px;height:36px}
+  #jeu{grid-template-rows:clamp(130px,30dvh,240px) auto auto;grid-template-areas:". scene ." "toi question adv" "toi choix adv";row-gap:14px;align-content:center}
+  .centre{display:contents}
+  #scene-jeu{grid-area:scene;max-height:none;height:100%;margin-bottom:-14px}
+  .question{grid-area:question}
+  .choix{grid-area:choix}
+  .joueur,.joueur.adv{align-self:stretch;align-content:center}
+  .feuille{position:fixed;inset:72px 16px auto auto;margin:0;width:24rem;border-radius:24px}
+}
+@media (max-height:640px){.regles small{display:none}#enligne .t{width:46px;height:46px}.place .tete,.boite-defi{width:50px;height:50px}#accueil .scene{min-height:76px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app" data-phase="accueil">
+  <header class="haut">
+    <button id="quitter" class="rond" type="button" aria-label="Quitter la partie"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <ol id="avance" aria-label="Avancement"><li></li><li></li><li></li><li></li><li></li></ol>
+    <button id="reglages" class="rond" type="button" aria-label="Réglages" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M15 5.5v5M4 16h3M11 16h9M9 13.5v5"/></svg></button>
+  </header>
+
+  <section id="accueil" class="ecran" aria-label="Accueil du jeu">
+    <h1 class="titre"><span>Le nain</span><span class="bas">et les <span class="tampon">5</span> questions</span></h1>
+    <div class="scene" id="scene-accueil">
+      <div id="nain" aria-hidden="true"><img src="img/nain.webp" alt=""><div class="tour"></div></div>
+      <p id="bulle" aria-live="polite"></p>
+    </div>
+    <ul class="regles">
+      <li><div class="vis"><div class="vis-cinq"><i></i><i></i><i></i><i></i><i></i></div></div><span><b>5 questions</b><small>4 choix chacune</small></span></li>
+      <li><div class="vis"><div class="vis-chrono"><span>15</span></div></div><span><b>15 secondes</b><small>au plus</small></span></li>
+      <li><div class="vis"><div class="vis-points"><i></i><i></i><span><em>1 000</em><em>500</em></span></div></div><span><b>Juste et vite</b><small>plus de points</small></span></li>
+    </ul>
+    <div class="salon carte">
+      <p class="code"><span id="enligne-titre">En ligne maintenant</span><button id="lien" class="lien" type="button">Copier le lien</button></p>
+      <div id="enligne" role="radiogroup" aria-labelledby="enligne-titre"></div>
+      <div id="defi" hidden>
+        <div class="place toi"><img class="tete" id="tete-toi-salon" alt=""><span class="nom">Toi</span></div>
+        <span class="contre">contre</span>
+        <div class="place adv"><div class="boite-defi"><img class="tete" id="tete-defi" alt=""><span class="points-attente"><i></i><i></i><i></i></span></div><span class="nom" id="nom-defi"></span></div>
+        <p id="etat-defi"></p>
+      </div>
+    </div>
+    <button id="lancer" class="bouton" type="button" disabled>Choisis qui défier</button>
+  </section>
+
+  <section id="jeu" class="ecran" aria-label="Partie">
+    <aside class="joueur toi" id="j-toi">
+      <div class="boite"><img class="tete" alt=""><span class="etat"><span class="points-attente"><i></i><i></i><i></i></span><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span></div>
+      <div class="infos"><span class="nom">Toi</span><div class="ligne"><span class="score">0</span><ol class="pastilles"></ol></div><span class="statut"></span></div>
+      <span class="gain"></span>
+    </aside>
+    <div class="centre">
+      <div class="scene" id="scene-jeu"></div>
+      <div class="question carte"><span class="tag">Compte double</span><h2 id="enonce" aria-live="polite"></h2><div class="chrono" id="chrono" role="timer" aria-label="Temps restant"><svg viewBox="0 0 58 58"><circle class="piste" cx="29" cy="29" r="25"/><circle class="reste" cx="29" cy="29" r="25"/></svg><span>15</span></div></div>
+      <div class="choix" id="choix" data-etat="attente"></div>
+    </div>
+    <aside class="joueur adv" id="j-adv">
+      <div class="boite"><img class="tete" alt=""><span class="etat"><span class="points-attente"><i></i><i></i><i></i></span><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span></div>
+      <div class="infos"><span class="nom"></span><div class="ligne"><span class="score">0</span><ol class="pastilles"></ol></div><span class="statut"></span></div>
+      <span class="gain"></span>
+    </aside>
+  </section>
+
+  <section id="fin" class="ecran" aria-label="Résultat">
+    <h1 id="verdict"></h1>
+    <div class="scene" id="scene-fin"></div>
+    <div class="podium carte">
+      <div class="bloc toi" id="b-toi"><span class="vainqueur">Vainqueur</span><img class="tete" alt=""><span class="nom">Toi</span><span class="score"></span><span class="stat"></span></div>
+      <span class="contre">contre</span>
+      <div class="bloc" id="b-adv"><span class="vainqueur">Vainqueur</span><img class="tete" alt=""><span class="nom"></span><span class="score"></span><span class="stat"></span></div>
+    </div>
+    <div class="boutons"><button id="sortir" class="bouton second" type="button">Quitter</button><button id="revanche" class="bouton" type="button">Revanche</button></div>
+  </section>
+</div>
+
+<dialog id="feuille" class="feuille" aria-labelledby="titre-reglages">
+  <form method="dialog">
+    <div class="tete-f"><h2 id="titre-reglages">Réglages</h2><button class="rond" value="fermer" aria-label="Fermer"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <fieldset><legend>Son</legend>
+      <label class="reglage" for="r-effets">Effets<input id="r-effets" type="range" min="0" max="100" step="5"></label>
+    </fieldset>
+    <fieldset><legend>Apparence</legend>
+      <div class="segments" id="apparence"><button type="button" data-v="auto">Automatique</button><button type="button" data-v="clair">Clair</button><button type="button" data-v="sombre">Sombre</button></div>
+    </fieldset>
+    <p class="note">Le duel continue pendant les réglages.</p>
+  </form>
+</dialog>
+
+<script>
+{
+/* ---------- Réglages du jeu (à confirmer avec le PO) ---------- */
+const R = {
+  temps: 15,          // secondes par question (le PO : 30, trop long)
+  nbQuestions: 5,
+  max: 1000,          // bonne réponse immédiate
+  min: 500,           // bonne réponse à la dernière seconde
+  doubleDerniere: true,
+  pauseRevele: 3300,  // ms entre la réponse et la question suivante
+  adversaire: { justesse: .68, rapide: 1.8, lent: 11, absent: .05 }
+};
+
+/* Culture générale : [question, bonne réponse, trois mauvaises] */
+const QUESTIONS = [
+  ["Quelle est la capitale de l'Australie ?", "Canberra", "Sydney", "Melbourne", "Perth"],
+  ["Combien de cœurs a une pieuvre ?", "3", "1", "2", "8"],
+  ["Quel est le plus grand océan du monde ?", "Pacifique", "Atlantique", "Indien", "Arctique"],
+  ["En quelle année l'homme a-t-il marché sur la Lune pour la première fois ?", "1969", "1965", "1972", "1959"],
+  ["Quel élément a pour symbole chimique Fe ?", "Le fer", "Le fluor", "Le francium", "Le phosphore"],
+  ["Qui a peint La Jeune Fille à la perle ?", "Vermeer", "Rembrandt", "Van Gogh", "Rubens"],
+  ["Quelle planète est surnommée la planète rouge ?", "Mars", "Vénus", "Jupiter", "Mercure"],
+  ["Combien de joueurs une équipe de football aligne-t-elle sur le terrain ?", "11", "10", "12", "9"],
+  ["Quel pays a gagné la Coupe du monde de football 2018 ?", "La France", "La Croatie", "La Belgique", "Le Brésil"],
+  ["Quelle langue parle-t-on principalement au Brésil ?", "Le portugais", "L'espagnol", "Le brésilien", "L'anglais"],
+  ["Quel est l'os le plus long du corps humain ?", "Le fémur", "Le tibia", "L'humérus", "Le péroné"],
+  ["Combien de côtés a un hexagone ?", "6", "5", "7", "8"],
+  ["Quel est le plus long fleuve de France ?", "La Loire", "La Seine", "Le Rhône", "La Garonne"],
+  ["Dans quel pays se trouve le Machu Picchu ?", "Le Pérou", "La Bolivie", "Le Chili", "Le Mexique"],
+  ["Quel est l'animal terrestre le plus rapide ?", "Le guépard", "Le lion", "L'antilope", "Le lévrier"],
+  ["Qui a écrit Les Misérables ?", "Victor Hugo", "Émile Zola", "Honoré de Balzac", "Gustave Flaubert"],
+  ["Quelle est la monnaie du Japon ?", "Le yen", "Le won", "Le yuan", "Le baht"],
+  ["Combien y a-t-il de minutes dans une journée ?", "1 440", "1 240", "1 640", "2 400"],
+  ["Quel gaz les plantes absorbent-elles pour la photosynthèse ?", "Le dioxyde de carbone", "L'oxygène", "L'azote", "L'hydrogène"],
+  ["Quelle est la plus haute montagne du monde ?", "L'Everest", "Le K2", "Le mont Blanc", "Le Kilimandjaro"],
+  ["Dans quelle ville se trouve le Colisée ?", "Rome", "Athènes", "Naples", "Istanbul"],
+  ["Combien de touches a un piano classique ?", "88", "76", "92", "64"],
+  ["Quel est le plus grand pays du monde par sa superficie ?", "La Russie", "Le Canada", "La Chine", "Les États-Unis"],
+  ["Quel est le symbole chimique de l'or ?", "Au", "Ag", "Or", "Go"],
+  ["Quel est le plus petit pays du monde ?", "Le Vatican", "Monaco", "Saint-Marin", "Le Liechtenstein"],
+  ["Combien de temps met la lumière du Soleil pour atteindre la Terre ?", "Environ 8 minutes", "Environ 8 secondes", "Environ 1 heure", "Environ 1 seconde"],
+  ["Quelle est la capitale du Canada ?", "Ottawa", "Toronto", "Montréal", "Vancouver"],
+  ["Qui a composé Les Quatre Saisons ?", "Vivaldi", "Mozart", "Bach", "Beethoven"],
+  ["Quel continent compte le plus de pays ?", "L'Afrique", "L'Asie", "L'Europe", "L'Amérique"],
+  ["Combien de dents a un adulte, dents de sagesse comprises ?", "32", "28", "30", "36"],
+  ["En quelle année le mur de Berlin est-il tombé ?", "1989", "1991", "1987", "1979"],
+  ["Quel est le plus grand désert chaud du monde ?", "Le Sahara", "Le Gobi", "Le Kalahari", "L'Atacama"],
+  ["Combien de pattes a une araignée ?", "8", "6", "10", "12"],
+  ["Quelle est la capitale du Maroc ?", "Rabat", "Casablanca", "Marrakech", "Fès"],
+  ["Quel métal est liquide à température ambiante ?", "Le mercure", "Le plomb", "L'étain", "Le zinc"],
+  ["Qui a réalisé le film Titanic sorti en 1997 ?", "James Cameron", "Steven Spielberg", "Ridley Scott", "Christopher Nolan"],
+  ["Combien d'étoiles compte le drapeau de l'Union européenne ?", "12", "15", "27", "10"],
+  ["Quel organe produit l'insuline ?", "Le pancréas", "Le foie", "Les reins", "La rate"],
+  ["Qui a inventé la pile électrique ?", "Alessandro Volta", "Thomas Edison", "Nikola Tesla", "André-Marie Ampère"],
+  ["Combien de cases compte un échiquier ?", "64", "81", "49", "100"],
+  ["Dans quel pays sont nés les Jeux olympiques antiques ?", "La Grèce", "L'Italie", "L'Égypte", "La Turquie"],
+  ["Quelle mer borde Marseille ?", "La Méditerranée", "La mer du Nord", "La Manche", "La mer Noire"],
+  ["Quel est le plus grand mammifère du monde ?", "La baleine bleue", "L'éléphant d'Afrique", "Le cachalot", "La girafe"],
+  ["Quelle est la capitale de l'Espagne ?", "Madrid", "Barcelone", "Séville", "Valence"],
+  ["Quelle est la capitale de l'Égypte ?", "Le Caire", "Alexandrie", "Louxor", "Assouan"]
+];
+
+const FIGURINES = ["base","nain","gobelin","chat","parrain","randonneur","coureur","gorille","ours","durag"];
+const SURNOMS = {base:"Figurine de base",nain:"Le Nain",gobelin:"Le Roi gobelin",chat:"Le Chat",parrain:"Le Parrain",randonneur:"Le Randonneur",coureur:"Le Roi du mercato",gorille:"Le Gorille",ours:"L'Ours",durag:"Le Dealer"};
+const tete = id => `img/tete-${id}.webp`;
+/* « le Roi gobelin », « l'Ours » au milieu d'une phrase ; « Le Roi gobelin » en début */
+const nomPhrase = (id, debut) => { const n = SURNOMS[id]; return debut ? n : n.replace(/^Le /, "le ").replace(/^L'/, "l'"); };
+
+/* Les répliques du nain : {adv} au milieu d'une phrase, {Adv} en début */
+const LIGNES = {
+  accueil: ["Cinq questions, quinze secondes chacune. Choisis ta victime, je m'occupe de la chambrer."],
+  choisi: ["{Adv} ? Bon choix. Enfin, pour toi.", "{Adv}. Je sens que ça va être drôle."],
+  invite: ["Invitation partie. {Adv} a intérêt à se montrer.", "J'ai prévenu {adv}. Le trac commence."],
+  lien: ["Lien copié. Envoie-le sur Discord, je l'attends."],
+  arrive: ["{Adv} accepte. Ça va chauffer.", "{Adv} relève le défi. Il a révisé, paraît-il."],
+  pret: "Prêts ? Trois, deux, un.",
+  question: ["Première question. On s'échauffe.", "Deuxième. Restez concentrés.", "Troisième. Ça se corse.", "Quatrième. Plus le droit de traîner.", "Dernière. Elle compte double."],
+  attend: ["Verrouillé. On attend {adv}.", "C'est noté. {Adv}, on t'attend."],
+  advPremier: ["{Adv} a déjà répondu. Tic, tac.", "{Adv} a tapé. Et toi ?"],
+  trop: ["Trop tard. Le temps, c'est des points."],
+  deuxToiVite: ["Deux bonnes réponses. Mais toi, plus vite.", "Juste tous les deux. Toi, avec du panache."],
+  deuxAdvVite: ["Juste, mais {adv} a dégainé avant toi.", "Bien. {Adv} était plus rapide, par contre."],
+  toiSeul: ["{Adv}, sérieusement ?", "Bien vu. {Adv}, on en reparle.", "Un point pour toi, la honte pour {adv}."],
+  advSeul: ["Non. Même {adv} savait.", "Raté. Je n'ai rien vu, promis.", "Faux. Ça arrive. Souvent, chez toi."],
+  aucun: ["Personne ? Magnifique.", "Zéro sur deux. Je retourne à ma cloche."],
+  gagne: ["Victoire. {Adv}, la revanche est offerte. Pas la dignité.", "Bravo. {Adv} va devoir réviser. Beaucoup."],
+  perd: ["{Adv} gagne. Toi, je ne dirai rien. Enfin, presque rien.", "Perdu. Cinq questions, et tu as trouvé le moyen."],
+  egal: ["Égalité parfaite. Aussi forts l'un que l'autre. Ou aussi nuls."]
+};
+
+/* ---------- Outils ---------- */
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const hasard = a => a[Math.floor(Math.random() * a.length)];
+const melange = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const calme = matchMedia("(prefers-reduced-motion: reduce)");
+const lire = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const garder = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const fmt = n => n.toLocaleString("fr-FR");
+const minuteries = [];
+const plus_tard = (f, ms) => { const id = setTimeout(f, ms); minuteries.push(id); return id; };
+const toutArreter = () => { minuteries.splice(0).forEach(clearTimeout); cancelAnimationFrame(S.raf); };
+
+const S = { phase: "accueil", fig: "nain", enLigne: null, code: "", adv: null, qs: [], i: 0, pts: { toi: 0, adv: 0 }, res: { toi: [], adv: [] }, rep: { toi: null, adv: null }, t0: 0, raf: 0, reste: R.temps, fini: false };
+
+/* ---------- Son (Web Audio, aucun fichier) ---------- */
+const reg = Object.assign({ effets: 70, apparence: "auto" }, lire("minax:nain5", {}));
+let ctx = null, sortieEffets;
+function audio() {
+  if (ctx) { if (ctx.state === "suspended") ctx.resume(); return ctx; }
+  try {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    sortieEffets = ctx.createGain(); sortieEffets.connect(ctx.destination);
+    volumes();
+  } catch { ctx = null; }
+  return ctx;
+}
+function volumes() { if (!ctx) return; sortieEffets.gain.value = (reg.effets / 100) * .5; }
+function ton(f, d, type = "sine", v = .5, quand = 0, fin = 0, sortie = sortieEffets) {
+  if (!ctx) return;
+  const t = ctx.currentTime + quand, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (fin) o.frequency.exponentialRampToValueAtTime(fin, t + d);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g); g.connect(sortie); o.start(t); o.stop(t + d + .02);
+}
+const SONS = {
+  tic: () => ton(1500, .04, "square", .18),
+  pose: () => ton(520, .08, "triangle", .5),
+  compte: () => ton(880, .14, "triangle", .55),
+  cloche: () => { ton(1568, 1.1, "sine", .45); ton(2350, .7, "sine", .14); ton(3136, .4, "sine", .06); },
+  juste: () => { ton(660, .12, "triangle", .55); ton(990, .22, "triangle", .55, .1); },
+  faux: () => ton(210, .32, "sawtooth", .2, 0, 130),
+  adv: () => ton(740, .06, "sine", .35),
+  victoire: () => [523, 659, 784, 1047].forEach((f, i) => ton(f, .3, "triangle", .5, i * .11)),
+  defaite: () => [392, 330, 262].forEach((f, i) => ton(f, .32, "triangle", .45, i * .16))
+};
+const jouer = n => { if (reg.effets > 0 && audio()) SONS[n](); };
+
+/* ---------- Apparence ---------- */
+const themeVisionneuse = document.documentElement.getAttribute("data-theme");
+function appliquerApparence() {
+  const v = reg.apparence, html = document.documentElement;
+  if (v === "clair") html.setAttribute("data-theme", "light");
+  else if (v === "sombre") html.setAttribute("data-theme", "dark");
+  else if (themeVisionneuse) html.setAttribute("data-theme", themeVisionneuse); else html.removeAttribute("data-theme");
+  document.querySelectorAll("#apparence button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+}
+
+/* ---------- Le nain ---------- */
+const nain = $("#nain"), bulle = $("#bulle"), sprite = nain.querySelector(".tour");
+function dire(t) {
+  bulle.textContent = t.replace(/\{Adv\}/g, S.adv ? nomPhrase(S.adv, true) : "").replace(/\{adv\}/g, S.adv ? nomPhrase(S.adv) : "");
+  bulle.classList.remove("pop"); void bulle.offsetWidth; bulle.classList.add("pop");
+}
+function bouge(type) {
+  if (calme.matches) return;
+  nain.classList.remove("parle", "boude", "saute"); void nain.offsetWidth;
+  if (type === "tourne") {
+    nain.classList.add("saute", "tourne");
+    let k = 0;
+    const etape = () => {
+      sprite.style.backgroundPosition = `${(k % 6) * 20}% ${Math.floor(k / 6) * (100 / 3)}%`;
+      if (++k < 24) setTimeout(etape, 30); else nain.classList.remove("tourne");
+    };
+    etape();
+  } else nain.classList.add(type);
+}
+nain.addEventListener("animationend", e => { if (e.animationName !== "respire") nain.classList.remove("parle", "boude", "saute"); });
+const placerNain = id => $(id).append(nain, bulle);
+
+/* ---------- Accueil : défier quelqu'un ---------- */
+/* « du Chat », « de l'Ours », « du Roi gobelin » */
+const duNom = id => { const n = nomPhrase(id); return n.startsWith("le ") ? "du " + n.slice(3) : "de " + n; };
+const sansArticle = n => n.replace(/^(Le |L')/, "").replace(/^./, c => c.toUpperCase());
+function enLigne() {
+  if (!S.enLigne) S.enLigne = melange(FIGURINES.filter(f => f !== "base" && f !== S.fig)).slice(0, 4);
+  $("#enligne").innerHTML = S.enLigne.map(f => `<button type="button" role="radio" data-f="${f}" aria-checked="${f === S.adv}"><span class="t"><img src="${tete(f)}" alt=""></span><span></span></button>`).join("");
+  $("#enligne").querySelectorAll("button").forEach(b => b.lastChild.textContent = sansArticle(SURNOMS[b.dataset.f]));
+  const l = $("#lancer");
+  l.disabled = !S.adv; l.textContent = S.adv ? `Défier ${nomPhrase(S.adv)}` : "Choisis qui défier";
+}
+function accueil() {
+  toutArreter();
+  S.phase = "accueil"; app.dataset.phase = "accueil"; S.adv = null;
+  placerNain("#scene-accueil");
+  $("#enligne").hidden = false; $("#defi").hidden = true; $("#defi").classList.remove("accepte");
+  $(".salon .code").hidden = false;
+  enLigne();
+  dire(LIGNES.accueil[0]); bouge("parle");
+}
+$("#enligne").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  S.adv = b.dataset.f; enLigne(); jouer("tic");
+  dire(hasard(LIGNES.choisi)); bouge("parle");
+});
+function defier() {
+  audio();
+  $("#enligne").hidden = true; $(".salon .code").hidden = true; $("#defi").hidden = false;
+  $("#tete-toi-salon").src = tete(S.fig);
+  $("#tete-defi").src = tete(S.adv); $("#nom-defi").textContent = SURNOMS[S.adv];
+  $("#etat-defi").textContent = "Invitation envoyée";
+  const l = $("#lancer"); l.disabled = true; l.textContent = `En attente ${duNom(S.adv)}`;
+  dire(hasard(LIGNES.invite)); bouge("parle"); jouer("pose");
+  plus_tard(() => {
+    $("#defi").classList.add("accepte"); $("#etat-defi").textContent = "Défi accepté"; $("#lancer").textContent = "C'est parti";
+    dire(hasard(LIGNES.arrive)); bouge("saute"); jouer("adv");
+    plus_tard(lancer, 1500);
+  }, 2400);
+}
+$("#lien").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText("https://lacommandeduminax.com/jouer/" + S.code); } catch {}
+  $("#lien").textContent = "Lien copié"; jouer("tic");
+  dire(LIGNES.lien[0]); bouge("parle");
+  plus_tard(() => { $("#lien").textContent = "Copier le lien"; }, 2200);
+});
+
+/* ---------- La partie ---------- */
+const choix = $("#choix"), enonce = $("#enonce"), chrono = $("#chrono"), anneau = chrono.querySelector(".reste");
+const TOUR = 2 * Math.PI * 25;
+anneau.style.strokeDasharray = TOUR;
+function joueurs() {
+  for (const [qui, fig, nom] of [["toi", S.fig, "Toi"], ["adv", S.adv, SURNOMS[S.adv]]]) {
+    const j = $("#j-" + qui);
+    j.querySelector(".tete").src = tete(fig);
+    j.querySelector(".nom").textContent = nom;
+    j.querySelector(".score").textContent = fmt(S.pts[qui]);
+    j.querySelector(".pastilles").innerHTML = Array.from({ length: R.nbQuestions }, (_, k) => {
+      const r = S.res[qui][k]; return `<li class="${r ? (r.juste ? "j" : "f") : ""}"></li>`;
+    }).join("");
+  }
+}
+function etatJoueur(qui, etat) {
+  const j = $("#j-" + qui); j.dataset.etat = etat;
+  j.querySelector(".statut").textContent = etat === "reflechit" ? "Réfléchit" : etat === "repondu" ? "A répondu" : "";
+}
+function avance() {
+  document.querySelectorAll("#avance li").forEach((li, k) => { li.className = k < S.i ? "fait" : k === S.i ? "ici" : ""; });
+  $("#avance").setAttribute("aria-label", `Question ${S.i + 1} sur ${R.nbQuestions}`);
+}
+function tracerChrono(reste) {
+  anneau.style.strokeDashoffset = TOUR * (1 - reste / R.temps);
+  chrono.querySelector("span").textContent = Math.ceil(reste);
+  chrono.classList.toggle("presse", reste <= 4 && reste > 0);
+}
+function tuiles(etat, textes) {
+  choix.dataset.etat = etat;
+  choix.innerHTML = ["A", "B", "C", "D"].map((l, k) => `<button type="button" data-k="${k}"><span class="lettre">${l}</span><span class="txt"></span><span class="pions"></span></button>`).join("");
+  if (textes) choix.querySelectorAll(".txt").forEach((s, k) => s.textContent = textes[k]);
+}
+
+function lancer() {
+  audio(); toutArreter();
+  S.qs = melange(QUESTIONS).slice(0, R.nbQuestions).map(([q, bonne, ...faux]) => {
+    const c = melange([bonne, ...faux]); return { q, c, juste: c.indexOf(bonne), bonne };
+  });
+  S.pts = { toi: 0, adv: 0 }; S.res = { toi: [], adv: [] }; S.i = 0;
+  S.phase = "jeu"; app.dataset.phase = "jeu";
+  placerNain("#scene-jeu"); joueurs(); avance();
+  etatJoueur("toi", ""); etatJoueur("adv", "");
+  $(".question").classList.remove("double");
+  tuiles("attente"); enonce.className = "pret"; enonce.textContent = "Prêts ?";
+  tracerChrono(R.temps); chrono.querySelector("span").textContent = "3";
+  dire(LIGNES.pret); bouge("parle");
+  [3, 2, 1].forEach((n, k) => plus_tard(() => { chrono.querySelector("span").textContent = n; jouer("compte"); }, k * 800));
+  plus_tard(() => poser(0), 2500);
+}
+
+function poser(i) {
+  const q = S.qs[i];
+  S.i = i; S.rep = { toi: null, adv: null }; S.fini = false; S.reste = R.temps;
+  avance();
+  $(".question").classList.toggle("double", R.doubleDerniere && i === R.nbQuestions - 1);
+  enonce.className = ""; enonce.textContent = q.q;
+  tuiles("ouvert", q.c);
+  etatJoueur("toi", "reflechit"); etatJoueur("adv", "reflechit");
+  dire(LIGNES.question[i]); bouge("parle"); jouer("cloche");
+  S.t0 = performance.now();
+  // L'adversaire simulé
+  const A = R.adversaire;
+  if (Math.random() > A.absent) {
+    const t = A.rapide + Math.random() ** 1.4 * (A.lent - A.rapide);
+    const k = Math.random() < A.justesse ? q.juste : hasard([0, 1, 2, 3].filter(x => x !== q.juste));
+    plus_tard(() => repondre("adv", k, t), t * 1000);
+  }
+  let dernier = R.temps;
+  const tic = () => {
+    const ecoule = (performance.now() - S.t0) / 1000;
+    S.reste = Math.max(0, R.temps - ecoule);
+    tracerChrono(S.reste);
+    const s = Math.ceil(S.reste);
+    if (s < dernier) { dernier = s; if (s <= 4 && s > 0) jouer("tic"); }
+    if (S.reste <= 0) return cloturer();
+    S.raf = requestAnimationFrame(tic);
+  };
+  S.raf = requestAnimationFrame(tic);
+}
+
+function repondre(qui, k, t) {
+  if (S.fini || S.rep[qui] || choix.dataset.etat === "attente") return;
+  t ??= (performance.now() - S.t0) / 1000;
+  S.rep[qui] = { k, t: Math.min(t, R.temps) };
+  etatJoueur(qui, "repondu");
+  if (qui === "toi") {
+    choix.dataset.etat = "verrou";
+    const b = choix.children[k]; b.classList.add("pris");
+    b.querySelector(".pions").innerHTML = `<img src="${tete(S.fig)}" alt="">`;
+    jouer("pose");
+    if (!S.rep.adv) { dire(hasard(LIGNES.attend)); bouge("parle"); }
+  } else {
+    jouer("adv");
+    if (!S.rep.toi) { dire(hasard(LIGNES.advPremier)); bouge("parle"); }
+  }
+  if (S.rep.toi && S.rep.adv) plus_tard(cloturer, 250);
+}
+
+function points(rep, juste) {
+  if (!rep || rep.k !== juste) return 0;
+  const p = Math.round(R.max - (R.max - R.min) * rep.t / R.temps);
+  return R.doubleDerniere && S.i === R.nbQuestions - 1 ? p * 2 : p;
+}
+function compter(el, de, a) {
+  if (calme.matches || de === a) { el.textContent = fmt(a); return; }
+  const t0 = performance.now(), d = 700;
+  const f = now => { const x = Math.min(1, (now - t0) / d); el.textContent = fmt(Math.round(de + (a - de) * (1 - (1 - x) ** 3))); if (x < 1) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+
+function cloturer() {
+  if (S.fini) return; S.fini = true;
+  cancelAnimationFrame(S.raf);
+  minuteries.splice(0).forEach(clearTimeout);
+  const q = S.qs[S.i], temps = !S.rep.toi;
+  if (temps) { choix.dataset.etat = "verrou"; dire(hasard(LIGNES.trop)); bouge("boude"); }
+  if (!S.rep.toi) etatJoueur("toi", ""); if (!S.rep.adv) etatJoueur("adv", "");
+  plus_tard(() => {
+    choix.dataset.etat = "revele";
+    [...choix.children].forEach((b, k) => {
+      b.classList.toggle("juste", k === q.juste);
+      b.classList.toggle("faux", k !== q.juste && (S.rep.toi?.k === k));
+      const pions = [];
+      if (S.rep.toi?.k === k) pions.push(S.fig);
+      if (S.rep.adv?.k === k) pions.push(S.adv);
+      b.querySelector(".pions").innerHTML = pions.map(f => `<img src="${tete(f)}" alt="">`).join("");
+    });
+    const gains = {};
+    for (const qui of ["toi", "adv"]) {
+      const g = points(S.rep[qui], q.juste); gains[qui] = g;
+      S.res[qui][S.i] = { juste: g > 0, t: S.rep[qui]?.t ?? null, g };
+      const j = $("#j-" + qui), sc = j.querySelector(".score");
+      compter(sc, S.pts[qui], S.pts[qui] + g); S.pts[qui] += g;
+      const gain = j.querySelector(".gain"); gain.textContent = g ? "+" + fmt(g) : "";
+      gain.classList.remove("vu"); void gain.offsetWidth; if (g) gain.classList.add("vu");
+      etatJoueur(qui, "");
+    }
+    joueurs();
+    const toiJ = gains.toi > 0, advJ = gains.adv > 0;
+    if (toiJ && advJ) { const vite = S.rep.toi.t <= S.rep.adv.t; dire(hasard(vite ? LIGNES.deuxToiVite : LIGNES.deuxAdvVite)); bouge(vite ? "tourne" : "parle"); }
+    else if (toiJ) { dire(hasard(LIGNES.toiSeul)); bouge("tourne"); }
+    else if (advJ) { if (!temps) dire(hasard(LIGNES.advSeul)); bouge("boude"); }
+    else { if (!temps) dire(hasard(LIGNES.aucun)); bouge("boude"); }
+    jouer(toiJ ? "juste" : "faux");
+    plus_tard(() => S.i < R.nbQuestions - 1 ? poser(S.i + 1) : fin(), R.pauseRevele);
+  }, temps ? 900 : 350);
+}
+
+function fin() {
+  toutArreter();
+  S.phase = "fin"; app.dataset.phase = "fin";
+  placerNain("#scene-fin");
+  const ecart = S.pts.toi - S.pts.adv;
+  $("#verdict").textContent = ecart > 0 ? "Gagné" : ecart < 0 ? "Perdu" : "Égalité";
+  for (const [qui, fig, nom] of [["toi", S.fig, "Toi"], ["adv", S.adv, SURNOMS[S.adv]]]) {
+    const b = $("#b-" + qui), r = S.res[qui], justes = r.filter(x => x.juste);
+    b.querySelector(".tete").src = tete(fig);
+    b.querySelector(".nom").textContent = nom;
+    b.querySelector(".score").textContent = fmt(S.pts[qui]);
+    const moy = justes.length ? justes.reduce((s, x) => s + x.t, 0) / justes.length : 0;
+    b.querySelector(".stat").textContent = `${justes.length} sur ${R.nbQuestions}` + (justes.length ? ` · ${moy.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} s en moyenne` : "");
+    b.classList.toggle("gagne", qui === "toi" ? ecart > 0 : ecart < 0);
+  }
+  if (ecart > 0) { dire(hasard(LIGNES.gagne)); bouge("tourne"); jouer("victoire"); }
+  else if (ecart < 0) { dire(hasard(LIGNES.perd)); bouge("boude"); jouer("defaite"); }
+  else { dire(LIGNES.egal[0]); bouge("parle"); jouer("cloche"); }
+}
+
+/* ---------- Événements ---------- */
+$("#lancer").addEventListener("click", defier);
+$("#revanche").addEventListener("click", lancer);
+$("#sortir").addEventListener("click", accueil);
+$("#quitter").addEventListener("click", accueil);
+choix.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b && choix.dataset.etat === "ouvert") repondre("toi", +b.dataset.k);
+});
+addEventListener("keydown", e => {
+  if (S.phase !== "jeu" || choix.dataset.etat !== "ouvert" || $("#feuille").open) return;
+  const k = "1234".indexOf(e.key) >= 0 ? "1234".indexOf(e.key) : "abcd".indexOf(e.key.toLowerCase());
+  if (k >= 0 && e.key.length === 1) repondre("toi", k);
+});
+
+const feuille = $("#feuille");
+$("#reglages").addEventListener("click", () => { $("#r-effets").value = reg.effets; appliquerApparence(); feuille.showModal(); });
+feuille.addEventListener("click", e => { if (e.target === feuille) feuille.close(); });
+for (const id of ["effets"]) $("#r-" + id).addEventListener("input", e => {
+  reg[id] = +e.target.value; garder("minax:nain5", reg); audio(); volumes();
+  if (id === "effets") jouer("tic");
+});
+$("#apparence").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  reg.apparence = b.dataset.v; garder("minax:nain5", reg); appliquerApparence();
+});
+
+/* ---------- Départ ---------- */
+const demarrer = d => {
+  S.code = Array.from({ length: 4 }, () => "BCDFGHJKLMNPQRSTVWXZ"[Math.floor(Math.random() * 20)]).join("");
+  appliquerApparence();
+  accueil();
+};
+window.claude?.hot?.ready ? window.claude.hot.ready(demarrer) : demarrer(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

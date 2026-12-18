@@ -13,7 +13,7 @@ const ATTENTE_VISITEUR_MS = 5 * 60_000;
  * tant que la page est visible et qu'on y fait quelque chose (sans geste depuis 10 minutes, on arrête de compter).
  * Les gestes ne font que noter l'heure, sans rien redessiner.
  */
-export function Presence() {
+export function TempsPasse() {
   const chemin = usePathname();
   const changerZone = useRef<(chemin: string) => void>(null);
 
@@ -43,7 +43,7 @@ export function Presence() {
       if (!suivre) return;
       const arrondi = Object.fromEntries(Object.entries(lot).map(([z, s]) => [z, Math.round(s)]).filter(([, s]) => Number(s) > 0));
       if (!Object.keys(arrondi).length) return;
-      fetch("/api/presence", { method: "POST", body: JSON.stringify({ zones: arrondi }), headers: { "Content-Type": "application/json" }, keepalive: true })
+      fetch("/api/temps", { method: "POST", body: JSON.stringify({ zones: arrondi }), headers: { "Content-Type": "application/json" }, keepalive: true })
         .then((r) => r.json())
         .then((r: { suivre?: boolean }) => {
           if (r.suivre === false) {

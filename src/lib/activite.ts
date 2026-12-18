@@ -1,5 +1,5 @@
 /**
- * Temps passé sur le site : règles partagées par la page (src/components/site/Presence.tsx)
+ * Temps passé sur le site : règles partagées par la page (src/components/site/TempsPasse.tsx)
  * et le serveur (src/server/activite/). Rien n'est montré pour l'instant.
  */
 

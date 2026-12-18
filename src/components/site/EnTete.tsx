@@ -7,6 +7,7 @@ import { BoutonInviter } from "@/components/partage/BoutonInviter";
 import { Avatar } from "@/components/ui/Avatar";
 import { LiensNavigation } from "./LiensNavigation";
 import { LogoBande } from "./LogoBande";
+import { Defis } from "./Defis";
 import { BoutonReglages } from "./Reglages";
 
 /** Le haut du site : la tête qui tourne et le nom, le menu (sur ordinateur), Inviter, les réglages (son et apparence), le compte. Au téléphone, le menu est en bas. Visiteurs compris : les jeux sans compte sont dans Jeux. */
@@ -51,6 +52,7 @@ async function Compte() {
       <Link href="/profil" className="rond" aria-label={`Mon profil (${m.nomAffiche})`}>
         <Avatar membre={m} grande tampon={tampon} />
       </Link>
+      <Defis />
     </>
   );
 }
