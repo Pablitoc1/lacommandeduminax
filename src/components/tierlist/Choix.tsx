@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { FIGURINES_BANDE, SOURCES_CREATION, type CarteDTO, type CarteEntree, type SourceCreation } from "@/lib/tierlist";
 import { Icone } from "@/components/ui/Icone";
+import { sansArticle } from "@/lib/bande";
 import { useNomFigurine } from "./noms";
 import { Visuel } from "./Visuel";
 import "@/styles/tierlist-choix.css";
@@ -11,7 +12,7 @@ export type Apercu = Pick<CarteDTO, "genre" | "titre" | "figurine" | "image" | "
 export type Choisie = { cle: string; entree: CarteEntree; apercu: Apercu };
 type Resultat = { cle: string; titre: string; sousTitre: string | null; image: string | null };
 
-/** Une figurine de la bande, prête à poser. `nom` : son prénom affiché (`useNomFigurine`). */
+/** Une figurine de la bande, prête à poser. `nom` : son surnom affiché (`useNomFigurine`). */
 export function choisieMembre(f: string, nom: string): Choisie {
   return { cle: `bande:${f}`, entree: { genre: "bande", figurine: f }, apercu: { genre: "bande", titre: nom, figurine: f, image: null, teinte: 0 } };
 }
@@ -94,7 +95,7 @@ export function Choix({
               <button key={f} type="button" className="oeuvre" aria-pressed={on} aria-disabled={!on && pleine} onClick={() => basculer(c)}>
                 <Visuel carte={c.apercu} affiche="(min-width: 60rem) 7rem, 5rem" tot className="pochette" />
                 <span className="coche">{on ? <Icone nom="coche" /> : <Icone nom="plus" />}</span>
-                <b>{c.apercu.titre}</b>
+                <b>{sansArticle(c.apercu.titre)}</b>
               </button>
             );
           })}

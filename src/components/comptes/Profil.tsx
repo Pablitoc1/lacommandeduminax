@@ -28,7 +28,7 @@ function Retour({ message }: { message: Message }) {
   );
 }
 
-/** `noms` : rôle de chaque figurine → prénom affiché (variable du serveur). */
+/** `noms` : rôle de chaque figurine → surnom affiché. */
 export function Profil({ moi, noms }: { moi: MoiDTO; noms: Record<string, string> }) {
   const router = useRouter();
   const [enCours, demarrer] = useTransition();

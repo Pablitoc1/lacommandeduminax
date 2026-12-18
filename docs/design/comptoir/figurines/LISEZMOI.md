@@ -40,7 +40,7 @@ Dans la Tierlist, chaque membre est représenté par sa tête seule, entière, a
 - Le rond derrière est dessiné par le site (`img.tl-tete`, `src/styles/tierlist.css`), centré, rayon 40 % du carré.
 
 ## Dans le site
-Le prénom affiché n'est jamais dans le dépôt : sur le serveur, la variable `BANDE_PRENOMS` relie chaque rôle à son prénom (`src/lib/bande.ts`). Après un nouveau personnage, le PO ajoute `pirate=Prénom` à cette variable (`sudo minax-secret preprod BANDE_PRENOMS`, puis `production`).
+Le site affiche le surnom de la figurine, jamais un prénom (le PO, 18/12) : `SURNOMS` dans `src/lib/bande.ts` (« Le Roi gobelin »). Après un nouveau personnage, y ajouter son surnom avec le PO ; sans surnom, il s'appelle comme son rôle. Les prénoms restent hors du dépôt, dans la variable `BANDE_PRENOMS` du serveur, seulement pour reconnaître un pseudo.
 
 La liste des personnages se lit dans `bande.json`, elle n'est jamais écrite en dur dans un écran. Les images suivent toujours les mêmes noms : `<id>.webp` en entier, `tete-<id>.webp` pour le rond, `tour-<id>.webp` pour la rotation (24 vues, 6 colonnes sur 4 lignes). Une personne sans figurine garde son initiale : un nouveau membre peut donc s'inscrire avant que la sienne existe.
 
