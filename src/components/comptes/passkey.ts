@@ -115,3 +115,23 @@ export function nomAppareil(): string {
   if (/Windows/.test(ua)) return "PC Windows";
   return "Mon appareil";
 }
+
+/**
+ * Ce que la passkey demandera sur cet appareil, pour le dire sur le bouton : « Créer avec Face ID ».
+ * Un iPad avec un clavier se présente comme un Mac ; il a Touch ID ou Face ID, « Touch ID » reste juste pour la plupart.
+ * Appareil inconnu : null, le bouton dit « une passkey ».
+ */
+export function nomDeLaCle(ua: string): string | null {
+  if (/iPhone/.test(ua)) return "Face ID";
+  if (/iPad|Macintosh/.test(ua)) return "Touch ID";
+  if (/Android/.test(ua)) return "mon empreinte";
+  if (/Windows/.test(ua)) return "Windows Hello";
+  return null;
+}
+
+const lireNomDeLaCle = () => nomDeLaCle(navigator.userAgent);
+
+/** Pour l'affichage : null côté serveur (« une passkey »), puis le nom de la clé de l'appareil. */
+export function useNomDeLaCle(): string | null {
+  return useSyncExternalStore(sansAbonnement, lireNomDeLaCle, () => null);
+}

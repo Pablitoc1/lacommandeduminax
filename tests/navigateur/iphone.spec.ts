@@ -71,7 +71,7 @@ test("pages publiques : cibles de 44 px et champs sans zoom forcé", async ({ pa
   expect.soft(await champsQuiFontZoomer(page), "/connexion (mot de passe) : champs qui font zoomer").toEqual([]);
 
   await page.goto("/inscription");
-  await page.getByRole("button", { name: "Plutôt un mot de passe" }).click();
+  await page.getByRole("button", { name: "Mot de passe à la place" }).click();
   await expect(page.getByLabel("Mot de passe").filter({ visible: true })).toBeVisible();
   expect.soft(await ciblesTropPetites(page), "/inscription (mot de passe) : cibles trop petites").toEqual([]);
   expect.soft(await champsQuiFontZoomer(page), "/inscription (mot de passe) : champs qui font zoomer").toEqual([]);
