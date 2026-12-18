@@ -26,6 +26,7 @@ import { MessageErreur } from "@/components/ui/Erreur";
 import { Coche, Quitter, Sonnette, envoyerFile, type Agir } from "./commun";
 import { PartieFile } from "./PartieFile";
 import { useSonsFile } from "./sons";
+import { useSaisieRattrapee } from "@/components/ui/useSaisieRattrapee";
 
 type Compte = { nom: string; figurine: string } | null;
 const MEMOIRE = "balance:visiteur";
@@ -119,6 +120,7 @@ function Ferme() {
 
 function Rejoindre({ code, onRejoint, onFerme }: { code: string; onRejoint: () => void; onFerme: () => void }) {
   const [pseudo, setPseudo] = useState("");
+  const champ = useSaisieRattrapee<HTMLInputElement>(pseudo, setPseudo);
   const [figurine, setFigurine] = useState<string>(FIGURINE_BASE);
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
@@ -126,12 +128,12 @@ function Rejoindre({ code, onRejoint, onFerme }: { code: string; onRejoint: () =
     try {
       const m = JSON.parse(localStorage.getItem(MEMOIRE) ?? "null") as { pseudo?: string; figurine?: string } | null;
       // eslint-disable-next-line react-hooks/set-state-in-effect -- relu une fois après l'affichage (localStorage n'existe pas sur le serveur)
-      if (m?.pseudo) setPseudo(m.pseudo);
+      if (m?.pseudo && !champ.current?.value) setPseudo(m.pseudo);
       if (m?.figurine) setFigurine(m.figurine);
     } catch {
       /* rien de gardé */
     }
-  }, []);
+  }, [champ]);
   return (
     <form
       className="bl-rejoindre"
@@ -153,7 +155,7 @@ function Rejoindre({ code, onRejoint, onFerme }: { code: string; onRejoint: () =
       </div>
       <label className="bl-champ">
         <span className="cache">Ton pseudo</span>
-        <input className="saisie" value={pseudo} onChange={(e) => setPseudo(e.target.value)} maxLength={LONGUEUR_PSEUDO} placeholder="Ton pseudo" autoComplete="nickname" required />
+        <input ref={champ} className="saisie" value={pseudo} onChange={(e) => setPseudo(e.target.value)} maxLength={LONGUEUR_PSEUDO} placeholder="Ton pseudo" autoComplete="nickname" required />
       </label>
       <div className="bl-figurines" role="radiogroup" aria-label="Ta figurine">
         {[...FIGURINES, FIGURINE_BASE].map((f) => (

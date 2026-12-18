@@ -7,6 +7,7 @@ import { LienEntree } from "@/components/comptes/LienEntree";
 import { BoutonSon } from "@/components/son/BoutonSon";
 import { Icone } from "@/components/ui/Icone";
 import { enEuros, type ClassementCourse } from "@/lib/course-du-rat";
+import { FIGURINE_BASE, portraitFigurine } from "@/lib/figurines";
 import { teteFigurine } from "@/lib/tierlist";
 import { enregistrerCourse } from "@/server/course-du-rat/actions";
 import { demarrerMoteur, type Ecran, type FinDeCourse, type Moteur } from "./moteur";
@@ -49,7 +50,8 @@ const suivreMemo = (rappel: () => void) => {
 
 /** Le classement à afficher : celui du serveur, avec mon score glissé à sa place s'il fait mieux. */
 function rangs(c: ClassementCourse, monScore: number): Rang[] {
-  const tete = (f: string | null) => (f ? teteFigurine(f) : null);
+  // Sans figurine de la bande : la figurine de base, comme partout ailleurs sur le site.
+  const tete = (f: string | null) => (f ? teteFigurine(f) : portraitFigurine(FIGURINE_BASE, 128));
   let l: Omit<Rang, "rang">[] = c.lignes.map((x) => ({ nom: x.nom, tete: tete(x.figurine), magot: x.magot, toi: x.toi }));
   const moi = c.lignes.find((x) => x.toi) ?? c.moi;
   if (monScore > 0 && monScore > (moi?.magot ?? 0)) {

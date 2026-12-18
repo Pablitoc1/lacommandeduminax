@@ -5,11 +5,13 @@ import { useState } from "react";
 import { LONGUEUR_CODE, lireCode } from "@/lib/balance";
 import type { Resultat } from "@/lib/types";
 import { MessageErreur } from "@/components/ui/Erreur";
+import { useSaisieRattrapee } from "@/components/ui/useSaisieRattrapee";
 
 /** L'entrée de La file : ouvrir un salon (action principale) ou taper le code reçu. */
 export function EntreeFile() {
   const router = useRouter();
   const [code, setCode] = useState("");
+  const champ = useSaisieRattrapee<HTMLInputElement>(code, (t) => setCode(t.toUpperCase()));
   const [erreur, setErreur] = useState<string | null>(null);
   const [cree, setCree] = useState(false);
   const lu = lireCode(code);
@@ -48,6 +50,7 @@ export function EntreeFile() {
         <label>
           <span className="cache">Code du salon</span>
           <input
+            ref={champ}
             className="saisie"
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}

@@ -27,6 +27,7 @@ import { MessageErreur } from "@/components/ui/Erreur";
 import { BoutonSon } from "@/components/son/BoutonSon";
 import { Cadran, type TeteCadran } from "./Cadran";
 import { useSonsSalon, useTicFinal } from "./sons";
+import { useSaisieRattrapee } from "@/components/ui/useSaisieRattrapee";
 
 type Compte = { nom: string; figurine: string } | null;
 type Reponse = Resultat<{ moi?: string }>;
@@ -153,6 +154,7 @@ function Quitter({ code, agir }: { code?: string; agir?: (g: Geste) => Promise<R
 
 function Rejoindre({ code, onRejoint, onFerme }: { code: string; onRejoint: () => void; onFerme: () => void }) {
   const [pseudo, setPseudo] = useState("");
+  const champ = useSaisieRattrapee<HTMLInputElement>(pseudo, setPseudo);
   const [figurine, setFigurine] = useState<string>(FIGURINE_BASE);
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
@@ -160,12 +162,12 @@ function Rejoindre({ code, onRejoint, onFerme }: { code: string; onRejoint: () =
     try {
       const m = JSON.parse(localStorage.getItem(MEMOIRE) ?? "null") as { pseudo?: string; figurine?: string } | null;
       // eslint-disable-next-line react-hooks/set-state-in-effect -- relu une fois après l'affichage (localStorage n'existe pas sur le serveur)
-      if (m?.pseudo) setPseudo(m.pseudo);
+      if (m?.pseudo && !champ.current?.value) setPseudo(m.pseudo);
       if (m?.figurine) setFigurine(m.figurine);
     } catch {
       /* rien de gardé */
     }
-  }, []);
+  }, [champ]);
   const choix = [...FIGURINES, FIGURINE_BASE];
   return (
     <form
@@ -189,6 +191,7 @@ function Rejoindre({ code, onRejoint, onFerme }: { code: string; onRejoint: () =
       <label className="bl-champ">
         <span className="cache">Ton pseudo</span>
         <input
+          ref={champ}
           className="saisie"
           value={pseudo}
           onChange={(e) => setPseudo(e.target.value)}

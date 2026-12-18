@@ -125,7 +125,8 @@ test("mouvements réduits : rien ne tourne en boucle", async ({ page }) => {
   for (const { c: chemin, connecte } of parcours) {
     if (connecte && !(await page.context().cookies()).length) await creerCompte(page, "calme");
     await page.goto(chemin);
-    await expect(page.locator("main")).toBeVisible();
+    // Attaché plutôt que visible : le <main> d'un jeu plein écran n'a pas de taille (tout y est posé par-dessus).
+    await expect(page.locator("main")).toBeAttached();
     const enBoucle = await page.evaluate(() =>
       document
         .getAnimations()

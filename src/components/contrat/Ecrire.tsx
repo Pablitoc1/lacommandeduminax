@@ -14,11 +14,13 @@ import { portraitFigurine } from "@/lib/figurines";
 import { ecrireMission } from "@/server/contrat/actions";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { useAgir } from "./agir";
+import { useSaisieRattrapee } from "@/components/ui/useSaisieRattrapee";
 
 /** Écrire un contrat pour la pile du parrain, en secret, pour n'importe qui ou pour un membre. Un écran, sans défiler. */
 export function Ecrire({ membres }: { membres: PersonneContrat[] }) {
   const { agir, erreur, occupe } = useAgir();
   const [texte, setTexte] = useState("");
+  const champ = useSaisieRattrapee<HTMLTextAreaElement>(texte, setTexte);
   const [cibleId, setCibleId] = useState<string | null>(null);
   const [jours, setJours] = useState<number>(JOURS_POUR_REMPLIR);
   const [glissee, setGlissee] = useState<number | null>(null);
@@ -70,6 +72,7 @@ export function Ecrire({ membres }: { membres: PersonneContrat[] }) {
         <label htmlFor="ct-mission">La mission</label>
         <div className="saisie">
           <textarea
+            ref={champ}
             id="ct-mission"
             value={texte}
             maxLength={LONGUEUR_MISSION.max}
