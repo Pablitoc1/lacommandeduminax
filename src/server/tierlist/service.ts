@@ -225,13 +225,13 @@ const colonnesTierlist = {
   auteurFigurine: compte.figurine,
 };
 
-/** Les tierlists encore en ligne, les plus récentes d'abord (100 au plus). `avant` : pour charger la suite. */
-export async function lister(moiId: Id | null, avant?: Date): Promise<ResumeTierlistDTO[]> {
+/** Les tierlists encore en ligne, les plus récentes d'abord (100 au plus). `avant` : pour charger la suite. `auteurId` : seulement les siennes. */
+export async function lister(moiId: Id | null, avant?: Date, auteurId?: Id): Promise<ResumeTierlistDTO[]> {
   const lignes = await db()
     .select(colonnesTierlist)
     .from(tierlist)
     .leftJoin(compte, eq(compte.id, tierlist.auteurId))
-    .where(and(isNull(tierlist.retireeLe), avant ? lt(tierlist.creeLe, avant) : undefined))
+    .where(and(isNull(tierlist.retireeLe), avant ? lt(tierlist.creeLe, avant) : undefined, auteurId ? eq(tierlist.auteurId, auteurId) : undefined))
     .orderBy(desc(tierlist.creeLe))
     .limit(100);
   const ids = lignes.map((l) => l.id);

@@ -1,16 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition, type ReactNode, type RefObject } from "react";
+import { useId, useRef, useState, useTransition, type ReactNode, type RefObject } from "react";
 import type { MoiDTO } from "@/lib/types";
 import { changerMotDePasse, choisirFigurine, modifierProfil, seDeconnecter, supprimerPasskey } from "@/server/actions/comptes";
-import { ChoixFigurine } from "./ChoixFigurine";
 import { ChoixApparence } from "@/components/site/ChoixApparence";
+import { ReglageSon } from "@/components/son/ReglageSon";
 import { rechargerVers } from "@/components/rechargerVers";
-import { Avatar } from "@/components/ui/Avatar";
 import { Champ } from "@/components/ui/Champ";
-import { Icone } from "@/components/ui/Icone";
+import { Icone, type NomIcone } from "@/components/ui/Icone";
 import { ajoutPasskey, nomAppareil, usePasskeyDeCetAppareil, usePasskeysDisponibles } from "./passkey";
+import { Vitrine } from "./Vitrine";
 
 type Message = { texte: string; ok: boolean } | null;
 
@@ -28,20 +29,26 @@ function Retour({ message }: { message: Message }) {
   );
 }
 
-/** `noms` : rôle de chaque figurine → surnom affiché. */
-export function Profil({ moi, noms }: { moi: MoiDTO; noms: Record<string, string> }) {
+/**
+ * Le profil (maquette validée par le PO le 18/12, docs/design/profil/) : la vitrine avec la figurine en 3D,
+ * puis ce que la page serveur passe en `children` (récaps, tierlists), puis « Mon compte » regroupé.
+ * `noms` : rôle de chaque figurine → surnom affiché. `tampon` : le contrat sur moi a été rempli il y a moins de 7 jours.
+ */
+export function Profil({ moi, noms, tampon, admin, children }: { moi: MoiDTO; noms: Record<string, string>; tampon: boolean; admin: boolean; children?: ReactNode }) {
   const router = useRouter();
   const [enCours, demarrer] = useTransition();
   const avecPasskeys = usePasskeysDisponibles();
   const passkeyIci = usePasskeyDeCetAppareil();
   const dejaIci = passkeyIci !== null && moi.passkeys.some((p) => p.id === passkeyIci);
   const [msgNom, setMsgNom] = useState<Message>(null);
-  const [msgFigurine, setMsgFigurine] = useState<Message>(null);
   const [msgPasskey, setMsgPasskey] = useState<Message>(null);
   const [msgMdp, setMsgMdp] = useState<Message>(null);
+  const [msgCompte, setMsgCompte] = useState<Message>(null);
   const feuilleNom = useRef<HTMLDialogElement>(null);
+  const feuilleConnexion = useRef<HTMLDialogElement>(null);
   const feuilleMdp = useRef<HTMLDialogElement>(null);
-  const feuilleFigurine = useRef<HTMLDialogElement>(null);
+  const feuilleReglages = useRef<HTMLDialogElement>(null);
+  const titreApparence = useId();
 
   function enregistrerNom(f: FormData) {
     demarrer(async () => {
@@ -54,8 +61,7 @@ export function Profil({ moi, noms }: { moi: MoiDTO; noms: Record<string, string
   function changerFigurine(figurine: string) {
     demarrer(async () => {
       const r = await choisirFigurine(figurine);
-      setMsgFigurine(r.ok ? null : { texte: r.message, ok: false });
-      if (r.ok) feuilleFigurine.current?.close();
+      setMsgCompte(r.ok ? null : { texte: r.message, ok: false });
     });
   }
 
@@ -76,6 +82,11 @@ export function Profil({ moi, noms }: { moi: MoiDTO; noms: Record<string, string
     });
   }
 
+  function ouvrirMotDePasse() {
+    feuilleConnexion.current?.close();
+    feuilleMdp.current?.showModal();
+  }
+
   function enregistrerMotDePasse(f: FormData) {
     demarrer(async () => {
       const actuel = moi.aMotDePasse ? String(f.get("actuel") ?? "") : undefined;
@@ -83,7 +94,7 @@ export function Profil({ moi, noms }: { moi: MoiDTO; noms: Record<string, string
       setMsgMdp(r.ok ? null : { texte: r.message, ok: false });
       if (r.ok) {
         feuilleMdp.current?.close();
-        setMsgPasskey({ texte: "Mot de passe enregistré.", ok: true });
+        setMsgCompte({ texte: "Mot de passe enregistré.", ok: true });
       }
     });
   }
@@ -96,121 +107,88 @@ export function Profil({ moi, noms }: { moi: MoiDTO; noms: Record<string, string
   }
 
   const sansMoyen = moi.passkeys.length === 0 && !moi.aMotDePasse;
+  const n = moi.passkeys.length;
+  const moyens = [n === 0 ? null : n === 1 ? "1 passkey" : `${n} passkeys`, moi.aMotDePasse ? "mot de passe" : null].filter(Boolean).join(" · ").replace(/^./, (c) => c.toUpperCase());
 
   return (
-    <div className="pile">
-      <div className="flex items-center gap-4">
-        <button type="button" className="relative rounded-full" aria-label="Changer de figurine" onClick={() => feuilleFigurine.current?.showModal()}>
-          <Avatar membre={moi} taille="xl" />
-          <span className="pastille-figurine" aria-hidden="true">
-            <Icone nom="crayon" className="ic h-4 w-4" />
-          </span>
-        </button>
-        <div className="grid min-w-0">
-          <span className="section truncate">{moi.nomAffiche}</span>
-          <span className="petit doux truncate">Pseudo de connexion : {moi.identifiant}</span>
-        </div>
-      </div>
+    <div className="pf-page">
+      <Vitrine
+        figurine={moi.figurine}
+        nom={moi.nomAffiche}
+        identifiant={moi.identifiant}
+        tampon={tampon}
+        noms={noms}
+        enCours={enCours}
+        onPrendre={changerFigurine}
+        onModifierNom={() => feuilleNom.current?.showModal()}
+      />
 
-      {moi.derniereReinitialisation && (
-        <p className="petit doux">
-          Mot de passe réinitialisé le {new Date(moi.derniereReinitialisation.le).toLocaleDateString("fr-FR")} avec un lien de{" "}
-          {moi.derniereReinitialisation.par}.
-        </p>
-      )}
+      <div className="pf-suite">
+        {children}
 
-      <ul className="lignes">
-        <li>
-          <button type="button" className="ligne" onClick={() => feuilleNom.current?.showModal()}>
-            <span>
-              <b>Nom affiché</b>
-              <span className="doux truncate">{moi.nomAffiche}</span>
-            </span>
-            <Icone nom="crayon" />
-          </button>
-        </li>
-      </ul>
-
-      <section className="pile-serree" aria-labelledby="titre-connexion">
-        <h2 id="titre-connexion" className="fort">
-          Connexion
-        </h2>
-        {sansMoyen && (
-          <p className="erreur">
-            <Icone nom="alerte" />
-            Ajoute une passkey ou un mot de passe pour pouvoir revenir.
-          </p>
-        )}
-        <ul className="lignes">
-          {moi.passkeys.map((p) => (
-            <li key={p.id} className="ligne">
-              <Icone nom="cle" />
-              <span>
-                <b>{p.id === passkeyIci ? `${p.nom} · cet appareil` : p.nom}</b>
-                <span className="petit doux">Ajoutée le {dateCourte(p.creeLe)}</span>
-              </span>
-              <button
-                type="button"
-                className="rond"
-                onClick={() => retirerPasskey(p.id)}
-                disabled={enCours || (moi.passkeys.length === 1 && !moi.aMotDePasse)}
-                aria-label={`Retirer la passkey ${p.nom}`}
-              >
-                <Icone nom="poubelle" />
+        <section className="pf-partie" aria-labelledby="titre-compte">
+          <h2 id="titre-compte" className="section">
+            Mon compte
+          </h2>
+          {sansMoyen && (
+            <p className="erreur">
+              <Icone nom="alerte" />
+              Ajoute une passkey ou un mot de passe pour pouvoir revenir.
+            </p>
+          )}
+          {moi.derniereReinitialisation && (
+            <p className="petit doux">
+              Mot de passe réinitialisé le {new Date(moi.derniereReinitialisation.le).toLocaleDateString("fr-FR")} avec un lien de{" "}
+              {moi.derniereReinitialisation.par}.
+            </p>
+          )}
+          <ul className="pf-lignes">
+            <li>
+              <button type="button" className="ligne" onClick={() => feuilleConnexion.current?.showModal()}>
+                <Pastille nom="cle" />
+                <span>
+                  <b>Connexion</b>
+                  <small>{moyens || "Aucun moyen de revenir"}</small>
+                </span>
+                <Icone nom="droite" className="ic pf-chevron" />
               </button>
             </li>
-          ))}
-          {avecPasskeys && !dejaIci && (
             <li>
-              <button type="button" className="ligne" onClick={ajouterPasskey} disabled={enCours}>
-                <Icone nom="plus" />
+              <button type="button" className="ligne" onClick={() => feuilleReglages.current?.showModal()}>
+                <Pastille nom="reglages" />
                 <span>
-                  <b>Ajouter cet appareil</b>
-                  <span className="petit doux">Face ID, Touch ID, Windows Hello</span>
+                  <b>Réglages</b>
+                  <small>Son, clair ou sombre</small>
+                </span>
+                <Icone nom="droite" className="ic pf-chevron" />
+              </button>
+            </li>
+            {admin && (
+              <li>
+                <Link href="/admin" className="ligne">
+                  <Pastille nom="grille" />
+                  <span>
+                    <b>Admin</b>
+                    <small>Étapes, comptes, modération</small>
+                  </span>
+                  <Icone nom="droite" className="ic pf-chevron" />
+                </Link>
+              </li>
+            )}
+            <li>
+              <button type="button" className="ligne" onClick={deconnecter} disabled={enCours}>
+                <Pastille nom="sortie" />
+                <span>
+                  <b>Se déconnecter</b>
                 </span>
               </button>
             </li>
-          )}
-          <li>
-            <button type="button" className="ligne" onClick={() => feuilleMdp.current?.showModal()}>
-              <Icone nom="cadenas" />
-              <span>
-                <b>Mot de passe</b>
-                <span className="petit doux">{moi.aMotDePasse ? "Défini" : "Aucun"}</span>
-              </span>
-              <Icone nom="droite" />
-            </button>
-          </li>
-        </ul>
-        <Retour message={msgPasskey} />
-      </section>
+          </ul>
+          <Retour message={msgCompte} />
+        </section>
+      </div>
 
-      <section className="pile-serree" aria-labelledby="titre-apparence">
-        <h2 id="titre-apparence" className="fort">
-          Apparence
-        </h2>
-        <ChoixApparence idTitre="titre-apparence" />
-      </section>
-
-      <ul className="lignes">
-        <li>
-          <button type="button" className="ligne" onClick={deconnecter} disabled={enCours}>
-            <Icone nom="sortie" />
-            <span>
-              <b>Se déconnecter</b>
-            </span>
-          </button>
-        </li>
-      </ul>
-
-      <Feuille refFeuille={feuilleFigurine} titre="Ta figurine">
-        <div className="pile">
-          <ChoixFigurine choisie={moi.figurine} onChoisir={changerFigurine} noms={noms} desactive={enCours} />
-          <Retour message={msgFigurine} />
-        </div>
-      </Feuille>
-
-      <Feuille refFeuille={feuilleNom} titre="Nom affiché">
+      <Feuille refFeuille={feuilleNom} titre="Mon nom">
         <form action={enregistrerNom} className="pile">
           <Champ id="nomAffiche" name="nomAffiche" etiquette="Le nom que voient les autres" defaultValue={moi.nomAffiche} maxLength={40} required />
           <button type="submit" className="bouton large" disabled={enCours} aria-busy={enCours}>
@@ -218,6 +196,53 @@ export function Profil({ moi, noms }: { moi: MoiDTO; noms: Record<string, string
           </button>
           <Retour message={msgNom} />
         </form>
+      </Feuille>
+
+      <Feuille refFeuille={feuilleConnexion} titre="Connexion">
+        <div className="pile">
+          <ul className="pf-lignes">
+            {moi.passkeys.map((p) => (
+              <li key={p.id} className="ligne">
+                <Pastille nom="cle" />
+                <span>
+                  <b>{p.id === passkeyIci ? `${p.nom} · cet appareil` : p.nom}</b>
+                  <small>Ajoutée le {dateCourte(p.creeLe)}</small>
+                </span>
+                <button
+                  type="button"
+                  className="rond"
+                  onClick={() => retirerPasskey(p.id)}
+                  disabled={enCours || (moi.passkeys.length === 1 && !moi.aMotDePasse)}
+                  aria-label={`Retirer la passkey ${p.nom}`}
+                >
+                  <Icone nom="poubelle" />
+                </button>
+              </li>
+            ))}
+            {avecPasskeys && !dejaIci && (
+              <li>
+                <button type="button" className="ligne" onClick={ajouterPasskey} disabled={enCours}>
+                  <Pastille nom="plus" />
+                  <span>
+                    <b>Ajouter cet appareil</b>
+                    <small>Face ID, Touch ID, Windows Hello</small>
+                  </span>
+                </button>
+              </li>
+            )}
+            <li>
+              <button type="button" className="ligne" onClick={ouvrirMotDePasse}>
+                <Pastille nom="cadenas" />
+                <span>
+                  <b>Mot de passe</b>
+                  <small>{moi.aMotDePasse ? "Défini" : "Aucun"}</small>
+                </span>
+                <Icone nom="droite" className="ic pf-chevron" />
+              </button>
+            </li>
+          </ul>
+          <Retour message={msgPasskey} />
+        </div>
       </Feuille>
 
       <Feuille refFeuille={feuilleMdp} titre={moi.aMotDePasse ? "Changer le mot de passe" : "Mot de passe de secours"}>
@@ -241,7 +266,31 @@ export function Profil({ moi, noms }: { moi: MoiDTO; noms: Record<string, string
           <Retour message={msgMdp} />
         </form>
       </Feuille>
+
+      <Feuille refFeuille={feuilleReglages} titre="Réglages">
+        <div className="pile">
+          <section className="pile-serree" aria-labelledby={titreApparence}>
+            <h3 id={titreApparence} className="fort">
+              Apparence
+            </h3>
+            <ChoixApparence idTitre={titreApparence} />
+          </section>
+          <section className="pile-serree" aria-label="Son">
+            <h3 className="fort">Son</h3>
+            <ReglageSon />
+          </section>
+        </div>
+      </Feuille>
     </div>
+  );
+}
+
+/** L'icône d'une ligne du compte, dans son rond. */
+function Pastille({ nom }: { nom: NomIcone }) {
+  return (
+    <span className="pf-pic" aria-hidden="true">
+      <Icone nom={nom} />
+    </span>
   );
 }
 

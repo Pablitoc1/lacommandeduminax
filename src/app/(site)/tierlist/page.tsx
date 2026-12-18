@@ -2,8 +2,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { FIGURINES_BANDE, type Famille, type ResumeTierlistDTO } from "@/lib/tierlist";
-import { Visuel } from "@/components/tierlist/Visuel";
+import { FIGURINES_BANDE, type Famille } from "@/lib/tierlist";
+import { Planche, personnes } from "@/components/tierlist/Planche";
 import { portrait } from "@/components/tierlist/portrait";
 import { Chargement } from "@/components/ui/Chargement";
 import { Erreur } from "@/components/ui/Erreur";
@@ -22,22 +22,6 @@ export default function PageTierlists() {
         <Liste />
       </Suspense>
     </>
-  );
-}
-
-const personnes = (n: number) => (n === 0 ? "Personne encore" : n === 1 ? "1 personne" : `${n} personnes`);
-
-function Planche({ t }: { t: ResumeTierlistDTO }) {
-  return (
-    <Link href={`/tierlist/${t.id}`} className="tl-planche">
-      <span className="tl-mosaique" aria-hidden="true">
-        {t.apercu.map((c) => (
-          <Visuel key={c.id} carte={c} />
-        ))}
-      </span>
-      <b>{t.titre}</b>
-      <span className="doux">{t.deMoi ? `Par toi · ${personnes(t.nbClassements)}` : personnes(t.nbClassements)}</span>
-    </Link>
   );
 }
 

@@ -1,0 +1,118 @@
+/* Le profil (maquette validée par le PO le 18/12, docs/design/profil/) : la figurine en vitrine sur le comptoir,
+   mes récaps en petites affiches, mes tierlists en ardoises, mon compte regroupé. Toutes les classes commencent par pf-.
+   Chargé seulement par le profil. Les couleurs viennent des réglages : le mode sombre suit tout seul. */
+
+/* La page s'élargit sur ordinateur (Next garde les pages quittées en display:none : on les ignore). */
+.page:has(.pf-page:not([style*="display: none"]):not([style*="display: none"] *)){max-width:74rem}
+.pf-page{display:grid;gap:var(--e6);padding-bottom:var(--e6)}
+.pf-suite{display:grid;gap:var(--e6);min-width:0}
+.pf-partie{display:grid;gap:var(--e4);min-width:0}
+
+/* La vitrine : un mur clair, le plateau du comptoir, la figurine posée dessus */
+.pf-vitrine{
+  --l-fig:min(64vw,15.5rem);
+  --haut-plateau:calc(var(--e4) + var(--l-fig) * 4 / 3 * .83);
+  position:relative;isolation:isolate;display:grid;justify-items:center;
+  border-radius:var(--r-feuille);background:var(--surface);box-shadow:var(--ombre-objet);overflow:hidden;
+}
+.pf-vitrine::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 46% at 50% 26%,color-mix(in srgb,var(--surface) 30%,#fff),transparent 70%)}
+:root[data-theme=sombre] .pf-vitrine::before{background:radial-gradient(55% 44% at 50% 28%,rgb(255 244 214/.13),transparent 70%)}
+.pf-plateau{position:absolute;inset:var(--haut-plateau) 0 0;z-index:-1;background:linear-gradient(var(--creux),color-mix(in srgb,var(--creux) 80%,var(--fond)));box-shadow:inset 0 2px 0 color-mix(in srgb,var(--surface) 60%,#fff),inset 0 3px 0 color-mix(in srgb,var(--trait) 40%,transparent)}
+:root[data-theme=sombre] .pf-plateau{box-shadow:inset 0 2px 0 rgb(255 255 255/.07)}
+
+.pf-figurine{position:relative;width:var(--l-fig);aspect-ratio:3/4;margin-top:var(--e4);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;border-radius:var(--r-champ)}
+.pf-figurine:active{cursor:grabbing}
+.pf-figurine:focus-visible{outline:3px solid var(--texte);outline-offset:4px}
+.pf-anim{position:absolute;inset:0}
+.pf-corps{position:absolute;inset:0;opacity:0;transition:opacity var(--pose)}
+.pf-figurine.prete .pf-corps{opacity:1}
+.pf-corps canvas{position:absolute;inset:0;width:100%;height:100%}
+.pf-corps img{position:absolute;inset:auto 12% 8%;width:76%;height:auto;aspect-ratio:1}
+.pf-ombre{position:absolute;left:22%;right:22%;bottom:7.5%;height:7%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,var(--ombre-douce),transparent)}
+.pf-anim.saute .pf-corps{animation:pf-saute .62s cubic-bezier(.3,.7,.4,1)}
+.pf-anim.saute .pf-ombre{animation:pf-ombre .62s cubic-bezier(.3,.7,.4,1)}
+.pf-anim.arrive .pf-corps{animation:pf-arrive .5s cubic-bezier(.3,1.4,.5,1)}
+@keyframes pf-saute{12%{translate:0 2%;scale:1.04 .95}45%{translate:0 -13%;scale:.98 1.03}78%{translate:0 0;scale:1.03 .97}}
+@keyframes pf-ombre{45%{transform:scale(.7);opacity:.5}}
+@keyframes pf-arrive{0%{translate:0 -14%;opacity:0}60%{opacity:1}}
+
+/* La plaque sous ses pieds : le surnom de la figurine, en lettres d'enseigne */
+.pf-plaque{margin-top:calc(var(--e2) * -1);padding:.3rem .9rem .2rem;border-radius:6px;background:var(--texte);color:var(--fond);font-family:Bungee,var(--police);font-size:.75rem;letter-spacing:.06em;line-height:1.3;text-transform:uppercase;box-shadow:0 2px 0 color-mix(in srgb,var(--texte) 55%,var(--fond)),0 6px 14px -6px rgb(0 0 0/.45)}
+
+.pf-identite{display:grid;justify-items:center;gap:var(--e1);padding:var(--e4) var(--e4) 0;text-align:center;min-width:0;max-width:100%}
+.pf-nom{font-family:Bungee,var(--police);font-weight:400;font-size:clamp(2.1rem,1.6rem + 2.4vw,3.1rem);line-height:.95;overflow-wrap:anywhere;text-wrap:balance}
+.pf-pseudo{color:var(--texte-doux);font-size:var(--t-petit);overflow-wrap:anywhere}
+.pf-actions{display:flex;justify-content:center;gap:var(--e3);width:100%;padding:var(--e4) var(--e4) var(--e5)}
+.pf-actions .bouton.second{background:var(--surface)}
+.pf-actions .bouton .ic{width:20px;height:20px}
+.pf-crayon{width:var(--h-bouton);height:var(--h-bouton);background:var(--surface);box-shadow:inset 0 0 0 var(--filet) var(--texte)}
+
+/* Le tampon « Eu » du contrat, sur la vitrine */
+.pf-tampon{position:absolute;top:var(--e4);right:var(--e4);padding:.15rem .55rem .05rem;border:3px solid var(--action);border-radius:6px;background:#fff8ea;color:var(--action);font-family:Bungee,var(--police);font-size:1.35rem;line-height:1.2;rotate:12deg;box-shadow:0 4px 10px -4px rgb(0 0 0/.35);pointer-events:none}
+
+/* Changer de figurine : flèches, rangée de têtes */
+.pf-fleche{position:absolute;top:calc(var(--e4) + var(--l-fig) * .5);translate:0 -50%;display:grid;place-items:center;width:var(--h-bouton);height:var(--h-bouton);border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 var(--filet) var(--texte),0 6px 16px -8px rgb(0 0 0/.4);transition:transform var(--vite)}
+.pf-fleche:active{transform:scale(.94)}
+.pf-fleche.g{left:var(--e3)}.pf-fleche.d{right:var(--e3)}
+.pf-tetes{display:flex;gap:var(--e2);width:100%;padding:var(--e4) var(--e4) var(--e1);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--e4);scrollbar-width:none;list-style:none}
+.pf-tetes::-webkit-scrollbar{display:none}
+.pf-tetes li{flex:none;scroll-snap-align:center}
+.pf-tetes button{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--surface);transition:transform var(--vite)}
+.pf-tetes img{width:62px;height:62px;max-width:none;margin-top:-6px}
+.pf-tetes button[aria-pressed=true]{box-shadow:0 0 0 3px var(--creux),0 0 0 5px var(--texte)}
+.pf-tetes button:active{transform:scale(.94)}
+.pf-compteur{font-size:var(--t-petit);color:var(--texte-doux);font-variant-numeric:tabular-nums}
+
+/* Rangées qui défilent au doigt (récaps, tierlists) */
+.pf-rangee{display:flex;gap:var(--e3);margin-inline:calc(var(--marge) * -1);padding:var(--e1) var(--marge) var(--e4);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--marge);scrollbar-width:none}
+.pf-rangee::-webkit-scrollbar{display:none}
+.pf-rangee>*{flex:none;scroll-snap-align:start}
+.pf-rangee .tl-planche{width:11.5rem}
+
+/* Mes récaps : de petites affiches jaunes, une par édition */
+.pf-affichette{position:relative;display:grid;align-content:space-between;width:10.5rem;aspect-ratio:3/4;padding:var(--e4);border-radius:18px;background:var(--jaune);color:var(--jaune-texte);box-shadow:var(--ombre-objet);overflow:hidden;transition:transform var(--vite)}
+a.pf-affichette:active{transform:scale(.97)}
+.pf-sur{max-width:6rem;font-family:Bungee,var(--police);font-size:.8125rem;line-height:1.05;text-transform:uppercase}
+.pf-annee{position:relative;z-index:1;justify-self:start;padding:.1em .45em 0;border-radius:var(--r-bouton);background:var(--jaune-texte);color:var(--jaune);font-family:Bungee,var(--police);font-size:1.7rem;line-height:1.05;rotate:-4deg}
+.pf-pied{display:flex;align-items:center;justify-content:space-between;font-weight:var(--fort)}
+.pf-pied .ic{width:20px;height:20px}
+.pf-affichette img{position:absolute;right:-.6rem;top:1.9rem;width:5.6rem;height:auto;rotate:8deg;filter:drop-shadow(0 6px 8px rgb(29 23 8/.3))}
+.pf-affichette.attend{background:none;box-shadow:inset 0 0 0 2px var(--jaune-trait);color:var(--jaune-texte-doux)}
+:root:not([data-theme=sombre]) .pf-affichette.attend{color:var(--texte-doux);box-shadow:inset 0 0 0 2px var(--trait)}
+.pf-affichette.attend .pf-annee{background:none;box-shadow:inset 0 0 0 2px currentColor;color:inherit}
+.pf-affichette.attend .pf-pied{font-weight:var(--normal);font-size:var(--t-petit)}
+
+/* Créer une tierlist : la case vide au bout de la rangée */
+.pf-creer{display:grid;place-content:center;justify-items:center;gap:var(--e2);align-self:start;width:9rem;aspect-ratio:1.25;border-radius:var(--r-champ);box-shadow:inset 0 0 0 var(--filet) var(--trait);transition:transform var(--vite)}
+.pf-creer .rond{background:var(--texte);color:var(--fond)}
+.pf-creer:active{transform:scale(.97)}
+
+/* Mon compte : les lignes du comptoir sur une seule carte, chacune avec son icône dans un rond */
+.pf-lignes{border-radius:var(--r-feuille);background:var(--surface);overflow:hidden;list-style:none}
+.feuille .pf-lignes{background:var(--fond)}
+.pf-lignes>li+li{border-top:1px solid color-mix(in srgb,var(--trait) 45%,transparent)}
+.pf-lignes .ligne{min-height:4.25rem;padding:var(--e2) var(--e4);gap:var(--e3);transition:background var(--vite)}
+.pf-lignes .ligne:is(button,a):active{background:var(--creux)}
+.pf-lignes .ligne>.pf-pic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--creux)}
+.pf-pic .ic{width:21px;height:21px}
+.pf-lignes small{display:block;margin-top:1px;color:var(--texte-doux);font-size:var(--t-petit)}
+.pf-chevron{color:var(--texte-doux)}
+.pf-lignes .ligne:focus-visible{outline-offset:-3px;border-radius:inherit}
+
+@media (hover:hover){
+  a.pf-affichette:hover,.pf-creer:hover{transform:translateY(-3px) rotate(-.6deg)}
+  .pf-lignes .ligne:is(button,a):hover{background:color-mix(in srgb,var(--creux) 55%,transparent)}
+  .pf-tetes button:hover{transform:translateY(-2px)}
+  .pf-crayon:hover,.pf-fleche:hover{background:var(--creux)}
+}
+
+/* Ordinateur : la vitrine à gauche, collée en haut ; le reste défile à droite */
+@media (min-width:64rem){
+  .pf-page{grid-template-columns:25rem minmax(0,1fr);align-items:start;gap:var(--e6) var(--e7)}
+  .pf-vitrine{position:sticky;top:var(--e4);--l-fig:17.5rem}
+  .pf-rangee{flex-wrap:wrap;margin-inline:0;padding-inline:0;overflow:visible}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .pf-anim.saute .pf-corps,.pf-anim.saute .pf-ombre,.pf-anim.arrive .pf-corps{animation:none}
+}

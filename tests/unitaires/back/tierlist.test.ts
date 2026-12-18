@@ -108,6 +108,16 @@ describe.skipIf(!avecBase)("tierlist (base réelle)", async () => {
     expect((await service.lister(null)).some((x) => x.id === id)).toBe(true);
   });
 
+  it("liste les tierlists d'un auteur seulement (profil : Mes Tierlists)", async () => {
+    const a = await service.creer(entree(`De Ana ${s}`), ana.id);
+    const b = await service.creer(entree(`De Ben ${s}`), ben.id);
+    ids.push(a.id, b.id);
+    const siennes = await service.lister(ana.id, undefined, ana.id);
+    expect(siennes.map((x) => x.id)).toContain(a.id);
+    expect(siennes.map((x) => x.id)).not.toContain(b.id);
+    expect(siennes.every((x) => x.deMoi)).toBe(true);
+  });
+
   it("garde le classement d'un compte et ne montre ceux des autres qu'aux comptes", async () => {
     const { id, cle } = await service.creer(entree(`Avec compte ${s}`), ana.id);
     expect(cle).toBeNull();

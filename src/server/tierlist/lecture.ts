@@ -26,6 +26,15 @@ export async function listeTierlists(): Promise<Resultat<{ tierlists: ResumeTier
   });
 }
 
+/** Profil : les tierlists que j'ai créées, les plus récentes d'abord. Rien pour un visiteur. */
+export async function mesTierlists(): Promise<Resultat<ResumeTierlistDTO[]>> {
+  await connection();
+  return enResultat(async () => {
+    const moi = await compteOuVisiteur();
+    return moi ? service.lister(moi.id, undefined, moi.id) : [];
+  });
+}
+
 export async function pageTierlist(id: string): Promise<Resultat<PageTierlistDTO>> {
   await connection();
   return enResultat(async () => {

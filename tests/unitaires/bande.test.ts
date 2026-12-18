@@ -49,3 +49,11 @@ describe("prénoms de la bande", () => {
     expect(avecSurnoms("Rien {inconnu}")).toBe("Rien {inconnu}");
   });
 });
+
+describe("figurines entières en 3D", () => {
+  it("chaque figurine qu'on peut prendre a son modèle entier (vitrine du profil, accueil)", async () => {
+    const fs = await import("node:fs");
+    const { FIGURINE_BASE, FIGURINES } = await import("@/lib/figurines");
+    for (const id of [FIGURINE_BASE, ...FIGURINES]) expect(fs.existsSync(`public/bande/corps/${id}.corps`), id).toBe(true);
+  });
+});
