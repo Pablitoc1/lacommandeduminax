@@ -3,7 +3,7 @@
  * l'en-tête « The Jungles + tampon + année » ne se chevauche pas, un seul en-tête d'édition par carte.
  *
  * Les repères sont posés par les composants de `src/components/cartes/` : `data-carte` (racine d'une carte),
- * `data-edition` (en-tête), `data-pied` (pied), `data-secret`, `data-cachee`. Les sélecteurs se changent en
+ * `data-edition` (en-tête), `data-pied` (pied), `data-secret`, `data-cachee`, `data-fermee`. Les sélecteurs se changent en
  * paramètre (la maquette, par exemple, utilise ses classes).
  */
 import { expect, type Page } from "@playwright/test";
@@ -12,7 +12,7 @@ export type Reperes = { carte: string; edition: string; pied: string };
 export const REPERES: Reperes = { carte: "[data-carte]", edition: "[data-edition]", pied: "[data-pied]" };
 
 type Boite = { g: number; h: number; d: number; b: number; nom: string; coupe: boolean; image: boolean; parent: number };
-export type MesureCarte = { id: string; boite: Boite; editions: number; morceauxEdition: Boite[]; pied: Boite[] };
+export type MesureCarte = { id: string; boite: Boite; editions: number; morceauxEdition: Boite[]; pied: Boite[]; fermee?: boolean };
 
 /**
  * Mesure chaque carte visible sous `dans`, transformations neutralisées le temps de la mesure (les cartes en éventail
@@ -53,6 +53,7 @@ export async function mesurerCartes(page: Page, dans = "body", r: Reperes = REPE
           editions: editions.length,
           morceauxEdition: editions[0] ? feuilles(editions[0]).map(boite) : [],
           pied: pied ? [boite(pied), ...feuilles(pied).map(boite)] : [],
+          fermee: c.hasAttribute("data-fermee"),
         };
       });
       neutre.remove();
@@ -81,7 +82,8 @@ export function problemesCartes(cartes: MesureCarte[], { piedObligatoire = true 
           pb.push(`carte ${c.id} : dans l'en-tête, ${m[i].nom} chevauche ${m[j].nom}`);
     }
     if (!c.pied.length) {
-      if (piedObligatoire) pb.push(`carte ${c.id} : pas de pied`);
+      // « La suite » (fermée avant la cérémonie) n'a pas de pied, comme dans la maquette validée.
+      if (piedObligatoire && !c.fermee) pb.push(`carte ${c.id} : pas de pied`);
       continue;
     }
     // Le pied (figurine, pseudo, La Commande du Minax) reste dans la carte, sans texte coupé ni chevauchement.

@@ -3,7 +3,7 @@ import { adresseAuHasard, creerCompte, simulerCatalogue, simulerExtraits } from 
 
 // Les propositions, comme un ami sur son téléphone : la piste des thèmes, les questions simples,
 // les catégories (idées de l'équipe, déjà proposés, recherche dans les catalogues, titre libre),
-// la cloche, les extraits musicaux, l'écran « Merci » et « Mes réponses ».
+// la cloche, les extraits musicaux, l'écran de fin et « Mes réponses ».
 // L'édition 2026 est ouverte avant les tests (preparation.setup.ts). Les catalogues sont simulés.
 
 test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
@@ -183,8 +183,8 @@ test("mouvements réduits : pas de cloche, on passe tout de suite", async ({ pag
   await expect(page.locator(".plateau.ferme")).toHaveCount(0);
 });
 
-test("Terminer : l'écran Merci, ce qui reste à faire, Mes réponses et retour à une question", async ({ page }) => {
-  const pseudo = await creerCompte(page, "merci");
+test("Terminer : l'écran de fin, ce qui reste à faire, Mes réponses et retour à une question", async ({ page }) => {
+  await creerCompte(page, "merci");
   await page.goto("/jungles?q=pred");
   await expect(titre(page)).toHaveText("Ta prédiction");
   const champ = page.locator("input[id^='mot-']");
@@ -193,10 +193,9 @@ test("Terminer : l'écran Merci, ce qui reste à faire, Mes réponses et retour 
   await expect(enregistre(page)).toBeVisible();
   await page.getByRole("button", { name: "Terminer" }).click();
 
-  await expect(page.getByRole("heading", { level: 1, name: `Merci ${pseudo}.` })).toBeVisible();
-  await expect(page.getByText("Tes propositions sont enregistrées.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Tes nominations sont envoyées." })).toBeVisible();
   await expect(page.getByRole("button", { name: "40 questions sans réponse" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Voir mon année 2026" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Voir mes cartes" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Retour à l'accueil" })).toBeVisible();
 
   // Mes réponses : chaque ligne rouvre sa question.

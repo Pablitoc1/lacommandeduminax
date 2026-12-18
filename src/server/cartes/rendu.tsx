@@ -296,7 +296,14 @@ async function Ligne({ r, l }: { r: Rendu; l: LigneCarte }) {
   );
 }
 
+/** Un pseudo long s'écrit plus petit pour tenir à côté de La Commande du Minax (même règle que la carte à l'écran). */
+function tailleNom(nom: string, base: number): number {
+  const n = [...nom].length;
+  return n <= 11 ? base : n <= 15 ? 33 : n <= 19 ? 28 : 25;
+}
+
 async function Pied({ r, p }: { r: Rendu; p: PaquetDTO }) {
+  const nom = p.membre?.nomAffiche ?? "Tout le monde";
   let qui: ReactNode;
   if (p.membre) {
     const src = await r.im.portrait(p.membre, 80);
@@ -314,7 +321,7 @@ async function Pied({ r, p }: { r: Rendu; p: PaquetDTO }) {
   return (
     <div style={{ display: "flex", alignItems: "center", marginTop: "auto", paddingTop: 28, borderTop: `3px solid ${melange(r.c.t, r.c.f, 0.5)}` }}>
       {qui}
-      <div style={{ display: "flex", flex: 1, marginLeft: 22, marginRight: 22, fontSize: p.membre ? 39 : 36, fontWeight: 600, color: r.c.e, whiteSpace: "nowrap" }}>{texteSur(p.membre?.nomAffiche ?? "Tout le monde", 16)}</div>
+      <div style={{ display: "flex", flex: 1, marginLeft: 22, marginRight: 22, fontSize: tailleNom(nom, p.membre ? 39 : 36), fontWeight: 600, color: r.c.e, whiteSpace: "nowrap" }}>{texteSur(nom, 22)}</div>
       <div style={{ display: "flex", flexShrink: 0, fontFamily: TITRE, fontSize: 29, lineHeight: 1, color: r.c.d, whiteSpace: "nowrap" }}>La Commande du Minax</div>
     </div>
   );
@@ -471,7 +478,8 @@ export function hauteurTicket(t: TicketDTO): number {
   const sections = t.sections.reduce((n, s) => n + 40 + 50 + 10 + s.lignes.length * H_LIGNE, 0);
   const totaux = 30 + 3 + 24 + t.totaux.length * H_LIGNE + 76;
   const pied = 50 + 70 + 16 + 2 * 44;
-  return 80 + tete + infos + sections + totaux + pied + 80;
+  // Jamais moins haut qu'une carte : un ticket presque vide garde sa forme de ticket.
+  return Math.max(HAUTEUR, 80 + tete + infos + sections + totaux + pied + 80);
 }
 
 async function vueTicket(t: TicketDTO, im: Images) {
@@ -508,7 +516,7 @@ async function vueTicket(t: TicketDTO, im: Images) {
         ))}
         <LigneT k={t.grand.libelle} v={t.grand.valeur} gros />
       </div>
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: 50, color: GRIS, fontSize: 32 }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: "auto", paddingTop: 50, color: GRIS, fontSize: 32 }}>
         <div style={{ display: "flex", height: 70, marginBottom: 16 }}>
           {tetes.map((x, i) => (
             <img key={i} alt="" src={x} width={70} height={70} style={{ marginLeft: i ? 6 : 0 }} />

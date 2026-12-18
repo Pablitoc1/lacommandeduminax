@@ -10,13 +10,14 @@ Maquette validée par le PO le 18/12 : `docs/design/recap/v3/` (parcours, règle
 ## Les pages (chantier E)
 - `/recap/<édition>` : mon paquet (connecté, mes réponses). Lu côté serveur par le même chemin que le récap d'aujourd'hui, puis `paquetPerso`.
 - `/recap/bande/<édition>` : le paquet de tout le monde (édition publiée). Même accès que le palmarès, puis `paquetTous`.
-- Écran de fin des nominations : mène à `/recap/<édition>`.
+- Écran de fin des nominations (`src/components/jungles/FinNominations.tsx`, après « Terminer ») : trois cartes en éventail, mène à `/recap/<édition>`.
 
 ## Les images et l'export (chantier D)
 Toutes les routes répondent par notre serveur, sans service externe. `?tous=1` : le paquet de tout le monde (sinon le mien). `?secrets=1` : montrer mes réponses secrètes (sinon une ligne `secret` est remplacée par un cadenas et « Secret »). Mêmes accès que les pages.
 
 | Route | Réponse |
 |---|---|
+| `GET /api/editions/<id>/cartes` | JSON `PaquetDTO` de mon récap (écran de fin des nominations, juste après « Terminer ») |
 | `GET /api/editions/<id>/cartes/<carteId>/image` | PNG 1080 × 1350 d'une carte (refusé pour une carte `fermee`) |
 | `GET /api/editions/<id>/cartes/ticket/image` | PNG 1080 de large, aussi long que le ticket |
 | `GET /api/editions/<id>/cartes/toutes` | .zip : toutes les cartes et le ticket |

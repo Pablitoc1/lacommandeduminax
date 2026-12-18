@@ -1,18 +1,18 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { recitPerso } from "@/components/recap/chapitres";
-import { Story } from "@/components/recap/Story";
+import { Paquet } from "@/components/cartes/Paquet";
 import { Erreur } from "@/components/ui/Erreur";
+import { paquetPerso } from "@/lib/cartes";
 import { recap } from "@/server/lecture/recap";
 
-export const metadata: Metadata = { title: "Mon année" };
+export const metadata: Metadata = { title: "Mon récap" };
 export const viewport: Viewport = { themeColor: "#f1d68c", viewportFit: "cover" };
 
-/** Mon récap « Mon année », plein écran comme une story (sans le haut du site). */
+/** Mon récap en paquet de cartes (sans le haut du site) : mes réponses, complétées après la cérémonie. */
 export default function PageRecap({ params, searchParams }: PageProps<"/recap/[id]">) {
   return (
-    <Suspense fallback={<div className="recap" />}>
+    <Suspense fallback={<div className="kc-racine" />}>
       <Contenu params={params} searchParams={searchParams} />
     </Suspense>
   );
@@ -33,5 +33,5 @@ async function Contenu({ params, searchParams }: Pick<PageProps<"/recap/[id]">, 
       </main>
     );
   }
-  return <Story recit={recitPerso(r.donnees)} retour={retour} />;
+  return <Paquet paquet={paquetPerso(r.donnees)} retour={retour} />;
 }

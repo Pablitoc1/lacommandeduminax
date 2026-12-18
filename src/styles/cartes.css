@@ -33,6 +33,7 @@
 .kc-pied .kc-tetes{display:flex}
 .kc-pied .kc-tetes img{width:5.6cqw;height:5.6cqw;margin-right:-1.4cqw;background:none}
 .kc-qui{font-size:3.6cqw;font-weight:600;color:var(--kc-e);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc-qui[data-long="1"]{font-size:3cqw}.kc-qui[data-long="2"]{font-size:2.6cqw}.kc-qui[data-long="3"]{font-size:2.3cqw}
 .kc-signe{margin-left:auto;font:400 2.9cqw/1 Bungee,var(--police);color:var(--kc-d);white-space:nowrap}
 
 /* Les couvertures : la vraie affiche, sinon une couleur et le titre en gros au milieu (règle du 17/12) */

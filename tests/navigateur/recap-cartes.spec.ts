@@ -7,9 +7,7 @@ import { cartesPropres, fichiersZip, taillePng } from "./cartes-aide";
 // réponses secrètes cachées à l'export, partager et télécharger chaque carte, clavier, mouvements réduits,
 // l'écran de fin des nominations.
 //
-// En attente des écrans : chaque groupe est en test.fixme tant que son chantier n'a pas fusionné.
-// - B (src/components/cartes/) et E (/recap/<édition> en paquet, écran de fin) : « paquet », « fin des nominations ».
-// - D (routes /api/editions/<id>/cartes/…) : « export ».
+// « Après la cérémonie » reste en attente : à jouer sur la suite d'une édition complète.
 // Les repères (data-carte, data-edition, data-pied, data-secret, data-cachee) sont convenus avec le chantier B.
 
 test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
@@ -47,8 +45,6 @@ async function ouvrirMesCartes(page: Page): Promise<string> {
 const carteEnCours = (page: Page) => page.getByRole("navigation", { name: "Les cartes" }).locator("[aria-current='true']");
 
 test.describe("fin des nominations", () => {
-  test.fixme(true, "chantier E : l'écran de fin des nominations mène au paquet");
-
   test("« Tes nominations sont envoyées », trois cartes en éventail sans chevauchement, « Voir mes cartes »", async ({ page }) => {
     await creerCompte(page, "fin");
     await repondreEtTerminer(page);
@@ -68,8 +64,6 @@ test.describe("fin des nominations", () => {
 });
 
 test.describe("paquet de cartes", () => {
-  test.fixme(true, "chantiers B et E : /recap/<édition> affiche le paquet");
-
   test("chaque carte : un seul en-tête d'édition, pied et en-tête dans la carte, rien ne dépasse", async ({ page }) => {
     await ouvrirMesCartes(page);
     await sansDefilementHorizontal(page, "paquet");
@@ -93,11 +87,12 @@ test.describe("paquet de cartes", () => {
     const adresse = await ouvrirMesCartes(page);
     await page.getByRole("navigation", { name: "Les cartes" }).getByRole("button", { name: "L'année" }).click();
     await expect(page.locator("[data-secret]").filter({ hasText: MOT }).first()).toBeVisible();
-    // Partout où mon mot est écrit (carte, détail, ticket), il est dans un élément marqué secret.
+    // Partout où mon mot est écrit (carte, détail, ticket), il est dans un élément marqué secret. Les pages quittées que
+    // Next.js garde dans le document sans les afficher (« Mes réponses » des questions, display: none) ne comptent pas.
     const sansCadenas = await page.evaluate(
       (mot) =>
         [...document.querySelectorAll("body *")].filter(
-          (e) => [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.includes(mot)) && !e.closest("[data-secret]"),
+          (e) => [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.includes(mot)) && !e.closest("[data-secret]") && e.checkVisibility(),
         ).length,
       MOT,
     );
@@ -174,10 +169,11 @@ test.describe("paquet de cartes", () => {
     await expect(secrets).not.toBeChecked();
 
     // Sans l'interrupteur, aucune demande d'export ne montre les secrets ; avec, toutes.
+    // Un lien de téléchargement ne passe pas par l'évènement « request » : on relève aussi l'adresse du téléchargement.
     const exporter = async () => {
       const telechargement = page.waitForEvent("download");
       await page.getByRole("button", { name: /Toutes les cartes/ }).or(page.getByRole("link", { name: /Toutes les cartes/ })).first().click();
-      await telechargement;
+      demandes.push((await telechargement).url());
     };
     await exporter();
     expect(demandes.length).toBeGreaterThan(0);
@@ -215,8 +211,6 @@ test.describe("paquet de cartes", () => {
 });
 
 test.describe("export", () => {
-  test.fixme(true, "chantier D : les routes /api/editions/<id>/cartes/…");
-
   /** Un compte avec des réponses, et l'identifiant de l'édition de son récap. */
   async function compteAvecRecap(page: Page): Promise<string> {
     await creerCompte(page, "export");
@@ -239,7 +233,8 @@ test.describe("export", () => {
     expect(ticket.status()).toBe(200);
     const t = taillePng(await ticket.body());
     expect(t.largeur).toBe(1080);
-    expect(t.hauteur).toBeGreaterThan(1350);
+    // Jamais moins haut qu'une carte ; plus long à mesure qu'il y a de réponses (ici, deux seulement).
+    expect(t.hauteur).toBeGreaterThanOrEqual(1350);
   });
 
   test("les réponses secrètes sont cachées sur l'image, sauf avec secrets=1", async ({ page }) => {

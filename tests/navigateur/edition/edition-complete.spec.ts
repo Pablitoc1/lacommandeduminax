@@ -5,7 +5,7 @@ import { adresseAuHasard, creerCompte, lancerEtape, nommerAdmin, npm, sansDefile
 // Une édition jouée de bout en bout, sur une base neuve (suite « edition », lancée à part) :
 // un administrateur et trois amis ; propositions, nommés (avec retour aux propositions), vote,
 // cérémonie (diaporama, bouton « Voir la vidéo » quand une vidéo YouTube gagne), palmarès publié,
-// image du palmarès et récap « Mon année ». Les tests se suivent : chacun reprend où le précédent s'arrête.
+// image du palmarès et récaps en cartes. Les tests se suivent : chacun reprend où le précédent s'arrête.
 
 // Pas de nouvel essai automatique : la base a avancé, rejouer le début n'aurait pas de sens.
 test.describe.configure({ mode: "serial", retries: 0 });
@@ -171,7 +171,7 @@ test("3. vote : chacun fait son podium, secret, modifiable ; le téléphone tien
   await tel.goto("/jungles?q=f-top");
   await sansDefilementHorizontal(tel, "vote au téléphone");
 
-  // Fin du vote : l'écran Merci.
+  // Fin du vote : l'écran de fin.
   await tel.goto("/jungles?q=b-perso");
   // On attend que l'écran soit là avant de regarder s'il propose « Terminer » (sinon on attend un « Suivant » qui ne viendra pas).
   const terminer = tel.getByRole("button", { name: "Terminer" });
@@ -182,8 +182,8 @@ test("3. vote : chacun fait son podium, secret, modifiable ; le téléphone tien
     await expect(terminer).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 20_000 });
   await terminer.click();
-  await expect(tel.getByRole("heading", { level: 1, name: /^Merci/ })).toBeVisible();
-  await expect(tel.getByText("Ton vote est enregistré.")).toBeVisible();
+  await expect(tel.getByRole("heading", { level: 1, name: "Ton vote est enregistré." })).toBeVisible();
+  await expect(tel.getByRole("link", { name: "Voir mes cartes" })).toBeVisible();
 
   // L'admin voit qui a voté, pas pour qui.
   await admin.page.goto("/admin");
@@ -253,11 +253,12 @@ test("5. palmarès publié : tout le monde le voit, l'image se télécharge, le 
   expect(image.status()).toBe(200);
   expect(image.headers()["content-type"]).toBe("image/png");
 
-  // Le récap de la bande : la story s'ouvre, sa carte globale se télécharge.
+  // Le récap de tout le monde : le paquet s'ouvre, sa carte de l'année se télécharge.
   const edition = ami.url().split("/").pop()!;
   await ami.getByRole("link", { name: "Voir le récap" }).click();
-  await expect(ami.getByRole("heading", { name: /Tout le monde\s*en 2026/ })).toBeVisible();
-  const carteBande = await ami.request.get(`/api/editions/${edition}/palmares/carte`);
+  await expect(ami.getByRole("heading", { name: "The Jungles 2026, tout le monde" })).toBeAttached();
+  await expect(ami.locator("[data-carte='global']")).toBeAttached();
+  const carteBande = await ami.request.get(`/api/editions/${edition}/cartes/global/image?tous=1`);
   expect(carteBande.status()).toBe(200);
   expect(carteBande.headers()["content-type"]).toBe("image/png");
 
@@ -265,19 +266,16 @@ test("5. palmarès publié : tout le monde le voit, l'image se télécharge, le 
   await ami.goto("/historique");
   await expect(ami.getByRole("link", { name: /The Jungles 2026/ })).toBeVisible();
 
-  // Le récap « Mon année » : ma note, et l'image.
+  // Mon récap, complété après la cérémonie : « Toi et les autres » arrive face cachée, les cartes se téléchargent.
   await ami.goto("/profil");
-  await ami.getByRole("link", { name: /Mon année 2026/ }).click();
-  await expect(ami.getByRole("heading", { name: new RegExp(`Ton année,\\s*${amis[0].pseudo}`) })).toBeVisible();
-  // Après la cérémonie, le récap ajoute la bande et les gagnants ; les cartes se téléchargent depuis « Toutes mes cartes ».
-  await expect(ami.getByText("Tes choix, les autres, les gagnants")).toBeVisible();
-  await ami.getByRole("button", { name: "Choisir un thème" }).click();
-  await ami.getByRole("button", { name: "Toutes mes cartes" }).click();
-  for (const nom of ["Télécharger la carte Mon année 2026", /^Télécharger la carte (?!Mon année)/]) {
-    const carte = ami.getByRole("link", { name: nom }).first();
-    await expect(carte).toBeVisible();
-    const recap = await ami.request.get((await carte.getAttribute("href"))!);
-    expect(recap.status()).toBe(200);
+  await ami.getByRole("link", { name: /Mon récap/ }).click();
+  await expect(ami.getByRole("heading", { name: "Mon récap The Jungles 2026" })).toBeAttached();
+  await expect(ami.getByText("Mon récap, complété après la cérémonie")).toBeVisible();
+  await expect(ami.locator("[data-carte='autres']")).toBeAttached();
+  await expect(ami.locator("[data-carte='suite']")).toHaveCount(0);
+  for (const carte of ["global", "autres", "ticket"]) {
+    const recap = await ami.request.get(`/api/editions/${edition}/cartes/${carte}/image`);
+    expect(recap.status(), carte).toBe(200);
     expect(recap.headers()["content-type"]).toBe("image/png");
   }
 });
