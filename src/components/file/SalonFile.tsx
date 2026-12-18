@@ -88,7 +88,7 @@ export function SalonFile({ code, compte, present, ferme: dejaFerme, noms }: { c
       {erreur && (
         <div className="bl-erreur" role="alert">
           <MessageErreur texte={erreur} />
-          <button type="button" className="bouton texte" onClick={() => setErreur(null)} aria-label="Fermer">
+          <button type="button" className="rond" onClick={() => setErreur(null)} aria-label="Fermer">
             <Icone nom="croix" />
           </button>
         </div>
@@ -257,7 +257,7 @@ function Lobby({ vue, agir }: { vue: VueFile; agir: Agir }) {
           </li>
         ))}
       </ul>
-      <button type="button" className="lf-resume" onClick={() => setFeuille("reglages")} aria-label="Réglages">
+      <button type="button" className="lf-resume" onClick={() => setFeuille("reglages")} aria-label="Réglages de la partie">
         <Icone nom="reglages" />
         <span>
           {r.manches} manches · 1 à {r.plage}

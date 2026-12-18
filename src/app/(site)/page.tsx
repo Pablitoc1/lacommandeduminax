@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Affiche } from "@/components/accueil/Affiche";
+import { CarteInviter } from "@/components/partage/CarteInviter";
 import { RangeeJeux } from "@/components/jeux/CarteJeu";
 import { cartesJeux } from "@/components/jeux/cartes";
 import { Chargement } from "@/components/ui/Chargement";
@@ -30,6 +31,7 @@ async function Contenu() {
         <h1 className="cache">La Commande du Minax</h1>
         <Affiche edition={edition} perso={null} connecte={false} figurine />
         <RangeeJeux cartes={cartesJeux({ connecte: false, contrat: null, tierlists })} />
+        <CarteInviter />
       </div>
     );
   }
@@ -39,6 +41,7 @@ async function Contenu() {
       <h1 className="cache">La Commande du Minax</h1>
       <Affiche edition={edition} perso={r.ok ? r.donnees : null} connecte admin={m.adminSite} figurine />
       <RangeeJeux cartes={cartesJeux({ connecte: true, contrat, tierlists })} />
+      <CarteInviter />
     </div>
   );
 }

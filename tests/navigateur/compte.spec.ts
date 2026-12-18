@@ -10,11 +10,15 @@ test.use({
 test("inscription avec un mot de passe, profil, puis déconnexion", async ({ page }) => {
   const pseudo = `essai${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
   await page.goto("/inscription");
+  await expect(page.getByRole("heading", { level: 1, name: "Prends ta place" })).toBeVisible();
   await page.getByRole("textbox", { name: "Ton pseudo" }).fill(pseudo);
-  await page.getByRole("button", { name: "Plutôt un mot de passe" }).click();
+  // Le pseudo s'écrit sur le ticket de la figurine.
+  await expect(page.locator(".ins-ticket")).toContainText(pseudo);
+  await page.getByRole("button", { name: "Mot de passe à la place" }).click();
   await page.getByLabel("Mot de passe").filter({ visible: true }).fill("un mot de passe solide");
   await page.getByRole("button", { name: "Créer mon compte", exact: true }).click();
 
+  await expect(page.getByRole("heading", { level: 1, name: `Bienvenue, ${pseudo}` })).toBeVisible();
   await expect(connecteEnTantQue(page, pseudo)).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Navigation principale" })).toBeVisible();
 
@@ -38,7 +42,7 @@ test("un pseudo tapé avant la fin du chargement est gardé", async ({ page }) =
   const motDePasse = page.getByLabel("Mot de passe").filter({ visible: true });
   // Le bouton ne répond qu'une fois le code arrivé ; sans passkey possible, le champ s'affiche tout seul.
   await expect(async () => {
-    const bouton = page.getByRole("button", { name: "Plutôt un mot de passe" });
+    const bouton = page.getByRole("button", { name: "Mot de passe à la place" });
     if (await bouton.isVisible()) await bouton.click({ timeout: 500 });
     await expect(motDePasse).toBeVisible({ timeout: 500 });
   }).toPass();
@@ -52,7 +56,7 @@ test("après un mauvais mot de passe, le pseudo reste : corriger le mot de passe
   const pseudo = `retour${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
   await page.goto("/inscription");
   await page.getByRole("textbox", { name: "Ton pseudo" }).fill(pseudo);
-  await page.getByRole("button", { name: "Plutôt un mot de passe" }).click();
+  await page.getByRole("button", { name: "Mot de passe à la place" }).click();
   await page.getByLabel("Mot de passe").filter({ visible: true }).fill("le bon mot de passe");
   await page.getByRole("button", { name: "Créer mon compte", exact: true }).click();
   await expect(connecteEnTantQue(page, pseudo)).toBeVisible();
@@ -78,7 +82,7 @@ test("inscription : un pseudo déjà pris s'affiche sous le champ, le mot de pas
   const pseudo = `pris${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
   await page.goto("/inscription");
   await page.getByRole("textbox", { name: "Ton pseudo" }).fill(pseudo);
-  await page.getByRole("button", { name: "Plutôt un mot de passe" }).click();
+  await page.getByRole("button", { name: "Mot de passe à la place" }).click();
   await page.getByLabel("Mot de passe").filter({ visible: true }).fill("un mot de passe solide");
   await page.getByRole("button", { name: "Créer mon compte", exact: true }).click();
   await expect(connecteEnTantQue(page, pseudo)).toBeVisible();
@@ -86,7 +90,7 @@ test("inscription : un pseudo déjà pris s'affiche sous le champ, le mot de pas
 
   await page.goto("/inscription");
   await page.getByRole("textbox", { name: "Ton pseudo" }).fill(pseudo);
-  await page.getByRole("button", { name: "Plutôt un mot de passe" }).click();
+  await page.getByRole("button", { name: "Mot de passe à la place" }).click();
   const motDePasse = page.getByLabel("Mot de passe").filter({ visible: true });
   await motDePasse.fill("un autre mot de passe");
   await page.getByRole("button", { name: "Créer mon compte", exact: true }).click();
@@ -100,15 +104,15 @@ test("un lien ouvert sans compte : après l'inscription ou la connexion, on revi
   await page.goto("/historique");
   await page.getByRole("link", { name: "Créer mon compte" }).click();
   await expect(page).toHaveURL(/\/inscription\?suite=%2Fhistorique$/);
-  // Passer par « J'ai déjà un compte » et revenir garde la page demandée.
-  await page.getByRole("link", { name: "J'ai déjà un compte" }).click();
+  // Passer par « J'ai un compte » et revenir garde la page demandée.
+  await page.getByRole("link", { name: "J'ai un compte" }).click();
   await expect(page).toHaveURL(/\/connexion\?suite=%2Fhistorique$/);
   await page.getByRole("link", { name: "Créer mon compte" }).click();
   await expect(page).toHaveURL(/\/inscription\?suite=%2Fhistorique$/);
 
   const pseudo = `lien${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
   await page.getByRole("textbox", { name: "Ton pseudo" }).fill(pseudo);
-  await page.getByRole("button", { name: "Plutôt un mot de passe" }).click();
+  await page.getByRole("button", { name: "Mot de passe à la place" }).click();
   await page.getByLabel("Mot de passe").filter({ visible: true }).fill("un mot de passe solide");
   await page.getByRole("button", { name: "Créer mon compte", exact: true }).click();
   await expect(page).toHaveURL(/\/historique$/);
@@ -129,11 +133,21 @@ test("un lien ouvert sans compte : après l'inscription ou la connexion, on revi
   await autre.close();
 });
 
+test("inscription : un pseudo trop court est refusé sous le champ, sans rien envoyer", async ({ page }) => {
+  await page.goto("/inscription");
+  await page.getByRole("textbox", { name: "Ton pseudo" }).fill("a");
+  await page.getByRole("button", { name: "Mot de passe à la place" }).click();
+  await page.getByLabel("Mot de passe").filter({ visible: true }).fill("un mot de passe solide");
+  await page.getByRole("button", { name: "Créer mon compte", exact: true }).click();
+  await expect(page.getByRole("textbox", { name: "Ton pseudo" })).toHaveAccessibleDescription("2 caractères au moins.");
+  await expect(page.getByRole("heading", { level: 1, name: "Prends ta place" })).toBeVisible();
+});
+
 test("une adresse de retour vers un autre site est ignorée", async ({ page }) => {
   await page.goto("/inscription?suite=%2F%2Fexemple.com");
   const pseudo = `piege${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
   await page.getByRole("textbox", { name: "Ton pseudo" }).fill(pseudo);
-  await page.getByRole("button", { name: "Plutôt un mot de passe" }).click();
+  await page.getByRole("button", { name: "Mot de passe à la place" }).click();
   await page.getByLabel("Mot de passe").filter({ visible: true }).fill("un mot de passe solide");
   await page.getByRole("button", { name: "Créer mon compte", exact: true }).click();
   await expect(connecteEnTantQue(page, pseudo)).toBeVisible();

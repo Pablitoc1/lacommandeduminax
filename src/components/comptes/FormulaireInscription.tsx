@@ -1,17 +1,32 @@
 "use client";
 
-import { useRef, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
 import { choisirFigurine, sInscrire } from "@/server/actions/comptes";
 import { FIGURINE_BASE } from "@/lib/figurines";
-import { ChoixFigurine } from "./ChoixFigurine";
+import { SceneFigurine } from "./SceneFigurine";
 import { rechargerVers } from "@/components/rechargerVers";
 import { LienEntree } from "./LienEntree";
 import { suiteDeLAdresse } from "./suite";
 import { Champ } from "@/components/ui/Champ";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { Icone } from "@/components/ui/Icone";
-import { inscriptionPasskey, nomAppareil, usePasskeysDisponibles } from "./passkey";
+import { inscriptionPasskey, nomAppareil, useNomDeLaCle, usePasskeysDisponibles } from "./passkey";
 
+/** Le temps de voir « Bienvenue » et le tampon « Servi » avant d'entrer (le bouton « Entrer » n'attend pas). */
+const PAUSE_BIENVENUE = 1200;
+
+/** Face ID fermé sans aller au bout : on le dit avec le nom de l'appareil. */
+function annulee(cle: string | null): string {
+  if (!cle) return "Passkey annulée.";
+  if (cle === "mon empreinte") return "Empreinte annulée. Réessaie quand tu veux.";
+  return `${cle} annulé. Réessaie quand tu veux.`;
+}
+
+/**
+ * Créer un compte en un seul écran (maquette validée par le PO le 18/12, docs/design/inscription/) :
+ * la figurine en entier sur le comptoir, le pseudo qui s'écrit sur son ticket, un seul bouton rouge
+ * qui dit ce que l'appareil va demander (Face ID, Touch ID…), le mot de passe en secours.
+ */
 export function FormulaireInscription() {
   // Lus dans la page au moment d'envoyer : un pseudo tapé (ou rempli par le téléphone) avant
   // que React ne soit prêt serait effacé s'il était gardé dans un état.
@@ -19,36 +34,48 @@ export function FormulaireInscription() {
   const champPiege = useRef<HTMLInputElement>(null);
   const pseudo = () => champPseudo.current?.value.trim() ?? "";
   const piege = () => champPiege.current?.value ?? "";
+  const [surLeTicket, setSurLeTicket] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
   const [erreurPseudo, setErreurPseudo] = useState<string | null>(null);
+  const [secoue, setSecoue] = useState(0);
   const [avecMdp, setAvecMdp] = useState(false);
   const [figurine, setFigurine] = useState(FIGURINE_BASE);
+  const [bienvenue, setBienvenue] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
   // Sans passkey possible sur cet appareil, le mot de passe s'affiche d'emblée.
   const avecPasskeys = usePasskeysDisponibles();
+  const cle = useNomDeLaCle();
   const montrerMdp = avecMdp || !avecPasskeys;
+
+  // Un pseudo tapé avant que la page ne soit prête passe sur le ticket.
+  useEffect(() => {
+    const p = champPseudo.current?.value.trim();
+    if (p) setSurLeTicket(p);
+  }, []);
+
+  function signalerPseudo(message: string) {
+    setErreurPseudo(message);
+    setSecoue((n) => n + 1);
+    champPseudo.current?.focus();
+    champPseudo.current?.select();
+  }
 
   function verifierPseudo(): boolean {
     const p = pseudo();
     if (p.length < 2 || p.length > 30) {
-      setErreurPseudo("De 2 à 30 caractères.");
+      signalerPseudo("2 caractères au moins.");
       return false;
     }
     setErreurPseudo(null);
     return true;
   }
 
-  /** Le compte est créé et connecté : on enregistre sa figurine, puis on entre. Si elle échoue, il la changera dans son profil. */
+  /** Le compte est créé et connecté : on enregistre sa figurine, on dit bienvenue, puis on entre. Si la figurine échoue, il la changera dans son profil. */
   async function entrer() {
     await choisirFigurine(figurine);
-    rechargerVers(suiteDeLAdresse());
-  }
-
-  /** Un pseudo déjà pris s'affiche sous le champ du pseudo, qui reprend la main. */
-  function signalerPseudo(message: string) {
-    setErreurPseudo(message);
-    champPseudo.current?.focus();
-    champPseudo.current?.select();
+    setBienvenue(pseudo());
+    const suite = suiteDeLAdresse();
+    setTimeout(() => rechargerVers(suite), PAUSE_BIENVENUE);
   }
 
   function avecPasskey() {
@@ -59,7 +86,7 @@ export function FormulaireInscription() {
       if (r.ok) await entrer();
       else if (r.erreur === "IDENTIFIANT_PRIS") signalerPseudo(r.message);
       else {
-        setErreur(r.message);
+        setErreur(r.message === "Passkey annulée." ? annulee(cle) : r.message);
         if (r.champs?.pseudo) setErreurPseudo(r.champs.pseudo);
       }
     });
@@ -79,75 +106,100 @@ export function FormulaireInscription() {
     });
   }
 
+  /** Entrée dans le champ du pseudo : avec une passkey, c'est le bouton rouge ; sinon on passe au mot de passe. */
+  function toucheDuPseudo(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+    e.preventDefault();
+    if (!montrerMdp) avecPasskey();
+    else document.getElementById("motDePasse")?.focus();
+  }
+
   return (
-    <>
-      <Champ
-        id="pseudo"
-        etiquette="Ton pseudo"
-        ref={champPseudo}
-        autoComplete="username"
-        autoCapitalize="none"
-        maxLength={30}
-        required
-        erreur={erreurPseudo}
-        aide="Le nom que verront les autres."
-      />
+    <div className="inscription">
+      <LienEntree vers="/connexion" className="bouton second petit ins-compte">
+        J&apos;ai un compte
+      </LienEntree>
 
-      <div className="pile-serree">
-        <span className="fort">Ta figurine</span>
-        <ChoixFigurine choisie={figurine} onChoisir={setFigurine} desactive={enCours} />
+      <div className="ins-gauche">
+        <SceneFigurine
+          choisie={figurine}
+          onChoisir={setFigurine}
+          pseudo={bienvenue ?? surLeTicket}
+          secoue={secoue}
+          servi={bienvenue !== null}
+          desactive={enCours || bienvenue !== null}
+        />
       </div>
 
-      {/* Champ invisible contre les robots : un humain ne le voit pas et le laisse vide. */}
-      <input
-        ref={champPiege}
-        type="text"
-        tabIndex={-1}
-        autoComplete="off"
-        aria-hidden="true"
-        className="cache"
-        name="site"
-      />
+      <div className="ins-droite">
+        <h1 className="titre ins-titre">{bienvenue ? `Bienvenue, ${bienvenue}` : "Prends ta place"}</h1>
 
-      {avecPasskeys && (
-        <div className="pile-serree">
-          <button type="button" className={avecMdp ? "bouton second large" : "bouton large"} onClick={avecPasskey} disabled={enCours} aria-busy={enCours}>
-            <Icone nom="cle" />
-            Créer avec une passkey
+        {bienvenue ? (
+          <button type="button" className="bouton large" onClick={() => rechargerVers(suiteDeLAdresse())}>
+            Entrer
+            <Icone nom="droite" />
           </button>
-          <p className="petit doux text-center">Face ID, Touch ID, Windows Hello ou QR code</p>
-        </div>
-      )}
+        ) : (
+          <>
+            <Champ
+              id="pseudo"
+              etiquette="Ton pseudo"
+              ref={champPseudo}
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              enterKeyHint={montrerMdp ? "next" : "go"}
+              maxLength={30}
+              required
+              placeholder="Celui que verront les autres"
+              erreur={erreurPseudo}
+              onInput={(e) => {
+                setSurLeTicket(e.currentTarget.value.trim());
+                if (erreurPseudo) setErreurPseudo(null);
+              }}
+              onKeyDown={toucheDuPseudo}
+            />
 
-      {!montrerMdp ? (
-        <button type="button" className="bouton texte self-center" onClick={() => setAvecMdp(true)}>
-          Plutôt un mot de passe
-        </button>
-      ) : (
-        <form onSubmit={avecMotDePasse} className="pile">
-          <Champ
-            id="motDePasse"
-            name="motDePasse"
-            etiquette="Mot de passe"
-            type="password"
-            autoComplete="new-password"
-            minLength={8}
-            required
-            aide="8 caractères au moins."
-          />
-          <button type="submit" className="bouton large" disabled={enCours} aria-busy={enCours}>
-            Créer mon compte
-          </button>
-        </form>
-      )}
+            {/* Champ invisible contre les robots : un humain ne le voit pas et le laisse vide. */}
+            <input ref={champPiege} type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="cache" name="site" />
 
-      <MessageErreur texte={erreur} />
+            {!montrerMdp ? (
+              <div className="ins-actions">
+                <button type="button" className="bouton large" onClick={avecPasskey} disabled={enCours} aria-busy={enCours}>
+                  <Icone nom="cle" />
+                  {cle ? `Créer avec ${cle}` : "Créer avec une passkey"}
+                </button>
+                <button type="button" className="bouton second large" onClick={() => setAvecMdp(true)} disabled={enCours}>
+                  Mot de passe à la place
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={avecMotDePasse} className="ins-actions">
+                <Champ
+                  id="motDePasse"
+                  name="motDePasse"
+                  etiquette="Mot de passe"
+                  type="password"
+                  autoComplete="new-password"
+                  minLength={8}
+                  required
+                  placeholder="8 caractères au moins"
+                />
+                <button type="submit" className="bouton large" disabled={enCours} aria-busy={enCours}>
+                  Créer mon compte
+                </button>
+                {avecPasskeys && (
+                  <button type="button" className="bouton second large" onClick={() => setAvecMdp(false)} disabled={enCours}>
+                    {cle ? `Revenir à ${cle}` : "Revenir à la passkey"}
+                  </button>
+                )}
+              </form>
+            )}
 
-      <div className="bas">
-        <LienEntree vers="/connexion" className="bouton second large">
-          J&apos;ai déjà un compte
-        </LienEntree>
+            <MessageErreur texte={erreur} />
+          </>
+        )}
       </div>
-    </>
+    </div>
   );
 }

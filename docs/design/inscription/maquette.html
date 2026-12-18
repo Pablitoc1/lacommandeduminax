@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Créer un compte, proposition</title>
+<meta name="claude:search" content="Maquette cliquable d'un écran de création de compte pour un site entre amis. On choisit une figurine 3D posée sur un comptoir, on tape son pseudo, puis on crée le compte avec Face ID ou un mot de passe. Montré sur téléphone et sur ordinateur, en clair et en sombre.">
+<style>
+@font-face{font-family:Geologica;src:url(polices/geologica-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Geologica;src:url(polices/geologica-600.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{
+  color-scheme:light;
+  --fond:#e4e8ea;--surface:#f6f8f8;--creux:#d3dadd;--texte:#16191b;--texte-doux:#525c61;--trait:#78858d;
+  --action:#c62a1b;--action-presse:#a32014;--sur-action:#fff;--alerte:#7d4300;--voile:rgb(22 25 27/.48);
+  --papier:#fffdf7;--lumiere:rgb(255 255 255/.85);
+  --police:Geologica,ui-sans-serif,system-ui,sans-serif;
+  --e1:.25rem;--e2:.5rem;--e3:.75rem;--e4:1rem;--e5:1.5rem;--e6:2rem;--e7:3rem;
+  --r-champ:12px;--r-feuille:24px;--r-bouton:999px;--cible:44px;--h-bouton:52px;--filet:2px;
+  --ombre-objet:26px 26px 44px -18px rgb(26 38 44/.35),0 2px 3px rgb(26 38 44/.2);
+  --ombre-feuille:0 24px 60px -12px rgb(26 38 44/.4);
+  --vite:.12s;--pose:.26s;--courbe:cubic-bezier(.2,.8,.3,1);
+}
+:root[data-theme=sombre]{
+  color-scheme:dark;
+  --fond:#14181a;--surface:#1f2528;--creux:#2c3437;--texte:#edf0f0;--texte-doux:#a5afb3;--trait:#6d7a80;
+  --action:#d23a2a;--action-presse:#b32b1d;--alerte:#f2a44f;--voile:rgb(0 0 0/.62);
+  --papier:#e9e4d6;--lumiere:rgb(255 255 255/.10);
+  --ombre-objet:20px 20px 40px -18px rgb(0 0 0/.7),0 2px 3px rgb(0 0 0/.5);
+  --ombre-feuille:0 24px 60px -12px rgb(0 0 0/.75);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--fond);color:var(--texte);font:400 16px/1.5 var(--police);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+img{max-width:100%;display:block}
+:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- La page de présentation ---------- */
+.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}
+.mot{max-width:1240px;margin:0 auto}
+.intro h1{margin:0;font-size:clamp(2rem,1.4rem + 2.4vw,3.25rem);line-height:1.05;letter-spacing:-.04em;font-weight:600}
+.intro p{margin:var(--e3) 0 0;max-width:38rem;color:var(--texte-doux);font-size:1.0625rem}
+.demo{padding-top:0}
+.demo .mot{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media (max-width:900px){.demo .mot{grid-template-columns:minmax(0,1fr);justify-items:center}}
+.cadre{display:grid;gap:var(--e4);width:100%}
+.legende{display:flex;align-items:center;justify-content:space-between;gap:var(--e3);flex-wrap:wrap}
+.legende h2{margin:0;font-size:1.0625rem;font-weight:600;letter-spacing:-.015em}
+.choix{display:flex;flex-wrap:wrap;gap:var(--e2)}
+.pastille{min-height:var(--cible);padding:0 1rem;border-radius:var(--r-bouton);box-shadow:inset 0 0 0 var(--filet) var(--trait);font-size:.875rem;transition:background var(--vite)}
+.pastille[aria-pressed=true]{background:var(--texte);color:var(--fond);box-shadow:none;font-weight:600}
+@media (hover:hover){.pastille:not([aria-pressed=true]):hover{background:var(--creux)}}
+.tel{width:min(390px,100%);height:844px;border-radius:44px;background:var(--fond);box-shadow:0 0 0 10px #0d0f10,var(--ombre-feuille);overflow:hidden;position:relative;margin:10px auto 0}
+.ordi{width:100%}
+.ecran{width:100%;border-radius:14px;box-shadow:0 0 0 8px #0d0f10,var(--ombre-feuille);overflow:hidden;position:relative;background:var(--fond);margin-top:8px}
+.ecran>.echelle{width:1280px;height:800px;transform-origin:0 0;position:absolute;left:0;top:0}
+.ordi .cadre{gap:var(--e4)}
+.essais{display:grid;gap:var(--e3);padding:var(--e4) 0 0}
+.essais p{margin:0;font-size:.875rem;color:var(--texte-doux)}
+.change .mot{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media (max-width:700px){.change .mot{grid-template-columns:minmax(0,1fr)}}
+.change h2{margin:0 0 var(--e4);font-size:1.5rem;letter-spacing:-.015em;font-weight:600}
+.avant img{border-radius:18px;box-shadow:var(--ombre-objet);width:100%;max-width:260px}
+.avant p{margin:var(--e2) 0 0;font-size:.875rem;color:var(--texte-doux)}
+.points{list-style:none;margin:0;padding:0;display:grid;gap:var(--e4)}
+.points li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:var(--e3);align-items:start}
+.points b{display:block;font-weight:600}
+.points span{color:var(--texte-doux)}
+.points i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 var(--filet) var(--creux)}
+.note{margin-top:var(--e6);font-size:.875rem;color:var(--texte-doux);max-width:46rem}
+
+/* ---------- L'écran proposé (le même code dans les deux cadres) ---------- */
+.app{container-type:inline-size;position:absolute;inset:0;background:var(--fond);color:var(--texte);overflow:hidden}
+.ecr{height:100%;display:flex;flex-direction:column;padding:calc(var(--e5) + 20px) 20px calc(var(--e5) + 8px)}
+.haut{display:flex;align-items:center;justify-content:space-between;gap:var(--e3)}
+.logo{width:44px;height:44px}
+.petit-bouton{min-height:var(--cible);padding:0 1.1rem;border-radius:var(--r-bouton);box-shadow:inset 0 0 0 var(--filet) var(--texte);font-weight:600;font-size:.9375rem}
+.petit-bouton:active{background:var(--creux)}
+@media (hover:hover){.petit-bouton:hover{background:var(--creux)}}
+.corps{flex:1;display:flex;flex-direction:column;min-height:0;gap:var(--e3);margin-top:var(--e3)}
+.gauche,.droite{display:contents}
+.titre{order:1;margin:0;font-size:2.25rem;line-height:1.02;letter-spacing:-.04em;font-weight:600}
+.scene{order:2;flex:1;min-height:250px;position:relative;display:flex;align-items:flex-end;justify-content:center;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.rail{order:3}
+.form{order:4}
+
+/* La scène : une lumière, le comptoir, la figurine posée dessus, son ticket */
+.scene::before{content:"";position:absolute;left:50%;top:4%;width:min(118%,520px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,var(--lumiere),transparent);pointer-events:none}
+.comptoir{position:absolute;left:-20px;right:-20px;bottom:0;height:62px;background:var(--creux)}
+.comptoir::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px;background:linear-gradient(var(--surface),color-mix(in srgb,var(--surface) 70%,var(--creux)));box-shadow:0 1px 0 var(--trait)}
+.fig{position:relative;height:calc(100% - 30px);aspect-ratio:3/4;margin-bottom:36px;max-height:360px}
+.fig img,.fig .tour{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.fig .tour{background-size:600% 200%;background-repeat:no-repeat;visibility:hidden}
+.fig.tourne img{visibility:hidden}.fig.tourne .tour{visibility:visible}
+.fig.saute{animation:saute .5s var(--courbe)}
+@keyframes saute{0%{transform:translateY(0) scale(1)}25%{transform:translateY(2%) scale(1.04,.95)}55%{transform:translateY(-9%) scale(.98,1.03)}100%{transform:none}}
+.fleche{position:absolute;bottom:50%;width:var(--cible);height:var(--cible);border-radius:50%;display:grid;place-items:center;background:var(--surface);box-shadow:var(--ombre-objet);z-index:2;transition:transform var(--vite)}
+.fleche:active{transform:scale(.92)}
+.fleche.g{left:0}.fleche.d{right:0}
+.ticket{position:absolute;bottom:8px;left:50%;z-index:2;transform:translateX(-50%) rotate(-2.5deg);min-width:150px;max-width:78%;padding:7px 16px 13px;color:#16191b;text-align:center}
+.ticket::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--papier);
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 6px),95% 100%,90% calc(100% - 6px),85% 100%,80% calc(100% - 6px),75% 100%,70% calc(100% - 6px),65% 100%,60% calc(100% - 6px),55% 100%,50% calc(100% - 6px),45% 100%,40% calc(100% - 6px),35% 100%,30% calc(100% - 6px),25% 100%,20% calc(100% - 6px),15% 100%,10% calc(100% - 6px),5% 100%,0 calc(100% - 6px))}
+.ticket{isolation:isolate}
+.ticket small{display:block;font-size:.8125rem;color:#525c61;line-height:1.2}
+.ticket b{display:block;font-size:1.25rem;font-weight:600;letter-spacing:-.015em;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ticket b.vide{color:#78858d;font-weight:400}
+.ticket.secoue{animation:secoue .42s}
+@keyframes secoue{0%,100%{transform:translateX(-50%) rotate(-2.5deg)}20%{transform:translateX(calc(-50% - 9px)) rotate(-5deg)}45%{transform:translateX(calc(-50% + 8px)) rotate(0deg)}70%{transform:translateX(calc(-50% - 4px)) rotate(-3.5deg)}}
+.tampon{position:absolute;right:-30px;top:-26px;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;border:3px solid #16191b;color:#16191b;font-weight:600;font-size:.8125rem;transform:rotate(14deg);background:color-mix(in srgb,var(--papier) 70%,transparent);opacity:0;scale:1.6;transition:opacity .2s,scale .3s var(--courbe)}
+.servi .tampon{opacity:1;scale:1}
+
+/* Le rail des têtes */
+.rail{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px;margin:0 -4px;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+.rail::-webkit-scrollbar{display:none}
+.tete{flex:none;scroll-snap-align:center;width:52px;height:52px;border-radius:50%;padding:3px;transition:transform var(--vite)}
+.tete img{width:100%;height:100%;border-radius:50%;background:var(--creux)}
+.tete[aria-pressed=true]{box-shadow:0 0 0 3px var(--fond),0 0 0 5px var(--texte)}
+.tete:active{transform:scale(.92)}
+
+/* Le formulaire */
+.form{display:grid;gap:var(--e3)}
+.champ{display:grid;gap:6px}
+.champ label{font-weight:600;font-size:.9375rem}
+.saisie{display:flex;align-items:center;gap:var(--e2);min-height:var(--h-bouton);padding:0 var(--e2) 0 var(--e4);background:var(--surface);border-radius:var(--r-champ);box-shadow:inset 0 0 0 var(--filet) var(--trait)}
+.saisie:focus-within{box-shadow:inset 0 0 0 3px var(--texte)}
+.saisie[data-erreur]{box-shadow:inset 0 0 0 3px var(--alerte)}
+.saisie input{flex:1;background:none;border:0;outline:0;padding:var(--e3) 0;font-size:1rem}
+.saisie input::placeholder{color:var(--texte-doux);opacity:1}
+.oeil{width:var(--cible);height:var(--cible);border-radius:50%;display:grid;place-items:center;color:var(--texte-doux)}
+.oeil:active{background:var(--creux)}
+.bouton{display:inline-flex;align-items:center;justify-content:center;gap:var(--e2);width:100%;min-height:var(--h-bouton);padding:0 var(--e5);border-radius:var(--r-bouton);font-weight:600;background:var(--action);color:var(--sur-action);transition:transform var(--vite),background var(--vite)}
+.bouton:active{transform:scale(.97);background:var(--action-presse)}
+.bouton.second{background:none;color:var(--texte);box-shadow:inset 0 0 0 var(--filet) var(--texte)}
+.bouton.second:active{background:var(--creux)}
+@media (hover:hover){.bouton:not(.second):hover{background:var(--action-presse)}.bouton.second:hover,.fleche:hover{background:var(--creux)}}
+.bouton[aria-busy=true]{pointer-events:none}
+.bouton[aria-busy=true]::before{content:"";width:1.4rem;height:1.4rem;background:var(--tete-attente) center/contain no-repeat;animation:sautille .45s ease-in-out infinite alternate}
+@keyframes sautille{from{transform:translateY(2px) scale(1.06,.94)}to{transform:translateY(-4px)}}
+.msg{display:flex;align-items:center;gap:var(--e2);margin:0;color:var(--alerte);font-size:.9375rem;font-weight:600;min-height:0}
+.msg:empty{display:none}
+.msg.doux{color:var(--texte-doux);font-weight:400}
+
+/* La passkey du système, simulée : une petite fenêtre au centre */
+.systeme{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:var(--voile);opacity:0;pointer-events:none;transition:opacity .18s}
+.systeme.ouvert{opacity:1;pointer-events:auto}
+.systeme div{display:grid;justify-items:center;gap:var(--e3);width:min(240px,80%);padding:var(--e6) var(--e5);border-radius:var(--r-feuille);background:var(--surface);box-shadow:var(--ombre-feuille);text-align:center;font-weight:600;transform:scale(.92);transition:transform .25s var(--courbe)}
+.systeme.ouvert div{transform:none}
+.systeme svg{width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.systeme small{font-weight:400;color:var(--texte-doux);font-size:.8125rem}
+
+/* Ordinateur : la figurine à gauche, en grand ; le formulaire à droite */
+@container (min-width:820px){
+  .ecr{padding:28px 56px 40px}
+  .logo{width:56px;height:56px}
+  .corps{flex-direction:row;gap:64px;margin-top:8px}
+  .gauche{display:flex;flex-direction:column;flex:1.15;gap:var(--e4);min-height:0}
+  .droite{display:flex;flex-direction:column;justify-content:center;flex:.85;gap:var(--e5);max-width:400px;padding-bottom:48px}
+  .titre{font-size:4rem}
+  .scene{min-height:0}
+  .fig{max-height:600px;height:calc(100% - 20px);margin-bottom:52px}
+  .comptoir{left:-56px;right:-56px;height:78px}
+  .rail{justify-content:center;overflow:visible;-webkit-mask:none;flex-wrap:wrap}
+  .tete{width:56px;height:56px}
+  .fleche.g{left:24px}.fleche.d{right:24px}
+  .ticket{bottom:12px;min-width:190px}
+  .ticket b{font-size:1.5rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .fig.saute,.ticket.secoue,.bouton[aria-busy=true]::before{animation:none}
+  .tampon,.systeme,.systeme div{transition:none}
+}
+[hidden]{display:none!important}
+.cache{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+
+<header class="band intro">
+  <div class="mot">
+    <h1>Créer un compte en dix secondes</h1>
+    <p>Un seul écran : tu prends ta figurine, tu tapes ton pseudo, Face ID, c'est fait. La figurine est en grand, posée sur le comptoir, et ton pseudo s'écrit sur son ticket pendant que tu tapes.</p>
+  </div>
+</header>
+
+<section class="band demo" aria-label="Maquette">
+  <div class="mot">
+    <div class="cadre">
+      <div class="legende">
+        <h2>Téléphone</h2>
+        <div class="choix" id="appareilT" aria-label="Téléphone simulé"></div>
+      </div>
+      <div class="tel"><div class="app" id="appT"></div></div>
+    </div>
+
+    <div class="cadre ordi">
+      <div class="legende">
+        <h2>Ordinateur</h2>
+        <div class="choix" id="appareilO" aria-label="Ordinateur simulé"></div>
+      </div>
+      <div class="ecran" id="ecranO"><div class="echelle"><div class="app" id="appO"></div></div></div>
+      <div class="essais">
+        <div class="legende">
+          <h2>Essayer un imprévu</h2>
+          <div class="choix" id="imprevus"></div>
+        </div>
+        <div class="legende">
+          <h2>Apparence</h2>
+          <div class="choix" id="apparence"></div>
+        </div>
+        <p>Le pseudo, la figurine et Face ID sont simulés : rien n'est créé. Touchez les flèches, les têtes, ou faites glisser la figurine.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band change">
+  <div class="mot">
+    <figure class="avant" style="margin:0">
+      <img src="images/avant-telephone.webp" alt="L'écran d'inscription actuel sur téléphone" width="390" height="846">
+      <p>Aujourd'hui, à 390 px</p>
+    </figure>
+    <div>
+      <h2>Ce qui change</h2>
+      <ul class="points">
+        <li><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500a8.500 8.500 0 1 0 .01 0ZM9 10h.01M15 10h.01M8.500 14.500c1 1.400 2.200 2 3.500 2s2.500-.6 3.500-2"/></svg></i><div><b>La figurine d'abord, en entier</b><span>Plus une grille de petites têtes : elle est posée sur le comptoir, elle tourne sur elle-même quand on la choisit. Les têtes restent en dessous pour aller vite.</span></div></li>
+        <li><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500h12v15l-2-1.500-2 1.500-2-1.500-2 1.500-2-1.500-2 1.500ZM9 8h6M9 11.500h4"/></svg></i><div><b>Le ticket de commande</b><span>Le pseudo s'écrit dessus en direct. À la fin, il reçoit le tampon « Servi ».</span></div></li>
+        <li><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8.500a4 4 0 1 0 .01 0ZM12 12.500h9v3.500M17 12.500V15"/></svg></i><div><b>Un bouton qui dit ce qui va se passer</b><span>« Créer avec Face ID » sur iPhone, Touch ID sur Mac, Windows Hello sur PC, l'empreinte sur Android. Plus de mot « passkey » ni de liste d'appareils.</span></div></li>
+        <li><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6ZM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></svg></i><div><b>Le mot de passe, un vrai bouton</b><span>Plus de texte souligné. « Mot de passe à la place » est un bouton à contour ; sans Face ID sur l'appareil, le champ est déjà là.</span></div></li>
+        <li><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5.500v-6h-5v6H4Z"/></svg></i><div><b>« J'ai un compte » en haut</b><span>Toujours visible, sans faire défiler, et le bas de l'écran ne garde que l'action.</span></div></li>
+      </ul>
+      <p class="note">Ce qui ne change pas : pseudo de 2 à 30 caractères, sans e-mail ; figurine neutre par défaut, modifiable dans le profil ; mot de passe de 8 caractères au moins ; le même écran sert à la connexion avec « J'ai un compte ».</p>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const FIGS = [
+  ["base", "Figurine neutre"], ["nain", "Le Nain"], ["gobelin", "Le Roi gobelin"], ["chat", "Le Chat"],
+  ["parrain", "Le Parrain"], ["randonneur", "Le Randonneur"], ["coureur", "Le Roi du mercato"],
+  ["gorille", "Le Gorille"], ["ours", "L'Ours"], ["durag", "Le Dealer"],
+];
+const APPAREILS = {
+  iphone: { nom: "iPhone", cle: "Face ID", bouton: "Créer avec Face ID" },
+  android: { nom: "Android", cle: "Empreinte", bouton: "Créer avec mon empreinte" },
+  mac: { nom: "Mac", cle: "Touch ID", bouton: "Créer avec Touch ID" },
+  windows: { nom: "Windows", cle: "Windows Hello", bouton: "Créer avec Windows Hello" },
+  aucun: { nom: "Sans Face ID", cle: null, bouton: "" },
+};
+const IMPREVUS = [["aucun", "Tout va bien"], ["pris", "Pseudo déjà pris"], ["annule", "Face ID annulé"]];
+const ICONES = {
+  gauche: "M14.500 5 7.500 12l7 7",
+  droite: "M9.500 5l7 7-7 7",
+  cle: "M8 8.500a4 4 0 1 0 .01 0ZM12 12.500h9v3.500M17 12.500V15",
+  alerte: "M12 4 21 19.500H3ZM12 10v4M12 16.800h.01",
+  oeil: "M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12ZM12 9.200a2.800 2.800 0 1 0 .01 0Z",
+  entrer: "M9.500 5l7 7-7 7M4 12h12",
+};
+const ic = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONES[n]}"/></svg>`;
+const VISAGE = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 20V12a4 4 0 0 1 4-4h8M44 8h8a4 4 0 0 1 4 4v8M56 44v8a4 4 0 0 1-4 4h-8M20 56h-8a4 4 0 0 1-4-4v-8M24 24v5M40 24v5M32 24v12h-3M25 44c4 3 10 3 14 0"/></svg>`;
+const EMPREINTE = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 50c4-6 4-12 4-18a8 8 0 0 1 16 0c0 8-1 14-4 20M32 32c0 9-2 16-6 22M44 46c1-4 2-9 2-14a14 14 0 0 0-28 0c0 4 0 8-2 12M14 24a20 20 0 0 1 36 0"/></svg>`;
+const reduit = matchMedia("(prefers-reduced-motion: reduce)");
+const esc = (t) => t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+// Les images, chargées d'avance pour que la figurine tourne sans attendre
+for (const [id] of FIGS) { new Image().src = `images/${id}.webp`; if (id !== "base") new Image().src = `images/tour-${id}.webp`; }
+
+let imprevu = "aucun";
+const apps = [];
+
+function monter(racine, suffixe, appareil) {
+  const s = { fig: 1, mode: "cle", appareil, fini: false };
+  racine.innerHTML = `
+  <div class="ecr">
+    <div class="haut">
+      <img class="logo" src="images/tete-nain.webp" alt="La Commande du Minax">
+      <button class="petit-bouton" type="button">J'ai un compte</button>
+    </div>
+    <div class="corps">
+      <div class="gauche">
+        <div class="scene">
+          <div class="comptoir"></div>
+          <button class="fleche g" type="button" aria-label="Figurine précédente">${ic("gauche")}</button>
+          <div class="fig" aria-live="polite"><img alt=""><div class="tour" aria-hidden="true"></div></div>
+          <button class="fleche d" type="button" aria-label="Figurine suivante">${ic("droite")}</button>
+          <div class="ticket"><small></small><b class="vide">ton pseudo</b><span class="tampon" aria-hidden="true">Servi</span></div>
+        </div>
+        <div class="rail" aria-label="Ta figurine">${FIGS.map(([id, nom], i) =>
+          `<button class="tete" type="button" data-i="${i}" aria-label="${esc(nom)}" aria-pressed="false"><img src="images/tete-${id}.webp" alt=""></button>`).join("")}</div>
+      </div>
+      <div class="droite">
+        <h1 class="titre">Prends ta place</h1>
+        <form class="form" novalidate>
+          <div class="champ">
+            <label for="pseudo${suffixe}">Ton pseudo</label>
+            <div class="saisie"><input id="pseudo${suffixe}" name="pseudo" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Celui que verront les autres"></div>
+          </div>
+          <div class="zone"></div>
+          <p class="msg" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="systeme" aria-hidden="true"><div></div></div>`;
+
+  const $ = (q) => racine.querySelector(q);
+  const fig = $(".fig"), img = fig.querySelector("img"), tour = fig.querySelector(".tour");
+  const ticket = $(".ticket"), nomTicket = ticket.querySelector("b"), surnom = ticket.querySelector("small");
+  const champ = $("input"), saisie = $(".saisie"), zone = $(".zone"), msg = $(".msg"), titre = $(".titre");
+  const systeme = $(".systeme");
+  let anim = 0;
+
+  function dire(texte, alerte = true) {
+    msg.className = alerte ? "msg" : "msg doux";
+    msg.innerHTML = texte ? (alerte ? ic("alerte") : "") + `<span>${esc(texte)}</span>` : "";
+  }
+
+  function afficherFig(i, tourner) {
+    s.fig = (i + FIGS.length) % FIGS.length;
+    const [id, nom] = FIGS[s.fig];
+    img.src = `images/${id}.webp`;
+    img.alt = nom;
+    surnom.textContent = nom;
+    racine.querySelectorAll(".tete").forEach((b, k) => b.setAttribute("aria-pressed", String(k === s.fig)));
+    const actif = racine.querySelector(`.tete[data-i="${s.fig}"]`);
+    actif.scrollIntoView({ block: "nearest", inline: "center", behavior: reduit.matches ? "auto" : "smooth" });
+    racine.style.setProperty("--tete-attente", `url(images/tete-${id}.webp)`);
+    if (!tourner || reduit.matches) return;
+    cancelAnimationFrame(anim);
+    fig.classList.remove("saute"); void fig.offsetWidth; fig.classList.add("saute");
+    if (id === "base") { fig.classList.remove("tourne"); return; }
+    tour.style.backgroundImage = `url(images/tour-${id}.webp)`;
+    fig.classList.add("tourne");
+    const debut = performance.now(), duree = 620;
+    const pas = (t) => {
+      const k = Math.min(11, Math.floor(((t - debut) / duree) * 12));
+      tour.style.backgroundPosition = `${(k % 6) * 20}% ${Math.floor(k / 6) * 100}%`;
+      if (t - debut < duree) anim = requestAnimationFrame(pas); else fig.classList.remove("tourne");
+    };
+    anim = requestAnimationFrame(pas);
+  }
+
+  function zoneActions() {
+    const a = APPAREILS[s.appareil];
+    if (s.fini) {
+      zone.innerHTML = `<button class="bouton" type="button" data-a="entrer">Entrer ${ic("entrer")}</button>`;
+      return;
+    }
+    const sansCle = !a.cle;
+    if (s.mode === "cle" && !sansCle) {
+      zone.innerHTML = `
+        <button class="bouton" type="submit">${ic("cle")}${esc(a.bouton)}</button>
+        <button class="bouton second" type="button" data-a="mdp">Mot de passe à la place</button>`;
+    } else {
+      zone.innerHTML = `
+        <div class="champ">
+          <label for="mdp${suffixe}">Mot de passe</label>
+          <div class="saisie"><input id="mdp${suffixe}" type="password" autocomplete="new-password" placeholder="8 caractères au moins"><button class="oeil" type="button" data-a="voir" aria-label="Montrer le mot de passe">${ic("oeil")}</button></div>
+        </div>
+        <button class="bouton" type="submit">Créer mon compte</button>
+        ${sansCle ? "" : `<button class="bouton second" type="button" data-a="cle">Revenir à ${esc(a.cle)}</button>`}`;
+    }
+  }
+
+  function majTicket() {
+    const v = champ.value.trim();
+    nomTicket.textContent = v || "ton pseudo";
+    nomTicket.classList.toggle("vide", !v);
+  }
+
+  function erreurPseudo(texte) {
+    saisie.dataset.erreur = "";
+    champ.setAttribute("aria-invalid", "true");
+    dire(texte);
+    if (!reduit.matches) { ticket.classList.remove("secoue"); void ticket.offsetWidth; ticket.classList.add("secoue"); }
+    champ.focus(); champ.select();
+  }
+
+  function reussir() {
+    s.fini = true;
+    const p = champ.value.trim();
+    titre.textContent = `Bienvenue, ${p}`;
+    $(".champ").hidden = true;
+    dire("");
+    zoneActions();
+    ticket.classList.add("servi");
+    afficherFig(s.fig, true);
+  }
+
+  function creer() {
+    const p = champ.value.trim();
+    if (p.length < 2) return erreurPseudo("2 caractères au moins.");
+    if (imprevu === "pris") return erreurPseudo("Ce pseudo est déjà pris.");
+    const a = APPAREILS[s.appareil];
+    const bouton = zone.querySelector("[type=submit]");
+    if (s.mode === "mdp" || !a.cle) {
+      const m = zone.querySelector("input[type=password], input[type=text]");
+      if (m.value.length < 8) { dire("Mot de passe : 8 caractères au moins."); m.focus(); return; }
+      bouton.setAttribute("aria-busy", "true");
+      setTimeout(reussir, 700);
+      return;
+    }
+    bouton.setAttribute("aria-busy", "true");
+    systeme.firstElementChild.innerHTML = `${s.appareil === "android" ? EMPREINTE : VISAGE}<span>${esc(a.cle)}</span><small>Simulé dans la maquette</small>`;
+    systeme.classList.add("ouvert");
+    setTimeout(() => {
+      systeme.classList.remove("ouvert");
+      bouton.removeAttribute("aria-busy");
+      if (imprevu === "annule") dire(`${a.cle} annulé. Réessaie quand tu veux.`);
+      else reussir();
+    }, 1100);
+  }
+
+  function recommencer() {
+    s.fini = false; s.mode = "cle";
+    titre.textContent = "Prends ta place";
+    $(".champ").hidden = false;
+    ticket.classList.remove("servi");
+    dire("");
+    zoneActions();
+  }
+
+  champ.addEventListener("input", () => { majTicket(); delete saisie.dataset.erreur; champ.removeAttribute("aria-invalid"); if (msg.textContent) dire(""); });
+  $(".form").addEventListener("submit", (e) => { e.preventDefault(); creer(); });
+  $(".fleche.g").addEventListener("click", () => afficherFig(s.fig - 1, true));
+  $(".fleche.d").addEventListener("click", () => afficherFig(s.fig + 1, true));
+  $(".rail").addEventListener("click", (e) => { const b = e.target.closest(".tete"); if (b) afficherFig(+b.dataset.i, true); });
+  $(".petit-bouton").addEventListener("click", () => dire("Ici, l'écran de connexion.", false));
+  zone.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-a]"); if (!b) return;
+    const a = b.dataset.a;
+    if (a === "mdp") { s.mode = "mdp"; zoneActions(); zone.querySelector("input").focus(); }
+    else if (a === "cle") { s.mode = "cle"; zoneActions(); dire(""); }
+    else if (a === "voir") { const m = zone.querySelector("input"); const vu = m.type === "password"; m.type = vu ? "text" : "password"; b.setAttribute("aria-label", vu ? "Cacher le mot de passe" : "Montrer le mot de passe"); }
+    else if (a === "entrer") { dire("Ici, l'accueil du site.", false); setTimeout(recommencer, 1600); }
+  });
+  // Faire glisser la figurine d'un côté ou de l'autre
+  const scene = $(".scene"); let x0 = null;
+  scene.addEventListener("pointerdown", (e) => { if (!e.target.closest("button")) x0 = e.clientX; });
+  scene.addEventListener("pointerup", (e) => { if (x0 === null) return; const d = e.clientX - x0; x0 = null; if (Math.abs(d) > 36) afficherFig(s.fig + (d < 0 ? 1 : -1), true); });
+  scene.addEventListener("pointercancel", () => { x0 = null; });
+
+  afficherFig(s.fig, false);
+  zoneActions();
+  const app = {
+    changerAppareil(n) { s.appareil = n; if (!s.fini) { s.mode = "cle"; dire(""); zoneActions(); } },
+  };
+  apps.push(app);
+  return app;
+}
+
+function pastilles(conteneur, liste, actif, auChoix) {
+  conteneur.innerHTML = liste.map(([v, t]) => `<button class="pastille" type="button" data-v="${v}" aria-pressed="${v === actif}">${esc(t)}</button>`).join("");
+  conteneur.addEventListener("click", (e) => {
+    const b = e.target.closest(".pastille"); if (!b) return;
+    conteneur.querySelectorAll(".pastille").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    auChoix(b.dataset.v);
+  });
+}
+
+const tel = monter(document.getElementById("appT"), "T", "iphone");
+const ordi = monter(document.getElementById("appO"), "O", "mac");
+pastilles(document.getElementById("appareilT"), [["iphone", "iPhone"], ["android", "Android"], ["aucun", "Sans Face ID"]], "iphone", (v) => tel.changerAppareil(v));
+pastilles(document.getElementById("appareilO"), [["mac", "Mac"], ["windows", "Windows"], ["aucun", "Sans Touch ID"]], "mac", (v) => ordi.changerAppareil(v));
+pastilles(document.getElementById("imprevus"), IMPREVUS, "aucun", (v) => { imprevu = v; });
+const sombre = matchMedia("(prefers-color-scheme: dark)").matches;
+if (sombre) document.documentElement.dataset.theme = "sombre";
+pastilles(document.getElementById("apparence"), [["clair", "Clair"], ["sombre", "Sombre"]], sombre ? "sombre" : "clair", (v) => {
+  if (v === "sombre") document.documentElement.dataset.theme = "sombre"; else delete document.documentElement.dataset.theme;
+});
+
+// L'écran d'ordinateur, réduit pour tenir dans la page
+const ecran = document.getElementById("ecranO"), echelle = ecran.firstElementChild;
+const ajuster = new ResizeObserver(() => {
+  const k = ecran.clientWidth / 1280;
+  echelle.style.transform = `scale(${k})`;
+  ecran.style.height = `${800 * k}px`;
+});
+ajuster.observe(ecran);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#pseudoT,#pseudoO').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

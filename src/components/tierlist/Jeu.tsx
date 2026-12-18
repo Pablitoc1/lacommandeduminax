@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { coder, comparer, listeNoms, type ClassementDTO, type PageTierlistDTO, type Places } from "@/lib/tierlist";
 import { classerTierlist, retirerTierlist } from "@/server/tierlist/actions";
 import { LienEntree } from "@/components/comptes/LienEntree";
-import { BoutonSon } from "@/components/son/BoutonSon";
+import { BoutonReglages } from "@/components/site/Reglages";
 import { jouerEffet } from "@/components/son/effets";
 import { Icone } from "@/components/ui/Icone";
 import { MessageErreur } from "@/components/ui/Erreur";
@@ -267,7 +267,7 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
               </span>
             </div>
             <div className="tl-actions-jeu">
-              <BoutonSon className="rond" />
+              <BoutonReglages className="rond" />
               {peutModifier && (
                 <button type="button" className="rond" aria-label="Modifier les cartes" onClick={() => setModif(true)}>
                   <Icone nom="crayon" />

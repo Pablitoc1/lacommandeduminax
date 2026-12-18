@@ -32,11 +32,11 @@ test("Automatique suit l'appareil dès le premier affichage, et change avec lui"
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(228, 232, 234)");
 });
 
-test("sans compte : le choix se fait en haut du site et reste sur l'appareil", async ({ page }) => {
+test("sans compte : le choix se fait dans les réglages du haut et reste sur l'appareil", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
-  await page.getByRole("button", { name: "Apparence" }).click();
-  const feuille = page.getByRole("dialog", { name: "Apparence" });
+  await page.getByRole("banner").getByRole("button", { name: "Réglages" }).click();
+  const feuille = page.getByRole("dialog", { name: "Réglages" });
   await expect(feuille.getByRole("radio", { name: "Automatique" })).toHaveAttribute("aria-checked", "true");
   await feuille.getByRole("radio", { name: "Clair" }).click();
   await expect(feuille.getByRole("radio", { name: "Clair" })).toHaveAttribute("aria-checked", "true");

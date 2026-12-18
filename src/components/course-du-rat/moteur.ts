@@ -999,6 +999,8 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     if (document.hidden) pause();
   };
   const clavier = (e: KeyboardEvent) => {
+    // Une feuille ouverte par-dessus (les réglages) garde le clavier : Échap la ferme sans relancer la course.
+    if (document.querySelector("dialog[open]")) return;
     const k = e.key;
     if (etat === "jeu") {
       const g = ({ ArrowLeft: "gauche", a: "gauche", q: "gauche", ArrowRight: "droite", d: "droite", ArrowUp: "haut", w: "haut", z: "haut", " ": "haut", ArrowDown: "bas", s: "bas" } as const)[k as "a"];

@@ -6,7 +6,7 @@ import path from "node:path";
 /** Empreinte des images de la bande (portraits, figurines, têtes, danse, animateur) : leurs adresses changent (?v=) quand l'une d'elles change. */
 function versionBande(): string {
   const h = createHash("sha256");
-  for (const dossier of ["portraits", "figurines", "tetes", "danse", "animateur"]) {
+  for (const dossier of ["portraits", "figurines", "tetes", "danse", "animateur", "entiere", "tours"]) {
     const d = path.join(process.cwd(), "public/bande", dossier);
     if (!fs.existsSync(d)) continue;
     for (const f of fs.readdirSync(d).sort()) h.update(f).update(fs.readFileSync(path.join(d, f)));
@@ -29,7 +29,12 @@ const nextConfig: NextConfig = {
   // Bibliothèques natives à charger telles quelles côté serveur.
   serverExternalPackages: ["sharp", "@node-rs/argon2"],
   // Les polices des images des récaps en cartes sont lues sur le disque : à copier dans la version autonome.
-  outputFileTracingIncludes: { "/api/editions/\\[id\\]/cartes/**": ["src/server/cartes/polices/*"] },
+  // Idem pour les images d'aperçu des liens partagés (polices et figurines de src/server/apercu/images).
+  outputFileTracingIncludes: {
+    "/api/editions/\\[id\\]/cartes/**": ["src/server/cartes/polices/*"],
+    "/**/opengraph-image*": ["src/server/cartes/polices/*", "src/server/apercu/images/*"],
+    "/**/opengraph-image*/**": ["src/server/cartes/polices/*", "src/server/apercu/images/*"],
+  },
   // Réglages par défaut de Next.js 16.5 (create-next-app).
   cacheComponents: true,
   partialPrefetching: true,

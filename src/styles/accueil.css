@@ -140,9 +140,9 @@
 .rangee-jeux{display:grid;gap:var(--e1);min-width:0}
 .rangee-jeux-tete{display:flex;align-items:center;justify-content:space-between;gap:var(--e3)}
 .rangee-jeux-tete h2{font-size:var(--t-sous-titre);font-weight:var(--fort);letter-spacing:var(--ajuste)}
-.rangee-jeux-tout{display:inline-flex;align-items:center;gap:var(--e1);min-height:var(--cible);padding-left:var(--e3);font-size:var(--t-petit);color:var(--texte-doux)}
+.rangee-jeux-tout{display:inline-flex;align-items:center;gap:var(--e1);min-height:2.25rem;padding:0 var(--e2) 0 var(--e4);border-radius:var(--r-bouton);background:color-mix(in srgb,currentColor 10%,transparent);font-size:var(--t-petit);font-weight:var(--fort);color:var(--texte);transition:background var(--vite)}.rangee-jeux-tout::before{content:"";position:absolute;inset:-6px 0}.rangee-jeux-tout{position:relative}.rangee-jeux-tout:active{background:color-mix(in srgb,currentColor 18%,transparent)}
 .rangee-jeux-tout .ic{width:16px;height:16px}
-@media (hover:hover){.rangee-jeux-tout:hover{color:var(--texte)}}
+@media (hover:hover){.rangee-jeux-tout:hover{background:color-mix(in srgb,currentColor 15%,transparent)}}
 .carrousel-jeux{display:flex;gap:var(--e3);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--marge);margin-inline:calc(var(--marge)*-1);padding:var(--e1) var(--marge) var(--e4);scrollbar-width:none}
 .carrousel-jeux::-webkit-scrollbar{display:none}
 .carrousel-jeux>li{flex:none;scroll-snap-align:start}
@@ -228,7 +228,7 @@ a.carte-jeu:active{transform:scale(.96)}
 @media (max-width:47.99rem){
   .accueil:has(.rangee-jeux),.editions{gap:var(--e3)}
   .rangee-jeux-tete{height:2rem}
-  .rangee-jeux-tout{margin-block:-.375rem}
+  .rangee-jeux-tout{min-height:2rem}
   .carte-jeu[data-taille=petite]{height:8.5rem}
   .carrousel-jeux{padding-bottom:var(--e2)}
   .carte-edition{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:var(--e4) var(--e4) var(--e4) var(--e5)}

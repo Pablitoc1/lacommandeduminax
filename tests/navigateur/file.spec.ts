@@ -48,12 +48,12 @@ test("une partie à deux, en direct, sans compte", async ({ browser, page }) => 
   await expect(hote.getByRole("button", { name: "Lancer la partie" })).toBeEnabled();
 
   // Les réglages de l'hôte arrivent chez l'invité, qui ne peut pas les changer.
-  await hote.getByRole("button", { name: "Réglages" }).click();
+  await hote.getByRole("button", { name: "Réglages de la partie" }).click();
   await hote.getByRole("radiogroup", { name: "Manches" }).getByRole("radio", { name: "3", exact: true }).click();
   await hote.getByRole("radiogroup", { name: "Patience" }).getByRole("radio", { name: "1", exact: true }).click();
   await hote.getByRole("radiogroup", { name: "Tickets" }).getByRole("radio", { name: "1 à 10", exact: true }).click();
   await sansDefiler(hote, "réglages");
-  await invite.getByRole("button", { name: "Réglages" }).click();
+  await invite.getByRole("button", { name: "Réglages de la partie" }).click();
   await expect(invite.getByRole("radiogroup", { name: "Manches" }).getByRole("radio", { name: "3", exact: true })).toHaveAttribute("aria-checked", "true");
   await expect(invite.getByRole("radiogroup", { name: "Manches" }).getByRole("radio", { name: "8", exact: true })).toBeDisabled();
   await invite.getByRole("button", { name: "OK" }).click();
