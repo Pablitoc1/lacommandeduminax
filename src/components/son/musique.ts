@@ -3,34 +3,50 @@
  * une petite boucle lo-fi, piano électrique, basse ronde, batterie aux balais et craquements de vinyle.
  * Jamais tout à fait la même : chaque passage tire ses variations au hasard.
  *
- * Trois ambiances : le comptoir (le site), le jeu (les jeux, plus vive), les Jungles (les awards, jazz de salon
- * avec la cloche). On passe de l'une à l'autre en fondu.
+ * Une ambiance pour le site (le comptoir), une pour les awards (les Jungles, jazz de salon avec la cloche)
+ * et une par jeu (le PO, 18/12) : polar pour le contrat, jeu télévisé pour la balance, hip-hop à la craie
+ * pour la Tierlist, salle d'attente pour la file, petite console pour la course du rat. Fondu de l'une à l'autre.
  */
 import { auDemarrage, voiesAudio } from "./moteur";
 import { reglages, suivreReglages } from "./reglages";
 
-export type Ambiance = "comptoir" | "jeu" | "jungles";
+export type Ambiance = "comptoir" | "jungles" | "contrat" | "balance" | "tierlist" | "file" | "course";
 
-type Mesure = { accord: number[]; basse: number[] };
+type Mesure = {
+  accord: number[];
+  /** 4 notes (une par temps) ou 8 (une par croche) ; 0 = silence. */
+  basse: number[];
+};
 type Partition = {
   tempo: number;
   /** Part du croche-pointé (0 droit, 0,33 ternaire). */
   swing: number;
   mesures: Mesure[];
-  clavier: "piano" | "marimba";
+  /** piano : piano électrique ; marimba : bois ; puce : petit carré façon console ; vibra : vibraphone. */
+  clavier: "piano" | "marimba" | "puce" | "vibra";
   /** Le clavier rejoue l'accord sur ces croches (hors la première), avec cette chance. */
   relances: [number, number][];
+  /** Le clavier égrène l'accord, une note par croche (au lieu de le plaquer). */
+  arpege?: boolean;
   /** Petite mélodie au-dessus, avec cette chance par croche. */
   melodie: number;
+  basse: "ronde" | "pizz" | "puce";
   grosseCaisse: number[];
   caisseClaire: number[];
+  /** Le charleston : sur chaque croche, sur les temps, ou pas du tout. */
+  charleston: "croches" | "temps" | "aucun";
+  /** Un petit coup de baguette sur le bord de la caisse (bossa). */
+  bord?: number[];
   cloche: boolean;
   /** Filtre lo-fi : plus bas, plus feutré. */
   feutre: number;
+  /** Les craquements du vinyle (0 : aucun). */
+  vinyle: number;
 };
 
-// Hauteurs en notes MIDI (60 = do central). Basses : une note par temps (4 par mesure), 0 = silence.
+// Hauteurs en notes MIDI (60 = do central).
 const PARTITIONS: Record<Ambiance, Partition> = {
+  // Le site : lo-fi feutré.
   comptoir: {
     tempo: 74,
     swing: 0.2,
@@ -47,12 +63,58 @@ const PARTITIONS: Record<Ambiance, Partition> = {
     clavier: "piano",
     relances: [[3, 0.45], [6, 0.2]],
     melodie: 0.06,
+    basse: "ronde",
     grosseCaisse: [0, 3, 4],
     caisseClaire: [2, 6],
+    charleston: "croches",
     cloche: false,
     feutre: 1900,
+    vinyle: 0.5,
   },
-  jeu: {
+  // Les awards : jazz de salon, basse qui marche, la cloche.
+  jungles: {
+    tempo: 86,
+    swing: 0.28,
+    mesures: [
+      { accord: [52, 55, 59, 62], basse: [36, 40, 43, 44] }, // Do maj9
+      { accord: [55, 58, 61, 64], basse: [45, 49, 52, 51] }, // La7(♭9)
+      { accord: [53, 57, 60, 64], basse: [50, 53, 57, 42] }, // Rém9
+      { accord: [53, 57, 59, 64], basse: [43, 47, 50, 49] }, // Sol13
+    ],
+    clavier: "piano",
+    relances: [[3, 0.35], [7, 0.2]],
+    melodie: 0.14,
+    basse: "ronde",
+    grosseCaisse: [0, 4],
+    caisseClaire: [2, 6],
+    charleston: "croches",
+    cloche: true,
+    feutre: 2400,
+    vinyle: 0.5,
+  },
+  // Le contrat : polar, mineur, contrebasse pincée qui rôde, vibraphone qui glisse un secret.
+  contrat: {
+    tempo: 92,
+    swing: 0.26,
+    mesures: [
+      { accord: [57, 60, 64, 67], basse: [33, 36, 40, 39] }, // Lam7
+      { accord: [57, 60, 64, 66], basse: [33, 40, 42, 44] }, // Lam6
+      { accord: [53, 57, 60, 64], basse: [38, 41, 45, 46] }, // Rém9
+      { accord: [56, 59, 62, 65], basse: [40, 44, 47, 32] }, // Mi7(♭9)
+    ],
+    clavier: "vibra",
+    relances: [[3, 0.4], [5, 0.25]],
+    melodie: 0.12,
+    basse: "pizz",
+    grosseCaisse: [0],
+    caisseClaire: [6],
+    charleston: "temps",
+    cloche: false,
+    feutre: 2200,
+    vinyle: 0.6,
+  },
+  // La balance : jeu télévisé détendu, marimba qui sautille.
+  balance: {
     tempo: 98,
     swing: 0.12,
     mesures: [
@@ -64,27 +126,78 @@ const PARTITIONS: Record<Ambiance, Partition> = {
     clavier: "marimba",
     relances: [[2, 0.5], [5, 0.35]],
     melodie: 0.42,
+    basse: "ronde",
     grosseCaisse: [0, 4, 5],
     caisseClaire: [2, 6],
+    charleston: "croches",
     cloche: false,
     feutre: 3200,
+    vinyle: 0.3,
   },
-  jungles: {
+  // La Tierlist : hip-hop tranquille à la craie, grosse caisse qui cogne, piano électrique.
+  tierlist: {
     tempo: 86,
-    swing: 0.28,
+    swing: 0.32,
     mesures: [
-      { accord: [52, 55, 59, 62], basse: [36, 40, 43, 44] }, // Do maj9, basse qui marche
-      { accord: [55, 58, 61, 64], basse: [45, 49, 52, 51] }, // La7(♭9)
-      { accord: [53, 57, 60, 64], basse: [50, 53, 57, 42] }, // Rém9
-      { accord: [53, 57, 59, 64], basse: [43, 47, 50, 49] }, // Sol13
+      { accord: [55, 58, 62, 65], basse: [39, 0, 0, 39] }, // Mi♭ maj7
+      { accord: [55, 58, 60, 63], basse: [36, 0, 43, 0] }, // Dom7
+      { accord: [56, 60, 63, 67], basse: [41, 0, 0, 41] }, // Fam9
+      { accord: [56, 58, 62, 65], basse: [46, 0, 46, 45] }, // Si♭7
     ],
     clavier: "piano",
-    relances: [[3, 0.35], [7, 0.2]],
-    melodie: 0.14,
-    grosseCaisse: [0, 4],
+    relances: [[3, 0.55], [7, 0.25]],
+    melodie: 0.08,
+    basse: "ronde",
+    grosseCaisse: [0, 3, 5],
     caisseClaire: [2, 6],
-    cloche: true,
-    feutre: 2400,
+    charleston: "croches",
+    cloche: false,
+    feutre: 1700,
+    vinyle: 0.8,
+  },
+  // La file : musique de salle d'attente, bossa qui ne s'énerve jamais.
+  file: {
+    tempo: 118,
+    swing: 0,
+    mesures: [
+      { accord: [54, 57, 61, 64], basse: [38, 0, 0, 45, 45, 0, 0, 38] }, // Ré maj7
+      { accord: [54, 57, 59, 62], basse: [35, 0, 0, 42, 42, 0, 0, 35] }, // Sim7
+      { accord: [55, 59, 62, 64], basse: [40, 0, 0, 47, 47, 0, 0, 40] }, // Mim7
+      { accord: [55, 59, 61, 64], basse: [45, 0, 0, 40, 40, 0, 0, 44] }, // La7
+    ],
+    clavier: "piano",
+    relances: [[3, 0.85], [6, 0.5]],
+    melodie: 0.05,
+    basse: "ronde",
+    grosseCaisse: [],
+    caisseClaire: [],
+    charleston: "croches",
+    bord: [0, 3, 6],
+    cloche: false,
+    feutre: 2600,
+    vinyle: 0.25,
+  },
+  // La course du rat : ça file, petite console, arpèges et basse qui pousse.
+  course: {
+    tempo: 140,
+    swing: 0,
+    mesures: [
+      { accord: [57, 60, 64, 69], basse: [33, 45, 33, 45, 33, 45, 33, 45] }, // Lam
+      { accord: [53, 57, 60, 65], basse: [29, 41, 29, 41, 29, 41, 29, 41] }, // Fa
+      { accord: [55, 60, 64, 67], basse: [36, 48, 36, 48, 36, 48, 36, 48] }, // Do
+      { accord: [55, 59, 62, 67], basse: [31, 43, 31, 43, 31, 43, 43, 45] }, // Sol
+    ],
+    clavier: "puce",
+    relances: [],
+    arpege: true,
+    melodie: 0.1,
+    basse: "puce",
+    grosseCaisse: [0, 2, 4, 6],
+    caisseClaire: [2, 6],
+    charleston: "croches",
+    cloche: false,
+    feutre: 4200,
+    vinyle: 0,
   },
 };
 
@@ -105,7 +218,10 @@ type Lecture = {
   prochaine: number;
 };
 
-let voulue: Ambiance | null = null;
+/** L'ambiance de l'adresse, et celle qu'une page impose (un salon : La balance ou La file sous la même adresse). */
+let parAdresse: Ambiance | null = null;
+const imposees: Ambiance[] = [];
+const voulue = () => (imposees.length ? imposees[imposees.length - 1] : parAdresse);
 let lecture: Lecture | null = null;
 let minuterie: ReturnType<typeof setInterval> | null = null;
 let installe = false;
@@ -162,7 +278,7 @@ function demarrer(v: Voies, ambiance: Ambiance): Lecture {
 
   const craque = vinyle(c);
   const gv = c.createGain();
-  gv.gain.value = 0.5;
+  gv.gain.value = p.vinyle;
   const passeHaut = c.createBiquadFilter();
   passeHaut.type = "highpass";
   passeHaut.frequency.value = 900;
@@ -217,8 +333,31 @@ function marimba(l: Lecture, midi: number, t: number, force: number) {
   partiel(l, f * 3.98, t, 0.03 * force, 0.07, "sine", false);
 }
 
+/** Vibraphone : une lame ronde qui tient, avec son léger tremblement. */
+function vibra(l: Lecture, midi: number, t: number, force: number, tenue: number) {
+  const f = hz(midi);
+  partiel(l, f, t, 0.09 * force, tenue);
+  partiel(l, f * 4, t, 0.012 * force, 0.25, "sine", false);
+}
+
+/** Petite console : un carré bref, adouci par le filtre. */
+function puce(l: Lecture, midi: number, t: number, force: number, tenue: number) {
+  partiel(l, hz(midi), t, 0.035 * force, tenue, "square", false);
+}
+
 function basse(l: Lecture, midi: number, t: number, duree: number) {
   const f = hz(midi);
+  if (l.p.basse === "puce") {
+    partiel(l, f, t, 0.09, duree, "triangle", false);
+    partiel(l, f * 2, t, 0.025, duree * 0.5, "square", false);
+    return;
+  }
+  if (l.p.basse === "pizz") {
+    // Contrebasse pincée : une attaque, puis la corde qui s'éteint vite.
+    partiel(l, f, t, 0.3, duree * 0.7, "sine", false);
+    partiel(l, f * 2, t, 0.07, 0.12, "triangle", false);
+    return;
+  }
   partiel(l, f, t, 0.26, duree, "sine", false);
   partiel(l, f * 2, t, 0.05, duree * 0.4, "triangle", false);
 }
@@ -262,41 +401,57 @@ function clochette(l: Lecture, t: number) {
 
 // --- Le chef d'orchestre ---------------------------------------------------------------------
 
+/** Une note du clavier de la partition. */
+function touche(l: Lecture, midi: number, t: number, force: number, tenue: number) {
+  const c = l.p.clavier;
+  if (c === "piano") piano(l, midi, t, force, tenue);
+  else if (c === "vibra") vibra(l, midi, t, force, tenue);
+  else if (c === "puce") puce(l, midi, t, force, Math.min(tenue, 0.18));
+  else marimba(l, midi + 12, t, force);
+}
+
 /** Joue une croche (8 par mesure) au temps `t`. */
 function jouerCroche(l: Lecture, t: number) {
   const { p, croche } = l;
   const m = p.mesures[l.mesure % p.mesures.length];
   const noire = 60 / p.tempo;
 
-  // Clavier : l'accord en début de mesure, égrené comme une main, parfois relancé plus doucement.
-  const relance = p.relances.find(([k]) => k === croche);
-  if (croche === 0 || (relance && Math.random() < relance[1])) {
-    const force = croche === 0 ? hasard(0.85, 1) : hasard(0.45, 0.65);
-    const tenue = croche === 0 ? noire * 3.6 : noire * 1.6;
-    m.accord.forEach((n, i) => {
-      const quand = t + i * hasard(0.008, 0.022);
-      if (p.clavier === "piano") piano(l, n, quand, force * hasard(0.85, 1.05), tenue);
-      else marimba(l, n + 12, quand + (croche === 0 ? 0 : i * 0.05), force);
-    });
+  if (p.arpege) {
+    // L'accord égrené, une note par croche, en montant puis en redescendant.
+    const ordre = [0, 1, 2, 3, 2, 1, 2, 3];
+    touche(l, m.accord[ordre[croche] % m.accord.length] + 12, t, croche % 2 === 0 ? 1 : 0.7, noire * 0.45);
+  } else {
+    // L'accord en début de mesure, égrené comme une main, parfois relancé plus doucement.
+    const relance = p.relances.find(([k]) => k === croche);
+    if (croche === 0 || (relance && Math.random() < relance[1])) {
+      const force = croche === 0 ? hasard(0.85, 1) : hasard(0.45, 0.65);
+      const tenue = croche === 0 ? noire * 3.6 : noire * 1.6;
+      m.accord.forEach((n, i) => {
+        const quand = t + i * hasard(0.008, 0.022);
+        touche(l, n, quand + (p.clavier === "marimba" && croche !== 0 ? i * 0.05 : 0), force * hasard(0.85, 1.05), tenue);
+      });
+    }
   }
 
   // Mélodie : une note de l'accord, plus haut, de temps en temps.
   if (croche > 0 && Math.random() < p.melodie) {
     const n = m.accord[Math.floor(Math.random() * m.accord.length)] + (Math.random() < 0.5 ? 12 : 24);
-    if (p.clavier === "marimba") marimba(l, n, t, hasard(0.5, 0.8));
-    else piano(l, n, t, hasard(0.35, 0.55), noire * 1.5);
+    touche(l, n, t, hasard(0.35, 0.6), noire * 1.5);
   }
 
-  // Basse : sur les temps.
-  if (croche % 2 === 0) {
-    const n = m.basse[croche / 2];
-    if (n) basse(l, n, t, p.clavier === "marimba" ? noire * 0.45 : noire * 0.95);
+  // Basse : une note par temps, ou par croche.
+  const parCroche = m.basse.length === 8;
+  if (parCroche || croche % 2 === 0) {
+    const n = m.basse[parCroche ? croche : croche / 2];
+    const duree = p.basse === "ronde" && p.clavier !== "marimba" ? noire * (parCroche ? 0.5 : 0.95) : noire * 0.45;
+    if (n) basse(l, n, t, duree);
   }
 
-  // Batterie aux balais : grosse caisse feutrée, caisse claire frottée, charleston sur chaque croche.
+  // Batterie : grosse caisse feutrée, caisse claire frottée, charleston, bord de caisse.
   if (p.grosseCaisse.includes(croche)) grosseCaisse(l, t, croche === 0 ? 1 : 0.65);
   if (p.caisseClaire.includes(croche)) frotte(l, t, 0.07, 0.16, "bandpass", 1900);
-  frotte(l, t, croche % 2 === 0 ? 0.035 : 0.022, 0.035, "highpass", 7500);
+  if (p.charleston === "croches" || (p.charleston === "temps" && croche % 2 === 0)) frotte(l, t, croche % 2 === 0 ? 0.035 : 0.022, 0.035, "highpass", 7500);
+  if (p.bord?.includes(croche)) frotte(l, t, 0.05, 0.03, "bandpass", 3200);
 
   // Les Jungles : la cloche du comptoir, toutes les quatre mesures.
   if (p.cloche && croche === 0 && l.mesure % 4 === 0) clochette(l, t + noire * 2);
@@ -321,7 +476,7 @@ function planifier() {
 function accorder() {
   const v = voiesAudio();
   const r = reglages();
-  const cible = r.musique && r.volumeMusique > 0 ? voulue : null;
+  const cible = r.musique && r.volumeMusique > 0 ? voulue() : null;
   if (!v) return;
   if (lecture && lecture.ambiance !== cible) {
     arreterLecture(lecture, cible ? 1.2 : 0.8);
@@ -336,15 +491,30 @@ function accorder() {
   planifier();
 }
 
-/** L'ambiance de la page (null : silence, la page a sa propre musique ou ses propres sons). */
+function installer() {
+  if (installe || typeof window === "undefined") return;
+  installe = true;
+  auDemarrage(accorder);
+  suivreReglages(accorder);
+}
+
+/** L'ambiance de l'adresse (null : silence, la page a sa propre musique ou ses propres sons). */
 export function choisirAmbiance(ambiance: Ambiance | null) {
-  voulue = ambiance;
-  if (!installe && typeof window !== "undefined") {
-    installe = true;
-    auDemarrage(accorder);
-    suivreReglages(accorder);
-  }
+  parAdresse = ambiance;
+  installer();
   accorder();
 }
 
-export const ambianceVoulue = () => voulue;
+/** Une page impose son ambiance tant qu'elle est affichée ; la fonction rendue la retire. */
+export function imposerAmbiance(ambiance: Ambiance): () => void {
+  imposees.push(ambiance);
+  installer();
+  accorder();
+  return () => {
+    const i = imposees.lastIndexOf(ambiance);
+    if (i >= 0) imposees.splice(i, 1);
+    accorder();
+  };
+}
+
+export const ambianceVoulue = () => voulue();
