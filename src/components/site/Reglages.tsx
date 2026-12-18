@@ -1,0 +1,85 @@
+"use client";
+
+import { useId, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { ReglageSon } from "@/components/son/ReglageSon";
+import { reglages, suivreReglages, toutCoupe } from "@/components/son/reglages";
+import { Icone } from "@/components/ui/Icone";
+import { ChoixApparence } from "./ChoixApparence";
+
+/**
+ * Les réglages, au même endroit pour tout le monde (le PO, 18/12, docs/design/reglages/README.md) :
+ * le son (musique, effets) et l'apparence (Automatique, Clair, Sombre). Un seul bouton, en haut à droite
+ * du site, et dans le coin des jeux en plein écran. Tout reste sur l'appareil, avec ou sans compte.
+ */
+export function BoutonReglages({ className = "rond bouton-reglages", avantOuvrir }: { className?: string; avantOuvrir?: () => void }) {
+  const feuille = useRef<HTMLDialogElement>(null);
+  const bouton = useRef<HTMLButtonElement>(null);
+  const [ouvert, setOuvert] = useState(false);
+  const coupe = useSyncExternalStore(suivreReglages, () => toutCoupe(reglages()), () => false);
+
+  const ouvrir = () => {
+    avantOuvrir?.();
+    const d = feuille.current;
+    const b = bouton.current;
+    if (!d || !b) return;
+    // Sur ordinateur, la feuille tombe sous le bouton (voir son.css) ; au téléphone, elle monte du bas.
+    const r = b.getBoundingClientRect();
+    d.style.setProperty("--sous-bouton", `${Math.round(r.bottom + 8)}px`);
+    d.style.setProperty("--bord-droit", `${Math.max(12, Math.round(window.innerWidth - r.right))}px`);
+    d.showModal();
+    setOuvert(true);
+  };
+
+  return (
+    <>
+      <button ref={bouton} type="button" className={className} aria-label="Réglages" aria-haspopup="dialog" aria-expanded={ouvert} data-son="aucun" onClick={ouvrir}>
+        <Icone nom="reglages" />
+        {coupe && (
+          <span className="signe-muet" aria-hidden="true">
+            <Icone nom="muet" />
+          </span>
+        )}
+      </button>
+      <FeuilleReglages refFeuille={feuille} surFermeture={() => setOuvert(false)} />
+    </>
+  );
+}
+
+/** La feuille elle-même, pour l'ouvrir d'ailleurs (le profil, par exemple) : `refFeuille.current.showModal()`. */
+export function FeuilleReglages({ refFeuille, surFermeture }: { refFeuille: RefObject<HTMLDialogElement | null>; surFermeture?: () => void }) {
+  const titre = useId();
+  const titreSon = useId();
+  const titreApparence = useId();
+  return (
+    <dialog
+      ref={refFeuille}
+      className="feuille feuille-reglages"
+      aria-labelledby={titre}
+      onClose={surFermeture}
+      onClick={(e) => {
+        // Un toucher à côté de la feuille la ferme.
+        const d = e.currentTarget;
+        if (e.target !== d) return;
+        const r = d.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+      }}
+    >
+      <header>
+        <h2 id={titre} className="section">
+          Réglages
+        </h2>
+        <button type="button" className="rond" aria-label="Fermer" data-son="aucun" onClick={() => refFeuille.current?.close()}>
+          <Icone nom="croix" />
+        </button>
+      </header>
+      <section className="partie-reglages" aria-labelledby={titreSon}>
+        <h3 id={titreSon}>Son</h3>
+        <ReglageSon />
+      </section>
+      <section className="partie-reglages" aria-labelledby={titreApparence}>
+        <h3 id={titreApparence}>Apparence</h3>
+        <ChoixApparence idTitre={titreApparence} />
+      </section>
+    </dialog>
+  );
+}

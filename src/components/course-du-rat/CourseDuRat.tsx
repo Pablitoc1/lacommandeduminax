@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { LienEntree } from "@/components/comptes/LienEntree";
-import { BoutonSon } from "@/components/son/BoutonSon";
+import { BoutonReglages } from "@/components/site/Reglages";
 import { Icone } from "@/components/ui/Icone";
 import { enEuros, type ClassementCourse } from "@/lib/course-du-rat";
 import { FIGURINE_BASE, portraitFigurine } from "@/lib/figurines";
@@ -172,7 +172,7 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
             <Link href="/jeux" className="rond cr-rond" aria-label="Retour aux jeux">
               <Icone nom="gauche" />
             </Link>
-            <BoutonSon className="rond cr-rond" />
+            <BoutonReglages className="rond cr-rond" />
           </div>
           <div className="cr-col cr-col-g">
             <div className="cr-panneau cr-carte">
@@ -270,9 +270,13 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
             </svg>
             <span data-r="billets">0</span>
           </div>
-          <button className="cr-pause" type="button" aria-label="Pause" data-son="toucher" onClick={() => moteur.current?.pause()}>
-            <Icone nom="pause" />
-          </button>
+          <div className="cr-boutons">
+            <button className="cr-pause" type="button" aria-label="Pause" data-son="toucher" onClick={() => moteur.current?.pause()}>
+              <Icone nom="pause" />
+            </button>
+            {/* Les réglages, sous la pause : les ouvrir met la course en pause. */}
+            <BoutonReglages className="cr-pause" avantOuvrir={() => moteur.current?.pause()} />
+          </div>
         </div>
         <div className="cr-bulle" data-r="bulle">
           <img alt="" data-r="bulle-tete" />

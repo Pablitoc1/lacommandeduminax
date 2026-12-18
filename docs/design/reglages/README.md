@@ -1,6 +1,6 @@
 # Réglages : le son et l'apparence au même endroit
 
-Proposition du 18/12/2026, en attente du feu vert du PO. Rien n'est encore sur le site.
+Proposition du 18/12/2026, validée par le PO le 18/12 à 15 h 33 (« Oui, construire ») et construite (PR 54).
 
 Maquette cliquable (téléphone avec et sans compte, jeu en plein écran, ordinateur, avant/après du haut) : artifact « Réglages son et apparence », https://claude.ai/artifact/95fYrRkPXjzAWkyzhMweYq
 

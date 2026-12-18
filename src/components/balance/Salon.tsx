@@ -24,7 +24,7 @@ import { TYPES_CHERCHABLES } from "@/lib/tierlist";
 import type { Resultat } from "@/lib/types";
 import { Icone } from "@/components/ui/Icone";
 import { MessageErreur } from "@/components/ui/Erreur";
-import { BoutonSon } from "@/components/son/BoutonSon";
+import { BoutonReglages } from "@/components/site/Reglages";
 import { Cadran, type TeteCadran } from "./Cadran";
 import { useSonsSalon, useTicFinal } from "./sons";
 import { useSaisieRattrapee } from "@/components/ui/useSaisieRattrapee";
@@ -131,10 +131,10 @@ function Ferme() {
 
 function Quitter({ code, agir }: { code?: string; agir?: (g: Geste) => Promise<Reponse> }) {
   const router = useRouter();
-  // Le réglage du son reste à portée pendant tout le jeu, à côté de la sortie.
+  // Les réglages (son, apparence) restent à portée pendant tout le jeu, à côté de la sortie.
   return (
     <span className="bl-coin">
-      <BoutonSon className="bl-rond" />
+      <BoutonReglages className="bl-rond" />
       <button
         type="button"
         className="bl-rond"
