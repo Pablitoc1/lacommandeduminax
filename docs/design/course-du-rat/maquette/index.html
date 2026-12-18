@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>La course du rat</title>
+<meta name="claude:search" content="Maquette jouable d'un jeu de course sans fin en trois couloirs, vu de derrière : un rat coureur file sur un long comptoir, saute les piles d'assiettes, glisse sous les ardoises, évite les cloches et les caisses, et ramasse des tickets. Score, record et classement d'exemple. Runner pour téléphone au doigt ou pour ordinateur au clavier.">
+<style>
+@font-face{font-family:Geologica;src:url(polices/geologica-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Geologica;src:url(polices/geologica-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Bungee;src:url(polices/bungee.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;
+  --fond:#e4e8ea;--surface:#f6f8f8;--creux:#d3dadd;--texte:#16191b;--texte-doux:#525c61;--trait:#78858d;
+  --action:#c62a1b;--action-presse:#a32014;--sur-action:#fff;--voile:rgb(22 25 27/.5);
+  --jaune:#f1d68c;--jaune-texte:#1d1708;--sol:#cdd4d7;--sol2:#a3aeb4;--lampe:rgb(255 240 200/.55);
+  --police:Geologica,ui-sans-serif,system-ui,sans-serif;--titre:Bungee,var(--police);
+  --courbe:cubic-bezier(.2,.8,.3,1)}
+:root[data-theme=dark],:root[data-theme=sombre]{color-scheme:dark;
+  --fond:#14181a;--surface:#1f2528;--creux:#2c3437;--texte:#edf0f0;--texte-doux:#a5afb3;--trait:#6d7a80;
+  --action:#d23a2a;--action-presse:#b32b1d;--voile:rgb(0 0 0/.62);--jaune:#f1d68c;--sol:#1a2023;--sol2:#0c0f11;--lampe:rgb(255 226 160/.22)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-theme=clair]){color-scheme:dark;
+  --fond:#14181a;--surface:#1f2528;--creux:#2c3437;--texte:#edf0f0;--texte-doux:#a5afb3;--trait:#6d7a80;
+  --action:#d23a2a;--action-presse:#b32b1d;--voile:rgb(0 0 0/.62);--sol:#1a2023;--sol2:#0c0f11;--lampe:rgb(255 226 160/.22)}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--fond);color:var(--texte);font:16px/1.4 var(--police);-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
+#scene{position:fixed;inset:0;touch-action:none}
+canvas#jeu{position:absolute;inset:0;width:100%;height:100%;display:block}
+.couche{position:absolute;inset:0;display:none;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.couche.vu{display:flex}
+.bouton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 28px;border-radius:999px;font-weight:600;background:var(--action);color:var(--sur-action);transition:transform .12s,background .12s}
+.bouton:active{transform:scale(.97);background:var(--action-presse)}
+.bouton.second{background:var(--surface);color:var(--texte);box-shadow:inset 0 0 0 2px var(--texte)}
+.titre{font:400 clamp(2.1rem,1.5rem + 3vw,3.6rem)/.95 var(--titre);margin:0;letter-spacing:0;text-align:center;color:var(--texte)}
+.carte{background:var(--surface);border-radius:24px;box-shadow:0 24px 60px -18px rgb(26 38 44/.35)}
+
+/* Menu */
+#menu{flex-direction:column;align-items:center;gap:14px;background:linear-gradient(var(--fond) 0,color-mix(in srgb,var(--fond) 70%,transparent) 46%,transparent 64%)}
+#menu .centre{display:contents}
+#menu .haut{order:1;display:grid;gap:4px;justify-items:center;margin-top:6px}
+#colG{order:2;width:min(100%,22rem)}
+#menu .bas{order:3}
+#colG .panneau{width:100%}
+#menu .sous{margin:0;color:var(--texte-doux);font-size:.875rem}
+#menu .bas{margin-top:auto;display:grid;justify-items:center;gap:8px;width:min(100%,22rem)}
+#menu .bas .bouton{width:100%}
+#menu .note{font-size:.8125rem;color:var(--texte-doux);text-align:center;margin:0;background:color-mix(in srgb,var(--fond) 80%,transparent);padding:2px 10px;border-radius:999px}
+.panneau{width:min(100%,22rem);padding:14px 16px 10px}
+.panneau h2{font-size:1rem;margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline}
+.exemple{margin:4px 0 0;text-align:right;font-size:.75rem;color:var(--texte-doux)}
+.rangs{list-style:none;margin:0;padding:0;display:grid}
+.rangs li{display:grid;grid-template-columns:1.6rem 2.1rem 1fr auto;align-items:center;gap:8px;min-height:38px}
+.rangs li+li{border-top:1px solid var(--creux)}
+.rangs .n{font-weight:600;color:var(--texte-doux);font-size:.875rem;text-align:center}
+.rangs img{width:2.1rem;height:2.1rem;border-radius:50%;background:var(--creux);object-fit:cover}
+.rangs .nom{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rangs .pts{font:400 1rem var(--titre)}
+.rangs li.toi{background:var(--jaune);color:var(--jaune-texte);border-radius:12px;padding-right:8px;border-top-color:transparent}
+.rangs li.toi+li{border-top-color:transparent}
+.rangs li.toi .n{color:var(--jaune-texte)}
+#lecons{display:none}
+
+/* Légende des obstacles (ordinateur, et premier départ) */
+.legende{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;margin:0;padding:0;list-style:none}
+.legende li{display:grid;justify-items:center;gap:2px;text-align:center;font-size:.8125rem;color:var(--texte-doux)}
+.legende canvas{width:64px;height:56px}
+.legende b{color:var(--texte);font-weight:600;font-size:.875rem}
+
+/* Commandes */
+.gestes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;list-style:none;margin:0;padding:0}
+.gestes li{display:grid;justify-items:center;gap:4px;font-size:.8125rem;color:var(--texte-doux);text-align:center}
+.gestes svg{width:44px;height:44px}
+.gestes b{color:var(--texte);font-weight:600;font-size:.875rem}
+.touches{display:none}
+.touche{display:inline-grid;place-items:center;min-width:2rem;height:2rem;padding:0 6px;border-radius:8px;background:var(--fond);box-shadow:inset 0 -3px 0 var(--creux),inset 0 0 0 1.5px var(--trait);font-weight:600;font-size:.875rem;color:var(--texte)}
+
+/* Jeu */
+#hud{pointer-events:none;justify-content:space-between;align-items:flex-start}
+#hud .g{display:grid;gap:6px;justify-items:start}
+#pts{font:400 clamp(2rem,1.6rem + 2vw,2.8rem)/1 var(--titre);color:var(--texte);text-shadow:0 2px 0 var(--fond),0 0 12px var(--fond)}
+#cible{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;background:color-mix(in srgb,var(--surface) 88%,transparent);font-size:.8125rem;color:var(--texte-doux)}
+#cible img{width:26px;height:26px;border-radius:50%;background:var(--creux)}
+#cible b{color:var(--texte);font-weight:600}
+#bonus{display:none;align-items:center;gap:8px;padding:4px 10px;border-radius:999px;background:var(--surface);font-weight:600;font-size:.875rem}
+#bonus.vu{display:flex}
+#bonus i{display:block;width:44px;height:6px;border-radius:3px;background:var(--creux);overflow:hidden}
+#bonus i::after{content:"";display:block;height:100%;width:var(--reste,100%);background:var(--action)}
+#hud .d{display:flex;gap:8px;align-items:center}
+#tk{display:flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:999px;background:var(--jaune);color:var(--jaune-texte);font:400 1.1rem var(--titre)}
+#tk svg{width:22px;height:16px}
+#bpause{pointer-events:auto;width:44px;height:44px;border-radius:50%;background:var(--surface);display:grid;place-items:center;box-shadow:0 6px 14px -6px rgb(0 0 0/.4)}
+#bpause svg{width:18px;height:18px}
+#bulle{position:absolute;left:50%;top:28%;translate:-50% 0;padding:8px 14px;border-radius:999px;background:var(--surface);font-weight:600;font-size:.9375rem;white-space:nowrap;box-shadow:0 12px 30px -12px rgb(0 0 0/.45);opacity:0;transition:opacity .2s,translate .3s var(--courbe);pointer-events:none;display:flex;align-items:center;gap:8px}
+#bulle img{width:28px;height:28px;border-radius:50%;background:var(--creux)}
+#bulle.vu{opacity:1;translate:-50% -8px}
+#decompte{position:absolute;left:50%;top:40%;translate:-50% -50%;font:400 clamp(4rem,3rem + 6vw,7rem)/1 var(--titre);color:var(--texte);text-shadow:0 3px 0 var(--fond);pointer-events:none}
+
+/* Tutoriel du premier départ */
+#tuto{position:absolute;left:50%;top:calc(max(16px,env(safe-area-inset-top)) + 96px);translate:-50% 0;width:min(calc(100% - 32px),22rem);padding:14px 12px;pointer-events:none;transition:opacity .4s}
+
+/* Pause et fin */
+#pause,#fin{align-items:center;justify-content:center;background:var(--voile)}
+.fenetre{width:min(100%,22rem);padding:22px 18px 18px;display:grid;gap:14px;justify-items:center;text-align:center;position:relative}
+.fenetre h2{margin:0;font-size:1.5rem;letter-spacing:-.015em}
+.fenetre .actions{display:grid;gap:10px;width:100%}
+.fenetre .actions .bouton{width:100%}
+#fin .score{font:400 clamp(3rem,2.4rem + 3vw,4.2rem)/1 var(--titre);margin:0}
+#fin .detail{margin:-6px 0 0;color:var(--texte-doux);font-size:.875rem}
+#fin .panneau{box-shadow:none;background:var(--fond);padding:6px 10px;border-radius:16px;width:100%}
+#fin .compte{margin:0;font-size:.8125rem;color:var(--texte-doux)}
+#fin .compte u{color:var(--texte);text-underline-offset:.2em}
+.tampon{position:absolute;right:-6px;top:-14px;width:82px;height:82px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--action);color:var(--action);font:400 .95rem/1 var(--titre);rotate:14deg;background:color-mix(in srgb,var(--surface) 70%,transparent);box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--surface) 80%,transparent),inset 0 0 0 6px var(--action);opacity:0;scale:1.6;transition:opacity .2s,scale .35s cubic-bezier(.3,1.6,.5,1)}
+.tampon.vu{opacity:1;scale:1}
+
+/* Ordinateur : on se sert de la largeur */
+@media (min-width:900px) and (min-height:560px){
+  #menu{display:none;flex-direction:row;align-items:stretch;gap:24px;background:linear-gradient(90deg,var(--fond) 0,transparent 30%,transparent 70%,var(--fond) 100%)}
+  #menu.vu{display:flex}
+  #menu .col{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center}
+  #menu .centre{flex:1.2;display:flex;flex-direction:column;align-items:center}
+  #colG{width:auto}
+  #menu .bas{margin-top:auto}
+  #lecons{display:block}
+  .gestes{display:none}
+  .touches{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+  .touches li{display:grid;grid-template-columns:7.5rem 1fr;align-items:center;gap:10px;font-size:.875rem;color:var(--texte-doux)}
+  .touches li span{display:flex;gap:4px}
+  .touches b{color:var(--texte);font-weight:600}
+  #tuto .gestes{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="scene">
+  <canvas id="jeu" aria-label="Le comptoir et le rat qui court"></canvas>
+
+  <section id="menu" class="couche vu" aria-label="Accueil du jeu">
+    <div class="col" id="colG">
+      <div class="panneau carte" id="classement">
+        <h2>Meilleurs scores</h2>
+        <ol class="rangs" id="rangs"></ol>
+        <p class="exemple">Scores d'exemple</p>
+      </div>
+    </div>
+    <div class="centre">
+      <div class="haut">
+        <h1 class="titre">La course<br>du rat</h1>
+        <p class="sous" id="tonRecord">Ton record : aucun</p>
+      </div>
+      <div class="bas">
+        <button class="bouton" id="bcourir" type="button">Courir</button>
+        <p class="note">Sans compte, ton score reste sur cet appareil</p>
+      </div>
+    </div>
+    <div class="col" id="lecons">
+      <div class="panneau carte">
+        <h2>Ce qui t'attend</h2>
+        <ul class="legende" id="legendeOrdi"></ul>
+      </div>
+      <div class="panneau carte" style="margin-top:14px">
+        <h2>Commandes</h2>
+        <ul class="touches">
+          <li><span><i class="touche">&larr;</i><i class="touche">&rarr;</i></span><b>Changer de couloir</b></li>
+          <li><span><i class="touche">&uarr;</i><i class="touche">Espace</i></span><b>Sauter</b></li>
+          <li><span><i class="touche">&darr;</i></span><b>Glisser</b></li>
+          <li><span><i class="touche">P</i></span><b>Pause</b></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="hud" class="couche" aria-label="Partie en cours">
+    <div class="g">
+      <div id="pts" role="status" aria-live="off">0</div>
+      <div id="cible"><img alt="" src="img/nain.webp"><span>Prochain : <b>Nain</b> <span id="cibleP">0</span></span></div>
+      <div id="bonus"><span>Cote x2</span><i></i></div>
+    </div>
+    <div class="d">
+      <div id="tk" aria-label="Tickets"><svg viewBox="0 0 22 16" aria-hidden="true"><path d="M1 2h20v4a2 2 0 0 0 0 4v4H1v-4a2 2 0 0 0 0-4z" fill="currentColor" opacity=".18"/><path d="M1 2h20v4a2 2 0 0 0 0 4v4H1v-4a2 2 0 0 0 0-4z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 2v12" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 2"/></svg><span id="tkn">0</span></div>
+      <button id="bpause" type="button" aria-label="Pause"><svg viewBox="0 0 18 18"><rect x="3" y="2" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="11" y="2" width="4" height="14" rx="1.5" fill="currentColor"/></svg></button>
+    </div>
+    <div id="bulle"><img alt="" src="img/nain.webp"><span></span></div>
+    <div id="decompte" aria-live="assertive"></div>
+    <div id="tuto" class="carte">
+      <ul class="gestes">
+        <li><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="var(--fond)"/><path d="M12 22h20M16 17l-5 5 5 5M28 17l5 5-5 5" fill="none" stroke="var(--texte)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Couloir</b>glisse sur le côté</li>
+        <li><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="var(--fond)"/><path d="M22 32V12M17 17l5-5 5 5" fill="none" stroke="var(--texte)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Sauter</b>vers le haut</li>
+        <li><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="var(--fond)"/><path d="M22 12v20M17 27l5 5 5-5" fill="none" stroke="var(--texte)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Glisser</b>vers le bas</li>
+      </ul>
+      <ul class="legende" id="legendeTuto" style="margin-top:10px"></ul>
+    </div>
+  </section>
+
+  <section id="pause" class="couche" aria-label="Pause">
+    <div class="fenetre carte" role="dialog" aria-modal="true" aria-labelledby="tPause">
+      <h2 id="tPause">Pause</h2>
+      <div class="actions">
+        <button class="bouton" id="breprendre" type="button">Reprendre</button>
+        <button class="bouton second" id="bquitter" type="button">Quitter</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="fin" class="couche" aria-label="Fin de la course">
+    <div class="fenetre carte" role="dialog" aria-modal="true" aria-labelledby="tFin">
+      <div class="tampon" id="tampon">Record</div>
+      <h2 id="tFin">Dans les assiettes</h2>
+      <p class="score" id="finScore">0</p>
+      <p class="detail" id="finDetail"></p>
+      <div class="panneau"><ol class="rangs" id="finRangs"></ol></div>
+      <p class="compte"><u>Connecte-toi</u> pour que les autres voient ton score</p>
+      <div class="actions">
+        <button class="bouton" id="brejouer" type="button">Rejouer</button>
+        <button class="bouton second" id="bmenu" type="button">Classement</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+{
+/* ---------- Réglages du jeu (à ajuster ensemble) ---------- */
+const R = {
+  vitesseDepart: 10,     // couloirs par seconde au départ
+  vitesseMax: 24,        // atteinte vers 70 s
+  rampe: 70,             // secondes pour passer de l'une à l'autre
+  ecartDepart: 1.2,      // secondes entre deux rangées d'obstacles au départ
+  ecartMin: .62,         // à pleine vitesse
+  ptsParTicket: 10,
+  bonusDuree: 8,         // secondes de « Cote x2 »
+  saut: .62,             // durée d'un saut (s)
+  glisse: .62,           // durée d'une glissade (s)
+  loin: 64               // distance où les objets apparaissent
+};
+
+/* ---------- Points d'accroche du son : un autre chantier branche la musique et les effets ---------- */
+const son = nom => { try { window.dispatchEvent(new CustomEvent('minax:son', { detail: { jeu: 'course-du-rat', nom } })); } catch (e) {} };
+// Noms envoyés : depart, decompte, couloir, saut, glisse, atterrir, ticket, bonus, bonus-fin, depasse, choc, record, pause, reprise
+
+/* ---------- Classement d'exemple (sur le site : les vrais meilleurs scores, prénoms affichés) ---------- */
+const AUTRES = [
+  { nom: 'Gobelin', fig: 'gobelin', pts: 3120 },
+  { nom: 'Gorille', fig: 'gorille', pts: 2460 },
+  { nom: 'Parrain', fig: 'parrain', pts: 1985 },
+  { nom: 'Chat', fig: 'chat', pts: 1430 },
+  { nom: 'Durag', fig: 'durag', pts: 1020 },
+  { nom: 'Ours', fig: 'ours', pts: 760 },
+  { nom: 'Randonneur', fig: 'randonneur', pts: 540 },
+  { nom: 'Nain', fig: 'nain', pts: 310 }
+];
+
+const $ = id => document.getElementById(id);
+const reduit = matchMedia('(prefers-reduced-motion: reduce)');
+let memo = { record: 0, vuTuto: false };
+try { memo = Object.assign(memo, JSON.parse(localStorage.getItem('course-du-rat') || '{}')); } catch (e) {}
+const garder = () => { try { localStorage.setItem('course-du-rat', JSON.stringify(memo)); } catch (e) {} };
+
+/* ---------- Images ---------- */
+const img = {};
+for (const n of ['rat-dos', 'rat-gauche', 'rat-droite']) { img[n] = new Image(); img[n].src = `img/${n}.webp`; }
+
+/* ---------- Couleurs, lues dans les réglages du comptoir ---------- */
+let C = {};
+function couleurs() {
+  const s = getComputedStyle(document.documentElement);
+  const g = n => s.getPropertyValue(n).trim();
+  const nuit = s.colorScheme === 'dark' || g('color-scheme') === 'dark';
+  C = { fond: g('--fond'), surface: g('--surface'), creux: g('--creux'), texte: g('--texte'), doux: g('--texte-doux'), trait: g('--trait'),
+        action: g('--action'), jaune: g('--jaune'), jt: g('--jaune-texte'), sol: g('--sol'), sol2: g('--sol2'), lampe: g('--lampe'), nuit };
+}
+couleurs();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', couleurs);
+new MutationObserver(couleurs).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+/* ---------- Toile et projection ---------- */
+const cv = $('jeu'), ctx = cv.getContext('2d');
+let W = 0, H = 0, F = 0, HZ = 0, CX = 0;
+const CAM_H = 3.2, CAM_D = 5, PIEDS = .8;
+function taille() {
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // Le comptoir (3,3 couloirs) tient dans la largeur ; les pieds du rat à 80 % de la hauteur
+  F = Math.min(H * .8, W * .94 * CAM_D / 3.4);
+  HZ = H * PIEDS - CAM_H * F / CAM_D;
+  CX = W / 2;
+}
+addEventListener('resize', taille); taille();
+// x : couloirs (-1, 0, 1), y : hauteur, z : distance devant le rat
+function P(x, y, z) { const D = Math.max(.2, z + CAM_D); const s = F / D; return { X: CX + x * s, Y: HZ + (CAM_H - y) * s, s, k: CAM_H / D }; }
+
+/* ---------- Dessins ---------- */
+function ellipse(c, x, y, rx, ry, fill) { c.beginPath(); c.ellipse(x, y, Math.max(.1, rx), Math.max(.1, ry), 0, 0, Math.PI * 2); c.fillStyle = fill; c.fill(); }
+function ombre(c, X, Y, s, k, w, a = .22) { ellipse(c, X, Y, w * s * .5, w * s * .5 * k, `rgba(10,20,26,${a})`); }
+
+// Pile d'assiettes : basse, on saute
+function dAssiettes(c, X, Y, s, k) {
+  ombre(c, X + .08 * s, Y, s, k, 1.0);
+  const n = 7, h = .085, r = .44;
+  for (let i = 0; i < n; i++) {
+    const y = Y - i * h * s;
+    ellipse(c, X, y, r * s, r * s * k + 1, '#b8c2c7');
+    ellipse(c, X, y - h * s * .45, r * s, r * s * k, i === n - 1 ? '#ffffff' : '#f2f5f6');
+    c.strokeStyle = '#3c64a8'; c.lineWidth = Math.max(.6, s * .012);
+    c.beginPath(); c.ellipse(X, y - h * s * .45, r * s * .86, r * s * k * .86, 0, 0, Math.PI * 2); c.stroke();
+  }
+  ellipse(c, X, Y - (n - 1) * h * s - h * s * .45, r * s * .55, r * s * k * .55, '#e7ecee');
+}
+// Ardoise suspendue : on glisse dessous
+function dArdoise(c, X, Y, s, k) {
+  ombre(c, X, Y, s, k, .9, .16);
+  const w = .96 * s, bas = Y - .95 * s, haut = Y - 2.0 * s;
+  c.strokeStyle = C.nuit ? '#8a959b' : '#5c676d'; c.lineWidth = Math.max(1, s * .02);
+  c.beginPath(); c.moveTo(X - w * .35, haut); c.lineTo(X - w * .35, Y - 6 * s); c.moveTo(X + w * .35, haut); c.lineTo(X + w * .35, Y - 6 * s); c.stroke();
+  c.fillStyle = '#8b6a45'; c.fillRect(X - w / 2 - s * .05, haut - s * .05, w + s * .1, bas - haut + s * .1);
+  c.fillStyle = '#2b3235'; c.fillRect(X - w / 2, haut, w, bas - haut);
+  c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = Math.max(.8, s * .025); c.lineCap = 'round';
+  const l = (a, b, d, e) => { c.beginPath(); c.moveTo(X + a * w, haut + b * (bas - haut)); c.lineTo(X + d * w, haut + e * (bas - haut)); c.stroke(); };
+  l(-.32, .28, .1, .28); l(-.32, .5, .26, .5); l(-.32, .72, -.02, .72); l(.16, .72, .3, .72);
+}
+// Cloche de service : haute, on change de couloir
+function dCloche(c, X, Y, s, k) {
+  ombre(c, X + .1 * s, Y, s, k, 1.1, .26);
+  ellipse(c, X, Y, .52 * s, .52 * s * k + 1, '#9aa6ac');
+  ellipse(c, X, Y - .05 * s, .52 * s, .52 * s * k, '#dfe5e8');
+  const r = .44 * s, h = 1.45 * s, base = Y - .08 * s;
+  const g = c.createLinearGradient(X - r, 0, X + r, 0);
+  g.addColorStop(0, '#f4f7f8'); g.addColorStop(.35, '#c9d2d6'); g.addColorStop(1, '#7e8b92');
+  c.beginPath(); c.moveTo(X - r, base);
+  c.bezierCurveTo(X - r, base - h * .8, X - r * .5, base - h, X, base - h);
+  c.bezierCurveTo(X + r * .5, base - h, X + r, base - h * .8, X + r, base);
+  c.closePath(); c.fillStyle = g; c.fill();
+  ellipse(c, X - r * .45, base - h * .6, r * .12, h * .22, 'rgba(255,255,255,.55)');
+  ellipse(c, X, base - h - .06 * s, .09 * s, .07 * s, '#7e8b92');
+}
+// Caisse enregistreuse : haute, on change de couloir
+function dCaisse(c, X, Y, s, k) {
+  ombre(c, X + .1 * s, Y, s, k, 1.1, .26);
+  const w = .86 * s, h = 1.15 * s, top = .5 * s * k;
+  c.fillStyle = '#3a4246'; c.fillRect(X - w / 2, Y - h, w, h);
+  c.fillStyle = '#4c565b'; c.beginPath(); c.moveTo(X - w / 2, Y - h); c.lineTo(X - w / 2 + w * .08, Y - h - top); c.lineTo(X + w / 2 - w * .08, Y - h - top); c.lineTo(X + w / 2, Y - h); c.fill();
+  c.fillStyle = '#262c2f'; c.fillRect(X - w / 2, Y - h * .28, w, h * .28);
+  c.fillStyle = '#c9d2d6'; c.fillRect(X - w * .08, Y - h * .17, w * .16, h * .05);
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) { c.fillStyle = (i + j) % 3 ? '#dfe5e8' : C.jaune; c.fillRect(X - w * .36 + j * w * .19, Y - h * .86 + i * h * .17, w * .14, h * .1); }
+  c.fillStyle = '#2f3a3f'; c.fillRect(X - w * .3, Y - h - top - h * .38, w * .6, h * .34);
+  c.fillStyle = '#8fd0a8'; c.fillRect(X - w * .25, Y - h - top - h * .33, w * .5, h * .22);
+  c.fillStyle = '#1d2a22'; c.font = `600 ${Math.max(6, h * .13)}px Geologica,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('0,00', X, Y - h - top - h * .22);
+}
+// Ticket à ramasser
+function dTicket(c, X, Y, s, t, plat) {
+  const w = .44 * s, h = .28 * s, a = plat ? 1 : Math.cos(t * 4);
+  const ww = Math.max(1.5, Math.abs(a) * w);
+  c.save(); c.translate(X, Y);
+  c.fillStyle = a >= 0 ? C.jaune : '#e2c36c';
+  c.beginPath(); const n = h * .2;
+  c.moveTo(-ww / 2, -h / 2); c.lineTo(ww / 2, -h / 2); c.lineTo(ww / 2, -n); c.arc(ww / 2, 0, n, -Math.PI / 2, Math.PI / 2, true); c.lineTo(ww / 2, h / 2); c.lineTo(-ww / 2, h / 2); c.lineTo(-ww / 2, n); c.arc(-ww / 2, 0, n, Math.PI / 2, -Math.PI / 2, true); c.closePath(); c.fill();
+  if (Math.abs(a) > .35) { c.strokeStyle = 'rgba(29,23,8,.75)'; c.lineWidth = Math.max(.8, s * .02); c.beginPath(); c.moveTo(-ww * .28, -h * .12); c.lineTo(ww * .22, -h * .12); c.moveTo(-ww * .28, h * .14); c.lineTo(ww * .08, h * .14); c.stroke(); }
+  c.restore();
+}
+// Carte « cote en hausse » : double les points
+function dCarte(c, X, Y, s, t, plat) {
+  const w = .5 * s, h = .4 * s, a = plat ? 1 : Math.cos(t * 3);
+  const ww = Math.max(1.5, Math.abs(a) * w);
+  c.save(); c.translate(X, Y);
+  c.fillStyle = '#ffffff'; c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = s * .08; c.shadowOffsetY = s * .03;
+  c.fillRect(-ww / 2, -h / 2, ww, h); c.shadowColor = 'transparent';
+  if (Math.abs(a) > .3) { c.strokeStyle = C.action; c.lineWidth = Math.max(1, s * .045); c.lineJoin = 'round'; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(-ww * .34, h * .22); c.lineTo(-ww * .08, -h * .02); c.lineTo(ww * .06, h * .1); c.lineTo(ww * .32, -h * .22); c.stroke();
+    c.beginPath(); c.moveTo(ww * .14, -h * .24); c.lineTo(ww * .33, -h * .23); c.lineTo(ww * .3, -h * .05); c.stroke(); }
+  c.restore();
+}
+const DESSIN = { assiettes: dAssiettes, ardoise: dArdoise, cloche: dCloche, caisse: dCaisse };
+const TYPES = {
+  assiettes: { haut: .55, fin: 'Dans les assiettes', geste: 'Sauter' },
+  ardoise: { bas: .95, fin: "Pris par l'ardoise", geste: 'Glisser' },
+  cloche: { mur: true, fin: 'Sous la cloche', geste: 'Changer de couloir' },
+  caisse: { mur: true, fin: 'Contre la caisse', geste: 'Changer de couloir' }
+};
+
+/* ---------- Décor : comptoir, sol, tabourets, lampes ---------- */
+function decor(dist, t) {
+  const g = ctx.createLinearGradient(0, 0, 0, HZ);
+  g.addColorStop(0, C.fond); g.addColorStop(1, C.creux);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // Sol de la salle, carreaux qui défilent
+  const sol = -1.1;
+  const pSolLoin = P(0, sol, R.loin + 40);
+  ctx.fillStyle = C.sol; ctx.fillRect(0, pSolLoin.Y, W, H);
+  ctx.fillStyle = C.sol2;
+  const T = 1.4, dz = dist % (2 * T);
+  for (let i = 0; i < 34; i++) {
+    const z0 = i * T - dz; if (z0 + T < -CAM_D + .5) continue;
+    const za = Math.max(z0, -CAM_D + .5), zb = z0 + T;
+    for (let j = -12; j < 12; j++) {
+      if ((i + j) % 2 === 0) continue;
+      const x0 = j * T + .7, x1 = x0 + T; if (x1 > -1.6 && x0 < 1.6) continue;
+      const a = P(x0, sol, za), b = P(x1, sol, za), c2 = P(x1, sol, zb), d2 = P(x0, sol, zb);
+      ctx.beginPath(); ctx.moveTo(a.X, a.Y); ctx.lineTo(b.X, b.Y); ctx.lineTo(c2.X, c2.Y); ctx.lineTo(d2.X, d2.Y); ctx.fill();
+    }
+  }
+
+  // Le comptoir (plateau) de -1,65 à 1,65
+  const e = 1.65, zl = R.loin + 40;
+  const a1 = P(-e, 0, -CAM_D + .3), a2 = P(e, 0, -CAM_D + .3), b1 = P(-e, 0, zl), b2 = P(e, 0, zl);
+  // Façade du comptoir côté salle (épaisseur)
+  const f1 = P(-e, sol, -CAM_D + .3), f2 = P(-e, sol, zl), f3 = P(e, sol, -CAM_D + .3), f4 = P(e, sol, zl);
+  ctx.fillStyle = C.nuit ? '#262d30' : '#aab4b9';
+  ctx.beginPath(); ctx.moveTo(a1.X, a1.Y); ctx.lineTo(b1.X, b1.Y); ctx.lineTo(f2.X, f2.Y); ctx.lineTo(f1.X, f1.Y); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(a2.X, a2.Y); ctx.lineTo(b2.X, b2.Y); ctx.lineTo(f4.X, f4.Y); ctx.lineTo(f3.X, f3.Y); ctx.fill();
+  ctx.fillStyle = C.creux;
+  ctx.beginPath(); ctx.moveTo(a1.X, a1.Y); ctx.lineTo(b1.X, b1.Y); ctx.lineTo(b2.X, b2.Y); ctx.lineTo(a2.X, a2.Y); ctx.fill();
+  // Rebord
+  ctx.strokeStyle = C.trait; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(a1.X, a1.Y); ctx.lineTo(b1.X, b1.Y); ctx.moveTo(a2.X, a2.Y); ctx.lineTo(b2.X, b2.Y); ctx.stroke();
+  // Lames du plateau qui défilent (vitesse ressentie)
+  ctx.strokeStyle = C.fond; ctx.lineWidth = 1;
+  for (let i = 0; i < 46; i++) {
+    const z = i * 2 - (dist % 2); if (z < -CAM_D + .4) continue;
+    const l = P(-e, 0, z), r = P(e, 0, z);
+    ctx.globalAlpha = Math.max(0, 1 - z / R.loin); ctx.beginPath(); ctx.moveTo(l.X, l.Y); ctx.lineTo(r.X, r.Y); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  // Séparations des couloirs
+  ctx.strokeStyle = C.surface; ctx.lineWidth = 2; ctx.setLineDash([]);
+  for (const x of [-.5, .5]) { const n = P(x, 0, -CAM_D + .4), f = P(x, 0, zl); ctx.beginPath(); ctx.moveTo(n.X, n.Y); ctx.lineTo(f.X, f.Y); ctx.stroke(); }
+  // Halos des lampes sur le plateau
+  for (let i = 0; i < 12; i++) {
+    const z = i * 9 - (dist % 9) + 2; if (z < -CAM_D + 1 || z > 40) continue;
+    const p = P(0, 0, z); ctx.globalAlpha = Math.min(1, (40 - z) / 15);
+    const gr = ctx.createRadialGradient(p.X, p.Y, 0, p.X, p.Y, 1.7 * p.s);
+    gr.addColorStop(0, C.lampe); gr.addColorStop(1, 'rgba(255,240,200,0)');
+    ctx.save(); ctx.translate(p.X, p.Y); ctx.scale(1, p.k); ctx.translate(-p.X, -p.Y);
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(p.X, p.Y, 1.7 * p.s, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+// Objets du décor dessinés avec les obstacles (ordre de profondeur)
+function decorObjets(dist) {
+  const l = [];
+  for (let i = 0; i < 16; i++) { const z = i * 5.5 - (dist % 5.5); if (z > -2 && z < R.loin) { l.push({ z, d: 'tabouret', x: -2.25 }, { z, d: 'tabouret', x: 2.25 }); } }
+  for (let i = 0; i < 12; i++) { const z = i * 9 - (dist % 9) + 2; if (z > -CAM_D + .8 && z < R.loin) l.push({ z, d: 'lampe', x: 0 }); }
+  return l;
+}
+function dTabouret(o) {
+  const sol = -1.1, p = P(o.x, sol, o.z), q = P(o.x, sol + .78, o.z);
+  ombre(ctx, p.X, p.Y, p.s, p.k, .7, .2);
+  ctx.strokeStyle = C.nuit ? '#59646a' : '#5c676d'; ctx.lineWidth = Math.max(1, p.s * .06);
+  ctx.beginPath(); ctx.moveTo(p.X, p.Y); ctx.lineTo(q.X, q.Y); ctx.stroke();
+  ellipse(ctx, p.X, p.Y, .22 * p.s, .22 * p.s * p.k, C.nuit ? '#3a4448' : '#78858d');
+  ellipse(ctx, q.X, q.Y + .05 * q.s, .34 * q.s, .34 * q.s * q.k + .06 * q.s, C.nuit ? '#4a3522' : '#6e5235');
+  ellipse(ctx, q.X, q.Y, .34 * q.s, .34 * q.s * q.k, C.nuit ? '#6b4e32' : '#9a7650');
+}
+function dLampe(o) {
+  const p = P(0, 4.3, o.z); if (p.Y < -40) return;
+  ctx.globalAlpha = Math.max(0, Math.min(1, (o.z - 1) / 5));
+  ctx.strokeStyle = C.trait; ctx.lineWidth = Math.max(.6, p.s * .015);
+  ctx.beginPath(); ctx.moveTo(p.X, p.Y); ctx.lineTo(p.X, -10); ctx.stroke();
+  const r = .38 * p.s;
+  ctx.fillStyle = C.nuit ? '#3c464b' : '#2f373b';
+  ctx.beginPath(); ctx.moveTo(p.X - r, p.Y + r * .55); ctx.quadraticCurveTo(p.X - r * .9, p.Y - r * .15, p.X, p.Y - r * .2); ctx.quadraticCurveTo(p.X + r * .9, p.Y - r * .15, p.X + r, p.Y + r * .55); ctx.fill();
+  ellipse(ctx, p.X, p.Y + r * .55, r, r * .16, '#fff3cf');
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- Le rat ---------- */
+const rat = { couloir: 0, x: 0, y: 0, vy: 0, glisse: 0, penche: 0, pas: 0, tombe: 0 };
+function dRat(t) {
+  const p = P(rat.x, 0, 0);
+  const haut = 1.3 * p.s;
+  // ombre au sol, plus petite en l'air
+  const e = Math.max(.35, 1 - rat.y / 2.2);
+  ombre(ctx, p.X, p.Y, p.s, p.k, .56 * e, .2 * e);
+  let im = img['rat-dos'];
+  if (rat.penche < -.08) im = img['rat-gauche']; else if (rat.penche > .08) im = img['rat-droite'];
+  if (!im.complete || !im.naturalWidth) return;
+  const ratio = im.naturalWidth / im.naturalHeight;
+  let sx = 1, sy = 1, rot = 0;
+  const auSol = rat.y <= 0 && rat.glisse <= 0;
+  const rebond = auSol && etat !== 'fin' ? Math.abs(Math.sin(rat.pas)) : 0;
+  if (rat.glisse > 0) { sy = .56; sx = 1.12; }
+  else if (!auSol) { sy = 1.04; sx = .97; }
+  if (etat !== 'fin' && auSol) rot = Math.sin(rat.pas) * .06;
+  if (rat.tombe > 0) { rot = Math.min(1.25, rat.tombe * 4) * (rat.couloir >= 0 ? 1 : -1); }
+  const h = haut * sy, w = haut * ratio * sx;
+  const y = p.Y - rat.y * p.s - rebond * p.s * .07;
+  ctx.save(); ctx.translate(p.X, y); ctx.rotate(rot);
+  ctx.drawImage(im, -w / 2, -h, w, h);
+  ctx.restore();
+  if (rat.glisse > 0 && !reduit.matches) {
+    ctx.strokeStyle = C.trait; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.globalAlpha = .6;
+    for (let i = 0; i < 3; i++) { const yy = p.Y - (i * .12 + .05) * p.s; ctx.beginPath(); ctx.moveTo(p.X - w * .55 - i * 6, yy); ctx.lineTo(p.X - w * .85 - i * 6, yy + 4); ctx.moveTo(p.X + w * .55 + i * 6, yy); ctx.lineTo(p.X + w * .85 + i * 6, yy + 4); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* ---------- Partie ---------- */
+let etat = 'menu'; // menu, decompte, jeu, pause, fin
+let t = 0, dist = 0, vit = 0, pts = 0, tickets = 0, bonus = 0, prochaine = 0, objets = [], libre = 0, finPar = null, finT = 0, decompte = 0, depasses = new Set();
+function vitesse() { return R.vitesseDepart + (R.vitesseMax - R.vitesseDepart) * Math.min(1, t / R.rampe); }
+function ecart() { return Math.max(R.ecartMin, R.ecartDepart - (R.ecartDepart - R.ecartMin) * Math.min(1, t / 60)); }
+
+function nouvellePartie() {
+  t = 0; dist = 0; pts = 0; tickets = 0; bonus = 0; objets = []; libre = 0; finPar = null; finT = 0; depasses = new Set();
+  Object.assign(rat, { couloir: 0, x: 0, y: 0, vy: 0, glisse: 0, penche: 0, tombe: 0 });
+  for (let z = 22; z < R.loin; z += R.vitesseDepart * R.ecartDepart) rangee(z);
+  prochaine = 4;
+  majHud(true);
+}
+function rangee(z) {
+  // Une rangée : 1 à 2 obstacles, toujours un couloir où passer à côté du précédent
+  const deux = Math.random() < Math.min(.72, t / 35);
+  const rapide = ecart() < .85;
+  let choix = [-1, 0, 1];
+  if (rapide) choix = choix.filter(c => Math.abs(c - libre) <= 1);
+  const nlibre = choix[Math.floor(Math.random() * choix.length)];
+  const autres = [-1, 0, 1].filter(c => c !== nlibre);
+  const pris = deux ? autres : [autres[Math.floor(Math.random() * 2)]];
+  for (const c of pris) {
+    const r = Math.random();
+    const type = t < 6 ? (r < .5 ? 'assiettes' : 'cloche') : r < .3 ? 'assiettes' : r < .55 ? 'ardoise' : r < .8 ? 'cloche' : 'caisse';
+    objets.push({ type, x: c, z });
+  }
+  // Le couloir libre peut aussi avoir un obstacle franchissable
+  if (deux && Math.random() < Math.min(.45, t / 80)) objets.push({ type: Math.random() < .5 ? 'assiettes' : 'ardoise', x: nlibre, z });
+  // Tickets : une ligne dans le couloir libre, en l'air au-dessus des assiettes
+  if (Math.random() < .75) {
+    const n = 3 + Math.floor(Math.random() * 4);
+    const cl = Math.random() < .6 ? nlibre : pris[0];
+    const sur = objets.find(o => o.z === z && o.x === cl);
+    for (let i = 0; i < n; i++) {
+      const zz = z - 2 - i * 1.6;
+      const enlair = sur && sur.type === 'assiettes' && Math.abs(zz - z) < 2.4;
+      if (sur && sur.type !== 'assiettes' && Math.abs(zz - z) < 1.2) continue;
+      objets.push({ type: 'ticket', x: cl, z: zz, y: enlair ? 1.25 : .45 });
+    }
+  }
+  if (t > 8 && Math.random() < .07) objets.push({ type: 'carte', x: nlibre, z: z + 4, y: .55 });
+  libre = nlibre;
+}
+
+function gestes(g) {
+  if (etat !== 'jeu') return;
+  if (g === 'gauche' && rat.couloir > -1) { rat.couloir--; son('couloir'); }
+  if (g === 'droite' && rat.couloir < 1) { rat.couloir++; son('couloir'); }
+  if (g === 'haut' && rat.y <= 0) { rat.glisse = 0; rat.vy = 4 * 1.0 / R.saut; son('saut'); }
+  if (g === 'bas') { if (rat.y > 0) rat.vy = -14; rat.glisse = R.glisse; son('glisse'); }
+}
+
+function maj(dt) {
+  if (etat === 'menu') { vit = 7; dist += vit * dt; rat.pas += dt * 12; rat.penche *= .9; return; }
+  if (etat === 'decompte') {
+    decompte -= dt; dist += 3 * dt; rat.pas += dt * 6;
+    const n = Math.ceil(decompte);
+    if ($('decompte').textContent !== String(n) && n > 0) { $('decompte').textContent = n; son('decompte'); }
+    if (decompte <= 0) { $('decompte').textContent = ''; etat = 'jeu'; son('depart'); cacherTuto(); }
+    return;
+  }
+  if (etat === 'fin') { rat.tombe += dt; finT += dt; if (finT > .9 && !$('fin').classList.contains('vu')) montrerFin(); return; }
+  if (etat !== 'jeu') return;
+  t += dt; vit = vitesse(); const d = vit * dt; dist += d;
+  pts += d * (bonus > 0 ? 2 : 1);
+  rat.pas += dt * (8 + vit * .55);
+  // couloir
+  const avant = rat.x;
+  rat.x += (rat.couloir - rat.x) * Math.min(1, dt * 16);
+  rat.penche = (rat.x - avant) / Math.max(dt, .001) / 10;
+  // saut
+  const g = 2 * (4 * 1.0 / R.saut) / R.saut;
+  if (rat.y > 0 || rat.vy > 0) { rat.vy -= g * dt; rat.y += rat.vy * dt; if (rat.y <= 0) { rat.y = 0; rat.vy = 0; son('atterrir'); } }
+  if (rat.glisse > 0) rat.glisse -= dt;
+  if (bonus > 0) { bonus -= dt; if (bonus <= 0) son('bonus-fin'); }
+  // apparitions
+  prochaine -= d;
+  if (prochaine <= 0) { rangee(R.loin); prochaine = vit * ecart() * (0.9 + Math.random() * .25); }
+  for (const o of objets) o.z -= d;
+  // collisions
+  const hRat = rat.glisse > 0 ? .62 : 1.25;
+  for (const o of objets) {
+    if (o.pris || Math.abs(o.z) > .45) continue;
+    const dx = Math.abs(o.x - rat.x);
+    if (o.type === 'ticket' || o.type === 'carte') {
+      if (dx < .55 && o.y + .2 > rat.y && o.y - .2 < rat.y + hRat) {
+        o.pris = true;
+        if (o.type === 'ticket') { tickets++; pts += R.ptsParTicket * (bonus > 0 ? 2 : 1); son('ticket'); }
+        else { bonus = R.bonusDuree; son('bonus'); }
+      }
+      continue;
+    }
+    if (dx > .5) continue;
+    const ty = TYPES[o.type];
+    const touche = ty.mur || (ty.haut !== undefined && rat.y < ty.haut) || (ty.bas !== undefined && rat.y + hRat > ty.bas);
+    if (touche) { perdre(o); break; }
+  }
+  objets = objets.filter(o => o.z > -CAM_D + .6 && !(o.pris && o.type !== 'x'));
+  majHud();
+}
+
+function perdre(o) {
+  etat = 'fin'; finPar = o; finT = 0; rat.tombe = .001; son('choc');
+  try { navigator.vibrate && navigator.vibrate(120); } catch (e) {}
+  secousse = reduit.matches ? 0 : .35;
+}
+let secousse = 0;
+
+/* ---------- Affichage ---------- */
+let tAff = 0;
+function rendu(dt) {
+  tAff += dt;
+  ctx.save();
+  if (secousse > 0) { secousse -= dt; const a = secousse * 22; ctx.translate((Math.random() - .5) * a, (Math.random() - .5) * a); }
+  decor(dist, tAff);
+  const liste = objets.map(o => ({ z: o.z, o })).concat(decorObjets(dist).map(o => ({ z: o.z, d: o })));
+  liste.push({ z: 0.001, rat: true });
+  liste.sort((a, b) => b.z - a.z);
+  for (const e of liste) {
+    if (e.rat) { dRat(tAff); continue; }
+    if (e.d) { e.d.d === 'tabouret' ? dTabouret(e.d) : dLampe(e.d); continue; }
+    const o = e.o, z = o.z;
+    const alpha = Math.min(1, (R.loin - z) / 14);
+    ctx.globalAlpha = Math.max(0, alpha);
+    if (o.type === 'ticket' || o.type === 'carte') {
+      const p = P(o.x, o.y + (reduit.matches ? 0 : Math.sin(tAff * 5 + z) * .05), z);
+      const sol = P(o.x, 0, z);
+      ombre(ctx, sol.X, sol.Y, sol.s, sol.k, .35, .12);
+      (o.type === 'ticket' ? dTicket : dCarte)(ctx, p.X, p.Y, p.s, reduit.matches ? 0 : tAff + z * .3, reduit.matches);
+    } else {
+      const p = P(o.x, 0, z);
+      DESSIN[o.type](ctx, p.X, p.Y, p.s, p.k);
+    }
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+}
+
+/* ---------- Interface ---------- */
+const nf = n => Math.floor(n).toLocaleString('fr-FR');
+const ESC = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function classement(score) {
+  const l = AUTRES.map(a => ({ ...a }));
+  if (score > 0) l.push({ nom: 'Toi', fig: 'coureur', pts: Math.floor(score), toi: true });
+  return l.sort((a, b) => b.pts - a.pts);
+}
+function lignes(l) { return l.map((a, i) => `<li class="${a.toi ? 'toi' : ''}"><span class="n">${i + 1}</span><img alt="" src="img/${ESC(a.fig)}.webp"><span class="nom">${ESC(a.nom)}</span><span class="pts">${nf(a.pts)}</span></li>`).join(''); }
+function majMenu() {
+  const l = classement(memo.record);
+  const court = innerHeight < 700 && innerWidth < 900;
+  let vue = l.slice(0, court ? 4 : 5);
+  const i = l.findIndex(a => a.toi);
+  if (i >= vue.length) vue = vue.slice(0, vue.length - 1).concat(l[i]).map(a => a);
+  $('rangs').innerHTML = vue.map(a => `<li class="${a.toi ? 'toi' : ''}"><span class="n">${l.indexOf(a) + 1}</span><img alt="" src="img/${ESC(a.fig)}.webp"><span class="nom">${ESC(a.nom)}</span><span class="pts">${nf(a.pts)}</span></li>`).join('');
+  $('tonRecord').textContent = memo.record ? `Ton record : ${nf(memo.record)}` : 'Ton record : aucun';
+}
+let derCible = null;
+function majHud(force) {
+  $('pts').textContent = nf(pts);
+  $('tkn').textContent = tickets;
+  const b = $('bonus'); b.classList.toggle('vu', bonus > 0); if (bonus > 0) b.style.setProperty('--reste', `${(bonus / R.bonusDuree) * 100}%`);
+  // prochain à dépasser
+  const devant = AUTRES.filter(a => a.pts > pts).sort((a, b) => a.pts - b.pts)[0];
+  for (const a of AUTRES) if (a.pts <= pts && !depasses.has(a.nom) && !force) { depasses.add(a.nom); bulle(a); son('depasse'); }
+  if (force) for (const a of AUTRES) if (a.pts <= 0) depasses.add(a.nom);
+  const c = $('cible');
+  if (devant !== derCible || force) {
+    derCible = devant;
+    if (devant) { c.style.display = ''; c.querySelector('img').src = `img/${devant.fig}.webp`; c.querySelector('b').textContent = devant.nom; $('cibleP').textContent = nf(devant.pts); }
+    else { c.style.display = 'none'; }
+  }
+}
+let tBulle = 0;
+function bulle(a) {
+  const b = $('bulle'); b.querySelector('img').src = `img/${a.fig}.webp`; b.querySelector('span').textContent = `Tu passes devant ${a.nom}`;
+  b.classList.add('vu'); clearTimeout(tBulle); tBulle = setTimeout(() => b.classList.remove('vu'), 1400);
+}
+function montrer(id) { for (const s of ['menu', 'hud', 'pause', 'fin']) $(s).classList.toggle('vu', s === id || (id === 'pause' && s === 'hud') || (id === 'fin' && s === 'hud')); }
+function cacherTuto() { $('tuto').style.opacity = '0'; setTimeout(() => { $('tuto').style.display = 'none'; }, 400); memo.vuTuto = true; garder(); }
+
+function lancer() {
+  nouvellePartie(); montrer('hud'); etat = 'decompte'; decompte = memo.vuTuto ? 2.4 : 4.2;
+  $('tuto').style.display = memo.vuTuto ? 'none' : ''; $('tuto').style.opacity = '1';
+  if (document.activeElement) document.activeElement.blur();
+}
+function montrerFin() {
+  const score = Math.floor(pts);
+  const record = score > memo.record;
+  if (record) { memo.record = score; garder(); son('record'); }
+  $('tFin').textContent = TYPES[finPar.type].fin;
+  $('finScore').textContent = nf(score);
+  const l = classement(score); const i = l.findIndex(a => a.toi);
+  $('finDetail').textContent = `${tickets} ticket${tickets > 1 ? 's' : ''} · ${Math.round(t)} s · ${i + 1}e sur ${l.length}`;
+  const debut = Math.max(0, Math.min(i - 1, l.length - 3));
+  $('finRangs').innerHTML = l.slice(debut, debut + 3).map((a, k) => `<li class="${a.toi ? 'toi' : ''}"><span class="n">${debut + k + 1}</span><img alt="" src="img/${ESC(a.fig)}.webp"><span class="nom">${ESC(a.nom)}</span><span class="pts">${nf(a.pts)}</span></li>`).join('');
+  const tp = $('tampon'); tp.classList.remove('vu'); tp.style.display = record ? '' : 'none';
+  montrer('fin'); if (record) requestAnimationFrame(() => requestAnimationFrame(() => tp.classList.add('vu')));
+  $('brejouer').focus({ preventScroll: true });
+}
+function pause() { if (etat !== 'jeu' && etat !== 'decompte') return; avantPause = etat; etat = 'pause'; montrer('pause'); son('pause'); $('breprendre').focus({ preventScroll: true }); }
+let avantPause = 'jeu';
+function reprendre() { if (etat !== 'pause') return; montrer('hud'); etat = 'decompte'; decompte = 1.6; son('reprise'); }
+function menu() { etat = 'menu'; objets = []; Object.assign(rat, { couloir: 0, x: 0, y: 0, glisse: 0, tombe: 0 }); majMenu(); montrer('menu'); $('bcourir').focus({ preventScroll: true }); }
+
+$('bcourir').addEventListener('click', lancer);
+$('brejouer').addEventListener('click', lancer);
+$('bmenu').addEventListener('click', menu);
+$('bpause').addEventListener('click', pause);
+$('breprendre').addEventListener('click', reprendre);
+$('bquitter').addEventListener('click', menu);
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+
+/* Clavier */
+addEventListener('keydown', e => {
+  const k = e.key;
+  if (etat === 'jeu') {
+    const g = { ArrowLeft: 'gauche', a: 'gauche', q: 'gauche', ArrowRight: 'droite', d: 'droite', ArrowUp: 'haut', w: 'haut', z: 'haut', ' ': 'haut', ArrowDown: 'bas', s: 'bas' }[k];
+    if (g) { e.preventDefault(); gestes(g); return; }
+  }
+  if ((k === 'p' || k === 'Escape') && (etat === 'jeu' || etat === 'decompte')) { e.preventDefault(); pause(); return; }
+  if ((k === 'p' || k === 'Escape') && etat === 'pause') { e.preventDefault(); reprendre(); return; }
+  if ((k === 'Enter' || k === ' ') && etat === 'menu' && document.activeElement === document.body) { e.preventDefault(); lancer(); }
+});
+/* Doigt : un glissement = un geste, décidé dès 24 px */
+let doigt = null;
+$('scene').addEventListener('pointerdown', e => { if (e.target.closest('button')) return; doigt = { x: e.clientX, y: e.clientY, fait: false }; });
+$('scene').addEventListener('pointermove', e => {
+  if (!doigt || doigt.fait) return;
+  const dx = e.clientX - doigt.x, dy = e.clientY - doigt.y;
+  if (Math.hypot(dx, dy) < 24) return;
+  doigt.fait = true;
+  gestes(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'gauche' : 'droite') : (dy < 0 ? 'haut' : 'bas'));
+});
+addEventListener('pointerup', () => { doigt = null; });
+addEventListener('pointercancel', () => { doigt = null; });
+
+/* Légende des obstacles, dessinée avec les mêmes fonctions que le jeu */
+function legende(id, items) {
+  const ul = $(id); if (!ul) return;
+  ul.innerHTML = items.map(i => `<li><canvas width="128" height="112" data-d="${i.d}" aria-hidden="true"></canvas><b>${i.b}</b>${i.t}</li>`).join('');
+}
+function dessinerLegendes() {
+  for (const c of document.querySelectorAll('.legende canvas')) {
+    const x = c.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, 64, 56);
+    const d = c.dataset.d;
+    ellipse(x, 32, 48, 26, 6, C.creux);
+    if (d === 'ticket') dTicket(x, 32, 30, 60, 0, true);
+    else if (d === 'carte') dCarte(x, 32, 30, 56, 0, true);
+    else if (d === 'ardoise') { x.save(); x.beginPath(); x.rect(0, 0, 64, 56); x.clip(); dArdoise(x, 32, 50, 30, .3); x.restore(); }
+    else DESSIN[d](x, 32, 50, d === 'assiettes' ? 46 : 28, .35);
+  }
+}
+const L1 = [{ d: 'assiettes', b: 'Sauter', t: 'assiettes' }, { d: 'ardoise', b: 'Glisser', t: 'ardoise' }, { d: 'cloche', b: 'Éviter', t: 'cloche, caisse' }];
+const L2 = [{ d: 'ticket', b: '+10', t: 'ticket' }, { d: 'carte', b: 'x2', t: 'cote en hausse' }, { d: 'caisse', b: 'Éviter', t: 'caisse' }];
+legende('legendeOrdi', L1.concat(L2));
+legende('legendeTuto', L1);
+document.fonts && document.fonts.ready.then(dessinerLegendes);
+dessinerLegendes();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => setTimeout(dessinerLegendes, 0));
+
+/* Boucle */
+let der = performance.now();
+function boucle(now) {
+  const dt = Math.min(.05, (now - der) / 1000); der = now;
+  maj(dt); rendu(dt);
+  requestAnimationFrame(boucle);
+}
+majMenu();
+addEventListener('resize', majMenu);
+requestAnimationFrame(boucle);
+window.claude?.hot?.snapshot?.(() => ({ record: memo.record, vuTuto: memo.vuTuto }));
+const h = window.claude?.hot;
+const demarrer = d => { if (d && typeof d.record === 'number' && d.record > memo.record) { memo.record = d.record; majMenu(); } };
+h?.ready ? h.ready(demarrer) : demarrer(h?.data);
+}
+</script>
+</body>
+</html>
