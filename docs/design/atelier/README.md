@@ -5,20 +5,25 @@ Demande du PO (18/12, étape 2 de la roadmap) : pouvoir créer sa figurine et la
 Ouvrir `maquette.html` (avec le dossier `polices/` à côté). Copie en ligne : https://claude.ai/artifact/76Xy6xgNzoBfjkWvCz4RMn
 
 ## L'idée
-- **La figurine change à l'instant** : elle est dessinée en direct par la carte graphique du téléphone, avec le même modèle que les figurines de la bande (`docs/design/comptoir/figurines/modele.glsl`). Plus d'attente de plusieurs minutes.
+- **La figurine change à l'instant** : elle est dessinée en direct par la carte graphique du téléphone, avec le même modèle que les figurines de la bande (`docs/design/comptoir/figurines/modele.glsl`). Plus d'attente de plusieurs minutes. Rendu validé par le PO (18/12, « tout le reste est super niveau rendering »).
 - On part de la **figurine neutre, encore à peindre** (la base grise) : on la peint et on l'habille.
-- Elle reste dans la **vitrine** du profil (mur clair, comptoir, plaque avec le pseudo). Elle tourne au doigt et fait un petit saut quand on change une forme.
-- **Six onglets** : Peau, Cheveux, Visage, Accessoires, Tenue, Silhouette. Chaque choix de forme est une tuile qui montre **sa propre tête avec cette option**, dans ses couleurs du moment. Chaque couleur est un pot de peinture.
-- Deux outils dans la vitrine : **Au hasard** (dé) et **Défaire**. Une seule action rouge : **Enregistrer**. Après l'enregistrement, la tête de l'en-tête change tout de suite.
+- Elle reste dans la **vitrine** du profil (mur clair, comptoir, plaque avec le pseudo). Elle tourne au doigt, fait un petit saut quand on change une forme, et **la vitrine s'approche de la partie qu'on change** (la tête pour les cheveux, le buste pour l'écharpe, les jambes pour les baskets).
+- Chaque forme est une tuile qui montre **sa propre figurine avec cette option**, dans ses couleurs du moment. Chaque couleur est un pot de peinture. Outils : **Au hasard** (dé) et **Défaire**. Après l'enregistrement, la tête de l'en-tête change tout de suite.
+
+## v2 (18/12 soir) : deux dispositions à comparer
+Le PO : « l'écharpe est bizarre », « la sélection et les étapes […] niveau disposition je suis pas sûr ». L'écharpe est refaite (enroulée sur les épaules, deux pans rayés). Les onglets de la v1 sont remplacés par deux dispositions, à basculer en haut de la maquette :
+- **A · Pas à pas** : huit étapes (Peau, Cheveux, Visage, Sur la tête, Au cou, Haut, Bas, Silhouette), une à la fois, « 3 sur 8 » et des points pour sauter à une étape ; Retour et Suivant, puis Enregistrer à la dernière.
+- **B · Toucher la figurine** : des étiquettes posées sur la figurine (Tête, Visage, Au cou, Haut, Bas, Baskets ; Silhouette dans les outils). On touche une étiquette ou directement la partie du corps : la vitrine s'approche et ses choix s'ouvrent dessous. Annuler et Enregistrer restent en bas.
 
 ## Ce qu'on peut changer (v1, listes fermées)
-| Onglet | Choix |
+| Partie | Choix |
 |---|---|
 | Peau | 8 teintes |
 | Cheveux | Aucun, Ras, Courts, Bouclés, Longs, Chignon ; 9 couleurs (aussi pour la barbe) |
 | Visage | Barbe : Aucune, Moustache, Courte, Longue · Lunettes : Aucune, Rondes, Carrées, Soleil |
-| Accessoires | Sur la tête : Rien, Casquette, Bonnet, Bandeau (14 couleurs) · Au cou : Rien, Chaîne, Écharpe |
-| Tenue | T-shirt ou Sweat à capuche ; couleur du haut, du pantalon, des baskets (14 couleurs) |
+| Sur la tête | Rien, Casquette, Bonnet, Bandeau (14 couleurs) |
+| Au cou | Rien, Chaîne, Écharpe (14 couleurs) |
+| Haut, Bas | T-shirt ou Sweat à capuche ; couleur du haut, du pantalon, des baskets (14 couleurs) |
 | Silhouette | Taille : Petit, Moyen, Grand · Carrure : Mince, Normale, Costaud |
 
 ## Construction prévue (après le feu vert)
