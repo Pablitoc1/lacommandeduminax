@@ -249,7 +249,6 @@ a.carte-jeu:active{transform:scale(.96)}
   :is(.accueil,.editions) .temps i{width:1.625rem;height:1.625rem;font-size:var(--t-mini)}
   .accueil .phrase{max-width:calc(100vw - 9rem)}
   .accueil .phrase>span{padding:var(--e1) var(--e2);font-size:.8125rem}
-  .editions .titre{font-size:2rem}
   .affiche-entree{flex-wrap:nowrap;justify-content:space-between}
   .affiche-entree .bouton.large{flex:1 1 auto;padding-inline:var(--e4)}
   .affiche-entree .bouton.texte{flex:none;padding-inline:var(--e1)}
