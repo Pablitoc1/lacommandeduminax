@@ -38,7 +38,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (max-width:520px){.tel #app{max-width:none;border-radius:0;outline:0;box-shadow:none}.cadre-demo{padding:0}}
 
 /* ---------- Les cartes ---------- */
-.carte{container:carte/inline-size;aspect-ratio:4/5;width:100%;border-radius:5cqw;position:relative;overflow:hidden;
+.carte{text-align:left;container:carte/inline-size;aspect-ratio:4/5;width:100%;border-radius:5cqw;position:relative;overflow:hidden;
   --f:#f1d68c;--e:#1d1708;--d:#594817;--t:#8d7430;background:var(--f);color:var(--e);font-family:var(--police);
   box-shadow:0 26px 44px -22px rgb(26 38 44/.55),0 2px 3px rgb(26 38 44/.2)}
 .c-creme{--f:#fcf3d8}.c-ocre{--f:#e2c36c;--d:#4a3a10}.c-nuit{--f:#1d1708;--e:#f1d68c;--d:#cdb877;--t:#8d7430}
@@ -244,17 +244,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* La fin des nominations */
 .fin{gap:18px}
-.fin .jungles{--ji:#1d1708;--jf:#f1d68c;font-size:clamp(44px,13cqi,68px)}
-.fin h2{margin:6px 0 0;font-size:26px;line-height:1.1;letter-spacing:-.02em}
+.fin > .jungles{--ji:#1d1708;--jf:#f1d68c;font-size:clamp(44px,13cqi,68px)}
+.fin > h2{margin:6px 0 0;font-size:26px;line-height:1.1;letter-spacing:-.02em}
 .eventail-fin{position:relative;width:min(56cqi,270px);aspect-ratio:4/5;margin:14px 0 18px}
 .eventail-fin .carte{position:absolute;inset:0}
 .eventail-fin .carte:nth-child(1){transform:rotate(-11deg) translate(-26%,4%) scale(.9)}
 .eventail-fin .carte:nth-child(2){transform:rotate(11deg) translate(26%,4%) scale(.9)}
-.fin .btn.texte{color:#1d1708;text-decoration:underline;text-underline-offset:3px}
+.fin > .btn.texte{color:#1d1708;text-decoration:underline;text-underline-offset:3px}
 /* L'ouverture du paquet */
 .ouverture{min-height:780px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:30px 20px;text-align:center;background:#f1d68c;color:#1d1708}
-.ouverture h1{font:400 clamp(36px,10cqi,64px)/.95 var(--titre);margin:0}
-.ouverture p{margin:0;color:#594817;font-size:16px}
+.ouverture > h1{font:400 clamp(36px,10cqi,64px)/.95 var(--titre);margin:0}
+.ouverture > p{margin:0;color:#594817;font-size:16px}
 .pile{position:relative;width:min(62cqi,300px);aspect-ratio:4/5;margin:10px 0}
 .pile .carte{position:absolute;inset:0;transition:transform .55s var(--courbe),opacity .55s}
 .pile .carte:nth-child(1){transform:rotate(-9deg) translate(-6%,2%)}
