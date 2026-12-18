@@ -88,7 +88,7 @@ export function SalonFile({ code, compte, present, ferme: dejaFerme, noms }: { c
       {erreur && (
         <div className="bl-erreur" role="alert">
           <MessageErreur texte={erreur} />
-          <button type="button" className="bouton texte" onClick={() => setErreur(null)} aria-label="Fermer">
+          <button type="button" className="rond" onClick={() => setErreur(null)} aria-label="Fermer">
             <Icone nom="croix" />
           </button>
         </div>

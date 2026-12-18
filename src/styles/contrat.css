@@ -126,6 +126,7 @@
 .ct-delais{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:2px;border-radius:var(--r-bouton);background:var(--creux)}
 .ct-delais button{min-height:var(--cible);border-radius:var(--r-bouton);font-size:var(--t-petit);font-weight:var(--fort);white-space:nowrap;transition:background var(--vite)}
 .ct-delais button[aria-checked=true]{background:var(--texte);color:var(--fond)}
+@media (hover:hover){.ct-delais button:not([aria-checked=true]):hover{background:color-mix(in srgb,var(--texte) 10%,transparent)}}
 .ct-membre-tous-rond{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px dashed currentColor;font-family:Bungee,var(--police);font-size:1.25rem;opacity:.7}
 .ct-glissee{display:grid;justify-items:center;gap:var(--e3);text-align:center;padding-top:var(--e6);max-width:30rem;margin-inline:auto}
 .ct-glissee-papier{position:relative;display:grid;place-items:center;width:9rem;aspect-ratio:3/2;border-radius:5px;background:#ece2c6;box-shadow:0 14px 24px -12px rgb(0 0 0/.5);rotate:-4deg;overflow:hidden;animation:ct-glisse .5s var(--courbe) both}
