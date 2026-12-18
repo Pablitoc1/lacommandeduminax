@@ -1,0 +1,21 @@
+---
+responsable: claude (designer, dev-front)
+statut: en cours
+dépend de: T-da-design-system
+branche: claude/project-thread-sab17o
+pr:
+---
+# Une vraie DA pour tous les boutons, sélections et suggestions
+
+Demande du PO (18/12) : « aucun bouton ne soit juste un texte souligné », une vraie DA respectée partout (sélection, suggestions, boutons), clair et sombre, téléphone et ordinateur.
+
+Hors de cette tâche (autres fils) : inscription, profil, réglages son et apparence, aperçu du lien partagé et partage du site.
+
+Fichiers : `src/styles/composants.css`, `src/styles/site.css`, feuilles de style des écrans (`src/styles/*.css`), composants qui utilisent un lien souligné ou un bouton maison, `docs/design/comptoir/` (composants et README).
+
+Fini quand :
+- plus aucun texte souligné qui sert de bouton ou de lien d'action ;
+- les variantes de boutons sont définies une fois dans le style commun (principal rouge, contour, discret, rond, petit) avec survol, appui, choisi, désactivé et focus, en clair et en sombre ;
+- sélections (pastilles, segments, œuvres choisies) et suggestions de recherche suivent les mêmes règles ;
+- captures avant/après à 390 px et sur ordinateur, clair et sombre ;
+- lint, types, tests unitaires et navigateur passent.
