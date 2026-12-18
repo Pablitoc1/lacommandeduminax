@@ -32,7 +32,9 @@ test("Inviter, sur ordinateur : l'aperçu, le lien à copier et le code à scann
   test.skip(browserName !== "chromium" || !!test.info().project.use.isMobile, "la fenêtre est celle de l'ordinateur");
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
-  await page.getByRole("button", { name: "Inviter", exact: true }).click();
+  // La carte Inviter du carrousel des jeux, et l'accueil tient toujours dans l'écran.
+  await page.locator(".carrousel-jeux [data-jeu=inviter]").click();
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
   const fenetre = page.getByRole("dialog", { name: "Inviter" });
   await expect(fenetre).toBeVisible();
   await expect(fenetre.getByRole("img", { name: "L'aperçu que verront tes amis" })).toBeVisible();
@@ -51,24 +53,28 @@ test("Inviter, au téléphone : la feuille de partage du téléphone reçoit le 
     (window as unknown as { partages: ShareData[] }).partages = [];
     Object.defineProperty(navigator, "share", { value: async (d: ShareData) => void (window as unknown as { partages: ShareData[] }).partages.push(d) });
   });
+  // Visiteur : l'icône du haut partage (la carte du carrousel fait la même chose).
   await page.goto("/");
-  await page.getByRole("button", { name: "Inviter", exact: true }).click();
+  await expect(page.locator(".carrousel-jeux [data-jeu=inviter]")).toHaveCount(1);
+  await page.locator("header.haut").getByRole("button", { name: "Inviter des amis" }).click();
   const partages = await page.evaluate(() => (window as unknown as { partages: ShareData[] }).partages);
   expect(partages).toHaveLength(1);
   expect(partages[0].url).toBe(new URL(page.url()).origin);
   await expect(page.getByRole("dialog", { name: "Inviter" })).toBeHidden();
 });
 
-test("membre : l'icône Inviter est dans le haut, à côté de Réglages, et tient sur une ligne", async ({ page }) => {
-  await creerCompte(page, "inviter");
-  await page.goto("/jeux");
-  const haut = page.locator("header.haut");
-  const inviter = haut.getByRole("button", { name: "Inviter des amis" });
-  const reglages = haut.getByRole("button", { name: "Réglages" });
-  await expect(inviter).toBeVisible();
-  const [a, b] = [await inviter.boundingBox(), await reglages.boundingBox()];
-  expect(a && b && a.x < b.x && Math.abs(a.y - b.y) < 4).toBe(true);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await inviter.click();
+test("visiteur puis membre : l'icône Inviter est dans le haut, à côté de Réglages, et tient sur une ligne", async ({ page }) => {
+  for (const qui of ["visiteur", "membre"]) {
+    if (qui === "membre") await creerCompte(page, "inviter");
+    await page.goto("/jeux");
+    const haut = page.locator("header.haut");
+    const inviter = haut.getByRole("button", { name: "Inviter des amis" });
+    const reglages = haut.getByRole("button", { name: "Réglages" });
+    await expect(inviter, qui).toBeVisible();
+    const [a, b] = [await inviter.boundingBox(), await reglages.boundingBox()];
+    expect(a && b && a.x < b.x && Math.abs(a.y - b.y) < 4, qui).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), qui).toBe(true);
+  }
+  await page.locator("header.haut").getByRole("button", { name: "Inviter des amis" }).click();
   if (!test.info().project.use.isMobile) await expect(page.getByRole("dialog", { name: "Inviter" })).toBeVisible();
 });

@@ -12,7 +12,7 @@ import { Icone } from "@/components/ui/Icone";
 import { moi } from "@/server/lecture/comptes";
 import { editionEnCours, historique, vitrine } from "@/server/lecture/edition";
 
-const APERCU = { title: "The Jungles 2026", description: "Les awards de l'année entre potes. Propose, vote, puis la cérémonie." };
+const APERCU = { title: "The Jungles 2026", description: "Les awards de l'année, entre nous. Propose, vote, puis la cérémonie." };
 export const metadata: Metadata = {
   title: "The Jungles",
   description: APERCU.description,

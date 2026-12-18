@@ -5,7 +5,7 @@ import { Son } from "@/components/son/Son";
 import { ReposerApparence } from "@/components/site/ReposerApparence";
 import { COULEUR_BARRE, SCRIPT_APPARENCE } from "@/components/site/apparence";
 
-const DESCRIPTION = "The Jungles 2026, tierlists et jeux entre potes.";
+const DESCRIPTION = "The Jungles 2026, tierlists et jeux entre nous.";
 
 /**
  * Titre, description et aperçu des liens partagés (Discord, WhatsApp, iMessage…). L'image vient de `opengraph-image.tsx`

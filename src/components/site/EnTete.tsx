@@ -9,7 +9,7 @@ import { LiensNavigation } from "./LiensNavigation";
 import { LogoBande } from "./LogoBande";
 import { BoutonReglages } from "./Reglages";
 
-/** Le haut du site : la tête qui tourne et le nom, le menu (sur ordinateur), Inviter (membres), les réglages (son et apparence), le compte. Au téléphone, le menu est en bas. Visiteurs compris : les jeux sans compte sont dans Jeux. */
+/** Le haut du site : la tête qui tourne et le nom, le menu (sur ordinateur), Inviter, les réglages (son et apparence), le compte. Au téléphone, le menu est en bas. Visiteurs compris : les jeux sans compte sont dans Jeux. */
 export function EnTete() {
   return (
     <header className="haut w-full">
@@ -35,6 +35,7 @@ async function Compte() {
     return (
       <>
         <LiensNavigation />
+        <BoutonInviter />
         <BoutonReglages />
         <LienEntree vers="/connexion" className="bouton second">
           Connexion

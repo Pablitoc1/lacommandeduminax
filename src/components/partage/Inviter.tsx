@@ -19,7 +19,7 @@ const TEXTE = "Viens sur La Commande du Minax";
  * (Messages, WhatsApp, Discord… selon les applis de chacun). Ailleurs : une fenêtre avec l'aperçu que verront les amis,
  * le lien à copier et un code à scanner. `qr` est le dessin SVG du code, fait par notre serveur (src/components/partage/CarteInviter.tsx).
  */
-export function Inviter({ adresse, qr, className, etiquette, children }: { adresse: string; qr: string; className: string; etiquette?: string; children: React.ReactNode }) {
+export function Inviter({ adresse, qr, className, etiquette, children, ...attributs }: { adresse: string; qr: string; className: string; etiquette?: string; children: React.ReactNode } & { [k: `data-${string}`]: string }) {
   const feuille = useRef<HTMLDialogElement>(null);
   const titre = useId();
   const [ouverte, setOuverte] = useState(false);
@@ -51,7 +51,7 @@ export function Inviter({ adresse, qr, className, etiquette, children }: { adres
   const affichee = adresse.replace(/^https?:\/\//, "");
   return (
     <>
-      <button type="button" className={className} aria-label={etiquette} aria-haspopup="dialog" onClick={inviter}>
+      <button type="button" className={className} aria-label={etiquette} aria-haspopup="dialog" onClick={inviter} {...attributs}>
         {children}
       </button>
       <dialog ref={feuille} className="feuille feuille-inviter" aria-labelledby={titre} onClose={() => setOuverte(false)}>
