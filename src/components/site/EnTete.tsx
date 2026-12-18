@@ -8,7 +8,7 @@ import { BoutonApparence } from "./BoutonApparence";
 import { LiensNavigation } from "./LiensNavigation";
 import { LogoBande } from "./LogoBande";
 
-/** Le haut du site : la tête qui tourne et le nom, le menu (sur ordinateur), le compte. Au téléphone, le menu est en bas. */
+/** Le haut du site : la tête qui tourne et le nom, le menu (sur ordinateur), le compte. Au téléphone, le menu est en bas. Visiteurs compris : les jeux sans compte sont dans Jeux. */
 export function EnTete() {
   return (
     <header className="haut w-full">
@@ -33,6 +33,7 @@ async function Compte() {
   if (!m) {
     return (
       <>
+        <LiensNavigation />
         <BoutonApparence />
         <LienEntree vers="/connexion" className="bouton second">
           Connexion
@@ -42,7 +43,7 @@ async function Compte() {
   }
   return (
     <>
-      <LiensNavigation admin={m.adminSite || m.role !== "membre"} />
+      <LiensNavigation />
       <Link href="/profil" className="rond" aria-label={`Mon profil (${m.nomAffiche})`}>
         <Avatar membre={m} grande tampon={tampon} />
       </Link>

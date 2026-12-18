@@ -10,6 +10,8 @@ test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
 test("un membre simple n'a ni le lien ni la page admin", async ({ page }) => {
   await creerCompte(page, "simple");
   await expect(page.getByRole("navigation", { name: "Navigation principale" }).filter({ visible: true }).getByRole("link", { name: "Admin" })).toHaveCount(0);
+  await page.goto("/profil");
+  await expect(page.locator("main").getByRole("link", { name: "Admin" })).toHaveCount(0);
   await page.goto("/admin");
   await expect(page.getByText("Réservé à l'organisation.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Annoncer les nommés" })).toHaveCount(0);
@@ -22,7 +24,10 @@ test("étapes, dates affichées à tous, participation", async ({ browser }) => 
   const membre = await nouvelAppareil(browser);
   const pseudo = await creerCompte(membre.page, "participe");
 
-  await page.goto("/admin");
+  // L'admin n'est plus un onglet : on y entre par le profil.
+  await page.goto("/profil");
+  await page.locator("main").getByRole("link", { name: "Admin" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole("heading", { level: 1, name: "Admin" })).toBeVisible();
   await expect(page.getByRole("list", { name: "Étapes de l'édition" }).getByRole("listitem")).toHaveCount(6);
   await expect(page.getByRole("listitem", { name: `${pseudo} : 0 sur 41` })).toBeVisible();

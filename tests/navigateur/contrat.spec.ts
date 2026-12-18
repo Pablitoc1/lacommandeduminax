@@ -22,7 +22,7 @@ test("sans compte : rien à voir", async ({ page }) => {
   await page.goto("/contrat");
   await expect(page.getByRole("link", { name: "Se connecter" })).toBeVisible();
   await page.goto("/");
-  await expect(page.locator(".widget-ct")).toHaveCount(0);
+  await expect(page.locator(".carte-jeu[data-jeu=contrat]")).toHaveCount(0);
 });
 
 test("demander un contrat, le lire, l'accepter, envoyer la preuve", async ({ page, browser }) => {
@@ -43,13 +43,15 @@ test("demander un contrat, le lire, l'accepter, envoyer la preuve", async ({ pag
 
   await creerCompte(page, "tueur");
   await page.goto("/");
-  const widget = page.locator(".widget-ct");
-  await expect(widget.getByRole("heading", { name: "Le contrat" })).toBeVisible();
+  // La carte du contrat, sur l'accueil, propose d'en demander un ; elle mène au bureau du parrain.
+  const carteJeu = page.locator(".carte-jeu[data-jeu=contrat]");
+  await expect(carteJeu).toContainText("Demander un contrat");
   // L'accueil tient toujours sans défiler au téléphone, avec le contrat.
   expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
 
-  await widget.getByRole("button", { name: "Demander un contrat" }).click();
+  await carteJeu.click();
   await expect(page).toHaveURL(/\/contrat$/);
+  await page.getByRole("button", { name: "Demander un contrat" }).click();
   const carte = page.locator(".ct-carte");
   await expect(carte).toBeVisible();
   await expect(carte.locator(".ct-tampon")).toHaveText("Secret");
@@ -65,9 +67,9 @@ test("demander un contrat, le lire, l'accepter, envoyer la preuve", async ({ pag
   await page.getByLabel("Une phrase").fill("Samedi, 23 h");
   await page.getByRole("button", { name: "Envoyer", exact: true }).click();
   await expect(carte.locator(".ct-tampon")).toHaveText("En attente");
-  // Le widget de l'accueil montre la cible, à soi seul.
+  // La carte de l'accueil le dit : la preuve est partie.
   await page.goto("/");
-  await expect(widget.getByRole("link", { name: "Mon contrat" })).toBeVisible();
+  await expect(carteJeu).toContainText("Preuve envoyée");
 });
 
 test("écrire un contrat en secret, puis l'admin le retire de la pile", async ({ page, browser }) => {

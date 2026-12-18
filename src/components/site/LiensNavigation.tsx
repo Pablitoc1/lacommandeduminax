@@ -4,32 +4,32 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icone, type NomIcone } from "@/components/ui/Icone";
 
-/** Le menu : en texte dans le haut sur ordinateur, en icônes en bas au téléphone (un seul des deux est affiché, même nom pour les lecteurs d’écran). */
-export function LiensNavigation({ admin }: { admin: boolean }) {
+/**
+ * Le menu, trois onglets pour tout le monde (le PO, 18/12, docs/design/navigation/README.md) : Accueil, The Jungles, Jeux.
+ * En texte dans le haut sur ordinateur, en icônes en bas au téléphone (un seul des deux est affiché, même nom pour les lecteurs d’écran).
+ * Un nouveau jeu ne change pas le menu : il a sa carte dans Jeux. L'administration est dans le profil.
+ */
+export function LiensNavigation() {
   const chemin = usePathname();
-  // La Tierlist a son propre style et son propre code : préchargés sur chaque page, ils dépasseraient le poids permis (docs/qualite/budgets.md).
-  // Elle se charge donc au toucher (ou au survol sur ordinateur). Même chose pour le contrat.
-  // Les éditions passées sont rangées dans les Jungles (le PO, 17/12) : pas d'onglet à part, l'onglet Jungles reste allumé.
-  const liens: { href: string; texte: string; icone: NomIcone; aussi?: string[]; prechargement?: false }[] = [
+  // Les jeux (Tierlist, contrat, La balance) ont leur propre style et leur propre code : ils se chargent au toucher.
+  const liens: { href: string; texte: string; icone: NomIcone; aussi?: string[] }[] = [
     { href: "/", texte: "Accueil", icone: "maison" },
-    { href: "/jungles", texte: "Jungles", icone: "trophee", aussi: ["/historique", "/recap/bande"] },
-    { href: "/tierlist", texte: "Tierlist", icone: "liste", prechargement: false },
-    { href: "/contrat", texte: "Contrat", icone: "contrat", prechargement: false },
-    ...(admin ? [{ href: "/admin", texte: "Admin", icone: "reglages" as const }] : []),
+    { href: "/jungles", texte: "The Jungles", icone: "trophee", aussi: ["/historique", "/recap/bande"] },
+    { href: "/jeux", texte: "Jeux", icone: "manette", aussi: ["/tierlist", "/contrat", "/jouer"] },
   ];
   const actif = (l: (typeof liens)[number]) => (l.href === "/" ? chemin === "/" : [l.href, ...(l.aussi ?? [])].some((h) => chemin.startsWith(h)));
   return (
     <>
       <nav aria-label="Navigation principale" className="menu">
         {liens.map((l) => (
-          <Link key={l.href} href={l.href} prefetch={l.prechargement} aria-current={actif(l) ? "page" : undefined}>
+          <Link key={l.href} href={l.href} aria-current={actif(l) ? "page" : undefined}>
             {l.texte}
           </Link>
         ))}
       </nav>
       <nav aria-label="Navigation principale" className="barre onglets fixe">
         {liens.map((l) => (
-          <Link key={l.href} href={l.href} prefetch={l.prechargement} aria-current={actif(l) ? "page" : undefined}>
+          <Link key={l.href} href={l.href} aria-current={actif(l) ? "page" : undefined}>
             <Icone nom={l.icone} />
             {l.texte}
           </Link>

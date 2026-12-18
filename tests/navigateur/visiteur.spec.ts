@@ -40,10 +40,13 @@ test("les données réservées répondent « non connecté » à un visiteur", a
   expect([401, 403]).toContain(envoi.status());
 });
 
-test("un visiteur n'a pas le menu des membres", async ({ page }) => {
+test("un visiteur a les trois onglets, sans profil ni admin", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("navigation", { name: "Navigation principale" })).toHaveCount(0);
+  // Les jeux se jouent sans compte : le menu est le même pour tous (le PO, 18/12).
+  const menu = page.getByRole("navigation", { name: "Navigation principale" }).filter({ visible: true });
+  await expect(menu.getByRole("link")).toHaveText(["Accueil", "The Jungles", "Jeux"]);
   await expect(page.getByRole("link", { name: /Mon profil/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Admin" })).toHaveCount(0);
 });
 
 test("réinitialiser : lien incomplet, lien faux, mots de passe différents", async ({ page }) => {

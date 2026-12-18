@@ -39,25 +39,15 @@ function actionMembre(e: EditionDTO, admin: boolean): { texte: string; lien: str
   if (aFaire && progression.total > 0 && progression.faites >= progression.total) return { texte: "Voir mes réponses", lien: "/jungles?q=recap" };
   if (phase === "propositions") return { texte: progression.faites > 0 ? "Continuer" : "Proposer mes candidats", lien: "/jungles?q=suite" };
   if (phase === "vote") return { texte: progression.faites > 0 ? "Continuer le vote" : "Voter", lien: "/jungles?q=suite" };
-  if (phase === "nominations") return { texte: "Voir les nommés", lien: "/jungles" };
+  if (phase === "nominations") return { texte: "Voir les nommés", lien: "/jungles?q=nommes" };
   if (phase === "publiee") return { texte: "Voir les gagnants", lien: `/historique/${e.id}` };
   if (phase === "ceremonie" && admin) return { texte: "Ouvrir le diaporama", lien: "/ceremonie" };
   return null;
 }
 
-/** L'édition précédente, en petit sur l'affiche : son année et où la revoir (palmarès et récap de la bande). */
-export type EditionPassee = { annee: number; lien: string };
-
-/** L'édition d'avant la plus récente. Une seule : directement son palmarès ; plusieurs : la liste des éditions. */
-export function editionPassee(passees: EditionResumeDTO[], enCours: EditionResumeDTO | null): EditionPassee | null {
-  const autres = passees.filter((e) => e.id !== enCours?.id).sort((a, b) => b.annee - a.annee);
-  if (autres.length === 0) return null;
-  return { annee: autres[0].annee, lien: autres.length === 1 ? `/historique/${autres[0].id}` : "/historique" };
-}
-
 /**
- * L'affiche des awards, le widget des Jungles sur l'accueil : le titre en grand, les trois temps,
- * et l'action du moment. Visiteur : créer son compte. En jaune, posée sur le comptoir comme un objet.
+ * L'affiche des awards : le titre en grand, les trois temps, et l'action du moment. Visiteur : créer son compte.
+ * En jaune, posée sur le comptoir comme un objet. Sur l'accueil (avec la figurine), et en tête de la page The Jungles (avec son étiquette).
  */
 export function Affiche({
   edition,
@@ -65,7 +55,7 @@ export function Affiche({
   connecte,
   admin = false,
   figurine = false,
-  passee = null,
+  etiquette = false,
 }: {
   edition: EditionResumeDTO | null;
   perso: EditionDTO | null;
@@ -73,8 +63,8 @@ export function Affiche({
   admin?: boolean;
   /** Le membre de la bande en 3D qui lâche sa phrase : sur l'accueil seulement. */
   figurine?: boolean;
-  /** L'édition d'avant, à revoir : un petit bouton à côté de l'année. */
-  passee?: EditionPassee | null;
+  /** L'étiquette « En cours » ou « Terminée », sur la page The Jungles où les éditions sont côte à côte. */
+  etiquette?: boolean;
 }) {
   const phase: Phase = perso?.phase ?? edition?.phase ?? "preparation";
   const nom = edition?.nom ?? perso?.nom ?? "The Jungles";
@@ -89,15 +79,9 @@ export function Affiche({
   return (
     <section className="affiche" data-perso={figurine || undefined} aria-labelledby="affiche-titre">
       <div className="affiche-texte">
+        {etiquette && <span className="etiquette-edition">{phase === "publiee" ? "Terminée" : phase === "preparation" ? "Bientôt" : "En cours"}</span>}
         <NomEdition nom={nom} annee={annee} numero={numero} id="affiche-titre" />
       </div>
-
-      {passee && (
-        <Link href={passee.lien} prefetch={false} className="affiche-passee-lien">
-          Revoir {passee.annee}
-          <Icone nom="droite" />
-        </Link>
-      )}
 
       {figurine && <Figurine />}
 
@@ -115,14 +99,14 @@ export function Affiche({
         {calendrier && <p className="affiche-quand">{consigneDatee(phase, calendrier)}</p>}
         {avance && <Progression faites={avance.faites} total={avance.total} libelle="Ton avancement" />}
         {!connecte ? (
-          <>
+          <div className="affiche-entree">
             <LienEntree vers="/inscription" className="bouton large">
               Créer mon compte
             </LienEntree>
             <LienEntree vers="/connexion" className="bouton texte">
               Se connecter
             </LienEntree>
-          </>
+          </div>
         ) : action ? (
           <Link href={action.lien} className="bouton large">
             {action.texte}

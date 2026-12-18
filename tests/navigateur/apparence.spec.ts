@@ -59,8 +59,10 @@ test("avec un compte : le choix est dans le profil", async ({ page }) => {
   await expect(theme(page)).toHaveAttribute("data-apparence", "sombre");
 
   // Sur les pages des Jungles, le jaune passe à la nuit ; la navigation garde le thème.
-  await page.getByRole("link", { name: "Jungles" }).first().click();
-  await expect(page).toHaveURL(/\/jungles/);
+  await page.getByRole("link", { name: "The Jungles" }).first().click();
+  await expect(page).toHaveURL(/\/jungles$/);
+  await page.locator(".editions .affiche-actions a.bouton.large").click();
+  await expect(page).toHaveURL(/\/jungles\?q=/);
   await expect(theme(page)).toHaveAttribute("data-theme", "sombre");
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(35, 29, 14)");
 

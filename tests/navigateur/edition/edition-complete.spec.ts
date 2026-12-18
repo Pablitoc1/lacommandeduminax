@@ -107,7 +107,10 @@ test("1. propositions : l'admin ouvre, les amis proposent", async () => {
 test("2. nominations : les nommés s'affichent ; rouvrir les propositions puis réannoncer", async () => {
   await lancerEtape(admin.page, "Annoncer les nommés", "Ouvrir le vote");
   const ami = amis[0].page;
+  // L'onglet The Jungles montre l'affiche ; son action ouvre les nommés.
   await ami.goto("/jungles");
+  await ami.getByRole("link", { name: "Voir les nommés" }).click();
+  await expect(ami).toHaveURL(/\/jungles\?q=nommes$/);
   await expect(ami.getByRole("heading", { level: 1, name: "Les nommés" })).toBeVisible();
   // Un thème par écran : on va jusqu'au cinéma.
   for (let i = 0; i < 10 && !(await ami.getByRole("heading", { level: 2, name: "Cinéma" }).isVisible()); i++) {
@@ -236,7 +239,9 @@ test("4. cérémonie : l'admin seul voit les résultats ; diaporama et bouton «
 test("5. palmarès publié : tout le monde le voit, l'image se télécharge, le récap est prêt", async () => {
   await lancerEtape(admin.page, "Publier les gagnants");
   const ami = amis[0].page;
+  // L'onglet The Jungles : l'affiche de 2026 mène aux gagnants.
   await ami.goto("/jungles");
+  await ami.locator(".editions .affiche").getByRole("link", { name: "Voir les gagnants" }).click();
   await expect(ami).toHaveURL(/\/historique\/[0-9a-f-]{36}$/);
   await expect(ami.getByRole("heading", { level: 1, name: "The Jungles 2026" })).toBeVisible();
   await ami.getByRole("list", { name: "Thèmes" }).getByRole("button", { name: /^Cinéma/ }).click();

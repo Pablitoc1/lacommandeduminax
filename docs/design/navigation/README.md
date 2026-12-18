@@ -1,6 +1,6 @@
 # Accueil et navigation : Accueil, The Jungles, Jeux
 
-*Proposition du 18/12/2026 (designer), en attente du feu vert du PO. Rien n'est construit.*
+*Proposition du 18/12/2026 (designer), validée par le PO le 18/12 (« parfait j'aime beaucoup ce nouveau layout plus propre et plus simple »). Construite : PR 37. Décision : `docs/decisions/validees/2026-12-18-accueil-navigation.md`.*
 
 Maquette cliquable (téléphone 390 x 664 et ordinateur 1280 x 720, clair et sombre) : canvas Claude `32e58c10-e967-4b7f-8ffb-1cf76f7993df` (https://claude.ai/artifact/7HXXkKCBYEfRjuhWg5HJ5t).
 
@@ -19,3 +19,10 @@ Le PO trouve l'accueil et le menu trop compliqués. Chaque jeu a ajouté un widg
 - Un nouveau jeu = une entrée de plus dans une liste (carte + lien) : ni l'accueil ni le menu ne changent.
 - Un futur événement prend la place de l'affiche sur l'accueil ; un autre type d'événement aurait sa propre page, construite de la même façon (une carte par édition).
 - Tient sans défiler sur iPhone (390 x 664 utiles) et sur ordinateur 1280 x 720.
+
+## Où c'est dans le code
+- Menu : `src/components/site/LiensNavigation.tsx` (mêmes 3 onglets pour tous, visiteurs compris) ; Admin : bouton dans `src/app/(site)/profil/page.tsx`.
+- Les jeux : `src/components/jeux/cartes.ts` (la liste, l'état, l'ordre) et `CarteJeu.tsx` (le dessin de chaque jeu, la rangée de l'accueil). **Un nouveau jeu = une entrée dans `cartesJeux` et son dessin dans `Dessin`.**
+- Accueil : `src/app/(site)/page.tsx` ; Jeux : `src/app/(site)/jeux/page.tsx` ; The Jungles : `src/app/(site)/jungles/page.tsx` (`?q=` ouvre les questions, `?q=nommes` les nommés).
+- Styles : `src/styles/accueil.css` (classes `carte-jeu`, `cj-…`, `rangee-jeux`, `grille-jeux`, `editions`, `carte-edition`).
+- Toute nouvelle carte doit garder l'accueil sans défilement à 390 x 664 et 1280 x 720 (test « membre : l'accueil = l'affiche des Jungles et la rangée des jeux »).
