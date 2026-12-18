@@ -1,6 +1,6 @@
 # Tests automatiques : ce qui est couvert et comment les lancer
 
-*Tenu par le testeur. Mis à jour le 17/12/2026.*
+*Tenu par le testeur. Mis à jour le 18/12/2026.*
 
 Chaque pull request rejoue tous les parcours ci-dessous dans un vrai navigateur, sur une base PostgreSQL neuve. Un parcours cassé bloque la fusion et la préproduction.
 
@@ -17,6 +17,7 @@ Chaque pull request rejoue tous les parcours ci-dessous dans un vrai navigateur,
 | Réseau : envoi raté pendant une mise à jour réessayé (PR 68), deux échecs = « Le site vient d'être mis à jour » + Recharger, hors connexion, idées qui ne chargent pas + Recharger | `reseau.spec.ts` |
 | Pages cachées gardées par Next : menu du bas, en-tête et fond identiques après les questions et le récap (PR 70 et 71) | `navigation.spec.ts` |
 | Récap « Mon année » : ouverture, lecture jusqu'à la carte, image, fermeture, chacun le sien | `recap.spec.ts`, `navigation.spec.ts` |
+| Récaps en cartes : règles de tout paquet (secret, édition une seule fois, vocabulaire, avant/après) en tests unitaires ; écrans, export et fin des nominations en attente des chantiers B, D, E (`docs/taches/T-tests-recap-cartes.md`) | `recap-cartes.spec.ts`, `tests/unitaires/cartes-regles.test.ts` |
 | Éditions passées : palmarès 2025 un thème par écran, image PNG, diaporama (suivante, précédente, clavier, son, adresse d'une diapo, quitter) | `historique.spec.ts` |
 | Admin : réservé, étapes, dates affichées sur l'accueil, lien de cérémonie, participation, retrait d'une proposition hors sujet, lien de récupération (utilisé une seule fois), organisateur, désactiver et réactiver | `admin.spec.ts` |
 | Édition complète, 1 admin et 3 amis : propositions, nommés, rouvrir les propositions, vote (podium, modifiable, secret, extraits, 390 px), Merci du vote, cérémonie (résultats cachés aux amis, diaporama, « Voir la vidéo » YouTube sans contacter YouTube avant le clic), palmarès publié, image, 2026 dans l'historique, récap après le vote | `edition/edition-complete.spec.ts` |
