@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { adresseAuHasard } from "./aide";
+import { adresseAuHasard, creerCompte } from "./aide";
 
 test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
 
@@ -57,4 +57,18 @@ test("Inviter, au téléphone : la feuille de partage du téléphone reçoit le 
   expect(partages).toHaveLength(1);
   expect(partages[0].url).toBe(new URL(page.url()).origin);
   await expect(page.getByRole("dialog", { name: "Inviter" })).toBeHidden();
+});
+
+test("membre : l'icône Inviter est dans le haut, à côté de Réglages, et tient sur une ligne", async ({ page }) => {
+  await creerCompte(page, "inviter");
+  await page.goto("/jeux");
+  const haut = page.locator("header.haut");
+  const inviter = haut.getByRole("button", { name: "Inviter des amis" });
+  const reglages = haut.getByRole("button", { name: "Réglages" });
+  await expect(inviter).toBeVisible();
+  const [a, b] = [await inviter.boundingBox(), await reglages.boundingBox()];
+  expect(a && b && a.x < b.x && Math.abs(a.y - b.y) < 4).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await inviter.click();
+  if (!test.info().project.use.isMobile) await expect(page.getByRole("dialog", { name: "Inviter" })).toBeVisible();
 });
