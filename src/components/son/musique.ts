@@ -5,12 +5,13 @@
  *
  * Une ambiance pour le site (le comptoir), une pour les awards (les Jungles, jazz de salon avec la cloche)
  * et une par jeu (le PO, 18/12) : polar pour le contrat, jeu télévisé pour la balance, hip-hop à la craie
- * pour la Tierlist, salle d'attente pour la file, petite console pour la course du rat. Fondu de l'une à l'autre.
+ * pour la Tierlist, salle d'attente pour la file, petite console pour la course du rat, taverne pour le nain.
+ * Règle du PO (18/12) : chaque nouveau jeu a sa petite musique dans son thème. Fondu de l'une à l'autre.
  */
 import { auDemarrage, voiesAudio } from "./moteur";
 import { reglages, suivreReglages } from "./reglages";
 
-export type Ambiance = "comptoir" | "jungles" | "contrat" | "balance" | "tierlist" | "file" | "course";
+export type Ambiance = "comptoir" | "jungles" | "contrat" | "balance" | "tierlist" | "file" | "course" | "nain";
 
 type Mesure = {
   accord: number[];
@@ -176,6 +177,29 @@ const PARTITIONS: Record<Ambiance, Partition> = {
     cloche: false,
     feutre: 2600,
     vinyle: 0.25,
+  },
+  // Le nain et les 5 questions : taverne de nains, gigue en mineur, bois qui claque, un duel qui sourit.
+  nain: {
+    tempo: 108,
+    swing: 0.33,
+    mesures: [
+      { accord: [50, 57, 62, 65], basse: [38, 0, 45, 0, 38, 0, 45, 0] }, // Rém
+      { accord: [48, 55, 60, 64], basse: [36, 0, 43, 0, 36, 0, 43, 0] }, // Do
+      { accord: [46, 53, 58, 62], basse: [34, 0, 41, 0, 34, 0, 41, 0] }, // Si♭
+      { accord: [45, 52, 57, 61], basse: [33, 0, 40, 0, 33, 0, 45, 44] }, // La
+    ],
+    clavier: "marimba",
+    relances: [],
+    arpege: true,
+    melodie: 0.3,
+    basse: "pizz",
+    grosseCaisse: [0, 4],
+    caisseClaire: [],
+    charleston: "aucun",
+    bord: [2, 3, 6, 7],
+    cloche: false,
+    feutre: 2800,
+    vinyle: 0.2,
   },
   // La course du rat : ça file, petite console, arpèges et basse qui pousse.
   course: {
@@ -419,7 +443,7 @@ function jouerCroche(l: Lecture, t: number) {
   if (p.arpege) {
     // L'accord égrené, une note par croche, en montant puis en redescendant.
     const ordre = [0, 1, 2, 3, 2, 1, 2, 3];
-    touche(l, m.accord[ordre[croche] % m.accord.length] + 12, t, croche % 2 === 0 ? 1 : 0.7, noire * 0.45);
+    touche(l, m.accord[ordre[croche] % m.accord.length] + (p.clavier === "marimba" ? 0 : 12), t, croche % 2 === 0 ? 1 : 0.7, noire * 0.45);
   } else {
     // L'accord en début de mesure, égrené comme une main, parfois relancé plus doucement.
     const relance = p.relances.find(([k]) => k === croche);
