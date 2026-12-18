@@ -11,7 +11,6 @@ import { Icone } from "@/components/ui/Icone";
 import { useSaisieRattrapee } from "@/components/ui/useSaisieRattrapee";
 import { classeTitre, teinteDe } from "../couverture";
 import { BoutonExtrait, morceauDe } from "@/components/ui/Extrait";
-import { ecouter } from "@/components/ui/lecteur";
 import { Danse } from "@/components/ui/Danse";
 import { volerVersAssiette } from "../vol";
 
@@ -204,6 +203,7 @@ function ListeMembres({
               type="button"
               className="membre"
               aria-pressed={choisi}
+              data-son="pose"
               aria-disabled={(plein && !choisi) || undefined}
               onClick={(e) => {
                 if (!choisi && !plein) volerVersAssiette(e.currentTarget.querySelector(".membre-tete .tete"));
@@ -428,11 +428,11 @@ function Mur({
                 type="button"
                 className="tuile"
                 aria-pressed={choisi}
+                data-son="pose"
                 aria-disabled={(plein && !choisi) || undefined}
                 onClick={(e) => {
                   if (!choisi && !plein) volerVersAssiette(e.currentTarget.querySelector(".tuile-image"));
-                  // Choisir un artiste fait entendre son titre le plus connu.
-                  if (!choisi && !plein && morceau && c.genre === "oeuvre" && c.oeuvre.type === "artiste") ecouter(morceau);
+                  // Choisir ne lance pas de son (le PO, 18/12) : l'extrait se joue seulement avec son bouton.
                   onBasculer(versEntree(c));
                 }}
                 aria-label={`${nomCandidat(c)}${detail ? `, ${detail}` : ""}${nb ? `, proposé ${nb} fois` : ""}`}

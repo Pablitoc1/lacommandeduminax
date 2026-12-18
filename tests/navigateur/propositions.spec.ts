@@ -100,6 +100,12 @@ test("les idées de musique ont un bouton lecture : l'extrait joue, la barre s'a
   const idees = mur(page, "Idées");
   const lecture = idees.getByRole("button", { name: "Écouter un extrait de PLK" });
   await expect(lecture).toBeVisible();
+  // Choisir un artiste ne lance aucun son (le PO, 18/12).
+  await idees.getByRole("button", { name: /^PLK/ }).click();
+  await expect(idees.getByRole("button", { name: /^PLK/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".barre-lecture")).toBeHidden();
+  await idees.getByRole("button", { name: /^PLK/ }).click();
+  await expect(idees.getByRole("button", { name: /^PLK/ })).toHaveAttribute("aria-pressed", "false");
   // Le bouton lecture est à côté de l'affiche, pas dedans : écouter ne choisit pas.
   await lecture.click();
   const barre = page.locator(".barre-lecture");
@@ -213,4 +219,24 @@ test("Terminer : l'écran de fin, ce qui reste à faire, Mes réponses et retour
   // L'accueil montre l'avancement.
   await page.goto("/");
   await expect(page.getByText("1 / 41")).toBeVisible();
+});
+
+test("ordinateur : retour et Suivant au même endroit sur chaque sorte de question, à l'écran sans défiler", async ({ page, isMobile }) => {
+  test.skip(isMobile, "au téléphone, la barre du bas est collée en bas de l'écran");
+  await creerCompte(page, "boutons");
+  // Écran d'ordinateur portable assez bas, comme Safari avec ses barres (le PO, 18/12).
+  await page.setViewportSize({ width: 1470, height: 760 });
+  const positions: Record<string, { haut: number; bas: number }> = {};
+  // Une note, trois affiches, une seule affiche, des pochettes carrées, un membre.
+  for (const q of ["note", "s-top", "s-lachee", "m-artiste", "j-temps", "b-perso"]) {
+    await page.goto(`/jungles?q=${q}`);
+    const bouton = page.locator(".bas-questions .bouton");
+    await expect(bouton).toBeVisible();
+    await expect(page.locator(".questionnaire .titre-question")).toBeVisible();
+    const boite = (await bouton.boundingBox())!;
+    positions[q] = { haut: Math.round(boite.y), bas: Math.round(boite.y + boite.height) };
+  }
+  const hauts = new Set(Object.values(positions).map((p) => p.haut));
+  expect(hauts.size, JSON.stringify(positions)).toBe(1);
+  for (const [q, p] of Object.entries(positions)) expect(p.bas, `${q} : le bouton dépasse de l'écran`).toBeLessThanOrEqual(760);
 });

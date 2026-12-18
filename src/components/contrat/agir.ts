@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import type { Resultat } from "@/lib/types";
+import { jouerEffet } from "@/components/son/effets";
 
 /** Lance une action du contrat ; garde son erreur à afficher. La page se met à jour seule (refresh côté serveur). */
 export function useAgir() {
@@ -13,8 +14,10 @@ export function useAgir() {
     setQuoi(nom);
     demarrer(async () => {
       const r = await action();
-      if (r.ok) ensuite?.(r.donnees);
-      else setErreur(r.message);
+      if (r.ok) {
+        jouerEffet("tampon"); // chaque geste du contrat est un coup de tampon sur le papier
+        ensuite?.(r.donnees);
+      } else setErreur(r.message);
     });
   }
   /** Le bouton qui tourne pendant son action. */

@@ -21,6 +21,7 @@ Chaque pull request rejoue tous les parcours ci-dessous dans un vrai navigateur,
 | Éditions passées : palmarès 2025 un thème par écran, image PNG, diaporama (suivante, précédente, clavier, son, adresse d'une diapo, quitter) | `historique.spec.ts` |
 | Admin : réservé, étapes, dates affichées sur l'accueil, lien de cérémonie, participation, retrait d'une proposition hors sujet, lien de récupération (utilisé une seule fois), organisateur, désactiver et réactiver | `admin.spec.ts` |
 | Édition complète, 1 admin et 3 amis : propositions, nommés, rouvrir les propositions, vote (podium, modifiable, secret, extraits, 390 px), Merci du vote, cérémonie (résultats cachés aux amis, diaporama, « Voir la vidéo » YouTube sans contacter YouTube avant le clic), palmarès publié, image, 2026 dans l'historique, récap après le vote | `edition/edition-complete.spec.ts` |
+| Son : rien avant un geste, musique qui démarre, réglage qui la coupe pour de bon et reste gardé, volume qui la rallume, bouton dans un jeu plein écran | `son.spec.ts` |
 | Confort iPhone : cibles de 44 px, pas de zoom forcé, pas d'emoji, pas de défilement de côté, menu du bas, mouvements réduits | `iphone.spec.ts` |
 | Vitesse ressentie sur téléphone (bloquante) et poids (information) de chaque page | `budgets.spec.ts` (voir `budgets.md`) |
 
