@@ -59,12 +59,6 @@ export function jouer(morceau: Morceau): void {
   }
 }
 
-/** Joue l'extrait, sauf s'il est déjà en cours (choisir un artiste fait entendre son titre le plus connu). */
-export function ecouter(morceau: Morceau): void {
-  if (etat.morceau?.cle === morceau.cle && etat.etat !== "erreur") return;
-  jouer(morceau);
-}
-
 export function arreter(): void {
   if (audio) {
     audio.pause();
