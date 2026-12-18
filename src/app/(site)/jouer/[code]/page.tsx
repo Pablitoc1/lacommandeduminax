@@ -14,7 +14,14 @@ import { existe, joueurPresent } from "@/server/salons/service";
 /** Un code mène au salon de n'importe quel jeu en direct : La balance ou La file. */
 export async function generateMetadata({ params }: PageProps<"/jouer/[code]">): Promise<Metadata> {
   const code = lireCode((await params).code) ?? "";
-  return { title: code && file.existe(code) ? "La file" : "La balance" };
+  const jeu = code && file.existe(code) ? "La file" : "La balance";
+  const apercu = { title: `Rejoins ma partie de ${jeu}`, description: code ? `Code ${code}, sans compte.` : "Sans compte." };
+  return {
+    title: jeu,
+    description: apercu.description,
+    openGraph: { type: "website", locale: "fr_FR", siteName: "La Commande du Minax", ...apercu },
+    twitter: { card: "summary_large_image", ...apercu },
+  };
 }
 
 export default function PageSalon({ params }: PageProps<"/jouer/[code]">) {

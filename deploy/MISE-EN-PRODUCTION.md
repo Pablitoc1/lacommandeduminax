@@ -1,8 +1,27 @@
 # Mettre le site en production · pas-à-pas pour le PO
 
-*Agent mise-en-ligne. Tout se fait sur ton Mac, dans l'application Terminal. Aucun assistant ne lance la production : toi seul as la clé.*
+*Agent mise-en-ligne. Tout se fait sur ton Mac : d'un clic avec le bouton « Mise en production », ou dans l'application Terminal. Aucun assistant ne lance la production : toi seul as la clé.*
 
 Colle chaque ligne grise dans Terminal, puis appuie sur Entrée. Si quelque chose ne ressemble pas à ce qui est écrit, arrête-toi et copie le message à Claude (jamais une clé ni une phrase secrète).
+
+---
+
+## Le bouton « Mise en production » (depuis le 18/12)
+
+Une app sur ton Mac, la sonnette rouge dans le Dock, remplace les lignes de Terminal de la partie B. Elle fait exactement la même chose que `deploy/production.sh`, avec la même clé, qui reste sur ton Mac.
+
+**L'installer, une seule fois** (Terminal, une ligne) :
+```
+cd ~/Document/minax-installation && git pull && bash deploy/mac/installer-bouton.sh
+```
+Il finit par « Prêt ». La sonnette apparaît dans le Dock. Installer ne met rien en production.
+
+**S'en servir** : un clic sur la sonnette.
+1. Une fenêtre demande la **phrase secrète de la clé de production**.
+2. Une fenêtre montre la version à mettre en ligne. Vérifie qu'elle commence comme celle donnée par Claude, puis clique sur **Mettre en ligne** (ou **Annuler** : rien ne change).
+3. Attends 1 à 2 minutes. La fenêtre de fin dit **« C'est en ligne »**, avec les lignes « attention » à copier à Claude s'il y en a. En cas d'erreur, clique sur **Copier pour Claude** et colle-le dans le fil.
+
+Le déroulé complet de chaque lancement est gardé dans `~/Library/Logs/minax-production.log`. Pour un retour en arrière à une version précise, utilise Terminal (partie C).
 
 ---
 
@@ -42,12 +61,12 @@ Dis à Claude « répétition faite », avec ce que les étapes 3 et 4 ont affic
 Seulement quand Claude t'a dit que tout est vert dans le dossier de livraison (`docs/livraison/`), et qu'il t'a donné **la version** à mettre en ligne (les 8 premiers caractères suffisent pour comparer).
 
 1. Ouvre une dernière fois https://preprod.lacommandeduminax.com sur ton téléphone.
-2. Dans Terminal :
+2. Clique sur la sonnette « Mise en production » dans le Dock (voir plus haut). Sans le bouton, dans Terminal :
    ```
    cd ~/Document/minax-installation && git pull && bash deploy/production.sh
    ```
-3. Tape ta phrase secrète. Vérifie que la version affichée après « Version à mettre en production » commence comme celle donnée par Claude. Si oui, tape `oui`. Sinon, tape `non` et demande à Claude.
-4. Attends 1 à 2 minutes. La dernière ligne doit être : `C'est en ligne : https://lacommandeduminax.com répond.`
+3. Tape ta phrase secrète. Vérifie que la version affichée commence comme celle donnée par Claude. Si oui, clique sur « Mettre en ligne » (dans Terminal : tape `oui`). Sinon, annule (`non`) et demande à Claude.
+4. Attends 1 à 2 minutes. La fin doit dire : `C'est en ligne` (dans Terminal : `C'est en ligne : https://lacommandeduminax.com répond.`).
 5. **Tout de suite**, avant de partager le lien : sur ton téléphone, ouvre https://lacommandeduminax.com et crée ton compte (ton pseudo, puis Face ID).
 6. Deviens administrateur de la production (remplace `TON_PSEUDO`) :
    ```
@@ -62,7 +81,7 @@ Seulement quand Claude t'a dit que tout est vert dans le dossier de livraison (`
 
 ## C · Si ça se passe mal
 
-- **Le script s'arrête avec « ERREUR » ou « Attention »** : ne relance rien. Copie tout le texte affiché à Claude.
+- **Le script s'arrête avec « ERREUR » ou « Attention »** (ou le bouton affiche une erreur) : ne relance rien. Copie tout le texte affiché à Claude (avec le bouton : « Copier pour Claude »). Seule exception : une phrase secrète refusée, tu peux réessayer.
 - **Le site marche mais une nouvelle version pose problème** : Claude te donne l'ancienne version, et tu lances :
   ```
   cd ~/Document/minax-installation && bash deploy/production.sh LA_VERSION_DONNEE_PAR_CLAUDE
