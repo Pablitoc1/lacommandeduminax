@@ -27,7 +27,8 @@ Dans l'en-tête du site, la tête qui tourne est le vrai modèle 3D, dessiné en
 Sur l'affiche de l'accueil, un membre de la bande en entier, en vrai modèle 3D, lâche sa phrase culte ; un toucher fait parler le suivant.
 
 - Les phrases sont dans `src/components/accueil/phrases.json` : un membre (son id dans `bande.json`) et sa phrase. Ajouter une ligne suffit, si le membre a son modèle.
-- `node cuire-corps.mjs <id>` fabrique le modèle du personnage entier (`public/bande/corps/<id>.corps`, 65 à 80 Ko). Sans nom, il fait tous les membres qui ont une phrase. Compter une minute sur un Mac, 3 à 6 minutes sans carte graphique (session cloud : `CHEMIN_CHROMIUM=/opt/pw-browsers/chromium`).
+- `node cuire-corps.mjs <id>` fabrique le modèle du personnage entier (`public/bande/corps/<id>.corps`, 80 à 120 Ko). Sans nom, il fait tous les membres qui ont une phrase. Compter une ou deux minutes sur un Mac, 3 à 5 minutes sans carte graphique, 18 pour le randonneur (session cloud : `CHEMIN_CHROMIUM=/opt/pw-browsers/chromium`, quatre personnages à la fois au plus).
+- Un personnage dans le personnage (le compagnon du randonneur) se pose avec `H a=compagnon(…);U(h,a.d*…,a.m+30);` : le cuiseur reconnaît cette forme. Ses matières, décalées, doivent rester sous 48.
 - Le script met aussi à jour `src/components/accueil/corps.json` : les navigateurs rechargent alors le nouveau modèle au lieu de garder l'ancien.
 - Le poids compte : l'accueil a droit à 400 Ko en tout, logo et modèle compris (`docs/qualite/budgets.md`). Si un modèle dépasse 80 Ko, monter `TOLERANCE` dans le script.
 
