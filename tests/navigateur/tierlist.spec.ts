@@ -68,7 +68,7 @@ test("sans compte : créer, classer et récupérer l'image", async ({ page, requ
   expect(r.headers()["content-type"]).toContain("image/png");
 
   // Elle est dans la liste, pour tout le monde.
-  await page.goto("/tierlist");
+  await page.goto("/tierlist/toutes");
   await expect(page.getByRole("heading", { name: "Qui survit aux zombies" }).or(page.getByRole("link", { name: /Qui survit aux zombies/ })).first()).toBeVisible();
 });
 
@@ -139,4 +139,26 @@ test("modèle Jungle : les 9 membres d'office, on en retire, on en remet ; puis 
   await page.goto(chemin);
   await expect(page.getByRole("button", { name: "Commencer" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Modifier les cartes" })).toHaveCount(0);
+});
+
+test("l'accueil : une démo, une action, les règles derrière « ? », la liste à part", async ({ page }) => {
+  await page.goto("/tierlist");
+  await expect(page.getByRole("heading", { name: "Tierlist", level: 1 })).toBeVisible();
+  // Une seule action principale, visible sans défiler ; les règles ne sont pas affichées.
+  const action = page.locator(".j-accueil-actions > .bouton.large").first();
+  await expect(action).toBeInViewport({ ratio: 1 });
+  await expect(action).toHaveText(/^(Classer|Créer une tierlist)$/);
+  await expect(page.getByText("Touche une carte posée")).toHaveCount(0);
+  await page.getByRole("button", { name: "Comment jouer" }).click();
+  await expect(page.getByRole("dialog", { name: "Comment jouer" })).toContainText("Touche une carte posée");
+  await page.getByRole("button", { name: "Fermer" }).click();
+  await page.getByRole("link", { name: "Toutes les tierlists" }).click();
+  await expect(page).toHaveURL(/\/tierlist\/toutes$/);
+  await expect(page.getByRole("heading", { name: "Toutes les tierlists" })).toBeVisible();
+  // Sur ordinateur : le titre et l'action à gauche, la démo à droite.
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/tierlist");
+  const titre = await page.getByRole("heading", { name: "Tierlist", level: 1 }).boundingBox();
+  const demo = await page.locator(".j-accueil-demo").boundingBox();
+  expect(titre!.x + titre!.width).toBeLessThan(demo!.x);
 });

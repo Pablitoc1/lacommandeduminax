@@ -51,10 +51,19 @@ test("demander un contrat, le lire, l'accepter, envoyer la preuve", async ({ pag
 
   await carteJeu.click();
   await expect(page).toHaveURL(/\/contrat$/);
+  // Sans contrat, l'accueil du jeu : écrire en rouge, demander à côté, les règles derrière « ? ».
+  await expect(page.getByRole("heading", { name: "Le contrat", level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Écrire un contrat" })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "Demander un contrat" })).toBeInViewport({ ratio: 1 });
+  await page.getByRole("button", { name: "Comment jouer" }).click();
+  await expect(page.getByRole("dialog", { name: "Comment jouer" })).toContainText("Dans la pile");
+  await page.getByRole("button", { name: "Fermer" }).click();
   await page.getByRole("button", { name: "Demander un contrat" }).click();
   const carte = page.locator(".ct-carte");
   await expect(carte).toBeVisible();
   await expect(carte.locator(".ct-tampon")).toHaveText("Secret");
+  // Le contrat en main, les règles restent derrière « ? ».
+  await expect(page.getByRole("button", { name: "Comment jouer" })).toBeVisible();
   await toutTientSansDefiler(page, "Accepter le contrat");
   // Un seul contrat à la fois.
   await expect(page.getByRole("button", { name: "Demander un contrat" })).toHaveCount(0);

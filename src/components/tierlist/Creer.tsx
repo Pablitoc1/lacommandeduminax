@@ -60,7 +60,7 @@ export function Creer() {
     <div className="tl-creation tl-large">
       <div className="tl-creation-gauche pile">
         <div className="tl-entete">
-          <Link href="/tierlist" className="rond -ml-2" aria-label="Toutes les tierlists">
+          <Link href="/tierlist/toutes" className="rond -ml-2" aria-label="Toutes les tierlists">
             <Icone nom="gauche" />
           </Link>
           <h1 className="titre">Nouvelle tierlist</h1>
