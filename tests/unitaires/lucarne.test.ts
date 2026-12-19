@@ -1,7 +1,8 @@
 /** La lucarne (docs/design/lucarne/README.md) : les règles du match, le tournoi, les images du duel. */
 import { describe, expect, it } from "vitest";
 import { creerManette, creerSuivi, emballer, type ImageMatch } from "@/lib/lucarne/duel";
-import { creerIA, creerMatch, FIGURINES, IDS_FIGURINES, PAS, pas, TERRAIN, type Match } from "@/lib/lucarne/regles";
+import { compter, COMPTEURS_VIDES, enFetes, estDebloque, estVisible, joursDeFetes, lireCompteurs, nouveaux, plusProche } from "@/lib/lucarne/objectifs";
+import { creerIA, creerMatch, FIGURINES, IDS_A_GAGNER, IDS_DE_BASE, IDS_FIGURINES, PAS, pas, TERRAIN, type IdFigurine, type Match } from "@/lib/lucarne/regles";
 import { adversairesDe, NB_TOURS, niveauDuTour, pointsMax, pointsVictoire, tourPlausible } from "@/lib/lucarne/tournoi";
 
 /** Joue un match entre deux ordinateurs jusqu'au bout (but en or compris), au plus `max` secondes. */
@@ -11,10 +12,11 @@ function jouer(m: Match, max = 240) {
 }
 
 describe("le match", () => {
-  it("neuf figurines, chacune avec un surnom, un pouvoir et des mesures", () => {
+  it("neuf figurines de départ et sept à gagner, chacune avec un surnom, un pouvoir et des mesures", () => {
     expect(FIGURINES.map((f) => f.id)).toEqual([...IDS_FIGURINES]);
+    expect([IDS_DE_BASE.length, IDS_A_GAGNER.length]).toEqual([9, 7]);
     for (const f of FIGURINES) {
-      expect(f.nom).toMatch(/^(Le |L')/);
+      expect(f.nom).toMatch(/^(Le |La |L')/);
       expect(f.pouvoir.length).toBeGreaterThan(0);
     }
   });
@@ -70,6 +72,75 @@ describe("le match", () => {
     }
   });
 
+  it("les sept personnages à gagner jouent un match jusqu'au bout, pouvoirs compris", () => {
+    const paires: [IdFigurine, IdFigurine][] = [["rat", "controleur"], ["troll", "livreur"], ["arbitre", "dore"], ["pere-noel", "rat"], ["dore", "arbitre"], ["dore", "dore"]];
+    for (const [a, b] of paires) {
+      const m = creerMatch(a, b);
+      m.joueurs[0].ia = creerIA(0.7);
+      m.joueurs[1].ia = creerIA(0.7);
+      jouer(m, 400);
+      expect(m.fini, `${a} contre ${b}`).toBe(true);
+      for (const p of m.joueurs) expect(Number.isFinite(p.x) && Number.isFinite(p.y), `${a} contre ${b}`).toBe(true);
+    }
+  });
+
+  it("chaque pouvoir fait ce que dit sa fiche", () => {
+    /** Un match en cours, la jauge de A pleine, puis A lance son pouvoir. */
+    const lancer = (a: IdFigurine, b: IdFigurine = "ours") => {
+      const m = creerMatch(a, b);
+      m.etat = "jeu";
+      m.joueurs[0].jauge = 1;
+      m.joueurs[1].jauge = 0.8;
+      m.joueurs[0].entree.pouvoir = true;
+      pas(m, PAS);
+      m.joueurs[0].entree.pouvoir = false;
+      return m;
+    };
+    let m = lancer("controleur");
+    expect(m.joueurs[1].sonne).toBeGreaterThan(1.9);
+    expect(m.joueurs[1].amende).toBeGreaterThan(1.9);
+    expect(m.joueurs[1].jauge).toBeLessThan(0.01);
+
+    m = lancer("arbitre");
+    expect(m.joueurs[1].exclu).toBeGreaterThan(2.9);
+    for (let t = 0; t < 3.1; t += PAS) pas(m, PAS);
+    expect(m.joueurs[1].exclu).toBe(0);
+    expect(m.joueurs[1].y).toBeGreaterThanOrEqual(0);
+    expect(m.evenements.some((e) => e.type === "retour")).toBe(true);
+
+    m = lancer("troll");
+    expect(m.tour).toMatchObject({ troll: true, duree: 4 });
+
+    m = lancer("pere-noel");
+    expect(m.joueurs[1].glaceT).toBeGreaterThan(4.9);
+    expect(m.neige).toBeGreaterThan(4.9);
+
+    m = lancer("rat");
+    expect(m.joueurs[0].sprintT).toBeGreaterThan(2.9);
+
+    m = lancer("livreur");
+    const o = m.joueurs[1];
+    o.x = 12;
+    for (let t = 0; t < 1.5 && o.sonne <= 0; t += PAS) pas(m, PAS);
+    expect(o.sonne).toBeGreaterThan(1.5);
+
+    // La Figurine d'or copie le pouvoir de l'adversaire.
+    m = lancer("dore", "controleur");
+    expect(m.joueurs[1].amende).toBeGreaterThan(1.9);
+    expect(m.evenements.find((e) => e.type === "copie")).toMatchObject({ id: "controleur" });
+  });
+
+  it("un but de la tête compte pour l'objectif du Rat", () => {
+    const m = creerMatch("nain", "ours");
+    m.etat = "jeu";
+    m.joueurs[1].x = 4;
+    const b = m.ballons[0];
+    Object.assign(b, { x: TERRAIN.L + 0.6, y: 1.5, vx: 5, vy: 0, dernier: 0, dernierType: "tete" });
+    pas(m, PAS);
+    expect(m.joueurs[0].buts).toBe(1);
+    expect(m.joueurs[0].tetes).toBe(1);
+  });
+
   it("le pouvoir se recharge, et part quand on appuie", () => {
     const m = creerMatch("gorille", "ours");
     for (let t = 0; t < 40; t += PAS) pas(m, PAS);
@@ -98,6 +169,49 @@ describe("le tournoi", () => {
     expect(tourPlausible({ ...ok, points: pointsMax(2) + 1 })).toBe(false);
     expect(tourPlausible({ ...ok, tour: NB_TOURS })).toBe(false);
     expect(tourPlausible({ ...ok, duree: 5 })).toBe(false);
+  });
+});
+
+describe("les personnages à gagner", () => {
+  const noel = new Date("2026-12-20T12:00:00Z");
+  const ete = new Date("2027-06-20T12:00:00Z");
+
+  it("au départ, seules les neuf figurines de départ sont jouables ; le Père Noël ne se montre que pendant les fêtes", () => {
+    for (const id of IDS_DE_BASE) expect(estDebloque(id, COMPTEURS_VIDES)).toBe(true);
+    for (const id of IDS_A_GAGNER) expect(estDebloque(id, COMPTEURS_VIDES)).toBe(false);
+    expect(estVisible("pere-noel", COMPTEURS_VIDES, noel)).toBe(true);
+    expect(estVisible("pere-noel", COMPTEURS_VIDES, ete)).toBe(false);
+    expect(estVisible("pere-noel", { ...COMPTEURS_VIDES, noel: 3 }, ete)).toBe(true);
+  });
+
+  it("les fêtes vont du 1er décembre au 2 janvier, heure de Paris", () => {
+    expect(enFetes(new Date("2026-11-30T22:59:00Z"))).toBe(false);
+    expect(enFetes(new Date("2026-11-30T23:01:00Z"))).toBe(true);
+    expect(enFetes(new Date("2027-01-02T22:00:00Z"))).toBe(true);
+    expect(enFetes(new Date("2027-01-02T23:01:00Z"))).toBe(false);
+    expect(joursDeFetes(new Date("2026-12-31T12:00:00Z"))).toBe(3);
+    expect(joursDeFetes(ete)).toBe(0);
+  });
+
+  it("chaque match compte : buts de la tête, victoires, matchs sans encaisser, victoires des fêtes", () => {
+    let c = compter(COMPTEURS_VIDES, { gagne: true, encaisses: 0, tetes: 2 }, noel);
+    c = compter(c, { gagne: false, encaisses: 1, tetes: 3 }, noel);
+    c = compter(c, { gagne: true, encaisses: 2, tetes: 0 }, ete);
+    expect(c).toEqual({ tetes: 5, propres: 1, victoires: 2, duels: 0, noel: 1, coupes: 0 });
+    expect(nouveaux(COMPTEURS_VIDES, c)).toEqual(["rat"]);
+  });
+
+  it("la Figurine d'or arrive après les cinq autres, l'objectif le plus proche est proposé", () => {
+    const presque = { tetes: 5, propres: 3, victoires: 10, duels: 1, noel: 0, coupes: 0 };
+    expect(estDebloque("dore", presque)).toBe(false);
+    expect(plusProche(presque, ete)).toEqual({ id: "arbitre", valeur: 0, total: 1 });
+    expect(nouveaux(presque, { ...presque, coupes: 1 })).toEqual(["arbitre", "dore"]);
+    expect(plusProche({ ...presque, coupes: 1, noel: 3 }, noel)).toBeNull();
+  });
+
+  it("des compteurs abîmés sur l'appareil valent zéro", () => {
+    expect(lireCompteurs({ tetes: -3, victoires: "dix", propres: 2.7, duels: Infinity })).toEqual({ ...COMPTEURS_VIDES, propres: 2 });
+    expect(lireCompteurs(null)).toEqual(COMPTEURS_VIDES);
   });
 });
 

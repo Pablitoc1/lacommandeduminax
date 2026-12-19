@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import "@/styles/lucarne.css";
 import { DuelLucarne } from "@/components/lucarne/DuelLucarne";
 import { lireCode } from "@/lib/balance";
+import { compteursLucarne } from "@/server/lucarne/lecture";
 import { modeSimulation } from "@/server/mode";
 import { identiteDuCompte, jetonAppareil } from "@/server/salons/joueur";
 import * as lucarne from "@/server/salons/lucarne/service";
@@ -33,7 +34,7 @@ async function Duel({ params }: { params: PageProps<"/jeux/lucarne/[code]">["par
   await connection();
   const code = lireCode((await params).code);
   if (!code) redirect("/jeux/lucarne");
-  const [compte, jeton] = await Promise.all([modeSimulation() ? null : identiteDuCompte(), jetonAppareil()]);
+  const [compte, jeton, c] = await Promise.all([modeSimulation() ? null : identiteDuCompte(), jetonAppareil(), modeSimulation() ? null : compteursLucarne()]);
   return (
     <DuelLucarne
       key={code}
@@ -41,6 +42,7 @@ async function Duel({ params }: { params: PageProps<"/jeux/lucarne/[code]">["par
       compte={compte ? { nom: compte.nom, figurine: compte.figurine } : null}
       present={!!jeton && lucarne.joueurPresent(code, jeton)}
       ferme={!lucarne.existe(code)}
+      compteursCompte={c?.ok ? c.donnees : null}
     />
   );
 }

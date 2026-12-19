@@ -100,7 +100,7 @@ function miaule(v: Voies, t: number) {
   o.stop(t + 0.45);
 }
 
-export type SonLucarne = Evenement["type"] | "clic" | "gagne" | "perdu" | "encaisse";
+export type SonLucarne = Evenement["type"] | "clic" | "gagne" | "perdu" | "encaisse" | "debloque";
 
 const EFFETS: Partial<Record<SonLucarne, (v: Voies, t: number, e?: Evenement) => void>> = {
   frappe: (v, t) => {
@@ -180,6 +180,34 @@ const EFFETS: Partial<Record<SonLucarne, (v: Voies, t: number, e?: Evenement) =>
     for (let i = 0; i < 3; i++) note(v, 900 + i * 220, t + i * 0.06, 0.06, 0.08, { forme: "square" });
   },
   pschitt: (v, t) => souffle(v, t, 0.22, 0.12, { type: "highpass", f: 3000 }),
+  // Les personnages à gagner.
+  sprint: (v, t) => {
+    souffle(v, t, 0.35, 0.12, { f: 900, vers: 3400 });
+    note(v, 520, t, 0.18, 0.07, { forme: "triangle", vers: 1300 });
+  },
+  amende: (v, t) => {
+    note(v, 1900, t, 0.06, 0.08, { forme: "square" });
+    note(v, 80, t + 0.07, 0.12, 0.3, { vers: 45 });
+    souffle(v, t + 0.07, 0.12, 0.12, { f: 2500 });
+  },
+  grosbras: (v, t) => {
+    souffle(v, t, 0.6, 0.28, { type: "lowpass", f: 220, q: 0.6, attaque: 0.06 });
+    note(v, 62, t, 0.5, 0.3, { vers: 44 });
+  },
+  colis: (v, t) => souffle(v, t, 0.5, 0.08, { f: 1800, vers: 500 }),
+  livre: (v, t) => {
+    note(v, 120, t, 0.14, 0.32, { vers: 60 });
+    souffle(v, t, 0.12, 0.2, { type: "lowpass", f: 900 });
+    [79, 84].forEach((n, i) => note(v, hz(n), t + 0.12 + i * 0.08, 0.2, 0.05));
+  },
+  carton: (v, t) => {
+    sifflet(v, t);
+    sifflet(v, t + 0.45);
+  },
+  retour: (v, t) => note(v, 300, t, 0.15, 0.07, { forme: "triangle", vers: 700 }),
+  neige: (v, t) => [96, 91, 88, 84, 91, 96].forEach((n, i) => note(v, hz(n), t + i * 0.07, 0.4, 0.04, { forme: "triangle", echo: 0.5 })),
+  copie: (v, t) => [79, 86, 91].forEach((n, i) => note(v, hz(n), t + i * 0.05, 0.3, 0.05, { echo: 0.4 })),
+  debloque: (v, t) => [72, 76, 79, 84, 88, 91].forEach((n, i) => note(v, hz(n), t + i * 0.08, 0.6, 0.06, { forme: "triangle", echo: 0.4 })),
   butEnOr: (v, t) => [76, 79, 83, 88].forEach((n, i) => note(v, hz(n), t + i * 0.1, 0.4, 0.06, { forme: "sawtooth", echo: 0.3 })),
   clic: (v, t) => note(v, 1500, t, 0.035, 0.05, { forme: "triangle" }),
   gagne: (v, t) => [67, 72, 76, 79, 84].forEach((n, i) => note(v, hz(n), t + i * 0.1, 0.5, 0.07, { forme: "sawtooth", echo: 0.35 })),

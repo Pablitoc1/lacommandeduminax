@@ -91,7 +91,9 @@ export function creerSuivi(idA: IdFigurine, idB: IdFigurine) {
   }
 
   function poserJoueur(p: Joueur, a: JoueurEnvoye, b: JoueurEnvoye, u: number) {
-    Object.assign(p, b, { x: melange(a.x, b.x, u), y: melange(a.y, b.y, u), echelle: melange(a.echelle, b.echelle, u), marche: melange(a.marche, b.marche, u) });
+    // Sortie ou retour du carton rouge : il saute d'une place à l'autre, sans passer sous la pelouse.
+    const k = a.exclu > 0 !== b.exclu > 0 ? 1 : u;
+    Object.assign(p, b, { x: melange(a.x, b.x, k), y: melange(a.y, b.y, k), echelle: melange(a.echelle, b.echelle, u), marche: melange(a.marche, b.marche, u) });
   }
 
   function poserBallons(a: Ballon[], b: Ballon[], u: number) {

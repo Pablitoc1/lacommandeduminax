@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- portraits déjà à la bonne taille */
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { FIGURINE_BASE, lirePerso, portraitFigurine } from "@/lib/figurines";
+import { estAGagner, estDebloque, estVisible, joursDeFetes, OBJECTIFS, type Compteurs } from "@/lib/lucarne/objectifs";
 import { FIGURINES, PAR_ID, type IdFigurine } from "@/lib/lucarne/regles";
 import { habitDeSaison } from "@/components/site/periode";
 import { demarrerMoteur, type Moteur, type Tableau, type Touche } from "./moteur";
@@ -273,10 +274,39 @@ export function AideClavier() {
   );
 }
 
-/** La fiche d'une figurine : nom, pouvoir, phrase, trois jauges. */
-export function Fiche({ id }: { id: IdFigurine }) {
+/** Le nom affiché : un personnage secret pas encore gagné ne dit pas qui il est. */
+export const nomVisible = (id: IdFigurine, c: Compteurs) => (estAGagner(id) && OBJECTIFS[id].secret && !estDebloque(id, c) ? "Personnage secret" : PAR_ID[id].nom);
+
+/** La fiche d'une figurine : nom, pouvoir, trois jauges ; verrouillée, son objectif et où on en est. */
+export function Fiche({ id, compteurs }: { id: IdFigurine; compteurs: Compteurs }) {
   const f = PAR_ID[id];
   const barre = (v: number) => <i style={{ "--v": `${Math.round(((v - 0.85) / 0.4) * 100)}%` } as React.CSSProperties} />;
+  const o = estAGagner(id) && !estDebloque(id, compteurs) ? OBJECTIFS[id] : null;
+  if (o) {
+    const v = Math.min(o.total, o.valeur(compteurs));
+    return (
+      <div className="lu-carte lu-fiche">
+        <b>{nomVisible(id, compteurs)}</b>
+        {!o.secret && (
+          <>
+            <span className="lu-pv">{f.pouvoir}</span>
+            <p>{f.texte}</p>
+          </>
+        )}
+        <div className="lu-objectif">
+          <span className="lu-cadenas" aria-hidden="true" />
+          <div>
+            <strong>{o.texte}</strong>
+            {o.fetes && <small>Seulement pendant les fêtes : encore {joursDeFetes()} jours</small>}
+          </div>
+          <em aria-label={`${v} sur ${o.total}`}>
+            {v}/{o.total}
+          </em>
+          <i style={{ "--v": `${Math.round((v / o.total) * 100)}%` } as React.CSSProperties} />
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="lu-carte lu-fiche">
       <b>{f.nom}</b>
@@ -294,15 +324,22 @@ export function Fiche({ id }: { id: IdFigurine }) {
   );
 }
 
-/** Les neuf figurines, en ronds. */
-export function Grille({ choisie, choisir }: { choisie: IdFigurine; choisir: (id: IdFigurine) => void }) {
+/**
+ * Les figurines, en ronds : celles de départ, puis celles à gagner (en ombre avec un cadenas tant que leur objectif
+ * n'est pas atteint). `verrous` faux : seulement les figurines jouables (le duel).
+ */
+export function Grille({ choisie, choisir, compteurs, verrous = true }: { choisie: IdFigurine; choisir: (id: IdFigurine) => void; compteurs: Compteurs; verrous?: boolean }) {
+  const liste = FIGURINES.filter((f) => (verrous ? estVisible(f.id, compteurs) : estDebloque(f.id, compteurs)));
   return (
-    <div className="lu-grille" role="radiogroup" aria-label="Figurine">
-      {FIGURINES.map((f) => (
-        <button key={f.id} type="button" role="radio" aria-checked={f.id === choisie} aria-label={f.nom} onClick={() => choisir(f.id)}>
-          <img src={portrait(f.id)} alt="" />
-        </button>
-      ))}
+    <div className="lu-grille" role="radiogroup" aria-label="Figurine" data-nombre={liste.length > 9 ? "beaucoup" : undefined}>
+      {liste.map((f) => {
+        const ok = estDebloque(f.id, compteurs);
+        return (
+          <button key={f.id} type="button" role="radio" aria-checked={f.id === choisie} aria-label={ok ? f.nom : `${nomVisible(f.id, compteurs)}, verrouillé`} data-verrou={ok ? undefined : ""} onClick={() => choisir(f.id)}>
+            <img src={portrait(f.id)} alt="" />
+          </button>
+        );
+      })}
     </div>
   );
 }

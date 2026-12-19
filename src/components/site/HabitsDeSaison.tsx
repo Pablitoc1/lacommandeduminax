@@ -3,7 +3,8 @@
 import { useEffect } from "react";
 import { habitDeSaison, suivrePeriode } from "./periode";
 
-const PORTRAIT = /(\/bande\/portraits\/[a-z0-9]+?)(?:-noel)?-(128|256|512)\.webp/g;
+// Le Père Noël de La lucarne (pere-noel-<taille>.webp) porte déjà son bonnet : on ne le touche pas.
+const PORTRAIT = /(\/bande\/portraits\/(?!pere-noel-)[a-z0-9]+?)(?:-noel)?-(128|256|512)\.webp/g;
 
 /**
  * À Noël, les têtes des comptes portent le bonnet (le PO, 18/12) : partout où un portrait de figurine s'affiche

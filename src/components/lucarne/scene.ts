@@ -3,7 +3,7 @@
  * les figurines 3D en WebGL, puis le devant (ballons, cages, effets, textes) en 2D. Le monde a son y vers le haut.
  * La scène ne connaît ni React ni le réseau : on lui donne un match (`Match`) et l'heure, elle dessine.
  */
-import { cercles, PAR_ID, R, TERRAIN as T, type Ballon, type Evenement, type IdFigurine, type Joueur, type Match, type Tour, type Valise } from "@/lib/lucarne/regles";
+import { cercles, PAR_ID, R, TERRAIN as T, type Ballon, type Colis, type Evenement, type IdFigurine, type Joueur, type Match, type Tour, type Valise } from "@/lib/lucarne/regles";
 import { devantCage, fond, preparer, type Caches, type Vue } from "./decor";
 import { creerRendu3D, type Modele, type Pose } from "./rendu3d";
 
@@ -16,6 +16,8 @@ export type Toiles = { fond: HTMLCanvasElement; gl: HTMLCanvasElement; devant: H
 
 const hasard = (a: number, b: number) => a + Math.random() * (b - a);
 const CONFETTIS = ["#ffd23f", "#ff5fa2", "#1fb5a8", "#ffffff"];
+/** Une figurine pas encore gagnée, au choix : une ombre. */
+const OMBRE = [0.015, 0.02, 0.045] as const;
 
 export type Scene = ReturnType<typeof creerScene>;
 
@@ -146,6 +148,27 @@ export function creerScene(toiles: Toiles) {
       case "butEnOr":
         texte(T.L / 2, 6.5, "But en or", "#ffd23f");
         break;
+      case "sprint":
+        poussiere(x, 0.3, 12, "#d8d4cc", 3);
+        break;
+      case "amende":
+        texte(x, y, "Amende");
+        break;
+      case "carton":
+        poussiere(x, 1.5, 20, "#ff3b3b", 4);
+        texte(x, y, "Carton rouge", "#ff4a4a");
+        break;
+      case "retour":
+        poussiere(x, 1, 18, "#ffffff", 3);
+        break;
+      case "livre":
+        poussiere(x, y, 16, "#c8a06a", 3.5);
+        texte(x, y + 1.2, "Livré", "#ffd23f");
+        break;
+      case "copie":
+        poussiere(x, 1.4, 16, "#ffd23f", 3);
+        texte(x, y, "Copié", "#ffd23f");
+        break;
       case "but":
         for (let i = 0; i < 40; i++)
           particules.push({ x, y, vx: hasard(-6, 6), vy: hasard(2, 9), vie: hasard(0.8, 1.6), t: 0, c: CONFETTIS[i % 4], r: hasard(0.07, 0.14), g: -10, confetti: true });
@@ -261,6 +284,7 @@ export function creerScene(toiles: Toiles) {
   }
 
   function tour(c: CanvasRenderingContext2D, tr: Tour) {
+    if (tr.troll) return brasDeTroll(c, tr);
     const monte = Math.min(1, tr.t / 0.4) * (tr.t > tr.duree - 0.4 ? (tr.duree - tr.t) / 0.4 : 1);
     const h = tr.h * monte;
     const x0 = tr.x - tr.l / 2;
@@ -297,6 +321,126 @@ export function creerScene(toiles: Toiles) {
     c.lineTo(tr.x + 0.02, h + 0.58);
     c.fill();
     c.restore();
+  }
+
+  /** Le bras du Troll : il sort du sol devant le but, poing serré, et y retourne. */
+  function brasDeTroll(c: CanvasRenderingContext2D, tr: Tour) {
+    const monte = Math.min(1, tr.t / 0.3) * (tr.t > tr.duree - 0.35 ? Math.max(0, (tr.duree - tr.t) / 0.35) : 1);
+    const h = tr.h * monte;
+    const l = tr.l;
+    c.save();
+    c.beginPath();
+    c.rect(tr.x - 1.5, 0, 3, h + 1.2);
+    c.clip();
+    c.fillStyle = "#56704a";
+    c.beginPath();
+    c.moveTo(tr.x - l * 0.42, 0);
+    c.lineTo(tr.x - l * 0.36, h - 0.35);
+    c.lineTo(tr.x + l * 0.36, h - 0.35);
+    c.lineTo(tr.x + l * 0.48, 0);
+    c.fill();
+    c.fillStyle = "rgba(0,0,0,.18)";
+    c.fillRect(tr.x + l * 0.12, 0, l * 0.3, h - 0.4);
+    c.fillStyle = "#c9a227";
+    c.fillRect(tr.x - l * 0.4, h * 0.42, l * 0.84, 0.16);
+    c.fillStyle = "#5f7b52";
+    c.beginPath();
+    c.ellipse(tr.x, h - 0.05, l * 0.52, 0.42, 0, 0, 7);
+    c.fill();
+    c.fillStyle = "#6f8c60";
+    for (let k = 0; k < 4; k++) {
+      c.beginPath();
+      c.arc(tr.x - l * 0.36 + k * l * 0.24, h + 0.26, 0.15, 0, 7);
+      c.fill();
+    }
+    c.strokeStyle = "#3d5233";
+    c.lineWidth = 0.035;
+    for (let k = 1; k < 4; k++) {
+      c.beginPath();
+      c.moveTo(tr.x - l * 0.48 + k * l * 0.24, h + 0.38);
+      c.lineTo(tr.x - l * 0.48 + k * l * 0.24, h + 0.05);
+      c.stroke();
+    }
+    c.restore();
+    if (monte > 0 && monte < 1) {
+      c.fillStyle = "#7a5a3a";
+      for (let k = 0; k < 5; k++) {
+        c.beginPath();
+        c.arc(tr.x - 0.6 + k * 0.3, 0.06 + Math.abs(Math.sin(k * 7 + tr.t * 20)) * 0.25, 0.08, 0, 7);
+        c.fill();
+      }
+    }
+  }
+
+  /** Le colis du Livreur. */
+  function colis(c: CanvasRenderingContext2D, k: Colis, t: number) {
+    c.save();
+    c.translate(k.x, k.y);
+    if (!k.pose) c.rotate(Math.sin(t * 9) * 0.25);
+    c.fillStyle = "#b88a52";
+    c.fillRect(-0.4, -0.3, 0.8, 0.6);
+    c.fillStyle = "#e3cf9a";
+    c.fillRect(-0.4, -0.05, 0.8, 0.1);
+    c.fillRect(-0.05, -0.3, 0.1, 0.6);
+    c.strokeStyle = "#7d5a30";
+    c.lineWidth = 0.04;
+    c.strokeRect(-0.4, -0.3, 0.8, 0.6);
+    c.restore();
+  }
+
+  /** L'amende du Contrôleur, collée sur la tête. */
+  function ticket(c: CanvasRenderingContext2D, x: number, y: number, a: number) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(a);
+    c.fillStyle = "#fbf6e8";
+    c.fillRect(-0.32, -0.2, 0.64, 0.4);
+    c.fillStyle = "#c22";
+    c.fillRect(-0.32, 0.12, 0.64, 0.08);
+    c.fillStyle = "#555";
+    for (let k = 0; k < 3; k++) c.fillRect(-0.24, 0.02 - k * 0.09, k === 2 ? 0.26 : 0.46, 0.035);
+    c.restore();
+  }
+
+  /** Le carton rouge, au-dessus du but de l'exclu, avec les secondes qui restent. */
+  function carton(c: CanvasRenderingContext2D, x: number, y: number, n: number, sx: number, sy: number) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(-0.12);
+    c.fillStyle = "#e02424";
+    c.fillRect(-0.28, -0.4, 0.56, 0.8);
+    c.restore();
+    c.save();
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    texteEcran(c, String(n), ecranX(x) + sx, ecranY(y) + sy + 2, Math.max(16, vue.ppu * 0.42), "#ffffff");
+    c.restore();
+  }
+
+  /** La glace sous les pieds de celui qui glisse (le Père Noël). */
+  function glace(c: CanvasRenderingContext2D, p: Joueur, t: number) {
+    c.fillStyle = "rgba(190,230,255,.55)";
+    c.beginPath();
+    c.ellipse(p.x, 0.03, 1.4, 0.2, 0, 0, 7);
+    c.fill();
+    c.strokeStyle = `rgba(255,255,255,${0.5 + 0.3 * Math.sin(t * 5)})`;
+    c.lineWidth = 0.04;
+    c.beginPath();
+    c.moveTo(p.x - 0.8, 0.05);
+    c.lineTo(p.x - 0.2, 0.1);
+    c.stroke();
+  }
+
+  /** La neige du Père Noël, qui tombe tant que dure le pouvoir. */
+  function neige(c: CanvasRenderingContext2D, reste: number, t: number, calme: boolean) {
+    const a = Math.min(1, reste * 1.5, (5 - reste) * 3) * (calme ? 0.5 : 1);
+    c.fillStyle = `rgba(255,255,255,${0.85 * a})`;
+    for (let i = 0; i < 70; i++) {
+      const x = ((i * 7.31) % (T.L + 4)) - 2 + Math.sin(t * 1.3 + i) * 0.3;
+      const y = T.PLAFOND - ((t * (calme ? 0.4 : 0.9 + (i % 5) * 0.15) + i * 0.37) % T.PLAFOND);
+      c.beginPath();
+      c.arc(x, y, 0.04 + (i % 3) * 0.025, 0, 7);
+      c.fill();
+    }
   }
 
   function valise(c: CanvasRenderingContext2D, v: Valise, t: number) {
@@ -534,7 +678,7 @@ export function creerScene(toiles: Toiles) {
     /** Mouvements réduits : pas de secousse ni de grossissement. */
     calme: boolean;
     /** Une seule figurine qui tourne sur elle-même (le choix de la figurine). */
-    vitrine?: { id: IdFigurine; x: number } | null;
+    vitrine?: { id: IdFigurine; x: number; verrou: boolean } | null;
   };
 
   function dessiner(m: Match | null, t: number, o: Options) {
@@ -557,7 +701,7 @@ export function creerScene(toiles: Toiles) {
         const f = PAR_ID[v.id];
         const p = f.proportions;
         const taille = (f.gabarit / ((p.cou - modele.bas) * p.corps + 2 * p.hr * p.tete)) * 1.25;
-        r3.dessiner({ modele, proportions: p, x: v.x, y: 0, angle: Math.sin(t * 0.7) * 0.9 + 0.2, jA: 0, jB: 0, taille, ecrase: o.calme ? 0 : Math.sin(t * 3) * 0.015, penche: 0, regard: 0, flash: 0 });
+        r3.dessiner({ modele, proportions: p, x: v.x, y: 0, angle: Math.sin(t * 0.7) * 0.9 + 0.2, jA: 0, jB: 0, taille, ecrase: o.calme ? 0 : Math.sin(t * 3) * 0.015, penche: 0, regard: 0, flash: 0, teinte: v.verrou ? OMBRE : undefined });
       }
       monde(cd, sx, sy);
       devantCage(cd, -1);
@@ -566,7 +710,8 @@ export function creerScene(toiles: Toiles) {
     }
     if (!m) return;
     // Le sol : ombres, tour, valise, galerie du nain, ondes du séisme, traînées de vitesse.
-    for (const p of m.joueurs) ombre(cf, p.x, p.y, 0.7 * p.echelle);
+    for (const p of m.joueurs) if (p.glaceT > 0 && p.exclu <= 0) glace(cf, p, t);
+    for (const p of m.joueurs) if (p.exclu <= 0) ombre(cf, p.x, p.y, 0.7 * p.echelle);
     for (const b of m.ballons) if (b.mode !== "galerie") ombre(cf, b.x, b.y, b.r * 1.1);
     if (m.tour) tour(cf, m.tour);
     if (m.valise) valise(cf, m.valise, t);
@@ -606,7 +751,7 @@ export function creerScene(toiles: Toiles) {
     // Les figurines.
     const b0 = m.ballons.find((b) => !b.leurre);
     for (const p of m.joueurs) {
-      const f = pose(p, t, b0);
+      const f = p.exclu > 0 ? null : pose(p, t, b0);
       if (f) r3.dessiner(f);
     }
     // Le devant : ballons, cages, effets.
@@ -637,8 +782,14 @@ export function creerScene(toiles: Toiles) {
       const z = cercles(m.joueurs[c.vers])[0];
       petitChat(cd, a.x + (z.x - a.x) * u, a.y + (z.y + z.r - a.y) * u + Math.sin(u * Math.PI) * 2.5, 0, 1);
     }
+    if (m.colis) colis(cd, m.colis, t);
     for (const p of m.joueurs) {
+      if (p.exclu > 0) {
+        carton(cd, p.cote > 0 ? 1.1 : T.L - 1.1, 6.4 + (o.calme ? 0 : Math.sin(t * 3) * 0.1), Math.ceil(p.exclu), sx, sy);
+        continue;
+      }
       const h = cercles(p)[0];
+      if (p.amende > 0) ticket(cd, h.x, h.y + h.r * 0.85, o.calme ? 0 : Math.sin(t * 7) * 0.12);
       if (p.chatSurTete > 0) petitChat(cd, h.x, h.y + h.r * 0.95, Math.sin(t * 10) * 0.15, 0.85);
       if (p.sonne > 0) etoiles(cd, h.x, h.y + h.r + (p.chatSurTete > 0 ? 0.5 : 0.15), t);
       if (p.arme > 0) {
@@ -647,9 +798,10 @@ export function creerScene(toiles: Toiles) {
         cd.beginPath();
         cd.ellipse(p.x, 0.06, 0.9, 0.22, 0, 0, 7);
         cd.stroke();
-        if (p.id === "randonneur") petiteFee(cd, h.x - p.cote * (h.r + 0.3), h.y + 0.3 + Math.sin(t * 6) * 0.1, 0.8, 0, p.cote);
+        if ((p.armeId ?? p.id) === "randonneur") petiteFee(cd, h.x - p.cote * (h.r + 0.3), h.y + 0.3 + Math.sin(t * 6) * 0.1, 0.8, 0, p.cote);
       }
     }
+    if (m.neige > 0) neige(cd, m.neige, t, o.calme);
     if (m.fee) petiteFee(cd, m.fee.x, m.fee.y + Math.sin(m.fee.t * 20) * 0.05, 1.1, Math.min(1, m.fee.t / 0.18), m.fee.cote);
     // Textes du monde (« Transfert », « Raté »), bulles, annonces.
     for (const x of textes) texteEcran(cd, x.mot, ecranX(x.x) + sx, ecranY(x.y + x.t * 0.8) + sy, Math.max(18, vue.ppu * 0.5), x.couleur, { alpha: Math.min(1, (x.vie - x.t) * 3) });

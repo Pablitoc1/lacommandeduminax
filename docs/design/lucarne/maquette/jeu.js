@@ -26,6 +26,14 @@ window.TERRAIN = { L: 18, PROF: 1.35, BUT: 3.3, PLAFOND: 9.6 };
     { id: "gorille", nom: "Le Gorille", gabarit: 2.5, v: 0.96, s: 1.05, f: 1.2, pouvoir: "Le séisme", texte: "Un coup au sol : l'adversaire et le ballon s'envolent." },
     { id: "ours", nom: "L'Ours", gabarit: 2.65, v: 0.9, s: 0.93, f: 1.1, pouvoir: "Le grizzli", texte: "L'Ours devient géant pendant 6 secondes." },
     { id: "durag", nom: "Le Dealer", gabarit: 2.5, v: 1.05, s: 1, f: 1, pouvoir: "Le bonneteau", texte: "Trois ballons partent, un seul est le vrai.", tir: true },
+    // Les personnages à débloquer (objectifs dans ui.js).
+    { id: "rat", nom: "Le Rat", gabarit: 2.35, v: 1.15, s: 1.08, f: 0.9, pouvoir: "Le sprint", texte: "Deux fois plus vite pendant 3 secondes, le ballon collé au pied." },
+    { id: "controleur", nom: "Le Contrôleur", gabarit: 2.5, v: 0.95, s: 0.95, f: 1.05, pouvoir: "L'amende", texte: "L'adversaire reste figé 2 secondes et perd sa jauge." },
+    { id: "troll", nom: "Le Troll", gabarit: 2.75, v: 0.88, s: 0.9, f: 1.22, pouvoir: "Les gros bras", texte: "Un bras de troll sort du sol et bouche ton but 4 secondes." },
+    { id: "livreur", nom: "Le Livreur", gabarit: 2.5, v: 1.1, s: 1, f: 1, pouvoir: "La commande", texte: "Un colis tombe du ciel sur l'adversaire : sonné 2 secondes." },
+    { id: "arbitre", nom: "L'Arbitre", gabarit: 2.5, v: 1, s: 1, f: 1.05, pouvoir: "Carton rouge", texte: "L'adversaire sort du terrain pendant 3 secondes." },
+    { id: "dore", nom: "La Figurine d'or", gabarit: 2.5, v: 1.05, s: 1.05, f: 1.05, pouvoir: "Le trophée", texte: "Elle copie le pouvoir de l'adversaire." },
+    { id: "pere-noel", nom: "Le Père Noël", gabarit: 2.55, v: 0.94, s: 0.96, f: 1.1, pouvoir: "La neige", texte: "Il neige : l'adversaire glisse sur la glace 5 secondes." },
   ];
   const PAR_ID = Object.fromEntries(FIGURINES.map((f) => [f.id, f]));
 
@@ -44,7 +52,7 @@ window.TERRAIN = { L: 18, PROF: 1.35, BUT: 3.3, PLAFOND: 9.6 };
       x: cote > 0 ? 4.6 : T.L - 4.6, y: 0, vx: 0, vy: 0, sol: true,
       entree: { g: false, d: false, saut: false, frappe: false, pouvoir: false }, avant: {},
       frappeT: 0, frappeTouche: false, jauge: 0, arme: 0, sonne: 0, chatSurTete: 0, attire: 0, cibleAttire: 0,
-      vitesseT: 0, grandT: 0, echelle: 1, recul: 0, seisme: false,
+      vitesseT: 0, sprintT: 0, amende: 0, exclu: 0, glaceT: 0, armeId: null, grandT: 0, echelle: 1, recul: 0, seisme: false,
       flash: 0, ecraseT: 0, marche: 0, angle: cote > 0 ? 0.75 : -0.75, joie: 0, tristesse: 0, bulle: null, traine: [],
       ia: null, buts: 0,
     };
@@ -66,14 +74,14 @@ window.TERRAIN = { L: 18, PROF: 1.35, BUT: 3.3, PLAFOND: 9.6 };
   }
 
   function nouveauBallon(x, y, vx, vy) {
-    return { x, y, vx, vy, r: R.rayonBallon, rot: 0, mode: null, leurre: false, vie: 0, traine: [], dernier: null };
+    return { x, y, vx, vy, r: R.rayonBallon, rot: 0, mode: null, leurre: false, vie: 0, traine: [], dernier: null, coince: 0, libre: 0 };
   }
 
   function creerMatch(idA, idB, outils, options = {}) {
     const m = {
       t: 0, temps: options.duree ?? R.duree, etat: "depart", etatT: 1.6, butEnOr: false, fini: false,
       joueurs: [creerJoueur(idA, 1, outils.reglages[idA], outils.modeles[idA]), creerJoueur(idB, -1, outils.reglages[idB], outils.modeles[idB])],
-      ballons: [], tour: null, valise: null, chatVol: null, fee: null, anneaux: [], particules: [], textes: [], secousse: 0,
+      ballons: [], tour: null, valise: null, chatVol: null, fee: null, colis: null, neige: 0, anneaux: [], particules: [], textes: [], secousse: 0,
       evenements: [], // pour le son et l'écran : { type, ... }
       dernierBut: null,
     };
@@ -85,11 +93,11 @@ window.TERRAIN = { L: 18, PROF: 1.35, BUT: 3.3, PLAFOND: 9.6 };
     const [a, b] = m.joueurs;
     for (const p of m.joueurs) {
       p.x = p.cote > 0 ? 4.6 : T.L - 4.6; p.y = 0; p.vx = p.vy = 0; p.sol = true;
-      p.frappeT = 0; p.sonne = 0; p.chatSurTete = 0; p.attire = 0; p.arme = 0; p.recul = 0; p.seisme = false; p.joie = p.tristesse = 0;
+      p.frappeT = 0; p.sonne = 0; p.amende = 0; p.sprintT = 0; p.glaceT = 0; if (p.exclu > 0) p.exclu = 0; p.chatSurTete = 0; p.attire = 0; p.arme = 0; p.recul = 0; p.seisme = false; p.joie = p.tristesse = 0;
     }
     void a; void b;
     m.ballons = [nouveauBallon(T.L / 2, 5.2, (vers || 0) * 0.8, 0)];
-    m.tour = null; m.valise = null; m.chatVol = null; m.fee = null;
+    m.tour = null; m.valise = null; m.chatVol = null; m.fee = null; m.colis = null; m.neige = 0;
   }
 
   const evt = (m, type, d = {}) => m.evenements.push({ type, ...d });
@@ -112,13 +120,22 @@ window.TERRAIN = { L: 18, PROF: 1.35, BUT: 3.3, PLAFOND: 9.6 };
     const o = adversaire(m, p), b = vrai(m);
     evt(m, "pouvoir", { id: p.id });
     if (p.f.phrase) p.bulle = { mot: p.f.phrase, t: 0, vie: 2.2 };
-    if (p.f.tir) {
+    let id = p.id;
+    // La Figurine d'or copie le pouvoir de l'adversaire (contre une autre Figurine d'or : un pouvoir au hasard).
+    if (id === "dore") {
+      id = o.id === "dore" ? FIGURINES[(Math.random() * 9) | 0].id : o.id;
+      texte(m, p.x, p.cou * 2 + 1.8, "Copié", "#ffd23f");
+      poussiere(m, p.x, p.cou + 0.5, 16, "#ffd23f", 3);
+      evt(m, "copie");
+    }
+    if (PAR_ID[id].tir) {
       const tete = cercles(p)[0];
       const d = Math.min(Math.hypot(b.x - p.x, b.y - 0.6), Math.hypot(b.x - tete.x, b.y - tete.y));
+      p.armeId = id;
       if (d < 2.9) tirSpecial(m, p, b); else p.arme = R.arme;
       return true;
     }
-    switch (p.id) {
+    switch (id) {
       case "gobelin":
         m.tour = { cote: p.cote, x: p.cote > 0 ? 0.62 : T.L - 0.62, t: 0, duree: 6, l: 1.05, h: 4.1 };
         evt(m, "tour");
@@ -151,25 +168,53 @@ window.TERRAIN = { L: 18, PROF: 1.35, BUT: 3.3, PLAFOND: 9.6 };
         p.grandT = 6;
         evt(m, "grizzli");
         break;
+      case "rat":
+        p.sprintT = 3; p.vitesseT = 3;
+        poussiere(m, p.x, 0.3, 12, "#d8d4cc", 3);
+        evt(m, "sprint");
+        break;
+      case "controleur":
+        o.sonne = 2; o.amende = 2; o.jauge = 0; o.flash = 1;
+        texte(m, o.x, o.cou * 2 + 1.8, "Amende", "#ffffff");
+        evt(m, "amende");
+        break;
+      case "troll":
+        m.tour = { cote: p.cote, x: p.cote > 0 ? 0.55 : T.L - 0.55, t: 0, duree: 4, l: 1.2, h: T.BUT + 0.35, troll: true };
+        evt(m, "grosbras");
+        break;
+      case "livreur":
+        m.colis = { x: o.x, y: 11, vy: 0, pour: o, t: 0, pose: 0 };
+        evt(m, "colis");
+        break;
+      case "arbitre":
+        poussiere(m, o.x, o.cou, 20, "#ff3b3b", 4);
+        texte(m, o.x, o.cou * 2 + 1.8, "Carton rouge", "#ff4a4a");
+        o.exclu = 3; o.yAvant = o.y; o.y = -40; o.vx = o.vy = 0; o.frappeT = 0; o.arme = 0;
+        evt(m, "carton");
+        break;
+      case "pere-noel":
+        o.glaceT = 5; m.neige = 5;
+        evt(m, "neige");
+        break;
     }
     return true;
   }
 
   function tirSpecial(m, p, b) {
     p.arme = 0;
-    const vise = butVise(p);
-    if (p.id === "nain") {
+    const vise = butVise(p), id = p.armeId || p.id;
+    if (id === "nain") {
       b.mode = "galerie"; b.vx = p.cote * 13; b.vy = 0; b.y = -0.6; b.cible = vise - p.cote * 1.8; b.auteur = p;
       poussiere(m, b.x, 0.1, 18, "#7a5a3a", 3.5);
       evt(m, "galerie");
-    } else if (p.id === "randonneur") {
+    } else if (id === "randonneur") {
       const p2 = { x: vise + p.cote * 0.15, y: T.BUT - 0.55 };
       const p0 = { x: b.x, y: Math.max(b.y, 0.4) };
       const d = Math.abs(p2.x - p0.x);
       b.mode = "fee"; b.t = 0; b.p0 = p0; b.p2 = p2; b.p1 = { x: (p0.x + p2.x) / 2, y: Math.max(p0.y, p2.y) + 1.6 + d * 0.18 }; b.duree = borne(d / 17, 0.45, 1.05); b.auteur = p;
       m.fee = { x: b.x - p.cote * 0.5, y: b.y + 0.7, t: 0, cote: p.cote };
       evt(m, "fee");
-    } else if (p.id === "durag") {
+    } else if (id === "durag") {
       const v = [[17.5, 5.5], [13, 11.5], [20, 2.4]].sort(() => Math.random() - 0.5);
       b.vx = p.cote * v[0][0]; b.vy = v[0][1]; b.mode = null;
       for (let i = 1; i < 3; i++) {
@@ -219,7 +264,7 @@ window.TERRAIN = { L: 18, PROF: 1.35, BUT: 3.3, PLAFOND: 9.6 };
     b.vx = p.cote * fort * hasard(0.92, 1.04) + p.vx * 0.3;
     b.vy = bas ? hasard(6.5, 8.5) : hasard(2.5, 4.5);
     if (!p.sol) b.vy -= 1.5;
-    p.frappeTouche = true;
+    p.frappeTouche = true; p.sprintT = 0;
     if (m.t - (p.dernierGain || 0) > 0.3) { p.dernierGain = m.t; p.jauge = Math.min(1, p.jauge + R.jaugeParFrappe); }
     evt(m, "frappe", { x: b.x });
     poussiere(m, b.x, b.y, 6, "#ffffff", 2.5);
@@ -236,6 +281,13 @@ window.TERRAIN = { L: 18, PROF: 1.35, BUT: 3.3, PLAFOND: 9.6 };
     p.vitesseT = Math.max(0, p.vitesseT - dt);
     p.arme = Math.max(0, p.arme - dt);
     p.chatSurTete = Math.max(0, p.chatSurTete - dt);
+    p.sprintT = Math.max(0, p.sprintT - dt); p.amende = Math.max(0, p.amende - dt); p.glaceT = Math.max(0, p.glaceT - dt);
+    // Carton rouge : hors du terrain, puis il revient devant son but.
+    if (p.exclu > 0) {
+      p.exclu -= dt; p.avant = { ...p.entree };
+      if (p.exclu <= 0) { p.exclu = 0; p.x = p.cote > 0 ? 3 : T.L - 3; p.y = 0; p.vy = 0; p.sol = true; poussiere(m, p.x, 1, 18, "#ffffff", 3); evt(m, "retour"); }
+      return;
+    }
     if (p.bulle) { p.bulle.t += dt; if (p.bulle.t > p.bulle.vie) p.bulle = null; }
     if (p.grandT > 0) p.grandT -= dt;
     p.echelle += ((p.grandT > 0 ? 1.6 : 1) - p.echelle) * Math.min(1, dt * 8);
@@ -254,10 +306,10 @@ window.TERRAIN = { L: 18, PROF: 1.35, BUT: 3.3, PLAFOND: 9.6 };
     if (m.etat !== "jeu" && m.etat !== "but") dir = 0;
     if (m.etat === "but") dir = 0;
 
-    const vit = R.vitesse * p.f.v * (p.vitesseT > 0 ? 1.5 : 1) * (p.grandT > 0 ? 0.85 : 1) * (p.ia ? p.ia.vitesse : 1);
+    const vit = R.vitesse * p.f.v * (p.sprintT > 0 ? 2 : p.vitesseT > 0 ? 1.5 : 1) * (p.glaceT > 0 ? 0.9 : 1) * (p.grandT > 0 ? 0.85 : 1) * (p.ia ? p.ia.vitesse : 1);
     const cible = dir * vit + p.recul;
     p.recul *= Math.pow(0.02, dt);
-    p.vx += (cible - p.vx) * Math.min(1, dt * (p.sol ? 22 : 9));
+    p.vx += (cible - p.vx) * Math.min(1, dt * (p.glaceT > 0 && p.sol ? 1.4 : p.sol ? 22 : 9));
     if (peutAgir && e.saut && !av.saut && p.sol) { p.vy = R.saut * p.f.s * (p.grandT > 0 ? 0.92 : 1); p.sol = false; p.ecraseT = -0.15; evt(m, "saut"); }
     if (peutAgir && e.frappe && !av.frappe && p.frappeT <= 0) { p.frappeT = R.dureeFrappe; p.frappeTouche = false; evt(m, "elan"); }
     if (peutAgir && e.pouvoir && !av.pouvoir) pouvoir(m, p);
@@ -291,6 +343,7 @@ window.TERRAIN = { L: 18, PROF: 1.35, BUT: 3.3, PLAFOND: 9.6 };
 
   function separer(m) {
     const [a, b] = m.joueurs;
+    if (a.exclu > 0 || b.exclu > 0) return;
     for (const ca of cercles(a)) for (const cb of cercles(b)) {
       const dx = cb.x - ca.x, dy = cb.y - ca.y, d = Math.hypot(dx, dy) || 0.001, min = ca.r + cb.r;
       if (d >= min) continue;
@@ -322,7 +375,7 @@ window.TERRAIN = { L: 18, PROF: 1.35, BUT: 3.3, PLAFOND: 9.6 };
       b.rot += 0.5;
       const o = adversaire(m, b.auteur);
       const tete = cercles(o)[0];
-      if (Math.hypot(b.x - tete.x, b.y - tete.y) < b.r + tete.r) { b.mode = null; rebondCercle(m, o, b, tete, R.rebondTete); return true; }
+      if (o.exclu <= 0 && Math.hypot(b.x - tete.x, b.y - tete.y) < b.r + tete.r) { b.mode = null; rebondCercle(m, o, b, tete, R.rebondTete); return true; }
       if (t >= 1) { b.mode = null; b.vx = signe(b.p2.x - b.p0.x) * 11; b.vy = -2; }
       return true;
     }
@@ -347,6 +400,7 @@ window.TERRAIN = { L: 18, PROF: 1.35, BUT: 3.3, PLAFOND: 9.6 };
         b.x = px + nx * min; b.y = py + ny * min;
         const vn = b.vx * nx + b.vy * ny;
         if (vn < 0) { b.vx -= 1.6 * vn * nx; b.vy -= 1.6 * vn * ny; if (-vn > 3) evt(m, "barre"); }
+        if (ny > 0.6) b.vx += (a < 0 ? 1 : -1) * 9 * dt; // le toit penche vers le terrain
       }
     }
     // La tour du Roi gobelin.
@@ -361,11 +415,32 @@ window.TERRAIN = { L: 18, PROF: 1.35, BUT: 3.3, PLAFOND: 9.6 };
         if (vn < 0) { b.vx -= 1.7 * vn * nx; b.vy -= 1.7 * vn * ny; evt(m, "pierre"); poussiere(m, b.x, b.y, 5, "#9aa0b4", 2); }
       }
     }
+    // Le sprint du Rat : le ballon reste collé à son pied tant qu'il est plus près que l'adversaire.
+    for (const p of m.joueurs) if (p.sprintT > 0 && !b.leurre && m.etat === "jeu") {
+      const o = adversaire(m, p), x = p.x + p.cote * 0.75 * p.echelle;
+      if (Math.abs(b.x - x) < 1.3 && b.y < 1.4 && Math.abs(b.x - p.x) < Math.abs(b.x - o.x)) {
+        const k = Math.min(1, dt * 16);
+        b.x += (x - b.x) * k; b.y += (b.r - b.y) * k; b.vx = p.vx; b.vy = 0;
+      }
+    }
     // Les joueurs : tête, buste, pied.
+    let touches = 0;
+    b.libre = Math.max(0, b.libre - dt);
     for (const p of m.joueurs) {
+      if (p.exclu > 0 || b.libre > 0) continue;
       const pd = pied(p);
       if (pd && !p.frappeTouche && Math.hypot(b.x - pd.x, b.y - pd.y) < b.r + pd.r) { if (b.leurre) b.vie = 0; else frapper(m, p, b); continue; }
-      for (const c of cercles(p)) rebondCercle(m, p, b, c, c.tete ? R.rebondTete : R.rebondCorps);
+      let touche = false;
+      for (const c of cercles(p)) if (rebondCercle(m, p, b, c, c.tete ? R.rebondTete : R.rebondCorps)) touche = true;
+      if (touche) touches++;
+    }
+    // Coincé entre les deux joueurs : il ne reste jamais là, il saute par-dessus les têtes (comme sur le site).
+    const [ja, jb] = m.joueurs;
+    if (touches === 2 && !b.leurre && (b.x - ja.x) * (b.x - jb.x) <= 0) b.coince += dt; else b.coince = Math.max(0, b.coince - dt * 2);
+    if (b.coince > 0.15) {
+      b.coince = 0; b.libre = 0.3; b.y += 0.15; b.vy = hasard(10.5, 11.5); b.vx = hasard(-1.5, 1.5); b.dernier = null;
+      for (const p of m.joueurs) p.recul = (signe(p.x - b.x) || -p.cote) * 6;
+      evt(m, "rebond", { force: 6 });
     }
     const v = Math.hypot(b.vx, b.vy);
     if (v > R.vitesseMaxBallon) { b.vx *= R.vitesseMaxBallon / v; b.vy *= R.vitesseMaxBallon / v; }
@@ -385,7 +460,7 @@ window.TERRAIN = { L: 18, PROF: 1.35, BUT: 3.3, PLAFOND: 9.6 };
     m.dernierBut = buteur;
     buteur.joie = 1; adversaire(m, buteur).tristesse = 1;
     for (let i = 0; i < 40; i++) m.particules.push({ x: b.x, y: b.y, vx: hasard(-6, 6), vy: hasard(2, 9), vie: hasard(0.8, 1.6), t: 0, c: ["#ffd23f", "#ff5fa2", "#1fb5a8", "#ffffff"][i % 4], r: hasard(0.07, 0.14), g: -10, confetti: true });
-    evt(m, "but", { cote: buteur.cote, csc: b.dernier && b.dernier !== buteur ? b.dernierType : null });
+    evt(m, "but", { cote: buteur.cote, csc: b.dernier && b.dernier !== buteur ? b.dernierType : null, tete: b.dernier === buteur && b.dernierType === "tete" });
     m.ballons = m.ballons.filter((x) => !x.leurre);
     return true;
   }
@@ -431,6 +506,22 @@ window.TERRAIN = { L: 18, PROF: 1.35, BUT: 3.3, PLAFOND: 9.6 };
       if (t >= 1) { v.posee = true; v.pour.attire = 3.4; v.pour.cibleAttire = v.cible; poussiere(m, v.x, 0.3, 10, "#7bd389", 2.5); evt(m, "pose"); }
     }
     if (m.fee) { m.fee.t += dt; if (m.fee.t > 0.6) m.fee = null; }
+    m.neige = Math.max(0, m.neige - dt);
+    if (m.colis) {
+      const c = m.colis, o = c.pour; c.t += dt;
+      if (c.pose > 0) { c.pose -= dt; if (c.pose <= 0) { poussiere(m, c.x, 0.3, 10, "#c8a06a", 2); m.colis = null; } }
+      else {
+        const h = cercles(o)[0];
+        if (o.exclu <= 0 && c.y > h.y + h.r + 1.6) c.x += (o.x - c.x) * Math.min(1, dt * 10); // il suit l'adversaire, puis tombe droit
+        c.vy -= 30 * dt; c.y += c.vy * dt;
+        if (o.exclu <= 0 && Math.abs(c.x - o.x) < 0.9 && c.y - 0.4 < h.y + h.r && c.y > h.y - h.r) {
+          o.sonne = 2; o.ecraseT = 0.16; o.flash = 1; m.secousse = 0.25;
+          poussiere(m, c.x, h.y + h.r, 16, "#c8a06a", 3.5); texte(m, o.x, o.cou * 2 + 1.8, "Livré", "#ffd23f");
+          c.y = h.y + h.r + 0.4; c.vy = 6; c.x += o.cote * 0.6; c.touche = true; evt(m, "livre");
+        }
+        if (c.y < 0.4) { c.y = 0.4; c.vy = 0; c.pose = 0.8; }
+      }
+    }
     for (const a of m.anneaux) a.t += dt;
     m.anneaux = m.anneaux.filter((a) => a.t < 0.8);
     for (const q of m.particules) { q.t += dt; q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; if (q.y < 0.03 && !q.confetti) { q.y = 0.03; q.vy *= -0.3; q.vx *= 0.6; } }
@@ -475,6 +566,8 @@ window.TERRAIN = { L: 18, PROF: 1.35, BUT: 3.3, PLAFOND: 9.6 };
         // Sur un tir qui arrive, il recule entre le ballon et son but.
         if (b.vx * s < -6 && (b.x - mien) * s < 8 && (p.x - mien) * s > 2.6) cible = mien + s * 2.4;
         cible = borne(cible, 0.6, T.L - 0.6);
+        const versO = o.x - p.x; // l'adversaire barre le chemin : il saute par-dessus
+        if (p.sol && !attendre && Math.abs(versO) < 1.8 && signe(versO) === signe(cible - p.x) && Math.abs(cible - p.x) > Math.abs(versO) && Math.random() < 0.5 + 0.4 * niveau) e.saut = true;
         e.d = !attendre && cible - p.x > 0.25; e.g = !attendre && cible - p.x < -0.25;
         const dx = (b.x - p.x) * s;
         if (dx > -0.2 && dx < 1.8 && b.y < 1.7 && Math.random() < 0.45 + 0.5 * niveau) e.frappe = true;
@@ -486,7 +579,7 @@ window.TERRAIN = { L: 18, PROF: 1.35, BUT: 3.3, PLAFOND: 9.6 };
           ia.pouvoirDans -= 0.2;
           const proche = Math.hypot(b.x - p.x, b.y - 1) < 2.6 && dx > -0.3;
           const danger = b.vx * s < -3 && (b.x - mien) * s < 9;
-          const ok = p.f.tir ? proche : p.id === "gobelin" ? danger : p.id === "ours" ? (b.x - mien) * s < 9 : p.id === "coureur" ? (o.x - butDe(o)) * o.cote > 4 : true;
+          const ok = p.f.tir ? proche : p.id === "gobelin" ? danger : p.id === "ours" ? (b.x - mien) * s < 9 : p.id === "coureur" ? (o.x - butDe(o)) * o.cote > 4 : p.id === "troll" ? danger : p.id === "rat" ? proche : true;
           if (ia.pouvoirDans <= 0 && ok) { e.pouvoir = true; ia.pouvoirDans = hasard(0.8, 2.5) * (1.4 - niveau); }
         }
       },

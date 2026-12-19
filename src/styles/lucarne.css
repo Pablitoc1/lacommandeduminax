@@ -51,6 +51,28 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
 .lu-grille button{aspect-ratio:1;border-radius:50%;padding:0;background:#2a3170;overflow:hidden;transition:transform .1s,box-shadow .1s}
 .lu-grille img{width:100%;height:100%;display:block}
 .lu-grille [aria-checked=true]{box-shadow:0 0 0 3px var(--lu-jaune);transform:scale(1.08)}
+.lu-grille[data-nombre=beaucoup]{grid-template-columns:repeat(8,minmax(0,1fr))}
+/* Les personnages à gagner : en ombre, avec un cadenas, tant que leur objectif n'est pas atteint. */
+.lu-grille button[data-verrou]{position:relative;background:#1b2050;overflow:visible}
+.lu-grille [data-verrou] img{filter:brightness(0) opacity(.55);border-radius:50%}
+.lu-grille [data-verrou]::after{content:"";position:absolute;right:2%;bottom:2%;width:36%;height:36%;border-radius:50%;background:var(--lu-jaune) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3.5' y='7' width='9' height='7' rx='1.5' fill='%230b1030'/%3E%3Cpath d='M5.5 7V5.5a2.5 2.5 0 0 1 5 0V7' fill='none' stroke='%230b1030' stroke-width='1.6'/%3E%3C/svg%3E") center/70% no-repeat}
+.lu-objectif{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;margin-top:4px;padding:10px;border-radius:12px;background:rgb(255 210 63/.1)}
+.lu-cadenas{width:22px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3.5' y='7' width='9' height='7' rx='1.5' fill='%23ffd23f'/%3E%3Cpath d='M5.5 7V5.5a2.5 2.5 0 0 1 5 0V7' fill='none' stroke='%23ffd23f' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat}
+.lu-objectif strong{display:block;font-size:.9375rem}
+.lu-objectif small{display:block;color:var(--lu-doux);font-size:.75rem}
+.lu-objectif em{font:400 1rem var(--lu-titre);font-style:normal;color:var(--lu-jaune)}
+.lu-objectif i{grid-column:1/-1;display:block;height:8px;border-radius:4px;background:rgb(255 255 255/.12);overflow:hidden}
+.lu-objectif i::after{content:"";display:block;height:100%;width:var(--v);background:var(--lu-jaune);border-radius:4px}
+/* La fin du match : un personnage gagné, ou l'objectif le plus proche. */
+.lu-nouveau{display:grid;gap:8px;justify-items:center;padding:12px;border-radius:14px;background:rgb(255 210 63/.14);box-shadow:inset 0 0 0 2px var(--lu-jaune)}
+.lu-nouveau>span{font:400 1.125rem var(--lu-titre);color:var(--lu-jaune)}
+.lu-nouveau div{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.lu-nouveau figure{margin:0;display:grid;justify-items:center;gap:4px;animation:lu-sortie .6s cubic-bezier(.3,1.6,.5,1) both}
+.lu-nouveau .lu-portrait{width:72px;height:72px}
+.lu-prochain{display:flex;gap:10px;align-items:center;justify-content:center;font-size:.875rem;color:var(--lu-doux);margin:0}
+.lu-prochain img{width:34px;height:34px;filter:brightness(0) opacity(.6)}
+.lu-prochain em{font-style:normal;color:var(--lu-jaune);font-weight:800}
+@keyframes lu-sortie{from{transform:scale(.2);opacity:0}}
 .lu-fiche{display:grid;gap:6px}
 .lu-fiche b{font:400 1.375rem var(--lu-titre)}
 .lu-pv{color:var(--lu-jaune);font-weight:800;font-size:1.0625rem}
@@ -166,6 +188,7 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
 }
 @media (prefers-reduced-motion:reduce){
   .lu-bouton,.lu-grille button,.lu-jauge i{transition:none}
+  .lu-nouveau figure{animation:none}
   .lu-pave-droit[data-pret=true] [data-t=pouvoir],.lu-jauge[data-pleine=true] i{animation:none}
 }
 

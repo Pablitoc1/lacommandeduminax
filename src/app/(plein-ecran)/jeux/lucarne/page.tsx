@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import "@/styles/lucarne.css";
 import { Lucarne } from "@/components/lucarne/Lucarne";
-import { classementLucarne } from "@/server/lucarne/lecture";
+import { classementLucarne, compteursLucarne } from "@/server/lucarne/lecture";
 import { modeSimulation } from "@/server/mode";
 import { identiteDuCompte } from "@/server/salons/joueur";
 
@@ -21,6 +21,6 @@ export default function PageLucarne() {
 }
 
 async function Jeu() {
-  const [r, compte] = await Promise.all([classementLucarne(), modeSimulation() ? null : identiteDuCompte().catch(() => null)]);
-  return <Lucarne classementInitial={r.ok ? r.donnees : { lignes: [], moi: null, connecte: false }} figurineCompte={compte?.figurine ?? null} />;
+  const [r, compte, c] = await Promise.all([classementLucarne(), modeSimulation() ? null : identiteDuCompte().catch(() => null), compteursLucarne()]);
+  return <Lucarne classementInitial={r.ok ? r.donnees : { lignes: [], moi: null, connecte: false }} figurineCompte={compte?.figurine ?? null} compteursCompte={c.ok ? c.donnees : null} />;
 }

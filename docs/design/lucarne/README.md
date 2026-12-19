@@ -25,6 +25,23 @@ Jeu de foot en un contre un, vu de côté, avec nos figurines 3D à grosse tête
 | L'Ours | Le grizzli | Il devient géant 6 s. |
 | Le Dealer | Le bonneteau | Trois ballons partent, un seul est le vrai. |
 
+## Les personnages à gagner (19/12)
+Demandés par le PO (« des personnages débloquables avec des objectifs », puis le Père Noël « débloquable que pendant un temps court »), modèles validés (« les modèles sont top »). Ce ne sont pas des membres : ils portent leur rôle et ne sont pas dans `bande.json`. Modèles : `docs/design/comptoir/figurines/<id>.glsl`, version de Noël par `noel.mjs` (le Père Noël porte déjà son bonnet, il n'a pas de version de saison).
+
+| Personnage | Pouvoir | Effet | Objectif |
+|---|---|---|---|
+| Le Rat | Le sprint | Deux fois plus vite 3 s, le ballon collé au pied. | 5 buts de la tête |
+| Le Contrôleur | L'amende | L'adversaire figé 2 s, sa jauge vidée. | 3 matchs gagnés sans encaisser |
+| Le Troll | Les gros bras | Un bras sort du sol et bouche le but 4 s. | 10 matchs gagnés |
+| Le Livreur | La commande | Un colis tombe sur l'adversaire : sonné 2 s. | Un duel gagné contre un ami |
+| L'Arbitre | Carton rouge | L'adversaire sort du terrain 3 s. | Gagner le tournoi |
+| La Figurine d'or (secrète) | Le trophée | Copie le pouvoir de l'adversaire. | Les 5 autres gagnés |
+| Le Père Noël | La neige | L'adversaire glisse sur la glace 5 s. | 3 matchs gagnés pendant les fêtes (1er déc. - 2 janv., heure de Paris), gardé ensuite |
+
+- Un objectif atteint donne le personnage pour de bon. Les compteurs sont sur le compte (table `progres_lucarne`, coupes de `score_lucarne`), sinon sur l'appareil. Un match de moins de 20 s ne compte pas.
+- Choix : les personnages pas encore gagnés sont en ombre avec un cadenas ; la fiche montre l'objectif et la progression. Le Père Noël n'apparaît que pendant les fêtes tant qu'on ne l'a pas. Fin de match : « Nouveau personnage », sinon l'objectif le plus proche.
+- Duel : seulement les personnages gagnés. Règles et objectifs : `src/lib/lucarne/regles.ts`, `src/lib/lucarne/objectifs.ts`.
+
 ## Solo, tournoi et classement
 - Tournoi de 8 matchs contre les autres figurines, de plus en plus fortes (niveau 0,12 à 1). Points par victoire : 100 + 40 par tour + 25 par but d'écart. Progrès gardés sur l'appareil (`lucarne:progres`).
 - L'ordinateur (`creerIA`) : vitesse, frappe, réflexes et absences dépendent du niveau ; il défend sur les tirs, se replace quand le ballon est derrière lui et utilise son pouvoir au bon moment. Simulé sur 80 matchs : 24 % de victoires au niveau 0,1 contre un niveau moyen, 59 % au niveau 1, environ 4 buts par match.
