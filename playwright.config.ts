@@ -17,16 +17,20 @@ const iphone = devices["iPhone 14"];
  *   par le projet « preparation » avant tous les tests ; téléphone (iPhone) et ordinateur ;
  * - `SUITE=edition` : une édition jouée de bout en bout (propositions, nommés, vote, cérémonie, palmarès)
  *   sur une base neuve. Guide : docs/qualite/tests-automatiques.md.
- * L'atelier de la figurine passe dans la suite `edition`, après elle et seul : sans carte graphique, le processeur dessine
- * chaque figurine et chaque tuile, et ralentissait les tests qui tournaient à côté (salons, vitesse des pages).
+ * Deux fichiers passent dans la suite `edition`, après elle, chacun seul sur la machine :
+ * - les mesures de vitesse des pages (`budgets.spec.ts`) : un autre test lancé à côté gonflait le temps de blocage mesuré ;
+ * - l'atelier de la figurine : sans carte graphique, le processeur dessine chaque figurine et chaque tuile,
+ *   et ralentissait les tests qui tournaient à côté (salons, vitesse des pages).
  */
+const budgets = /budgets\.spec\.ts$/;
 const atelier = /atelier\.spec\.ts$/;
 const suiteEdition = process.env.SUITE === "edition";
 
 const projets: Project[] = suiteEdition
   ? [
       { name: "edition", testDir: "tests/navigateur/edition", fullyParallel: false, use: ordinateur },
-      { name: "atelier", testMatch: atelier, use: ordinateur, dependencies: ["edition"] },
+      { name: "budgets", testMatch: budgets, fullyParallel: false, use: ordinateur, dependencies: ["edition"] },
+      { name: "atelier", testMatch: atelier, use: ordinateur, dependencies: ["budgets"] },
     ]
   : [
       // Prépare la base (édition ouverte, compte administrateur) avec le navigateur du job.
@@ -38,7 +42,7 @@ const projets: Project[] = suiteEdition
 
 export default defineConfig({
   testDir: "tests/navigateur",
-  testIgnore: suiteEdition ? undefined : ["edition/**", atelier],
+  testIgnore: suiteEdition ? undefined : ["edition/**", budgets, atelier],
   fullyParallel: true,
   forbidOnly: enCI,
   retries: enCI ? 2 : 0,

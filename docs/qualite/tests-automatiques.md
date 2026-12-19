@@ -38,7 +38,7 @@ Tout en parallèle, environ 2 min 30 :
 - édition complète, d'un bloc, sur sa propre base ;
 - Safari (iPhone), en 3 morceaux, seulement sur `main` (avant la préproduction), qui signale sans bloquer et doit être vert avant la production. Pas sur chaque PR : les minutes de GitHub Actions sont comptées (2 000 par mois pour un dépôt privé, épuisées le 17/12).
 
-L'atelier de la figurine (`atelier.spec.ts`) tourne dans le job de l'édition complète, après elle et seul : sans carte graphique, ses dessins occupent tout le processeur et faisaient échouer les tests voisins (19/12).
+Deux fichiers tournent dans le job de l'édition complète, après elle, chacun seul sur la machine (19/12) : les mesures de vitesse (`budgets.spec.ts`), qu'un test lancé à côté faussait, puis l'atelier de la figurine (`atelier.spec.ts`), dont les dessins sans carte graphique occupent tout le processeur.
 
 La suite principale part d'une base où un projet « preparation » a importé les éditions, créé un administrateur et ouvert les propositions de 2026 (`preparation.setup.ts`). L'édition complète fait passer toutes les étapes : elle a besoin de sa propre base.
 
