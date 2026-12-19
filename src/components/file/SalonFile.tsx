@@ -10,7 +10,6 @@ import {
   CHOIX_PLAGE,
   CHOIX_RANGER,
   LONGUEUR_BOUT_FILE,
-  LONGUEUR_PSEUDO,
   LONGUEUR_QUESTION,
   MAX_JOUEURS,
   MIN_JOUEURS,
@@ -20,17 +19,17 @@ import {
   type GesteFile,
   type VueFile,
 } from "@/lib/file";
-import { FIGURINE_BASE, FIGURINES, portraitFigurine } from "@/lib/figurines";
+import { portraitFigurine } from "@/lib/figurines";
 import { Icone } from "@/components/ui/Icone";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { Coche, Quitter, Sonnette, envoyerFile, type Agir } from "./commun";
 import { PartieFile } from "./PartieFile";
 import { useSonsFile } from "./sons";
 import { useAmbiance } from "@/components/son/useAmbiance";
-import { useSaisieRattrapee } from "@/components/ui/useSaisieRattrapee";
+import { Bilan, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, Places, Rejouer } from "@/components/jeux/salon";
+import { DemoFile } from "./DemoFile";
 
 type Compte = { nom: string; figurine: string } | null;
-const MEMOIRE = "balance:visiteur";
 
 /**
  * Un salon de La file (docs/design/la-file/README.md). Même principe que La balance : on rejoint, puis tout arrive
@@ -118,61 +117,24 @@ function Ferme() {
   );
 }
 
-// --- Rejoindre (sans compte) -----------------------------------------------------------------
+// --- Qui es-tu ? (sans compte) ---------------------------------------------------------------
 
 function Rejoindre({ code, onRejoint, onFerme }: { code: string; onRejoint: () => void; onFerme: () => void }) {
-  const [pseudo, setPseudo] = useState("");
-  const champ = useSaisieRattrapee<HTMLInputElement>(pseudo, setPseudo);
-  const [figurine, setFigurine] = useState<string>(FIGURINE_BASE);
-  const [erreur, setErreur] = useState<string | null>(null);
-  const [enCours, setEnCours] = useState(false);
-  useEffect(() => {
-    try {
-      const m = JSON.parse(localStorage.getItem(MEMOIRE) ?? "null") as { pseudo?: string; figurine?: string } | null;
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- relu une fois après l'affichage (localStorage n'existe pas sur le serveur)
-      if (m?.pseudo && !champ.current?.value) setPseudo(m.pseudo);
-      if (m?.figurine) setFigurine(m.figurine);
-    } catch {
-      /* rien de gardé */
-    }
-  }, [champ]);
   return (
-    <form
-      className="bl-rejoindre"
-      onSubmit={async (e) => {
-        e.preventDefault();
-        setEnCours(true);
-        const r = await envoyerFile(code, { type: "rejoindre", pseudo: pseudo.trim(), figurine });
-        setEnCours(false);
+    <EcranQui
+      jeu="La file"
+      coin={<Quitter />}
+      demo={<DemoFile />}
+      entrer={async (pseudo, figurine) => {
+        const r = await envoyerFile(code, { type: "rejoindre", pseudo, figurine });
         if (r.ok) {
-          localStorage.setItem(MEMOIRE, JSON.stringify({ pseudo: pseudo.trim(), figurine }));
           onRejoint();
-        } else if (r.erreur === "INTROUVABLE") onFerme();
-        else setErreur(r.message);
+          return { ok: true };
+        }
+        if (r.erreur === "INTROUVABLE") onFerme();
+        return { ok: false, message: r.message };
       }}
-    >
-      <div className="bl-haut">
-        <span className="bl-code-petit">{code}</span>
-        <Quitter />
-      </div>
-      <label className="bl-champ">
-        <span className="cache">Ton pseudo</span>
-        <input ref={champ} className="saisie" value={pseudo} onChange={(e) => setPseudo(e.target.value)} maxLength={LONGUEUR_PSEUDO} placeholder="Ton pseudo" autoComplete="nickname" required />
-      </label>
-      <div className="bl-figurines" role="radiogroup" aria-label="Ta figurine">
-        {[...FIGURINES, FIGURINE_BASE].map((f) => (
-          <button key={f} type="button" role="radio" aria-checked={figurine === f} aria-label={f} onClick={() => setFigurine(f)}>
-            <img src={portraitFigurine(f, 128)} alt="" />
-          </button>
-        ))}
-      </div>
-      <MessageErreur texte={erreur} />
-      <div className="bl-bas">
-        <button type="submit" className="bouton large" disabled={!pseudo.trim()} aria-busy={enCours}>
-          Rejoindre
-        </button>
-      </div>
-    </form>
+    />
   );
 }
 
@@ -215,52 +177,19 @@ function Lobby({ vue, agir }: { vue: VueFile; agir: Agir }) {
   const r = vue.reglages;
   const enLigne = vue.joueurs.filter((j) => j.enLigne).length;
   const [feuille, setFeuille] = useState<"reglages" | "carte" | null>(null);
-  const [copie, setCopie] = useState(false);
-  const [lance, setLance] = useState(false);
-  const libres = Math.max(0, Math.min(MAX_JOUEURS, Math.ceil((vue.joueurs.length + 1) / 4) * 4) - vue.joueurs.length);
-
-  const partager = async () => {
-    const url = `${location.origin}/jouer/${vue.code}`;
-    try {
-      if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share({ url, title: "La file" });
-      else {
-        await navigator.clipboard.writeText(url);
-        setCopie(true);
-        setTimeout(() => setCopie(false), 2000);
-      }
-    } catch {
-      /* partage annulé */
-    }
-  };
 
   return (
-    <div className="bl-ecran lf-lobby">
-      <div className="bl-haut">
-        <span className="bl-sur">La file</span>
-        <Quitter agir={agir} />
-      </div>
-      <div className="bl-code">
-        <h1 aria-label={`Code du salon : ${vue.code.split("").join(" ")}`}>{vue.code}</h1>
-        <button type="button" className="bouton second" onClick={partager}>
-          <Icone nom={copie ? "coche" : "plus"} />
-          {copie ? "Lien copié" : "Inviter"}
-        </button>
-      </div>
-      <ul className="lf-presents" aria-label="Joueurs">
-        {vue.joueurs.map((j) => (
-          <li key={j.id} data-hors={j.enLigne ? undefined : ""} data-hote={j.hote ? "" : undefined}>
-            <img src={portraitFigurine(j.figurine, 128)} alt="" />
-            <span>{j.nom}</span>
-          </li>
-        ))}
-        {Array.from({ length: libres }, (_, i) => (
-          <li key={`libre-${i}`} data-libre="" aria-hidden="true">
-            <i />
-          </li>
-        ))}
-      </ul>
-      <button type="button" className="lf-resume" onClick={() => setFeuille("reglages")} aria-label="Réglages de la partie">
-        <Icone nom="reglages" />
+    <CadreSalon
+      jeu="La file"
+      etiquette="Salon"
+      className="lf-salon"
+      coin={<Quitter agir={agir} />}
+      demo={<DemoFile />}
+      bas={<LancerOuAttendre hote={hote} nomHote={vue.joueurs.find((j) => j.hote)?.nom} pret={enLigne >= MIN_JOUEURS} onLancer={() => agir({ type: "lancer" })} />}
+    >
+      <CodeSalon code={vue.code} jeu="La file" />
+      <Places joueurs={vue.joueurs} max={MAX_JOUEURS} moi={vue.moi} />
+      <LigneReglages onOuvrir={() => setFeuille("reglages")}>
         <span>
           {r.manches} manches · 1 à {r.plage}
         </span>
@@ -269,33 +198,10 @@ function Lobby({ vue, agir }: { vue: VueFile; agir: Agir }) {
             <Sonnette key={i} pleine />
           ))}
         </span>
-        <Icone nom="droite" />
-      </button>
-      <div className="bl-bas">
-        {hote ? (
-          <button
-            type="button"
-            className="bouton large"
-            disabled={enLigne < MIN_JOUEURS}
-            aria-busy={lance}
-            onClick={async () => {
-              setLance(true);
-              await agir({ type: "lancer" });
-              setLance(false);
-            }}
-          >
-            {enLigne < MIN_JOUEURS ? "En attente des joueurs" : "Lancer la partie"}
-          </button>
-        ) : (
-          <p className="bl-statut">
-            <span className="bl-points-attente" />
-            {vue.joueurs.find((j) => j.hote)?.nom} lance
-          </p>
-        )}
-      </div>
+      </LigneReglages>
       {feuille === "reglages" && <Reglages vue={vue} agir={agir} hote={hote} onCarte={() => setFeuille("carte")} onFermer={() => setFeuille(null)} />}
       {feuille === "carte" && <NouvelleCarte vue={vue} agir={agir} onFermer={() => setFeuille("reglages")} />}
-    </div>
+    </CadreSalon>
   );
 }
 
@@ -444,71 +350,45 @@ function Fin({ vue, agir }: { vue: VueFile; agir: Agir }) {
   const hote = !!vue.joueurs.find((j) => j.id === vue.moi)?.hote;
   const ferme = f?.issue === "ferme";
   return (
-    <div className="bl-ecran lf-fin">
-      <div className="bl-haut">
-        <span className="bl-sur">La file</span>
-        <Quitter agir={agir} />
-      </div>
-      <div className="lf-fin-milieu">
-        <p className="lf-gros-tampon" data-ferme={ferme ? "" : undefined}>
-          {ferme ? "Comptoir fermé" : "Service terminé"}
-        </p>
-        <dl className="lf-chiffres">
-          <div>
-            <dt>services parfaits</dt>
-            <dd>{f?.parfaits ?? 0}</dd>
-          </div>
-          <div data-nul="">
-            <dt>nuls</dt>
-            <dd>{f?.nuls ?? 0}</dd>
-          </div>
-          <div>
-            <dt>manches</dt>
-            <dd>
-              {f?.manches ?? 0}/{vue.reglages.manches}
-            </dd>
-          </div>
-        </dl>
-        {f && f.pires.length > 0 && (
-          <div className="lf-pire">
-            <span className="lf-pire-tetes">
-              {f.pires.slice(0, 3).map((p) => (
-                <img key={p.nom} src={portraitFigurine(p.figurine, 128)} alt="" />
-              ))}
-            </span>
-            <span>
-              <small>Le nul de la soirée</small>
-              <b>
-                {f.pires.map((p) => p.nom).join(", ")} · {f.fois} fois
-              </b>
-            </span>
-          </div>
-        )}
-        <ol className="lf-pastilles" aria-label="Manches">
-          {vue.historique.map((h) => (
-            <li key={h.numero} data-nul={h.nuls ? "" : undefined} aria-label={`Manche ${h.numero} : ${h.nuls ? `${h.nuls} nul${h.nuls > 1 ? "s" : ""}` : "parfaite"}`}>
-              {h.nuls ? h.nuls : <Coche />}
-            </li>
-          ))}
-        </ol>
-      </div>
-      <div className="bl-bas">
-        {hote ? (
-          <>
-            <button type="button" className="bouton second" onClick={() => void agir({ type: "salon" })}>
-              Salon
-            </button>
-            <button type="button" className="bouton large" onClick={() => void agir({ type: "lancer" })}>
-              Rejouer
-            </button>
-          </>
-        ) : (
-          <p className="bl-statut">
-            <span className="bl-points-attente" />
-            {vue.joueurs.find((j) => j.hote)?.nom}
-          </p>
-        )}
-      </div>
-    </div>
+    <CadreSalon
+      jeu="La file"
+      etiquette="Fin de partie"
+      className="lf-fin-salon"
+      coin={<Quitter agir={agir} />}
+      bas={<Rejouer hote={hote} nomHote={vue.joueurs.find((j) => j.hote)?.nom} onRejouer={() => void agir({ type: "lancer" })} onSalon={() => void agir({ type: "salon" })} />}
+    >
+      <Bilan
+        tampon={ferme ? "Comptoir fermé" : "Service terminé"}
+        ferme={ferme}
+        chiffre={`${f?.parfaits ?? 0} / ${f?.manches ?? 0}`}
+        legende="services parfaits"
+        stats={[
+          { valeur: f?.nuls ?? 0, nom: "nuls", rouge: true },
+          { valeur: `${f?.manches ?? 0}/${vue.reglages.manches}`, nom: "manches" },
+        ]}
+      />
+      {f && f.pires.length > 0 && (
+        <div className="lf-pire">
+          <span className="lf-pire-tetes">
+            {f.pires.slice(0, 3).map((p) => (
+              <img key={p.nom} src={portraitFigurine(p.figurine, 128)} alt="" />
+            ))}
+          </span>
+          <span>
+            <small>Le Nul du soir</small>
+            <b>
+              {f.pires.map((p) => p.nom).join(", ")} · {f.fois} fois
+            </b>
+          </span>
+        </div>
+      )}
+      <ol className="lf-pastilles" aria-label="Manches">
+        {vue.historique.map((h) => (
+          <li key={h.numero} data-nul={h.nuls ? "" : undefined} aria-label={`Manche ${h.numero} : ${h.nuls ? `${h.nuls} nul${h.nuls > 1 ? "s" : ""}` : "parfaite"}`}>
+            {h.nuls ? h.nuls : <Coche />}
+          </li>
+        ))}
+      </ol>
+    </CadreSalon>
   );
 }

@@ -15,7 +15,7 @@ async function sansDefiler(page: Page, etape: string) {
 async function entrer(page: Page, pseudo: string, figurine?: string) {
   await page.getByPlaceholder("Ton pseudo").fill(pseudo);
   if (figurine) await page.getByRole("radio", { name: figurine }).click();
-  await page.getByRole("button", { name: "Rejoindre" }).click();
+  await page.getByRole("button", { name: "Entrer dans le salon" }).click();
 }
 
 /** Mon ticket, lu dans le haut (on le retourne d'abord). */
@@ -122,8 +122,10 @@ test("une partie à deux, en direct, sans compte", async ({ browser, page }) => 
   await hote.getByRole("button", { name: "Manche suivante" }).click();
 
   // Les manches suivantes : l'hôte n'attend pas (« Ne plus attendre ») ; une file mal rangée coûte la seule patience.
-  for (let manche = 2; manche <= 3 && !(await hote.locator(".lf-fin").isVisible()); manche++) {
-    await expect(hote.getByText(`${manche}/3`)).toBeVisible();
+  for (let manche = 2; manche <= 3; manche++) {
+    // La manche suivante, ou la fin si la patience est épuisée.
+    await expect(hote.getByText(`${manche}/3`).or(hote.locator(".lf-fin-salon")).first()).toBeVisible();
+    if (await hote.locator(".lf-fin-salon").isVisible()) break;
     await hote.getByRole("button", { name: "Ne plus attendre" }).click();
     await expect(hote.locator(".lf-file")).toBeVisible();
     await hote.getByRole("button", { name: "Ne plus attendre" }).click();
@@ -131,11 +133,11 @@ test("une partie à deux, en direct, sans compte", async ({ browser, page }) => 
   }
 
   // La fin : un tampon, les chiffres de l'équipe, une pastille par manche ; l'hôte revient au salon.
-  await expect(hote.locator(".lf-gros-tampon")).toHaveText(/Comptoir fermé|Service terminé/);
-  await expect(invite.locator(".lf-gros-tampon")).toBeVisible();
+  await expect(hote.locator(".lf-fin-salon .j-tampon")).toHaveText(/Comptoir fermé|Service terminé/);
+  await expect(invite.locator(".j-tampon")).toBeVisible();
   await expect(invite.locator(".lf-pastilles li").first()).toHaveAttribute("aria-label", "Manche 1 : parfaite");
   await sansDefiler(invite, "fin");
-  await hote.getByRole("button", { name: "Salon", exact: true }).click();
+  await hote.getByRole("button", { name: "Changer les réglages" }).click();
   await expect(hote.getByRole("button", { name: "Lancer la partie" })).toBeVisible();
 });
 
