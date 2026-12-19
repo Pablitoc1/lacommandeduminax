@@ -56,7 +56,9 @@ export default defineConfig({
   forbidOnly: enCI,
   retries: enCI ? 2 : 0,
   // Les machines de GitHub ont 2 processeurs : 2 navigateurs à la fois (le serveur attend surtout la base).
-  workers: enCI ? 2 : undefined,
+  // Safari (WebKit) dessine tout sans carte graphique, figurines 3D comprises : un seul à la fois, sinon les pages
+  // n'ont plus le temps de se dessiner et les clics attendent en vain (passage Safari de la PR 91).
+  workers: enCI ? (process.env.NAVIGATEUR === "webkit" ? 1 : 2) : undefined,
   reporter: enCI ? [["list"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL: `http://localhost:${PORT}`,
