@@ -15,18 +15,19 @@ const SANS_3D = `(() => { const g = HTMLCanvasElement.prototype.getContext; HTML
 const SANS_LOGO = `(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return String(t).startsWith("webgl") && this.closest(".haut") ? null : g.call(this, t, ...a); }; })()`;
 
 type Variante = { depart?: string; css?: string; js?: string[]; reduit?: boolean };
+const CSS_TOUT = "*,*::before,*::after{animation:none!important;transition:none!important}";
 const VARIANTES: Record<string, Variante> = {
   aucune: { depart: "/?periode=aucune" },
   noel: {},
   reduit: { reduit: true },
-  cssFixe: { css: CSS_FIXE },
-  jsCalme: { js: [JS_CALME] },
-  sans3D: { js: [SANS_3D] },
-  sansLogo: { js: [SANS_LOGO] },
+  cssTout: { css: CSS_TOUT },
+  sans3DcssTout: { js: [SANS_3D], css: CSS_TOUT },
   sans3DcssFixe: { js: [SANS_3D], css: CSS_FIXE },
-  sansNeigeNiGuirlande: { css: ".neige,.guirlande{display:none!important}" },
+  sans3DcssFixeSansScene: { js: [SANS_3D], css: CSS_FIXE + ".scene-saison{display:none!important}" },
+  sans3DcssFixeSansNeige: { js: [SANS_3D], css: CSS_FIXE + ".neige{display:none!important}" },
+  sans3DcssFixeSansGuirlande: { js: [SANS_3D], css: CSS_FIXE + ".guirlande{display:none!important}" },
+  sans3DcssFixeSansFonds: { js: [SANS_3D], css: CSS_FIXE + ":root{--sapin:none!important;--cadeaux:none!important;--bonhomme:none!important;--pere-noel:none!important;--neige-cap:none!important}" },
   aucuneSans3D: { depart: "/?periode=aucune", js: [SANS_3D] },
-  noel2: {},
 };
 
 async function mesurer(page: Page, etiquette: string, v: Variante) {
@@ -77,6 +78,20 @@ async function mesurer(page: Page, etiquette: string, v: Variante) {
           }),
       )
       .catch(() => ({ raf: -1, retard: -1 }));
+    if (etiquette === "noel" || etiquette === "sans3DcssFixe" || etiquette === "aucune") {
+      const anims = await page
+        .evaluate(() =>
+          document.getAnimations().map((a) => {
+            const t = (a.effect as KeyframeEffect | null)?.target as Element | null;
+            const nom = (a as CSSAnimation).animationName ?? (a as CSSTransition).transitionProperty ?? a.constructor.name;
+            return `${t?.tagName ?? "?"}.${typeof t?.className === "string" ? t.className.slice(0, 30) : ""}${(a.effect as KeyframeEffect | null)?.pseudoElement ?? ""}:${nom}:${a.playState}`;
+          }),
+        )
+        .catch((e) => [String(e)]);
+      const compte = new Map<string, number>();
+      for (const x of anims) compte.set(x, (compte.get(x) ?? 0) + 1);
+      console.log(`ANIMS ${etiquette} ${chemin} ${anims.length} ${JSON.stringify([...compte.entries()])}`);
+    }
     raf += m.raf;
     retard += m.retard;
     lignes.push(`${chemin}:${charge}/${m.raf}/${m.retard}`);
