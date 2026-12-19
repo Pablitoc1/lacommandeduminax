@@ -132,11 +132,13 @@ test("une feuille restée ouverte sur la page quittée ne bloque pas la suivante
   await page.goto("/");
   await menu(page).getByRole("link", { name: "Jeux" }).click();
   await expect(page).toHaveURL(/\/jeux$/);
-  // Une feuille ouverte (comme celles des jeux), puis retour arrière du téléphone.
+  // Une feuille ouverte (comme celles des jeux) sur la page Jeux, puis retour arrière du téléphone.
+  // On attend la grille : l'accueil quitté reste dans le document (caché) avec ses propres affiches.
+  await expect(page.locator(".grille-jeux .carte-jeu").first()).toBeVisible();
   await page.evaluate(() => {
     const d = document.createElement("dialog");
     d.textContent = "Feuille";
-    document.querySelector(".carte-jeu")!.parentElement!.append(d);
+    document.querySelector(".grille-jeux")!.append(d);
     d.showModal();
   });
   await page.goBack();
