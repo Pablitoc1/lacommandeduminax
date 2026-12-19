@@ -11,6 +11,8 @@ export const R = {
   duree: 60,
   gravite: -32,
   graviteBallon: -17,
+  /** Le toit des cages penche vers le terrain : un ballon posé dessus roule et retombe en jeu. */
+  toitPente: 9,
   vitesse: 6.3,
   saut: 11.6,
   frappe: 15.5,
@@ -716,6 +718,8 @@ function pasBallon(m: Match, b: Ballon, dt: number): boolean {
         b.vy -= 1.6 * vn * ny;
         if (-vn > 3) evt(m, { type: "barre" });
       }
+      // Posé sur le toit d'une cage, il roule vers le terrain : il n'y reste jamais (sinon personne ne peut l'atteindre).
+      if (ny > 0.6) b.vx += (a < 0 ? 1 : -1) * R.toitPente * dt;
     }
   }
   // La tour du Roi gobelin.
@@ -937,6 +941,9 @@ export function creerIA(niveau: number): Cerveau {
       // Sur un tir qui arrive, il recule entre le ballon et son but.
       if (b.vx * s < -6 && (b.x - mien) * s < 8 && (p.x - mien) * s > 2.6) cible = mien + s * 2.4;
       cible = borne(cible, 0.6, TERRAIN.L - 0.6);
+      // L'adversaire lui barre le chemin : il saute par-dessus au lieu de pousser sans fin.
+      const versO = o.x - p.x;
+      if (p.sol && !attendre && Math.abs(versO) < 1.8 && signe(versO) === signe(cible - p.x) && Math.abs(cible - p.x) > Math.abs(versO) && Math.random() < 0.5 + 0.4 * niveau) e.saut = true;
       e.d = !attendre && cible - p.x > 0.25;
       e.g = !attendre && cible - p.x < -0.25;
       const dx = (b.x - p.x) * s;
