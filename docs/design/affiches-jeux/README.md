@@ -10,10 +10,12 @@ Revoir le carrousel de l'accueil et la page des jeux pour que les affiches donne
 ## La proposition
 1. **Une affiche par jeu** (format 3:4, remplace la carte `carte-jeu`), dans l'univers du jeu : figurines entières en grand, décor dessiné en CSS/SVG, titre dans la police du jeu (Bungee, Limelight pour Dernier étage). En haut à gauche, une pastille : icône une personne (« Seul », « Seul ou à 2 ») ou deux personnes (« 2 joueurs », « 2 à 12 », « Jusqu'à 8 », « Plusieurs jours ») ; à droite, « En direct » pour les jeux en salon. En bas : nom, accroche d'une ligne, état jaune quand quelque chose attend (« Ta mission · 2 j »).
 2. **Accueil** : l'affiche des Jungles devient compacte au téléphone (titre, étapes sur une ligne, action rouge) pour donner aux affiches de jeux deux fois plus de place (196 x 261 au lieu de 140 x 148). Le carrousel avance seul toutes les 3,2 s, en boucle, s'arrête au toucher ou au survol et repart 2,5 s après ; rien ne bouge avec « mouvements réduits ». Points d'avancement à côté du titre « Jeux ». Ordinateur : Jungles à gauche, affiches 360 x 480 à droite avec flèches. Toujours sans défilement à 390 x 664 et 1280 x 720.
-3. **Jeux** (revu après l'avis du PO, 19/12 10 h 29) : le champ « Code d'une partie » tout en haut, toujours la première chose ; puis une ligne « Seul » (pastille comme sur les affiches, filet, bouton « Classements » au bout) avec La course du rat, La lucarne, Tierlist ; puis une ligne « À plusieurs » avec La balance, La file, Le nain, Dernier étage, Le contrat. Pas de gros titres de catégorie (refusés), pas de carte de records dans la liste. Rangées qui glissent au téléphone, grille de 5 sur ordinateur.
+3. **Jeux** (version du 19/12, 10 h 35, après deux avis du PO) : une barre en haut avec le champ « Code d'une partie » (bouton « Rejoindre » dans le champ) et le bouton « Classements » (une coupe seule au téléphone) ; puis UNE seule grille de tous les jeux (2 colonnes au téléphone, 4 sur ordinateur), sans séparation par catégorie. La pastille des joueurs, pleine et plus grosse, suffit à dire seul ou à plusieurs. Dernier étage : « 1 à 8 » (le solo est permis).
 
 ## Avis du PO (19/12, 10 h 29)
 Affiches : « top rien à dire c'est cool ». Pastille du nombre de joueurs : « top ». Titres des catégories : n'aime pas. Code de la partie : doit rester extrêmement facile d'accès. Classements : la liste des jeux reste la liste des jeux, classements accessibles facilement à côté.
 
 ## À trancher avec le PO
-- Dernier étage se joue aussi seul (1 à 8) et La lucarne aussi en duel : rangés selon leur mode principal.
+
+## Deuxième avis du PO (19/12, 10 h 35)
+« J'aime pas la séparation entre les jeux » : une seule liste. Info des joueurs sur l'affiche un peu plus visible. Code de partie et classements à mieux placer.
