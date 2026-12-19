@@ -7,15 +7,15 @@ import { nouvelAppareil } from "./aide";
  * Jouer se fait sans jamais défiler (le PO, 17/12), au téléphone comme sur ordinateur.
  */
 
-async function sansDefiler(page: Page, etape: string) {
-  const debord = await page.locator(".bl-plein").evaluate((e) => e.scrollHeight - e.clientHeight);
+async function sansDefiler(page: Page, etape: string, ecran = ".bl-plein") {
+  const debord = await page.locator(ecran).filter({ visible: true }).evaluate((e) => e.scrollHeight - e.clientHeight);
   expect(debord, `${etape} : l'écran de jeu défile`).toBeLessThanOrEqual(0);
 }
 
 async function entrer(page: Page, pseudo: string, figurine?: string) {
   await page.getByPlaceholder("Ton pseudo").fill(pseudo);
   if (figurine) await page.getByRole("radio", { name: figurine }).click();
-  await page.getByRole("button", { name: "Rejoindre" }).click();
+  await page.getByRole("button", { name: "Entrer dans le salon" }).click();
 }
 
 test("une manche à deux, en direct, sans compte", async ({ browser, page }) => {
@@ -25,6 +25,12 @@ test("une manche à deux, en direct, sans compte", async ({ browser, page }) => 
   await hote.goto("/");
   await hote.locator(".carte-jeu[data-jeu=balance]").click();
   await expect(hote).toHaveURL(/\/jouer$/);
+  // L'accueil : la démo joue, les règles sont derrière le « ? », une seule action.
+  await expect(hote.getByRole("heading", { name: "La balance" })).toBeVisible();
+  await sansDefiler(hote, "accueil", ".j-accueil");
+  await hote.getByRole("button", { name: "Comment jouer" }).click();
+  await expect(hote.getByRole("dialog", { name: "Comment jouer" })).toContainText("La balance");
+  await hote.keyboard.press("Escape");
   await hote.getByRole("button", { name: "Créer un salon" }).click();
   await expect(hote).toHaveURL(/\/jouer\/[A-HJ-NP-Z]{4}$/);
   const lien = new URL(hote.url()).pathname;
@@ -39,18 +45,25 @@ test("une manche à deux, en direct, sans compte", async ({ browser, page }) => 
   await entrer(invite, "Invité", "gobelin");
   await expect(hote.getByRole("button", { name: "Lancer la partie" })).toBeEnabled();
 
-  // Les réglages de l'hôte arrivent chez l'invité, qui ne peut pas les changer.
+  // Les réglages de l'hôte (dans la feuille) arrivent chez l'invité, qui ne peut pas les changer.
+  await hote.getByRole("button", { name: "Réglages de la partie" }).click();
   await hote.getByRole("radiogroup", { name: "Poser" }).getByRole("radio", { name: "45 s" }).click();
+  await expect(hote.getByRole("button", { name: "Réglages de la partie" })).toContainText("Poser 45 s");
+  await invite.getByRole("button", { name: "Réglages de la partie" }).click();
   await expect(invite.getByRole("radiogroup", { name: "Poser" }).getByRole("radio", { name: "45 s" })).toHaveAttribute("aria-checked", "true");
   await expect(invite.getByRole("radiogroup", { name: "Poser" }).getByRole("radio", { name: "20 s" })).toBeDisabled();
+  await invite.keyboard.press("Escape");
 
-  // Une carte perso : jouée en premier.
+  // Une carte perso : jouée en premier. Fermer les cartes ramène aux réglages.
   await hote.getByRole("button", { name: "Cartes perso" }).click();
   await hote.getByLabel("Bout gauche").fill("Jamais en retard");
   await hote.getByLabel("Bout droit").fill("Toujours en retard");
   await hote.getByRole("button", { name: "Ajouter" }).click();
-  await expect(hote.getByRole("dialog").getByText("Toujours en retard")).toBeVisible();
+  await expect(hote.getByRole("dialog", { name: "Cartes perso" }).getByText("Toujours en retard")).toBeVisible();
   await hote.keyboard.press("Escape");
+  await expect(hote.getByRole("dialog", { name: "Réglages" })).toBeVisible();
+  await hote.keyboard.press("Escape");
+  await expect(hote.getByRole("dialog")).toHaveCount(0);
   await hote.getByRole("button", { name: "Lancer la partie" }).click();
 
   // L'un des deux est la balance : lui seul voit la cible et donne l'indice.
@@ -81,6 +94,7 @@ test("un code inconnu ne mène nulle part", async ({ page }) => {
   await page.goto("/jouer/ZZZZ");
   await expect(page.getByRole("heading", { name: "Salon fermé" })).toBeVisible();
   await page.goto("/jouer");
+  await page.getByRole("button", { name: "J'ai un code" }).click();
   await page.getByPlaceholder("Code").fill("zz");
   await expect(page.getByRole("button", { name: "Rejoindre" })).toBeDisabled();
 });
