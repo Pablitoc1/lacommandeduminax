@@ -13,7 +13,9 @@ import { compter, estDebloque, nouveaux, OBJECTIFS, plusProche, type Compteurs, 
 import { estIdFigurine, PAR_ID, type IdFigurine, type Match } from "@/lib/lucarne/regles";
 import { adversairesDe, NB_TOURS, NIVEAU_RAPIDE, niveauDuTour, ORDRE, pointsVictoire, type ClassementLucarne } from "@/lib/lucarne/tournoi";
 import { finirMatchLucarne } from "@/server/lucarne/actions";
-import { AideClavier, Chargement, Commandes, Fiche, Grille, Hud, portrait, teteJoueur, useClavier, useScene, useTactile } from "./commun";
+import { BoutonAide, dejaVu, FeuilleAide, Indice, LegendeDemo, marquerVu, type Doigt } from "@/components/jeux/aide";
+import { Chargement, Commandes, CommentJouer, Fiche, Grille, Hud, portrait, teteJoueur, useClavier, useScene, useTactile } from "./commun";
+import type { GesteDemo, GesteIndice } from "./moteur";
 import { changerProgres, progresActuel, useCompteurs, useProgres } from "./progres";
 import { jouerSon } from "./sons";
 
@@ -22,6 +24,19 @@ import { jouerSon } from "./sons";
  * Solo contre l'ordinateur (tournoi de 8 matchs, match rapide), classement du meilleur tournoi, duel en direct par un salon.
  * Plein écran, rien ne défile.
  */
+
+/** Ce que la démo de l'accueil dit au moment où ça arrive, et le geste de la première partie. */
+const LEGENDES: Record<GesteDemo, { doigt: Doigt; texte: string }> = {
+  but: { doigt: "droite", texte: "But !" },
+  tete: { doigt: "haut", texte: "Saute, fais une tête" },
+  frappe: { doigt: "toucher", texte: "Frappe" },
+  pouvoir: { doigt: "toucher", texte: "Jauge pleine : pouvoir" },
+};
+const INDICES: Record<GesteIndice, { doigt: Doigt; touche: string; texte: string }> = {
+  frappe: { doigt: "toucher", touche: "Espace", texte: "Frappe" },
+  saut: { doigt: "haut", touche: "\u2191", texte: "Saute, fais une tête" },
+  pouvoir: { doigt: "toucher", touche: "Entrée", texte: "Pouvoir" },
+};
 
 type Ecran = "accueil" | "choix" | "tournoi" | "classement" | "duel" | "match" | "fin";
 type EnCours = { mode: "tournoi" | "rapide"; adversaire: IdFigurine; niveau: number; tour: number };
@@ -76,6 +91,10 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
   const [erreurDuel, setErreurDuel] = useState<string | null>(null);
   const [ouverture, setOuverture] = useState(false);
   const enMenu = useRef(false);
+  const [legende, setLegende] = useState<{ g: GesteDemo; n: number } | null>(null);
+  const [indice, setIndice] = useState<GesteIndice | null>(null);
+  const [aide, setAide] = useState(false);
+  const finIndice = useRef(0);
 
   // La fin du match : les points du tournoi sur l'appareil, le match noté sur le serveur (et le classement, avec un compte).
   function quandFin(m: Match) {
@@ -137,7 +156,19 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
     );
   }
 
-  const { racine, moteur, etat, tableau, toiles } = useScene(tactile, quandFin);
+  const { racine, moteur, etat, tableau, toiles } = useScene(tactile, quandFin, {
+    surDemo: (g) => setLegende((l) => ({ g, n: (l?.n ?? 0) + 1 })),
+    // La première partie : chaque geste une fois sur l'appareil, juste quand il sert.
+    surIndice: (g) => {
+      const cle = `lucarne:${g}`;
+      if (dejaVu(cle)) return;
+      marquerVu(cle);
+      setIndice(g);
+      clearTimeout(finIndice.current);
+      finIndice.current = window.setTimeout(() => setIndice(null), 2600);
+    },
+  });
+  useEffect(() => () => clearTimeout(finIndice.current), []);
   const enMatch = ecran === "match";
 
   // En pause ou à la fin, la musique se fait toute petite.
@@ -224,7 +255,8 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
               <Icone nom="pause" />
             </button>
           </Hud>
-          {tactile ? <Commandes moteur={moteur} perso={moiId} jauge={tableau?.jauges[0] ?? 0} /> : <AideClavier />}
+          {tactile && <Commandes moteur={moteur} perso={moiId} jauge={tableau?.jauges[0] ?? 0} />}
+          {indice && !pause && <Indice key={indice} className="lu-indice" doigt={INDICES[indice].doigt} touche={INDICES[indice].touche} texte={INDICES[indice].texte} />}
         </>
       )}
 
@@ -241,6 +273,9 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
               </button>
               <BoutonReglages className="lu-rond" />
             </div>
+            <button type="button" className="lu-bouton lu-discret" aria-haspopup="dialog" onClick={() => setAide(true)}>
+              Comment jouer
+            </button>
           </div>
         </section>
       )}
@@ -251,12 +286,33 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
             <Link href="/jeux" className="lu-rond" aria-label="Retour aux jeux">
               <Icone nom="gauche" />
             </Link>
-            <BoutonReglages className="lu-rond" />
+            <span className="lu-coin-d">
+              <BoutonAide className="lu-rond" classeFeuille="lu-feuille">
+                {(fermer) => (
+                  <CommentJouer
+                    jouer={
+                      <button
+                        type="button"
+                        className="bouton"
+                        onClick={() => {
+                          fermer();
+                          setEcran("tournoi");
+                        }}
+                      >
+                        Jouer le tournoi
+                      </button>
+                    }
+                  />
+                )}
+              </BoutonAide>
+              <BoutonReglages className="lu-rond" />
+            </span>
           </div>
           <header>
             <h1>La lucarne</h1>
             <p className="lu-accroche">Foot à grosses têtes, un contre un.</p>
           </header>
+          <div className="lu-demo">{legende && <LegendeDemo key={legende.n} doigt={LEGENDES[legende.g].doigt} texte={LEGENDES[legende.g].texte} />}</div>
           <div className="lu-bas">
             <div className="lu-carte lu-moi">
               <img className="lu-portrait" src={portrait(moiId)} alt="" />
@@ -480,6 +536,9 @@ export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: 
         </section>
       )}
 
+      <FeuilleAide ouverte={aide} surFermer={() => setAide(false)} className="lu-feuille">
+        <CommentJouer />
+      </FeuilleAide>
       <Chargement etat={etat} />
     </div>
   );

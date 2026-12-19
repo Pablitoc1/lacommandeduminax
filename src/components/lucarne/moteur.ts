@@ -17,6 +17,11 @@ export type Source = { match: (maintenant: number) => Match | null; evenements: 
 
 export type Touche = "g" | "d" | "saut" | "frappe" | "pouvoir";
 
+/** Les gestes clés que la démo de l'accueil montre en deux ou trois mots, au moment où ils arrivent. */
+export type GesteDemo = "but" | "tete" | "frappe" | "pouvoir";
+/** Les gestes de la première partie, montrés juste avant qu'ils servent. */
+export type GesteIndice = "frappe" | "saut" | "pouvoir";
+
 export type Moteur = {
   /** Derrière les menus : deux figurines jouent seules, sans son. */
   menu: () => void;
@@ -43,6 +48,8 @@ type Options = {
   surEchec: () => void;
   surTableau: (t: Tableau) => void;
   surFin: (m: Match) => void;
+  surDemo?: (g: GesteDemo) => void;
+  surIndice?: (g: GesteIndice) => void;
 };
 
 /** Les figurines chargées d'avance (celles de départ) ; les autres se chargent quand on les choisit ou qu'on les affronte. */
@@ -69,6 +76,8 @@ export function demarrerMoteur(o: Options): Moteur | null {
   let image = 0;
   let derniere = 0;
   let reste = 0;
+  let derniereLegende = -10;
+  let indicesVus = new Set<GesteIndice>();
 
   const habit = habitDeSaison();
   const adresses = (id: IdFigurine) => [habit && !sansHabit(id) && `/bande/corps/${id}${habit}.corps?v=${corps.version}`, `/bande/corps/${id}.corps?v=${corps.version}`].filter(Boolean) as string[];
@@ -111,8 +120,35 @@ export function demarrerMoteur(o: Options): Moteur | null {
     o.surTableau(t);
   }
 
+  // La démo de l'accueil dit ce qui se passe : un but passe toujours, le reste pas plus d'une fois toutes les 2,5 s.
+  const LEGENDES: Partial<Record<Evenement["type"], GesteDemo>> = { but: "but", tete: "tete", frappe: "frappe", pouvoir: "pouvoir" };
+  function legende(e: Evenement, t: number) {
+    const g = LEGENDES[e.type];
+    if (!g || !o.surDemo || (g !== "but" && t - derniereLegende < 2.5)) return;
+    derniereLegende = t;
+    o.surDemo(g);
+  }
+
+  /** La première partie : le geste à faire, quand le moment arrive (une fois par match ; la page sait s'il a déjà été vu). */
+  function indices(m: Match) {
+    if (!o.surIndice || m.etat !== "jeu") return;
+    const p = m.joueurs[0];
+    const b = m.ballons.find((x) => !x.leurre);
+    const signaler = (g: GesteIndice) => {
+      if (indicesVus.has(g)) return;
+      indicesVus.add(g);
+      o.surIndice?.(g);
+    };
+    if (p.jauge >= 1) signaler("pouvoir");
+    if (!b) return;
+    const dx = (b.x - p.x) * p.cote;
+    if (dx > -0.3 && dx < 2.2 && b.y < 1.4) signaler("frappe");
+    else if (Math.abs(b.x - p.x) < 2 && b.y > (p.cou + p.rt) * p.echelle + 0.5 && b.y < 5 && b.vy < 0) signaler("saut");
+  }
+
   function evenement(e: Evenement) {
     sc.effet(e);
+    if (mode === "menu") legende(e, performance.now() / 1000);
     if (mode !== "match") return;
     jouerSon(e.type, e);
     if (e.type === "but" && match) {
@@ -158,6 +194,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
       sc.avancer(match, dt, mode !== "vitrine");
       if (mode === "match") {
         signalerTableau(match);
+        indices(match);
         if (match.fini && !finSignalee) {
           finSignalee = true;
           o.surFin(match);
@@ -199,6 +236,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
       enPause = false;
       finSignalee = false;
       tableauAvant = "";
+      indicesVus = new Set();
       sc.vider();
       match = creerMatch(a, b);
       match.joueurs[1].ia = creerIA(niveau);

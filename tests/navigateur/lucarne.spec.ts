@@ -26,6 +26,14 @@ test("sans compte : la carte mène au jeu ; figurine, tournoi, match, pause, cla
   await sansDefiler(page, "accueil du jeu");
   await sansDefilementHorizontal(page, "/jeux/lucarne");
 
+  // Les commandes sont derrière le « ? » : rien n'est affiché pendant le match.
+  await page.getByRole("button", { name: "Comment jouer" }).click();
+  const aide = page.getByRole("dialog", { name: "Comment jouer" });
+  await expect(aide.getByText("Chaque figurine a son pouvoir.")).toBeVisible();
+  await expect(aide.getByText("Frapper")).toBeVisible();
+  await aide.getByRole("button", { name: "Fermer" }).click();
+  await expect(aide).toHaveCount(0);
+
   // Choisir sa figurine : elle reste sur l'appareil.
   await page.getByRole("button", { name: "Changer" }).click();
   await page.getByRole("radio", { name: "Le Gorille" }).click();
