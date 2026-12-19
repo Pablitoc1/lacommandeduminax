@@ -93,8 +93,8 @@ test("au téléphone, le menu du bas disparaît pendant les questions et revient
   await expect(barre).toBeVisible();
 });
 
-/** Le site défile encore : rien ne bloque <html> ni <body>, et la molette fait descendre une page plus haute que l'écran. */
-async function defileEncore(page: Page, etape: string) {
+/** Le site défile encore : rien ne bloque <html> ni <body>, et une page plus haute que l'écran descend (molette sur ordinateur). */
+async function defileEncore(page: Page, etape: string, telephone: boolean) {
   const bloque = await page.evaluate(() =>
     [document.documentElement, document.body].some((e) => getComputedStyle(e).overflowY === "hidden"),
   );
@@ -102,9 +102,13 @@ async function defileEncore(page: Page, etape: string) {
   await page.evaluate(() => scrollTo(0, 0));
   const reste = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
   if (reste > 40) {
-    await page.mouse.move(100, 200);
-    await page.mouse.wheel(0, 400);
-    await expect.poll(() => page.evaluate(() => scrollY), { message: `${etape} : la molette ne fait pas défiler` }).toBeGreaterThan(0);
+    // Le Safari des tests, en téléphone, n'a ni molette ni glissé du doigt : la page défile par le code, le style ci-dessus fait foi.
+    if (telephone) await page.evaluate(() => scrollBy(0, 400));
+    else {
+      await page.mouse.move(100, 200);
+      await page.mouse.wheel(0, 400);
+    }
+    await expect.poll(() => page.evaluate(() => scrollY), { message: `${etape} : la page ne défile pas` }).toBeGreaterThan(0);
   }
 }
 
@@ -114,17 +118,17 @@ for (const [jeu, attente] of [
   ["course", "La course du rat"],
   ["lucarne", "La lucarne"],
 ] as const) {
-  test(`après ${attente}, les autres pages défilent encore`, async ({ page }) => {
+  test(`après ${attente}, les autres pages défilent encore`, async ({ page, isMobile }) => {
     await page.goto("/jeux");
-    await defileEncore(page, "/jeux avant le jeu");
+    await defileEncore(page, "/jeux avant le jeu", isMobile);
     await page.locator(`.carte-jeu[data-jeu=${jeu}]`).click();
     await expect(page.getByRole("heading", { name: attente })).toBeVisible({ timeout: 30_000 });
     await page.getByRole("link", { name: "Retour aux jeux" }).click();
     await expect(page).toHaveURL(/\/jeux$/);
-    await defileEncore(page, `/jeux après ${attente}`);
+    await defileEncore(page, `/jeux après ${attente}`, isMobile);
     await menu(page).getByRole("link", { name: "Accueil" }).click();
     await expect(page).toHaveURL(/\/$/);
-    await defileEncore(page, `/ après ${attente}`);
+    await defileEncore(page, `/ après ${attente}`, isMobile);
   });
 }
 
