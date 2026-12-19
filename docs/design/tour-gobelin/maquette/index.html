@@ -203,6 +203,25 @@ em.libre{color:var(--action)}em.chef{color:var(--or-fonce)}em.exp{color:#2f7fc4}
 .duo{display:grid;grid-template-columns:auto 1fr;gap:6px}
 .duo .bouton{min-height:44px}
 
+/* Indicateurs de la troupe et du choix du chef */
+.resume{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.resume>span{padding:4px 10px;border-radius:999px;background:var(--creux);font-size:.78rem}
+.resume .or{display:inline-flex;align-items:center;gap:5px;background:color-mix(in srgb,var(--or) 30%,var(--surface));font-weight:600}
+.resume .or .piece{width:13px;height:13px}
+.rangee .xp{display:block;width:90px;height:4px;margin-top:4px;border-radius:2px;background:color-mix(in srgb,var(--texte) 12%,transparent);overflow:hidden}
+.rangee .xp i{display:block;height:100%;background:var(--r1)}
+.rangee .pct{margin-left:auto;padding:0 4px;font:600 .9rem var(--police);color:var(--or-fonce);white-space:nowrap}
+.chiffres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 10px}
+.chiffres div{display:grid;padding:8px 10px;border-radius:14px;background:var(--creux);line-height:1.2}
+.chiffres b{font-size:1rem}
+.chiffres small{font-size:.72rem;color:var(--doux)}
+.choix .nomc{display:grid;line-height:1.2}
+.choix .nomc small{margin:0}
+.choix .gain{margin-left:auto;font-weight:600;color:var(--vert);white-space:nowrap}
+.choix .gain.moins{color:var(--doux)}
+.choix button[aria-pressed=true] .gain{color:inherit}
+em.top{font-style:normal;display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;background:var(--vert);color:#fff;font-size:.68rem;line-height:17px;vertical-align:2px}
+
 /* Gong */
 #gong .feuille{text-align:center}
 #gong canvas{width:min(78vw,300px);height:min(78vw,300px);margin:4px auto 6px;display:block;touch-action:manipulation}
@@ -320,7 +339,7 @@ const R={
   rarete:[{nom:"Commun",p:.70,mult:1,traits:1,max:10},{nom:"Rare",p:.22,mult:1.5,traits:2,max:20},{nom:"Épique",p:.07,mult:2.5,traits:2,max:30},{nom:"Légendaire",p:.01,mult:4,traits:3,max:40}],
   garantie:30,
   xp:n=>20*1.35**(n-1),
-  incident:[150,230],pepite:[80,140],gong:[160,260],gongDuree:14,calme:45,   // un seul événement à la fois, puis 45 s de calme
+  incident:[420,660],pepite:[150,240],gong:[300,480],gongDuree:14,calme:90,passe:25,   // rares, un seul à la fois, puis 90 s de calme ; feu et rats partent seuls en 25 s
 };
 const METIERS=[
   {nom:"La décharge",quoi:"Les ouvriers fouillent les ordures et trouvent des piécettes.",prod:1,gob:6,etage:0,out:1,tenue:[.42,.3,.14]},
@@ -348,7 +367,7 @@ const TRAITS={
   Costaud:"Chef : l'étage produit 25 % de plus.",Malin:"Chef : recruter coûte 15 % de moins.",Fouineur:"Expédition : 50 % de butin en plus.",
   Bricoleur:"Chef : éteint les incendies tout seul.",Chanceux:"La pépite passe plus souvent.",Bagarreur:"Chef : chasse les rats tout seul.",
   Gourmand:"Gagne l'expérience 50 % plus vite.",Flemmard:"Produit 10 % de moins, mais son pouvoir revient deux fois plus vite."};
-const POUVOIRS=[{n:"Coup de fouet",d:"L'étage produit ×5 pendant 20 s.",rech:90},{n:"Heures sup'",d:"Une minute de travail livrée tout de suite au trésor.",rech:120},{n:"Chanson de travail",d:"Les étages voisins produisent ×1,5 pendant 30 s.",rech:100}];
+const POUVOIRS=[{n:"Coup de fouet",d:"Toutes les 90 s : l'étage produit ×3 pendant 20 s.",rech:90},{n:"Heures sup'",d:"Toutes les 2 min : 30 s de production livrées d'un coup au trésor.",rech:120},{n:"Chanson de travail",d:"Toutes les 100 s : son étage et les voisins ×1,5 pendant 30 s.",rech:100}];
 const NOMS=["Gribouille","Pustule","Crapouillot","Morvax","Verrue","Baveux","Croûton","Grumeau","Rognure","Snif","Furoncle","Bubon","Cradok","Gluant","Ronchon","Moisi","Gratouille","Fripouille","Tronchu","Ragoût","Mange-Boue","Tétanos","Pouilleux","Cafard"];
 const PEAUX=[[[.15,.36,.085],[.2,.4,.1],[.3,.42,.12],[.12,.3,.1]],[[.32,.4,.1],[.18,.3,.22],[.2,.4,.3]],[[.15,.3,.35],[.3,.25,.38],[.1,.38,.3]],[[.38,.42,.08],[.15,.42,.2]]];
 const LIEUX=[
@@ -367,7 +386,7 @@ const CLE="tour-gobelin-v3";
 /* ---------- État ---------- */
 const etageNeuf=()=>({n:0,outil:0,caisse:0,feu:0,rats:0,chef:null});
 function neuf(){return{or:10,orTotal:0,etages:[Object.assign(etageNeuf(),{n:1})],monte:1,gobs:[],oeufs:[],exps:[],sansLeg:0,prochainId:1,record:1,vu:Date.now(),sel:{t:"e",i:0},qte:1,astuces:{},
-  tIncident:150,tPepite:50,tGong:110,calme:0,cadeaux:{},premiereExp:true}}
+  tIncident:300,tPepite:60,tGong:180,calme:0,cadeaux:{},premiereExp:true}}
 let S;
 function charger(){try{const x=JSON.parse(localStorage.getItem(CLE)||"null");if(x&&x.etages){S=Object.assign(neuf(),x);return}}catch(e){}S=neuf()}
 function sauver(){S.vu=Date.now();try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}}
@@ -383,7 +402,7 @@ const chefDe=i=>S.etages[i]&&S.etages[i].chef?gob(S.etages[i].chef):null;
 const aTrait=(g,t)=>g&&g.traits.includes(t);
 function multChef(g){if(!g)return 1;const r=R.rarete[g.rar];let m=1+.25*r.mult*(1+.15*(g.niv-1));if(aTrait(g,"Costaud"))m*=1.25;if(aTrait(g,"Flemmard"))m*=.9;return m}
 function prodBase(i){const e=S.etages[i];if(!e||!e.n)return 0;return e.n*METIERS[i].prod*2**e.outil*multPalier(e.n)*multChef(chefDe(i))}
-function prodEtage(i,brut){const e=S.etages[i];if(!e||!e.n)return 0;if(!brut&&e.feu>0)return 0;let p=prodBase(i);const b=bonus[i];if(b&&b.fin>maintenant())p*=b.mult;return p*(frenesie>0?frenMult:1)}
+function prodEtage(i,brut){const e=S.etages[i];if(!e||!e.n)return 0;if(!brut&&e.feu>0)return prodEtage(i,true)*.5;let p=prodBase(i);const b=bonus[i];if(b&&b.fin>maintenant())p*=b.mult;return p*(frenesie>0?frenMult:1)}
 const prodTotale=()=>S.etages.reduce((a,_,i)=>a+prodEtage(i),0);
 const caisseMax=i=>Math.max(20,prodEtage(i,true)*R.caisseSec);
 const capMonte=()=>R.monte.cap(S.monte)*(turbo>0?2:1);
@@ -421,7 +440,7 @@ function nouveauGob(rar){
 function gagnerXp(g,x){if(aTrait(g,"Gourmand"))x*=1.5;g.xp+=x;const max=R.rarete[g.rar].max;let monte=false;while(g.niv<max&&g.xp>=R.xp(g.niv)){g.xp-=R.xp(g.niv);g.niv++;monte=true}if(g.niv>=max)g.xp=0;return monte}
 function libre(g){return!g.role&&g.blesse<=maintenant()}
 function retirerRole(g){if(!g.role)return;if(g.role.t==="chef"){const e=S.etages[g.role.e];if(e&&e.chef===g.id)e.chef=null}g.role=null}
-function nommerChef(g,i){retirerRole(g);const e=S.etages[i];if(e.chef){const a=gob(e.chef);if(a)a.role=null}e.chef=g.id;g.role={t:"chef",e:i};g.pret=0;oublier("g"+g.id)}
+function nommerChef(g,i){retirerRole(g);const e=S.etages[i];if(e.chef){const a=gob(e.chef);if(a)a.role=null}e.chef=g.id;g.role={t:"chef",e:i};g.pret=maintenant()+8;oublier("g"+g.id)}
 
 /* ---------- Images 3D : file d'attente de rendus ---------- */
 let pret3d=false,TW=360,PPM=88,DPR=1,SS=1.3;
@@ -492,9 +511,13 @@ function avancer(dt){
   tps+=dt;const t=maintenant();
   if(frenesie>0){frenesie-=dt;if(frenesie<=0){frenesie=0;frenMult=1}}
   if(turbo>0)turbo=Math.max(0,turbo-dt);
-  for(let i=0;i<nb();i++){const e=S.etages[i];const p=prodEtage(i);if(p>0)e.caisse=Math.min(caisseMax(i),e.caisse+p*dt);
-    if(e.rats>0){e.caisse=Math.max(0,e.caisse-caisseMax(i)*.05*e.rats*dt);}
-    const c=chefDe(i);if(c){if(gagnerXp(c,dt))dire(`${c.nom} passe niveau ${c.niv}.`,2.5,"niv"+c.id);
+  for(let i=0;i<nb();i++){const e=S.etages[i];const p=prodEtage(i);if(p>0)e.caisse+=p*dt;
+    if(e.rats>0){e.caisse=Math.max(0,e.caisse*(1-.03*e.rats*dt));}
+    // les incidents passent tout seuls
+    if(e.feu>0){e.feuReste=(e.feuReste??R.passe)-dt;if(e.feuReste<=0){e.feu=0;e.feuReste=null;carte(true)}}
+    if(e.rats>0){e.ratsReste=(e.ratsReste??R.passe)-dt;if(e.ratsReste<=0){e.rats=0;e.ratsReste=null;carte(true)}}
+    const c=chefDe(i);if(c){if(gagnerXp(c,dt))dire(`${c.nom} passe niveau ${c.niv} : +${pctChef(c)} %.`,2.5,"niv"+c.id);
+      if(e.n&&(c.pret||0)<=t)pouvoir(i);
       if(e.feu>0&&aTrait(c,"Bricoleur")){e.feuT=(e.feuT||0)+dt;if(e.feuT>3){e.feu=0;e.feuT=0;dire(`${c.nom} a éteint le feu tout seul. Bricoleur.`,3)}}
       if(e.rats>0&&aTrait(c,"Bagarreur")){e.ratsT=(e.ratsT||0)+dt;if(e.ratsT>2.5){e.rats=0;e.ratsT=0;dire(`${c.nom} a chassé les rats à coups de pied.`,3)}}}}
   majMonte(dt);
@@ -525,8 +548,8 @@ function donnerOeuf(src,dur){S.oeufs.push({id:S.prochainId++,src,fin:maintenant(
 function incident(){
   const cand=S.etages.map((e,i)=>i).filter(i=>S.etages[i].n>0&&!S.etages[i].feu&&!S.etages[i].rats);if(!cand.length)return;
   const i=cand[Math.floor(Math.random()*cand.length)],e=S.etages[i];
-  if(Math.random()<.65){e.feu=3;e.feuT=0;effet("feu");dire(`Le feu à ${METIERS[i].nom.toLowerCase()} ! Tape sur les flammes.`,3.5,"feu")}
-  else{e.rats=3;e.ratsT=0;e.ratsPos=[0,1,2].map(j=>({x:-1.2+j*.7+Math.random()*.3,v:(Math.random()<.5?-1:1)*(.5+Math.random()*.5),z:-.2+Math.random()*.4}));effet("rat");dire(`Des rats à ${METIERS[i].nom.toLowerCase()}. Ils mangent l'or de la caisse.`,3.5,"rat")}
+  if(Math.random()<.65){e.feu=3;e.feuT=0;e.feuReste=R.passe;effet("feu");dire(`Un petit feu à ${METIERS[i].nom.toLowerCase()}. Tape dessus, ou il s'éteindra tout seul.`,3.5,"feu")}
+  else{e.rats=3;e.ratsT=0;e.ratsReste=R.passe;e.ratsPos=[0,1,2].map(j=>({x:-1.2+j*.7+Math.random()*.3,v:(Math.random()<.5?-1:1)*(.5+Math.random()*.5),z:-.2+Math.random()*.4}));effet("rat");dire(`Des rats à ${METIERS[i].nom.toLowerCase()}. Touche-les, sinon ils repartent seuls.`,3.5,"rat")}
   if(S.sel.t!=="e"||S.sel.i!==i){}carte(true)
 }
 function lancerPepite(){pepite={k:kTresor()-1,x:-1.4,dir:1,chute:0,t:0,rot:0};if(pepite.k<0)pepite=null}
@@ -552,7 +575,7 @@ function impact(k,o){const sp=poste(k,o),E=ECLATS[k];const sx=ecranX(sp.x+sp.f*.
     eclats.push({x:sx,y:sy,vx:Math.cos(a)*v,vy:Math.sin(a)*v*(E.g<0?.4:1),g:E.g,c:E.c[Math.floor(Math.random()*E.c.length)],t:0,r:(1+Math.random()*1.6)*PPM/90,vie:E.g<0?1.1:.5,d0:defil})}}
 function marcher(o,x,z,v,dt){const d=x-o.x;o.dir=d<0?-1:1;const pas=v*dt;o.ph+=dt*2.6*v/.6;if(Math.abs(d)<=pas){o.x=x;o.z+=(z-o.z)*Math.min(1,dt*6);return Math.abs(z-o.z)<.02}o.x+=Math.sign(d)*pas;o.z+=(z-o.z)*Math.min(1,dt*3);return false}
 function animer(dt){
-  for(let k=0;k<nb();k++){const e=S.etages[k],a=anim[k];if(!a)continue;const n=a.length,plein=e.caisse>=caisseMax(k)-1e-6;
+  for(let k=0;k<nb();k++){const e=S.etages[k],a=anim[k];if(!a)continue;const n=a.length,plein=false;// la caisse ne bloque plus jamais
     for(const o of a){
       if(e.feu>0){if(o.etat!=="panique"){o.etat="panique";o.cible=-1.3+Math.random()*2.2}if(marcher(o,o.cible,o.z,1.3,dt)||Math.abs(o.x-o.cible)<.02)o.cible=-1.3+Math.random()*2.2;continue}
       if(o.etat==="panique")o.etat="va";
@@ -643,13 +666,13 @@ function tour(){
   for(const e of eclats){cx.globalAlpha=Math.max(0,1-e.t/e.vie);cx.fillStyle=e.c;cx.beginPath();cx.arc(e.x,e.y+defil-e.d0,e.r,0,7);cx.fill()}cx.globalAlpha=1;
   for(const p of pieces){const r=p.petit?4:6;cx.fillStyle="#f2b632";cx.strokeStyle="#a8730c";cx.lineWidth=1.5;cx.beginPath();cx.ellipse(p.x,p.y,r,r*Math.abs(Math.cos(p.t*12)),0,0,7);cx.fill();cx.stroke()}
   cx.textAlign="center";cx.font="600 15px Geologica,sans-serif";
-  for(const f of flottants){cx.globalAlpha=Math.max(0,1-f.t/1.4);cx.fillStyle=f.c;cx.fillText(f.txt,f.x,f.y)}cx.globalAlpha=1;
+  for(const f of flottants){cx.globalAlpha=Math.max(0,Math.min(1,(1.4-f.t)*2));if(f.fond){cx.font="600 12px Geologica,sans-serif";const w=cx.measureText(f.txt).width+16;cx.fillStyle="#1f2416";rr(f.x-w/2,f.y-15,w,22,11);cx.fill();cx.beginPath();cx.moveTo(f.x-4,f.y+6);cx.lineTo(f.x,f.y+12);cx.lineTo(f.x+4,f.y+6);cx.fill();cx.fillStyle="#fff";cx.fillText(f.txt,f.x,f.y);cx.font="600 15px Geologica,sans-serif"}else{cx.fillStyle=f.c;cx.fillText(f.txt,f.x,f.y)}}cx.globalAlpha=1;
 }
 function etiquette(k){const e=S.etages[k],sel=S.sel.t==="e"&&S.sel.i===k;
   // une enseigne en bois accrochée sous la poutre de l'étage du dessus
   const yk=yEtage(k),x=ecranX(-1.42),y=sol-(yk*M.CT+M.Y0+M.HP*M.CT)*PPM+defil+9;
-  const plein=e.caisse>=caisseMax(k)-1e-6&&prodEtage(k,true)>0,alerte=e.feu||e.rats||plein;
-  const t1=METIERS[k].nom,t2=e.feu?"Au feu !":e.rats?"Des rats !":plein?"Caisse pleine":fmt(prodEtage(k))+"/s";
+  const alerte=e.feu||e.rats,c=chefDe(k);
+  const t1=METIERS[k].nom,t2=e.feu?"Au feu !":e.rats?"Des rats !":fmt(prodEtage(k))+"/s";
   cx.font="600 12px Geologica,sans-serif";const w=Math.max(cx.measureText(t1).width,cx.measureText(t2).width)+20;
   cx.strokeStyle="#3a2412";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x+9,y-9);cx.lineTo(x+9,y+2);cx.moveTo(x+w-9,y-9);cx.lineTo(x+w-9,y+2);cx.stroke();
   const g=cx.createLinearGradient(0,y,0,y+35);g.addColorStop(0,sel?"#8a5a2a":"#6e4824");g.addColorStop(1,sel?"#6a4018":"#4e3218");cx.fillStyle=g;rr(x,y,w,35,7);cx.fill();
@@ -657,9 +680,13 @@ function etiquette(k){const e=S.etages[k],sel=S.sel.t==="e"&&S.sel.i===k;
   cx.fillStyle="#2e1d0e";for(const dx of[5,w-5]){cx.beginPath();cx.arc(x+dx,y+5,1.6,0,7);cx.fill()}
   cx.textAlign="left";cx.fillStyle="#f8ecd2";cx.fillText(t1,x+10,y+15);cx.font="600 11px Geologica,sans-serif";cx.fillStyle=alerte?"#ff9a7a":"#e8c77a";cx.fillText(t2,x+10,y+29);
   // la caisse : une petite caisse en bois qui se remplit d'or
-  const fr=Math.min(1,e.caisse/caisseMax(k)),cxx=ecranX(1.1),cyy=ecranY(yk+.02,.42);
+  // le chef de l'étage, ou une place vide : visible d'un coup d'oeil
+  {const bx=x+w+6,by=y+6;cx.font="600 11px Geologica,sans-serif";const t=c?"+"+pctChef(c)+" %":"Sans chef";const bw=cx.measureText(t).width+(c?30:14);
+   cx.fillStyle=c?"#f2b632":"rgba(255,250,240,.82)";rr(bx,by,bw,22,11);cx.fill();cx.fillStyle=c?"#2a1d02":"#5d634f";cx.textAlign="left";cx.fillText(t,bx+(c?24:7),by+15);
+   if(c){const im=portrait(c,40);if(im){cx.save();cx.beginPath();cx.arc(bx+11,by+11,10,0,7);cx.clip();cx.fillStyle="#fff6dc";cx.fill();cx.drawImage(im,bx+1,by+1,20,20*im.height/im.width);cx.restore()}}}
+  const fr=Math.min(1,e.caisse/Math.max(1,capMonte())),cxx=ecranX(1.1),cyy=ecranY(yk+.02,.42);
   cx.fillStyle="#5a3a1c";rr(cxx-15,cyy-30,30,30,5);cx.fill();cx.strokeStyle="#2e1d0e";cx.lineWidth=1.5;cx.stroke();
-  cx.fillStyle=fr>.98?"#e0452a":"#f2b632";if(fr>0){rr(cxx-12,cyy-3-24*fr,24,24*fr,3);cx.fill()}
+  cx.fillStyle="#f2b632";if(fr>0){rr(cxx-12,cyy-3-24*fr,24,24*fr,3);cx.fill()}
   cx.strokeStyle="rgba(46,29,14,.6)";cx.beginPath();cx.moveTo(cxx-15,cyy-15);cx.lineTo(cxx+15,cyy-15);cx.stroke();
 }
 function panneau(k){const yk=yEtage(k),x=ecranX(-.2),y=ecranY(yk+.75,0);const sel=S.sel.t==="b";const p=prixEtage();
@@ -754,14 +781,14 @@ function carte(force){
   const tete=(titre,droite)=>`<div class="tete" title="Replier"><h2>${titre}</h2>${droite||""}</div>`;
   if(s.t==="e"&&S.etages[s.i]){const i=s.i,e=S.etages[i],m=METIERS[i],q=combien(i),pg=prixGob(i,q),po=prixOutil(i),pp=prochainPalier(e.n),c=chefDe(i);
     const pmax=e.outil>=OUTILS.length-1,jg=Math.min(1,S.or/pg),jo=pmax?1:Math.min(1,S.or/po);
-    sig=[i,Math.round(jg*20),Math.round(jo*20),e.n,e.outil,e.feu,e.rats,S.qte,c&&c.id,c&&c.pret>maintenant()?Math.ceil(c.pret-maintenant()):0,fmt(prodEtage(i)),fmt(pg)].join();
+    sig=[i,Math.round(jg*20),Math.round(jo*20),e.n,e.outil,e.feu,e.rats,S.qte,c&&c.id,c&&c.niv,e.feu?Math.ceil(e.feuReste||0):0,fmt(prodEtage(i)),fmt(pg)].join();
     if(!force&&sig===carteSig)return;
-    const alerte=e.feu?`<div class="alerte">Au feu ! Encore ${e.feu} coup${e.feu>1?"s":""}.<button class="bouton" data-a="eteindre">Éteindre</button></div>`:e.rats?`<div class="alerte">${e.rats} rat${e.rats>1?"s":""} dans la caisse. Touche-les.</div>`:"";
+    const alerte=e.feu?`<div class="alerte">Petit feu : production ÷2, il s'éteint dans ${Math.ceil(e.feuReste??R.passe)} s.<button class="bouton" data-a="eteindre">Éteindre</button></div>`:e.rats?`<div class="alerte">${e.rats} rat${e.rats>1?"s":""} dans la caisse. Touche-les.</div>`:"";
     // le palier en cours : de l'ancien au prochain (×2 à 10, 25, 50, 100, 200)
     const avant=[0,...R.paliers].filter(v=>v<=e.n).pop(),av=pp?(e.n-avant)/(pp-avant):1;
     let chefH;
-    if(c){const pv=POUVOIRS[c.pouvoir],rest=Math.max(0,(c.pret||0)-maintenant());chefH=`<button class="achat chef r${c.rar}" data-a="pouvoir" ${rest>0?"disabled":""} title="${esc(pv.d)}"><canvas data-portrait="${c.id}" width="92" height="92"></canvas><span class="nom">${esc(pv.n)}</span><span class="det">${rest>0?"dans "+Math.ceil(rest)+" s":esc(c.nom)}</span></button>`}
-    else chefH=`<button class="achat vide" data-a="chef" ${S.gobs.length?"":"disabled"}><span class="place">?</span><span class="nom">Chef</span><span class="det">${S.gobs.length?"Nommer":"Bientôt"}</span></button>`;
+    if(c){const pv=POUVOIRS[c.pouvoir];chefH=`<button class="achat chef r${c.rar}" data-a="chef" title="${esc(pv.n)} : ${esc(pv.d)}"><canvas data-portrait="${c.id}" width="92" height="92"></canvas><span class="nom">+${pctChef(c)} %</span><span class="det">${esc(c.nom)}</span></button>`}
+    else chefH=`<button class="achat vide" data-a="chef" ${S.gobs.length?"":"disabled"}><span class="place">?</span><span class="nom">Sans chef</span><span class="det">${S.gobs.length?"Nommer":"Bientôt"}</span></button>`;
     html=`${tete(m.nom,`<span class="prod">${pieceHTML}${fmt(prodEtage(i))}/s</span><span class="esp"></span><div class="qte" role="group" aria-label="Combien recruter">${[1,10,"max"].map(v=>`<button data-q="${v}" aria-pressed="${S.qte===v}">${v==="max"?"Max":"×"+v}</button>`).join("")}</div>`)}
     ${alerte}
     <div class="achats">
@@ -803,11 +830,14 @@ function outil(i){const p=prixOutil(i);if(S.or<p)return;S.or-=p;S.etages[i].outi
 function construire(){const p=prixEtage();if(!echafaudage()||S.or<p)return;S.or-=p;S.etages.push(etageNeuf());const k=nb()-1;S.etages[k].n=1;effet("etage");secousse=8;
   S.sel={t:"e",i:k};viserEtage(k);dire(nb()===METIERS.length?"Six étages. La suite se construira dans le vrai jeu.":`${METIERS[k].nom} est ouverte. Est-ce que tu as une tour ? Moi oui.`,3.5);carte(true);sauver()}
 function ameliorerMonte(){const p=R.monte.prix(S.monte);if(S.or<p)return;S.or-=p;S.monte++;effet("pose");dire("Le troll a eu une cage plus grande et une banane.",2.5,"monte");carte(true);sauver()}
-function pouvoir(i){const c=chefDe(i);if(!c||(c.pret||0)>maintenant())return;const pv=POUVOIRS[c.pouvoir];c.pret=maintenant()+pv.rech*(aTrait(c,"Flemmard")?.5:1);effet("pouvoir");
-  if(c.pouvoir===0){bonus[i]={mult:5,fin:maintenant()+20};dire(`${c.nom} sort le fouet. Au travail !`,2.5)}
-  if(c.pouvoir===1){const g=prodEtage(i,true)*60;S.or+=g;S.orTotal+=g;flottants.push({txt:"+"+fmt(g),x:ecranX(0),y:ecranY(yEtage(i)+1,0),t:0,c:"#a8730c"});dire(`${c.nom} fait des heures sup'. Il voudra une prime.`,2.5)}
-  if(c.pouvoir===2){for(const j of[i-1,i+1])if(S.etages[j])bonus[j]={mult:1.5,fin:maintenant()+30};dire(`${c.nom} chante. Faux. Mais les voisins travaillent plus vite.`,3)}
-  carte(true);sauver()}
+/* Le pouvoir du chef se déclenche tout seul : le chef crie, on voit l'effet sur l'étage */
+function pouvoir(i){const c=chefDe(i);if(!c)return;const pv=POUVOIRS[c.pouvoir];c.pret=maintenant()+pv.rech*(aTrait(c,"Flemmard")?.5:1);
+  const ch=chefs[i],x=ecranX(ch?ch.x:.6),y=ecranY(yEtage(i)+1.15,.33),cri=["Au travail !","Heures sup' !","Tous en choeur !"][c.pouvoir];
+  if(y>0&&y<H){flottants.push({txt:cri,x,y,t:0,c:"#fff",fond:1});effet("pouvoir")}
+  if(c.pouvoir===0)bonus[i]={mult:3,fin:maintenant()+20};
+  if(c.pouvoir===1){const g=prodEtage(i,true)*30;S.or+=g;S.orTotal+=g;flottants.push({txt:"+"+fmt(g),x:ecranX(0),y:ecranY(yEtage(i)+.7,0),t:0,c:"#a8730c"})}
+  if(c.pouvoir===2){for(const j of[i,i-1,i+1])if(S.etages[j])bonus[j]={mult:1.5,fin:maintenant()+30}}
+  carte(true)}
 
 /* ---------- Feuilles ---------- */
 let feuilleOuverte=null;
@@ -836,9 +866,11 @@ function fiche(id,naissance){const g=gob(id);if(!g)return;const pv=POUVOIRS[g.po
   const max=g.niv>=r.max;
   feuille("fiche",`<div class="vitrine r${g.rar}"><span class="rarete">${r.nom}</span><canvas id="cVit" width="380" height="452"></canvas></div>
   <h2>${esc(g.nom)}</h2><p class="sous">${naissance?"Vient d'éclore.":roleTxt}</p>
-  <div class="niv"><span>Niv. ${g.niv}</span><span class="barre"><i style="width:${max?100:g.xp/R.xp(g.niv)*100}%"></i></span><span>max ${r.max}</span></div>
+  <div class="chiffres"><div><b>+${pctChef(g)} %</b><small>bonus de chef</small></div><div><b>niv. ${g.niv}</b><small>${max?"au maximum":`+${Math.round((multChef(Object.assign({},g,{niv:g.niv+1}))-multChef(g))*100)} % au niveau ${g.niv+1}`}</small></div><div><b>${r.nom}</b><small>niveau max ${r.max}</small></div></div>
+  <div class="niv"><span>Expérience</span><span class="barre"><i style="width:${xpPct(g)}%"></i></span><span>${max?"max":Math.floor(g.xp)+" / "+Math.ceil(R.xp(g.niv))}</span></div>
+  <p class="sous" style="margin:6px 0 0;font-size:.8rem">Il gagne de l'expérience en étant chef ou en expédition.</p>
   <h3>Caractère</h3><div class="traits">${g.traits.map(t=>`<span class="trait"><b>${t}</b>${TRAITS[t]}</span>`).join("")}</div>
-  <h3>Pouvoir de chef</h3><div class="traits"><span class="trait"><b>${pv.n}</b>${pv.d}</span></div>
+  <h3>Son pouvoir, quand il est chef</h3><div class="traits"><span class="trait"><b>${pv.n}</b>${pv.d}</span></div>
   <h3>Que faire de lui</h3><div class="pile">
    ${g.role&&g.role.t==="chef"?`<button class="bouton second" data-act="retirer" data-v="${g.id}">Lui retirer son étage</button>`:""}
    ${!g.role||g.role.t!=="exp"?`<button class="bouton" data-act="chefde" data-v="${g.id}" ${g.blesse>maintenant()?"disabled":""}>Nommer chef d'un étage</button><button class="bouton second" data-act="envoyer" data-v="${g.id}" ${g.blesse>maintenant()||S.etages.length<LIEUX[0].haut?"disabled":""}>Envoyer en expédition</button>`:""}
@@ -847,12 +879,19 @@ function fiche(id,naissance){const g=gob(id);if(!g)return;const pv=POUVOIRS[g.po
 }
 function vitrine(){const c=$("cVit");if(!c||!vitrineG)return;vitrineA+=reduit?0:.04;const im=M.piece(Object.assign({},vitrineG.look,{pose:.5,out:0}),c.height/2.35/.42*.98,1,vitrineA);
   const x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);x.drawImage(im,(c.width-im.width)/2,c.height-im.height-6)}
+/* Le chef : un bonus (affiché en %), il fait tourner l'étage pendant l'absence, et son pouvoir se déclenche tout seul */
+const pctChef=g=>Math.round((multChef(g)-1)*100);
+const gainChef=(g,i)=>{const e=S.etages[i];if(!e||!e.n)return 0;const c=chefDe(i);return prodBase(i)/multChef(c)*(multChef(g)-multChef(c))};
 function choisirChef(v,depuisGob){
-  if(depuisGob){const g=gob(v);feuille("choix",`<h2>${esc(g.nom)} sera chef de…</h2><p class="sous">Il fait tourner l'étage même quand tu n'es pas là, et ajoute son bonus.</p>
-    <div class="choix">${S.etages.map((e,i)=>{const c=chefDe(i);return`<button data-act="nommer" data-v="${i}" data-g="${g.id}">${METIERS[i].nom}<small>${c?(c.id===g.id?"déjà chef ici":"remplace "+esc(c.nom)):"sans chef"}</small></button>`}).join("")}</div>
+  const expl=`<p class="sous">Un chef fait produire son étage plus vite, et le fait tourner quand tu n'es pas là. Son pouvoir se déclenche tout seul.</p>`;
+  if(depuisGob){const g=gob(v);const L=S.etages.map((e,i)=>({i,gain:gainChef(g,i),c:chefDe(i)})).sort((a,b)=>b.gain-a.gain);const best=L.find(x=>x.gain>0);
+    feuille("choix",`<h2>${esc(g.nom)} sera chef de…</h2>${expl}
+    <div class="choix">${L.map(x=>`<button data-act="nommer" data-v="${x.i}" data-g="${g.id}" ${x.gain<=0&&x.c&&x.c.id===g.id?"disabled":""}><span class="nomc">${METIERS[x.i].nom}${best&&x===best?`<em class="top">Le meilleur</em>`:""}<small>${x.c?(x.c.id===g.id?"déjà chef ici":"remplace "+esc(x.c.nom)):"sans chef"}</small></span><span class="gain ${x.gain>0?"":"moins"}">${x.gain>0?"+":""}${fmt(x.gain)}/s</span></button>`).join("")}</div>
     <button class="bouton second" data-act="fiche" data-v="${g.id}" style="margin-top:10px">Retour</button>`);return}
-  const i=v;feuille("choix",`<h2>Chef de ${METIERS[i].nom.toLowerCase()}</h2><p class="sous">Il fait tourner l'étage même quand tu n'es pas là, et ajoute son bonus.</p>
-  <div class="choix">${S.gobs.map(g=>`<button data-act="nommer" data-v="${i}" data-g="${g.id}" ${g.blesse>maintenant()||(g.role&&g.role.t==="exp")?"disabled":""}><canvas data-portrait="${g.id}" width="72" height="72"></canvas>${esc(g.nom)}<small>${R.rarete[g.rar].nom} · ×${multChef(g).toFixed(2).replace(".",",")}${etatGob(g)?" · "+etatGob(g).toLowerCase():""}</small></button>`).join("")}</div>
+  const i=v,c=chefDe(i);const L=S.gobs.filter(g=>!(g.role&&g.role.t==="exp")&&g.blesse<=maintenant()).map(g=>({g,gain:gainChef(g,i)})).sort((a,b)=>b.gain-a.gain);const best=L.find(x=>x.gain>0);
+  feuille("choix",`<h2>Chef de ${METIERS[i].nom.toLowerCase()}</h2>${expl}
+  ${c?`<p class="conseil">Chef actuel : ${esc(c.nom)}, +${pctChef(c)} %.</p>`:""}
+  <div class="choix">${L.map(x=>{const st=statut(x.g);return`<button data-act="nommer" data-v="${i}" data-g="${x.g.id}" ${c&&c.id===x.g.id?"disabled":""}><canvas data-portrait="${x.g.id}" width="72" height="72"></canvas><span class="nomc">${esc(x.g.nom)}${best&&x===best?`<em class="top">Le meilleur</em>`:""}<small>+${pctChef(x.g)} % · ${st.c==="chef"?"chef ailleurs":st.c==="libre"?"libre":""}</small></span><span class="gain ${x.gain>0?"":"moins"}">${x.gain>0?"+":""}${fmt(x.gain)}/s</span></button>`}).join("")||`<p class="sous">Aucun gobelin disponible.</p>`}</div>
   <button class="bouton second" data-fermer style="margin-top:10px">Fermer</button>`)}
 function retraite(id){const g=gob(id);feuille("choix",`<h2>La retraite de ${esc(g.nom)}</h2><p class="sous">Il part élever des limaces. Il donne la moitié de son expérience à un autre gobelin.</p>
   <div class="choix">${S.gobs.filter(x=>x.id!==id).map(x=>`<button data-act="donner" data-v="${x.id}" data-g="${id}"><canvas data-portrait="${x.id}" width="72" height="72"></canvas>${esc(x.nom)}<small>niv. ${x.niv}</small></button>`).join("")}</div>
@@ -865,7 +904,8 @@ function donner(de,a){const g=gob(de),x=gob(a);let tot=g.xp;for(let n=1;n<g.niv;
 let ongletTroupe="gobs",compo=null;
 const statut=g=>{const t=maintenant();if(g.role&&g.role.t==="exp"){const x=S.exps.find(x=>x.id===g.role.x),l=x&&LIEUX.find(l=>l.id===x.lieu);return{c:"exp",t:x&&x.retour?`${l.court} · rentré`:`${l?l.court:""} · ${x?dureeTxt(Math.max(0,x.fin-t)):""}`}}
   if(g.blesse>t)return{c:"repos",t:`Se repose · ${dureeTxt(g.blesse-t)}`};
-  if(g.role&&g.role.t==="chef")return{c:"chef",t:`Chef · ${METIERS[g.role.e].nom.replace(/^L'|^La |^Le /,"")} ×${multChef(g).toFixed(2).replace(".",",")}`};return{c:"libre",t:"Ne fait rien"}};
+  if(g.role&&g.role.t==="chef")return{c:"chef",t:`Chef de ${METIERS[g.role.e].nom.replace(/^L'/,"l'").replace(/^La /,"la ").replace(/^Le /,"le ")}`};return{c:"libre",t:"Ne fait rien"}};
+const xpPct=g=>g.niv>=R.rarete[g.rar].max?100:Math.min(100,g.xp/R.xp(g.niv)*100);
 const ordre={libre:0,chef:1,exp:2,repos:3};
 function ouvrirTroupe(onglet,maj){
   if(onglet)ongletTroupe=onglet;
@@ -874,10 +914,12 @@ function ouvrirTroupe(onglet,maj){
   if(ongletTroupe==="gobs"){
     const L=[...S.gobs].sort((a,b)=>ordre[statut(a).c]-ordre[statut(b).c]||b.rar-a.rar||b.niv-a.niv);
     const libres=L.filter(g=>statut(g).c==="libre"),sansChef=S.etages.filter((e,i)=>!chefDe(i)).length;
-    corps=`${S.oeufs.length?`<div class="oeufs">${S.oeufs.map(o=>`<button class="oeuf ${o.pret?"pret":""}" data-act="eclore" data-v="${o.id}" ${o.pret?"":"disabled"}><canvas data-oeuf="${o.pret?.6:0}" width="112" height="128"></canvas>${o.pret?"Faire éclore":dureeTxt(o.fin-maintenant())}</button>`).join("")}</div>`:""}
+    const nb_=c=>L.filter(g=>statut(g).c===c).length,totChef=S.etages.reduce((a,e,i)=>{const c=chefDe(i);return a+(c?prodBase(i)*(1-1/multChef(c)):0)},0);
+    corps=`${L.length?`<div class="resume"><span><b>${nb_("chef")}</b> chef${nb_("chef")>1?"s":""}</span><span><b>${nb_("exp")}</b> en route</span><span><b>${nb_("libre")}</b> libre${nb_("libre")>1?"s":""}</span><span class="or">${pieceHTML}+${fmt(totChef)}/s grâce aux chefs</span></div>`:""}
+    ${S.oeufs.length?`<div class="oeufs">${S.oeufs.map(o=>`<button class="oeuf ${o.pret?"pret":""}" data-act="eclore" data-v="${o.id}" ${o.pret?"":"disabled"}><canvas data-oeuf="${o.pret?.6:0}" width="112" height="128"></canvas>${o.pret?"Faire éclore":dureeTxt(o.fin-maintenant())}</button>`).join("")}</div>`:""}
     ${libres.length&&sansChef?`<p class="conseil">${sansChef} étage${sansChef>1?"s":""} sans chef. ${libres.length>1?libres.length+" gobelins ne font rien.":esc(libres[0].nom)+" ne fait rien."}</p>`:""}
     ${L.length?`<div class="rangees">${L.map(g=>{const st=statut(g),dispo=st.c==="libre"||st.c==="chef";
-      return`<div class="rangee r${g.rar}"><button class="qui" data-act="fiche" data-v="${g.id}"><canvas data-portrait="${g.id}" width="96" height="96"></canvas><span><b>${esc(g.nom)}</b><small>${R.rarete[g.rar].nom} · niv. ${g.niv}</small><em class="${st.c}">${esc(st.t)}</em></span></button>
+      return`<div class="rangee r${g.rar}"><button class="qui" data-act="fiche" data-v="${g.id}"><canvas data-portrait="${g.id}" width="96" height="96"></canvas><span><b>${esc(g.nom)}</b><small>${R.rarete[g.rar].nom} · niv. ${g.niv}</small><em class="${st.c}">${esc(st.t)}</em><span class="xp" title="Expérience vers le niveau ${g.niv+1}"><i style="width:${xpPct(g)}%"></i></span></span><span class="pct" title="Bonus de chef">+${pctChef(g)} %</span></button>
       <div class="actions">${st.c==="libre"?`<button class="bouton petit" data-act="chefde" data-v="${g.id}">Chef</button>`:""}${dispo&&hauteur()>=LIEUX[0].haut?`<button class="bouton petit second" data-act="envoyer" data-v="${g.id}">Partir</button>`:""}</div></div>`}).join("")}</div>`
       :`<p class="sous">Les œufs viennent du Roi, des expéditions et de la pépite.</p>`}
     <p class="sous" style="margin:10px 0 0;font-size:.78rem">Prochain légendaire garanti dans ${R.garantie-S.sansLeg} œuf${R.garantie-S.sansLeg>1?"s":""} au plus.</p>`;
