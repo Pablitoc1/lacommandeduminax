@@ -1,67 +1,76 @@
 import { test, type Page } from "@playwright/test";
-import { adresseAuHasard, PAGES_PUBLIQUES } from "./aide";
+import { adresseAuHasard } from "./aide";
 
-// DIAGNOSTIC TEMPORAIRE (ne pas fusionner) : pourquoi les pages ne finissent pas de charger dans Safari.
+// DIAGNOSTIC TEMPORAIRE (ne pas fusionner) : quelle partie du décor de Noël ralentit Safari.
 
 test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
-test.setTimeout(240_000);
+test.setTimeout(300_000);
+test.describe.configure({ mode: "serial" });
 
-async function mesurer(page: Page, etiquette: string) {
-  const enCours = new Map<string, number>();
-  page.on("request", (r) => enCours.set(r.url(), Date.now()));
-  page.on("requestfinished", (r) => enCours.delete(r.url()));
-  page.on("requestfailed", (r) => enCours.delete(r.url()));
-  await page.addInitScript(() => {
-    const w = window as unknown as Record<string, number>;
-    w.__scene = 0;
-    w.__src = 0;
-    w.__ro = 0;
-    w.__images = 0;
-    new MutationObserver((m) => {
-      for (const x of m) {
-        if (x.attributeName === "data-scene") w.__scene++;
-        else if (x.attributeName === "src" || x.attributeName === "srcset") w.__src++;
-      }
-    }).observe(document, { attributes: true, subtree: true, attributeFilter: ["data-scene", "src", "srcset"] });
-  });
-  for (const chemin of [...PAGES_PUBLIQUES, "/jungles", "/profil", "/historique", "/admin"]) {
-    enCours.clear();
+const PAGES = ["/", "/tierlist/toutes", "/jouer/etage", "/jouer/file", "/historique", "/jeux", "/connexion", "/jungles"];
+
+const VARIANTES: Record<string, string> = {
+  noel: "",
+  sansNeige: ".neige{display:none!important}",
+  neigeFixe: ".neige::before,.neige::after{animation:none!important}",
+  sansGuirlande: ".guirlande{display:none!important}",
+  guirlandeFixe: ".guirlande *{animation:none!important}",
+  sansScene: ".scene-saison{display:none!important}",
+  sansFondsDeNoel: ":root{--sapin:none!important;--cadeaux:none!important;--bonhomme:none!important;--pere-noel:none!important}",
+  toutFixe: "*,*::before,*::after{animation:none!important}",
+};
+
+async function mesurer(page: Page, etiquette: string, css: string, depart = "/?periode=noel") {
+  if (css) await page.addInitScript((c) => {
+    const s = document.createElement("style");
+    s.textContent = c;
+    document.documentElement.appendChild(s);
+  }, css);
+  await page.goto(depart);
+  const lignes: string[] = [];
+  let bloques = 0;
+  let totalRaf = 0;
+  for (const chemin of PAGES) {
     const t0 = Date.now();
     let charge = -1;
     try {
-      await page.goto(chemin, { timeout: 15_000 });
+      await page.goto(chemin, { timeout: 8_000 });
       charge = Date.now() - t0;
     } catch {
-      /* noté plus bas */
+      bloques++;
     }
-    const etat = await page
-      .evaluate(async () => {
-        const w = window as unknown as Record<string, number>;
-        const images = [...document.images].filter((i) => !i.complete).map((i) => `${i.currentSrc || i.src} lazy=${i.loading}`);
-        const debut = performance.now();
-        let images_par_s = 0;
-        await new Promise<void>((fin) => {
-          const tour = () => {
-            images_par_s++;
-            if (performance.now() - debut < 1000) requestAnimationFrame(tour);
-            else fin();
-          };
-          requestAnimationFrame(tour);
-        });
-        return { readyState: document.readyState, scene: w.__scene, src: w.__src, imagesIncompletes: images, rafParSeconde: images_par_s, decor: document.documentElement.dataset.periode ?? "-" };
-      })
-      .catch((e) => ({ erreur: String(e) }));
-    const attente = [...enCours.entries()].map(([u, t]) => `${u.replace("http://localhost:3000", "")} (${Date.now() - t} ms)`);
-    console.log(`DIAG ${etiquette} ${chemin} load=${charge} ${JSON.stringify(etat)} enCours=${JSON.stringify(attente)}`);
+    const raf = await page
+      .evaluate(
+        () =>
+          new Promise<number>((fin) => {
+            let n = 0;
+            const debut = performance.now();
+            const tour = () => {
+              n++;
+              if (performance.now() - debut < 1000) requestAnimationFrame(tour);
+              else fin(n);
+            };
+            requestAnimationFrame(tour);
+          }),
+      )
+      .catch(() => -1);
+    totalRaf += raf;
+    lignes.push(`${chemin}:${charge}/${raf}`);
   }
+  console.log(`DIAG2 ${etiquette} bloques=${bloques} rafMoyen=${Math.round(totalRaf / PAGES.length)} ${lignes.join(" ")}`);
 }
 
-test("diagnostic : avec le décor de Noël", async ({ page }) => {
-  await page.goto("/?periode=noel");
-  await mesurer(page, "noel");
+for (const [nom, css] of Object.entries(VARIANTES)) {
+  test(`diagnostic : ${nom}`, async ({ page }) => {
+    await mesurer(page, nom, css);
+  });
+}
+
+test("diagnostic : mouvements réduits", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await mesurer(page, "mouvementsReduits", "");
 });
 
 test("diagnostic : sans décor", async ({ page }) => {
-  await page.goto("/?periode=aucune");
-  await mesurer(page, "aucune");
+  await mesurer(page, "aucune", "", "/?periode=aucune");
 });
