@@ -10,9 +10,11 @@ import { Icone } from "@/components/ui/Icone";
 import { useSaisieRattrapee } from "@/components/ui/useSaisieRattrapee";
 import { LONGUEUR_PSEUDO } from "@/lib/balance";
 import { creerManette, creerSuivi, type GesteLucarne, type JoueurLucarneVue, type MessageLucarne, type VueSalonLucarne } from "@/lib/lucarne/duel";
-import { estIdFigurine, IDS_FIGURINES, PAR_ID, type IdFigurine } from "@/lib/lucarne/regles";
+import { estDebloque, type Compteurs } from "@/lib/lucarne/objectifs";
+import { estIdFigurine, IDS_DE_BASE, PAR_ID, type IdFigurine } from "@/lib/lucarne/regles";
 import type { Resultat } from "@/lib/types";
 import { AideClavier, Chargement, Commandes, Fiche, Grille, Hud, portrait, teteJoueur, useClavier, useScene, useTactile } from "./commun";
+import { progresActuel, useCompteurs } from "./progres";
 import { jouerSon } from "./sons";
 
 type Compte = { nom: string; figurine: string } | null;
@@ -32,8 +34,9 @@ async function envoyer(code: string, geste: GesteLucarne, garder = false): Promi
  * Un duel de La lucarne, par un salon (src/server/salons/lucarne/) : on rejoint, chacun choisit sa figurine, l'hôte lance.
  * Le serveur fait tourner le match et envoie ses images par le flux ; l'écran n'envoie que ses touches.
  */
-export function DuelLucarne({ code, compte, present, ferme: dejaFerme }: { code: string; compte: Compte; present: boolean; ferme: boolean }) {
+export function DuelLucarne({ code, compte, present, ferme: dejaFerme, compteursCompte }: { code: string; compte: Compte; present: boolean; ferme: boolean; compteursCompte: Compteurs | null }) {
   const router = useRouter();
+  const [compteurs] = useCompteurs(compteursCompte);
   const tactile = useTactile();
   const [rejoint, setRejoint] = useState(present);
   const [vue, setVue] = useState<VueSalonLucarne | null>(null);
@@ -149,9 +152,9 @@ export function DuelLucarne({ code, compte, present, ferme: dejaFerme }: { code:
 
   let panneau: React.ReactNode = null;
   if (ferme) panneau = <Ferme />;
-  else if (!rejoint) panneau = compte ? null : <Rejoindre code={code} onRejoint={() => setRejoint(true)} onFerme={() => setFerme(true)} />;
+  else if (!rejoint) panneau = compte ? null : <Rejoindre code={code} compteurs={compteurs} onRejoint={() => setRejoint(true)} onFerme={() => setFerme(true)} />;
   else if (vue && moi && (vue.phase === "attente" || vue.phase === "fin"))
-    panneau = <Salon vue={vue} moi={moi} autre={autre} agir={agir} partager={partager} copie={copie} cote={cote} />;
+    panneau = <Salon vue={vue} moi={moi} autre={autre} agir={agir} partager={partager} copie={copie} cote={cote} compteurs={compteurs} />;
 
   return (
     <div className="lu-jeu" ref={racine} data-ecran={enMatch ? "match" : "duel"} data-tactile={tactile}>
@@ -205,7 +208,7 @@ function Ferme() {
 }
 
 /** Sans compte : un pseudo et une figurine (la même sert au match). */
-function Rejoindre({ code, onRejoint, onFerme }: { code: string; onRejoint: () => void; onFerme: () => void }) {
+function Rejoindre({ code, compteurs, onRejoint, onFerme }: { code: string; compteurs: Compteurs; onRejoint: () => void; onFerme: () => void }) {
   const [pseudo, setPseudo] = useState("");
   const champ = useSaisieRattrapee<HTMLInputElement>(pseudo, setPseudo);
   const [perso, setPerso] = useState<IdFigurine>("nain");
@@ -216,7 +219,7 @@ function Rejoindre({ code, onRejoint, onFerme }: { code: string; onRejoint: () =
       const m = JSON.parse(localStorage.getItem(MEMOIRE) ?? "null") as { pseudo?: string; figurine?: string } | null;
       // eslint-disable-next-line react-hooks/set-state-in-effect -- relu une fois après l'affichage (localStorage n'existe pas sur le serveur)
       if (m?.pseudo && !champ.current?.value) setPseudo(m.pseudo);
-      setPerso(estIdFigurine(m?.figurine) ? m.figurine : IDS_FIGURINES[Math.floor(Math.random() * IDS_FIGURINES.length)]);
+      setPerso(estIdFigurine(m?.figurine) && estDebloque(m.figurine, progresActuel().compteurs) ? m.figurine : IDS_DE_BASE[Math.floor(Math.random() * IDS_DE_BASE.length)]);
     } catch {
       /* rien de gardé */
     }
@@ -247,8 +250,8 @@ function Rejoindre({ code, onRejoint, onFerme }: { code: string; onRejoint: () =
           <span className="cache">Ton pseudo</span>
           <input ref={champ} className="lu-saisie lu-saisie-texte" value={pseudo} onChange={(e) => setPseudo(e.target.value)} maxLength={LONGUEUR_PSEUDO} placeholder="Ton pseudo" autoComplete="nickname" required />
         </label>
-        <Fiche id={perso} />
-        <Grille choisie={perso} choisir={setPerso} />
+        <Fiche id={perso} compteurs={compteurs} />
+        <Grille choisie={perso} choisir={setPerso} compteurs={compteurs} verrous={false} />
         {erreur && (
           <p className="lu-erreur" role="alert">
             {erreur}
@@ -289,6 +292,7 @@ function Salon({
   partager,
   copie,
   cote,
+  compteurs,
 }: {
   vue: VueSalonLucarne;
   moi: JoueurLucarneVue;
@@ -297,6 +301,7 @@ function Salon({
   partager: () => void;
   copie: boolean;
   cote: number;
+  compteurs: Compteurs;
 }) {
   const [choix, setChoix] = useState(false);
   const fin = vue.phase === "fin" && vue.score && cote >= 0;
@@ -319,8 +324,8 @@ function Salon({
       <div className="lu-bas">
         {choix ? (
           <>
-            <Fiche id={moi.perso} />
-            <Grille choisie={moi.perso} choisir={(p) => void agir({ type: "perso", perso: p })} />
+            <Fiche id={moi.perso} compteurs={compteurs} />
+            <Grille choisie={moi.perso} choisir={(p) => void agir({ type: "perso", perso: p })} compteurs={compteurs} verrous={false} />
             <button type="button" className="lu-bouton lu-discret" onClick={() => setChoix(false)}>
               OK
             </button>

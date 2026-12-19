@@ -3,16 +3,18 @@
 /* eslint-disable @next/next/no-img-element -- portraits déjà à la bonne taille */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LienEntree } from "@/components/comptes/LienEntree";
 import { BoutonReglages } from "@/components/site/Reglages";
 import { attenuer } from "@/components/son/moteur";
 import { Icone } from "@/components/ui/Icone";
 import { LONGUEUR_CODE, lireCode } from "@/lib/balance";
+import { compter, estDebloque, nouveaux, OBJECTIFS, plusProche, type Compteurs, type IdAGagner } from "@/lib/lucarne/objectifs";
 import { estIdFigurine, PAR_ID, type IdFigurine, type Match } from "@/lib/lucarne/regles";
 import { adversairesDe, NB_TOURS, NIVEAU_RAPIDE, niveauDuTour, ORDRE, pointsVictoire, type ClassementLucarne } from "@/lib/lucarne/tournoi";
 import { finirMatchLucarne } from "@/server/lucarne/actions";
 import { AideClavier, Chargement, Commandes, Fiche, Grille, Hud, portrait, teteJoueur, useClavier, useScene, useTactile } from "./commun";
+import { changerProgres, progresActuel, useCompteurs, useProgres } from "./progres";
 import { jouerSon } from "./sons";
 
 /**
@@ -21,42 +23,20 @@ import { jouerSon } from "./sons";
  * Plein écran, rien ne défile.
  */
 
-type Progres = { figurine: IdFigurine | null; tour: number; points: number; meilleur: number; coupes: number };
-const MEMOIRE = "lucarne";
-const PROGRES_VIDE: Progres = { figurine: null, tour: 0, points: 0, meilleur: 0, coupes: 0 };
-
-function lireProgres(): Progres {
-  try {
-    const p = JSON.parse(localStorage.getItem(MEMOIRE) ?? "{}") as Partial<Progres>;
-    const n = (x: unknown) => (typeof x === "number" && Number.isFinite(x) && x >= 0 ? Math.floor(x) : 0);
-    return { figurine: estIdFigurine(p.figurine) ? p.figurine : null, tour: Math.min(NB_TOURS - 1, n(p.tour)), points: n(p.points), meilleur: n(p.meilleur), coupes: n(p.coupes) };
-  } catch {
-    return PROGRES_VIDE;
-  }
-}
-/* La progression du tournoi, gardée sur l'appareil ; lue une fois, puis suivie ici. */
-let progresLu: Progres | null = null;
-const abonnes = new Set<() => void>();
-const progresActuel = () => (progresLu ??= lireProgres());
-function changerProgres(suite: Partial<Progres>) {
-  progresLu = { ...progresActuel(), ...suite };
-  try {
-    localStorage.setItem(MEMOIRE, JSON.stringify(progresLu));
-  } catch {
-    /* navigation privée : tant pis */
-  }
-  abonnes.forEach((f) => f());
-}
-const suivreProgres = (rappel: () => void) => {
-  abonnes.add(rappel);
-  return () => {
-    abonnes.delete(rappel);
-  };
-};
-
 type Ecran = "accueil" | "choix" | "tournoi" | "classement" | "duel" | "match" | "fin";
 type EnCours = { mode: "tournoi" | "rapide"; adversaire: IdFigurine; niveau: number; tour: number };
-type Fin = { titre: string; gagne: boolean; buts: number; encaisses: number; points: string; suite: string; envoi: "rien" | "refuse" };
+type Fin = {
+  titre: string;
+  gagne: boolean;
+  buts: number;
+  encaisses: number;
+  points: string;
+  suite: string;
+  envoi: "rien" | "refuse";
+  /** Les personnages gagnés par ce match, et l'objectif le plus proche ensuite. */
+  nouveaux: IdAGagner[];
+  prochain: { id: IdAGagner; valeur: number; total: number } | null;
+};
 type Rang = { rang: number; nom: string; tete: string; points: number; toi: boolean };
 
 /** Le classement à afficher : celui du serveur, avec mon meilleur tournoi (sans compte) glissé à sa place. */
@@ -78,11 +58,14 @@ function rangs(c: ClassementLucarne, monMeilleur: number, maFigurine: IdFigurine
   return r;
 }
 
-export function Lucarne({ classementInitial, figurineCompte }: { classementInitial: ClassementLucarne; figurineCompte: string | null }) {
+export function Lucarne({ classementInitial, figurineCompte, compteursCompte }: { classementInitial: ClassementLucarne; figurineCompte: string | null; compteursCompte: Compteurs | null }) {
   const router = useRouter();
   const tactile = useTactile();
-  const progres = useSyncExternalStore(suivreProgres, progresActuel, () => PROGRES_VIDE);
-  const moiId: IdFigurine = progres.figurine ?? (estIdFigurine(figurineCompte) ? figurineCompte : "nain");
+  const progres = useProgres();
+  const [compteurs, setCompteurs] = useCompteurs(compteursCompte);
+  const voulue: IdFigurine = progres.figurine ?? (estIdFigurine(figurineCompte) ? figurineCompte : "nain");
+  // Une figurine pas (ou plus) gagnée sur ce compte ou cet appareil : on reprend celle de départ.
+  const moiId: IdFigurine = estDebloque(voulue, compteurs) ? voulue : "nain";
   const [ecran, setEcran] = useState<Ecran>("accueil");
   const [pause, setPause] = useState(false);
   const [choix, setChoix] = useState<IdFigurine>(moiId);
@@ -122,7 +105,14 @@ export function Lucarne({ classementInitial, figurineCompte }: { classementIniti
         }
       } else suite = "Rejouer ce tour";
     }
-    setFin({ titre, gagne, buts: a.buts, encaisses: b.buts, points, suite, envoi: "rien" });
+    // Les objectifs : comptés tout de suite ici (le serveur recompte de son côté avec un compte). Un match trop court ne compte pas.
+    const coupe = ec.mode === "tournoi" && gagne && ec.tour === NB_TOURS - 1 ? 1 : 0;
+    const avant = compteurs;
+    const apres = m.t >= 20 ? { ...compter(avant, { gagne, encaisses: b.buts, tetes: a.tetes }), coupes: avant.coupes + coupe } : { ...avant, coupes: avant.coupes + coupe };
+    const gagnes = nouveaux(avant, apres);
+    setCompteurs(apres);
+    if (gagnes.length) jouerSon("debloque");
+    setFin({ titre, gagne, buts: a.buts, encaisses: b.buts, points, suite, envoi: "rien", nouveaux: gagnes, prochain: plusProche(apres) });
     setEcran("fin");
     void finirMatchLucarne({
       mode: ec.mode,
@@ -131,10 +121,14 @@ export function Lucarne({ classementInitial, figurineCompte }: { classementIniti
       buts: a.buts,
       encaisses: b.buts,
       duree: Math.round(m.t),
+      tetes: a.tetes,
       ...(ec.mode === "tournoi" ? { tour: ec.tour, ...(total !== undefined ? { points: total } : {}) } : {}),
     }).then(
       (r) => {
-        if (r.ok && r.donnees) setClassement(r.donnees.classement);
+        if (r.ok && r.donnees) {
+          setClassement(r.donnees.classement);
+          setCompteurs(r.donnees.compteurs);
+        }
         if (!r.ok && total !== undefined) setFin((f) => (f ? { ...f, envoi: "refuse" } : f));
       },
       () => {
@@ -159,12 +153,12 @@ export function Lucarne({ classementInitial, figurineCompte }: { classementIniti
     if (!m) return;
     if (ecran === "choix") {
       enMenu.current = false;
-      m.vitrine(choix);
+      m.vitrine(choix, !estDebloque(choix, compteurs));
     } else if (ecran !== "match" && ecran !== "fin" && !enMenu.current) {
       enMenu.current = true;
       m.menu();
     }
-  }, [etat, ecran, choix, moteur]);
+  }, [etat, ecran, choix, moteur, compteurs]);
 
   // Chaque écran a ses panneaux : la scène se recadre au-dessus.
   useEffect(() => {
@@ -303,18 +297,19 @@ export function Lucarne({ classementInitial, figurineCompte }: { classementIniti
         <section className="lu-ecran lu-voile lu-panneau" aria-label="Ta figurine">
           <h2>Ta figurine</h2>
           <div className="lu-bas">
-            <Fiche id={choix} />
-            <Grille choisie={choix} choisir={setChoix} />
+            <Fiche id={choix} compteurs={compteurs} />
+            <Grille choisie={choix} choisir={setChoix} compteurs={compteurs} />
             <button
               type="button"
               className="lu-bouton lu-principal"
+              disabled={!estDebloque(choix, compteurs)}
               onClick={() => {
                 // Changer de figurine recommence le tournoi en cours.
                 if (choix !== moiId || !progres.figurine) changerProgres(choix !== moiId ? { figurine: choix, tour: 0, points: 0 } : { figurine: choix });
                 setEcran("accueil");
               }}
             >
-              {choix !== moiId && progres.tour > 0 ? "Prendre (le tournoi repart)" : "C'est parti"}
+              {!estDebloque(choix, compteurs) ? "Verrouillé" : choix !== moiId && progres.tour > 0 ? "Prendre (le tournoi repart)" : "C'est parti"}
             </button>
           </div>
         </section>
@@ -448,6 +443,28 @@ export function Lucarne({ classementInitial, figurineCompte }: { classementIniti
               <img className="lu-portrait" src={portrait(autre.id)} alt={autre.nom} />
             </div>
             {fin.points && <div className="lu-points">{fin.points}</div>}
+            {fin.nouveaux.length > 0 && (
+              <div className="lu-nouveau" role="status">
+                <span>{fin.nouveaux.length > 1 ? "Nouveaux personnages" : "Nouveau personnage"}</span>
+                <div>
+                  {fin.nouveaux.map((id) => (
+                    <figure key={id}>
+                      <img className="lu-portrait" src={portrait(id)} alt="" />
+                      <figcaption>{PAR_ID[id].nom}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </div>
+            )}
+            {fin.nouveaux.length === 0 && fin.prochain && (
+              <p className="lu-prochain">
+                <img src={portrait(fin.prochain.id)} alt="" />
+                <span>{OBJECTIFS[fin.prochain.id].texte}</span>
+                <em>
+                  {fin.prochain.valeur}/{fin.prochain.total}
+                </em>
+              </p>
+            )}
             {fin.envoi === "refuse" && <p className="lu-petit">Score pas enregistré au classement.</p>}
             <button
               type="button"

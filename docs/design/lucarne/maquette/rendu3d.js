@@ -198,6 +198,7 @@ void main(){vec3 n=normalize(gl_FrontFacing?N:-N),v=normalize(W-vec3(0,1.2,7.5))
       gl.uniform1f(U.regard, f.regard || 0);
       gl.uniform1f(U.taille, f.taille);
       gl.uniform1f(U.flash, f.flash || 0);
+      gl.uniform3fv(U.teinte, f.teinte || [1, 1, 1]);
       gl.uniform2f(U.pos, f.x, f.y);
       gl.uniform3fv(U.L, tourner(L, f.angle, R));
       gl.bindVertexArray(m.vao);

@@ -199,6 +199,8 @@ export type Pose = {
   regard: number;
   taille: number;
   flash: number;
+  /** Multiplie la couleur : une figurine pas encore gagnée se montre en ombre. */
+  teinte?: readonly [number, number, number];
 };
 
 export type Rendu3D = {
@@ -304,6 +306,7 @@ export function creerRendu3D(toile: HTMLCanvasElement): Rendu3D | null {
     g.uniform1f(U.regard, f.regard);
     g.uniform1f(U.taille, f.taille);
     g.uniform1f(U.flash, f.flash);
+    g.uniform3fv(U.teinte, f.teinte ?? [1, 1, 1]);
     g.uniform2f(U.pos, f.x, f.y);
     g.uniform3fv(U.L, tourner(L, f.angle, R));
     g.bindVertexArray(m.vao);

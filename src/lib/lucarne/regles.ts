@@ -32,7 +32,10 @@ export const R = {
 /** Un pas de simulation : 1/120 s, partout (navigateur et serveur). */
 export const PAS = 1 / 120;
 
-export const IDS_FIGURINES = ["nain", "gobelin", "chat", "parrain", "randonneur", "coureur", "gorille", "ours", "durag"] as const;
+/** Les neuf figurines de départ, puis celles qu'on gagne avec un objectif (src/lib/lucarne/objectifs.ts). */
+export const IDS_DE_BASE = ["nain", "gobelin", "chat", "parrain", "randonneur", "coureur", "gorille", "ours", "durag"] as const;
+export const IDS_A_GAGNER = ["rat", "controleur", "troll", "livreur", "arbitre", "dore", "pere-noel"] as const;
+export const IDS_FIGURINES = [...IDS_DE_BASE, ...IDS_A_GAGNER] as const;
 export type IdFigurine = (typeof IDS_FIGURINES)[number];
 export const estIdFigurine = (x: unknown): x is IdFigurine => typeof x === "string" && (IDS_FIGURINES as readonly string[]).includes(x);
 
@@ -71,6 +74,14 @@ export const FIGURINES: readonly Figurine[] = [
   { id: "gorille", nom: "Le Gorille", gabarit: 2.5, v: 0.96, s: 1.05, f: 1.2, pouvoir: "Le séisme", texte: "Un coup au sol : l'adversaire et le ballon s'envolent.", proportions: { hr: 0.42, cou: 0.0, hanche: -1.1, larg: 0.48, tete: 1.85, corps: 0.78, bas: -1.44 } },
   { id: "ours", nom: "L'Ours", gabarit: 2.65, v: 0.9, s: 0.93, f: 1.1, pouvoir: "Le grizzli", texte: "L'Ours devient géant pendant 6 secondes.", proportions: { hr: 0.62, cou: -0.25, hanche: -1.0, larg: 0.42, tete: 1.45, corps: 0.8, bas: -1.44 } },
   { id: "durag", nom: "Le Dealer", gabarit: 2.5, v: 1.05, s: 1, f: 1, pouvoir: "Le bonneteau", tir: true, texte: "Trois ballons partent, un seul est le vrai.", proportions: { hr: 0.55, cou: -0.15, hanche: -1.25, larg: 0.4, tete: 1.5, corps: 0.8, bas: -1.44 } },
+  // Les personnages à gagner (le PO, 19/12) : ce ne sont pas des membres, ils portent leur rôle.
+  { id: "rat", nom: "Le Rat", gabarit: 2.35, v: 1.15, s: 1.08, f: 0.9, pouvoir: "Le sprint", texte: "Deux fois plus vite pendant 3 secondes, le ballon collé au pied.", proportions: { hr: 0.52, cou: -0.31, hanche: -1.1, larg: 0.4, tete: 1.45, corps: 0.8, bas: -1.44 } },
+  { id: "controleur", nom: "Le Contrôleur", gabarit: 2.5, v: 0.95, s: 0.95, f: 1.05, pouvoir: "L'amende", texte: "L'adversaire reste figé 2 secondes et perd sa jauge.", proportions: { hr: 0.55, cou: -0.26, hanche: -1.12, larg: 0.38, tete: 1.45, corps: 0.8, bas: -1.47 } },
+  { id: "troll", nom: "Le Troll", gabarit: 2.75, v: 0.88, s: 0.9, f: 1.22, pouvoir: "Les gros bras", texte: "Un bras de troll sort du sol et bouche ton but 4 secondes.", proportions: { hr: 0.55, cou: -0.34, hanche: -1.1, larg: 0.42, tete: 1.4, corps: 0.82, bas: -1.43 } },
+  { id: "livreur", nom: "Le Livreur", gabarit: 2.5, v: 1.1, s: 1, f: 1, pouvoir: "La commande", texte: "Un colis tombe du ciel sur l'adversaire : sonné 2 secondes.", proportions: { hr: 0.55, cou: -0.27, hanche: -1.1, larg: 0.4, tete: 1.45, corps: 0.8, bas: -1.44 } },
+  { id: "arbitre", nom: "L'Arbitre", gabarit: 2.5, v: 1, s: 1, f: 1.05, pouvoir: "Carton rouge", texte: "L'adversaire sort du terrain pendant 3 secondes.", proportions: { hr: 0.55, cou: -0.27, hanche: -1.1, larg: 0.4, tete: 1.45, corps: 0.8, bas: -1.44 } },
+  { id: "dore", nom: "La Figurine d'or", gabarit: 2.5, v: 1.05, s: 1.05, f: 1.05, pouvoir: "Le trophée", texte: "Elle copie le pouvoir de l'adversaire.", proportions: { hr: 0.55, cou: -0.27, hanche: -1.1, larg: 0.4, tete: 1.45, corps: 0.8, bas: -1.44 } },
+  { id: "pere-noel", nom: "Le Père Noël", gabarit: 2.55, v: 0.94, s: 0.96, f: 1.1, pouvoir: "La neige", texte: "Il neige : l'adversaire glisse sur la glace 5 secondes.", proportions: { hr: 0.55, cou: -0.28, hanche: -1.1, larg: 0.44, tete: 1.45, corps: 0.8, bas: -1.44 } },
 ];
 
 export const PAR_ID = Object.fromEntries(FIGURINES.map((f) => [f.id, f])) as Record<IdFigurine, Figurine>;
@@ -106,6 +117,14 @@ export type Joueur = {
   attire: number;
   cibleAttire: number;
   vitesseT: number;
+  /** Le sprint du Rat : deux fois plus vite, le ballon collé au pied. */
+  sprintT: number;
+  /** L'amende du Contrôleur (le ticket sur la tête), le carton rouge de l'Arbitre (hors du terrain), la glace du Père Noël. */
+  amende: number;
+  exclu: number;
+  glaceT: number;
+  /** Le tir armé : celui de la figurine, ou celui que la Figurine d'or a copié. */
+  armeId: IdFigurine | null;
   grandT: number;
   echelle: number;
   recul: number;
@@ -119,6 +138,8 @@ export type Joueur = {
   dernierGain: number;
   ia: Cerveau | null;
   buts: number;
+  /** Ses buts de la tête (objectif du Rat). */
+  tetes: number;
 };
 
 export type ModeBallon = null | "galerie" | "fee";
@@ -150,7 +171,10 @@ export type Ballon = {
   libre: number;
 };
 
-export type Tour = { cote: Cote; x: number; t: number; duree: number; l: number; h: number };
+/** La tour du Roi gobelin, ou le bras du Troll (`troll`) : un mur devant le but. */
+export type Tour = { cote: Cote; x: number; t: number; duree: number; l: number; h: number; troll?: boolean };
+/** Le colis du Livreur : il suit l'adversaire en l'air, puis tombe droit. */
+export type Colis = { x: number; y: number; vy: number; pour: 0 | 1; t: number; pose: number };
 export type Valise = { x: number; y: number; x0: number; y0: number; cible: number; t: number; duree: number; posee: boolean; pour: 0 | 1; ramasse: boolean };
 export type ChatVol = { de: 0 | 1; vers: 0 | 1; t: number; duree: number };
 export type Fee = { x: number; y: number; t: number; cote: Cote };
@@ -184,10 +208,19 @@ export type TypeEvenement =
   | "barre"
   | "elan"
   | "saut"
-  | "atterrit";
+  | "atterrit"
+  | "sprint"
+  | "amende"
+  | "grosbras"
+  | "colis"
+  | "livre"
+  | "carton"
+  | "retour"
+  | "neige"
+  | "copie";
 
-/** Un événement du pas : pour le son et les effets à l'écran. `x`, `y` : où il a lieu ; `x2` : la seconde place du transfert. */
-export type Evenement = { type: TypeEvenement; x?: number; y?: number; x2?: number; cote?: Cote; csc?: string | null; force?: number; id?: IdFigurine };
+/** Un événement du pas : pour le son et les effets à l'écran. `x`, `y` : où il a lieu ; `x2` : la seconde place du transfert ; `tete` : un but de la tête. */
+export type Evenement = { type: TypeEvenement; x?: number; y?: number; x2?: number; cote?: Cote; csc?: string | null; force?: number; id?: IdFigurine; tete?: boolean };
 
 export type Match = {
   t: number;
@@ -202,6 +235,9 @@ export type Match = {
   valise: Valise | null;
   chatVol: ChatVol | null;
   fee: Fee | null;
+  colis: Colis | null;
+  /** Il neige encore tant de secondes (le Père Noël). */
+  neige: number;
   /** Les ondes du séisme. */
   anneaux: { x: number; t: number }[];
   secousse: number;
@@ -246,6 +282,11 @@ function creerJoueur(id: IdFigurine, cote: Cote): Joueur {
     attire: 0,
     cibleAttire: 0,
     vitesseT: 0,
+    sprintT: 0,
+    amende: 0,
+    exclu: 0,
+    glaceT: 0,
+    armeId: null,
     grandT: 0,
     echelle: 1,
     recul: 0,
@@ -259,6 +300,7 @@ function creerJoueur(id: IdFigurine, cote: Cote): Joueur {
     dernierGain: -1,
     ia: null,
     buts: 0,
+    tetes: 0,
   };
 }
 
@@ -300,6 +342,8 @@ export function creerMatch(idA: IdFigurine, idB: IdFigurine, options: { duree?: 
     valise: null,
     chatVol: null,
     fee: null,
+    colis: null,
+    neige: 0,
     anneaux: [],
     secousse: 0,
     evenements: [],
@@ -316,6 +360,10 @@ export function engagement(m: Match, vers: number) {
     p.sol = true;
     p.frappeT = 0;
     p.sonne = 0;
+    p.amende = 0;
+    p.sprintT = 0;
+    p.glaceT = 0;
+    p.exclu = 0;
     p.chatSurTete = 0;
     p.attire = 0;
     p.arme = 0;
@@ -328,6 +376,8 @@ export function engagement(m: Match, vers: number) {
   m.valise = null;
   m.chatVol = null;
   m.fee = null;
+  m.colis = null;
+  m.neige = 0;
 }
 
 const evt = (m: Match, e: Evenement) => m.evenements.push(e);
@@ -348,14 +398,21 @@ function pouvoir(m: Match, p: Joueur): boolean {
   const b = vrai(m);
   evt(m, { type: "pouvoir", id: p.id, x: p.x });
   if (p.f.phrase) p.bulle = { mot: p.f.phrase, t: 0, vie: 2.2 };
-  if (p.f.tir) {
+  let id = p.id;
+  // La Figurine d'or copie le pouvoir de l'adversaire (contre une autre Figurine d'or : un pouvoir de départ au hasard).
+  if (id === "dore") {
+    id = o.id === "dore" ? IDS_DE_BASE[Math.floor(Math.random() * IDS_DE_BASE.length)] : o.id;
+    evt(m, { type: "copie", x: p.x, y: p.cou * 2 + 1.8, id });
+  }
+  if (PAR_ID[id].tir) {
     const tete = cercles(p)[0];
     const d = Math.min(Math.hypot(b.x - p.x, b.y - 0.6), Math.hypot(b.x - tete.x, b.y - tete.y));
+    p.armeId = id;
     if (d < 2.9) tirSpecial(m, p, b);
     else p.arme = R.arme;
     return true;
   }
-  switch (p.id) {
+  switch (id) {
     case "gobelin":
       m.tour = { cote: p.cote, x: p.cote > 0 ? 0.62 : TERRAIN.L - 0.62, t: 0, duree: 6, l: 1.05, h: 4.1 };
       evt(m, { type: "tour" });
@@ -393,6 +450,39 @@ function pouvoir(m: Match, p: Joueur): boolean {
       p.grandT = 6;
       evt(m, { type: "grizzli" });
       break;
+    case "rat":
+      p.sprintT = 3;
+      p.vitesseT = 3;
+      evt(m, { type: "sprint", x: p.x });
+      break;
+    case "controleur":
+      o.sonne = 2;
+      o.amende = 2;
+      o.jauge = 0;
+      o.flash = 1;
+      evt(m, { type: "amende", x: o.x, y: o.cou * 2 + 1.8 });
+      break;
+    case "troll":
+      m.tour = { cote: p.cote, x: p.cote > 0 ? 0.55 : TERRAIN.L - 0.55, t: 0, duree: 4, l: 1.2, h: TERRAIN.BUT + 0.35, troll: true };
+      evt(m, { type: "grosbras" });
+      break;
+    case "livreur":
+      m.colis = { x: o.x, y: 11, vy: 0, pour: indice(m, o), t: 0, pose: 0 };
+      evt(m, { type: "colis" });
+      break;
+    case "arbitre":
+      if (o.exclu <= 0) evt(m, { type: "carton", x: o.x, y: o.cou * 2 + 1.8 });
+      o.exclu = 3;
+      o.y = -40;
+      o.vx = o.vy = 0;
+      o.frappeT = 0;
+      o.arme = 0;
+      break;
+    case "pere-noel":
+      o.glaceT = 5;
+      m.neige = 5;
+      evt(m, { type: "neige" });
+      break;
   }
   return true;
 }
@@ -400,7 +490,8 @@ function pouvoir(m: Match, p: Joueur): boolean {
 function tirSpecial(m: Match, p: Joueur, b: Ballon) {
   p.arme = 0;
   const vise = butVise(p);
-  if (p.id === "nain") {
+  const id = p.armeId ?? p.id;
+  if (id === "nain") {
     evt(m, { type: "galerie", x: b.x });
     b.mode = "galerie";
     b.vx = p.cote * 13;
@@ -408,7 +499,7 @@ function tirSpecial(m: Match, p: Joueur, b: Ballon) {
     b.y = -0.6;
     b.cible = vise - p.cote * 1.8;
     b.auteur = indice(m, p);
-  } else if (p.id === "randonneur") {
+  } else if (id === "randonneur") {
     const p2 = { x: vise + p.cote * 0.15, y: TERRAIN.BUT - 0.55 };
     const p0 = { x: b.x, y: Math.max(b.y, 0.4) };
     const d = Math.abs(p2.x - p0.x);
@@ -421,7 +512,7 @@ function tirSpecial(m: Match, p: Joueur, b: Ballon) {
     b.auteur = indice(m, p);
     m.fee = { x: b.x - p.cote * 0.5, y: b.y + 0.7, t: 0, cote: p.cote };
     evt(m, { type: "fee" });
-  } else if (p.id === "durag") {
+  } else if (id === "durag") {
     const v = [
       [17.5, 5.5],
       [13, 11.5],
@@ -492,6 +583,7 @@ function frapper(m: Match, p: Joueur, b: Ballon) {
   b.vy = bas ? hasard(6.5, 8.5) : hasard(2.5, 4.5);
   if (!p.sol) b.vy -= 1.5;
   p.frappeTouche = true;
+  p.sprintT = 0;
   if (m.t - p.dernierGain > 0.3) {
     p.dernierGain = m.t;
     p.jauge = Math.min(1, p.jauge + R.jaugeParFrappe);
@@ -510,6 +602,23 @@ function pasJoueur(m: Match, p: Joueur, dt: number) {
   p.vitesseT = Math.max(0, p.vitesseT - dt);
   p.arme = Math.max(0, p.arme - dt);
   p.chatSurTete = Math.max(0, p.chatSurTete - dt);
+  p.sprintT = Math.max(0, p.sprintT - dt);
+  p.amende = Math.max(0, p.amende - dt);
+  p.glaceT = Math.max(0, p.glaceT - dt);
+  // Carton rouge : hors du terrain, puis retour devant son but.
+  if (p.exclu > 0) {
+    p.exclu -= dt;
+    p.avant = { ...e };
+    if (p.exclu <= 0) {
+      p.exclu = 0;
+      p.x = p.cote > 0 ? 3 : TERRAIN.L - 3;
+      p.y = 0;
+      p.vy = 0;
+      p.sol = true;
+      evt(m, { type: "retour", x: p.x });
+    }
+    return;
+  }
   if (p.bulle) {
     p.bulle.t += dt;
     if (p.bulle.t > p.bulle.vie) p.bulle = null;
@@ -541,10 +650,11 @@ function pasJoueur(m: Match, p: Joueur, dt: number) {
   }
   if (m.etat !== "jeu") dir = 0;
 
-  const vit = R.vitesse * p.f.v * (p.vitesseT > 0 ? 1.5 : 1) * (p.grandT > 0 ? 0.85 : 1) * (p.ia ? p.ia.vitesse : 1);
+  const vit = R.vitesse * p.f.v * (p.sprintT > 0 ? 2 : p.vitesseT > 0 ? 1.5 : 1) * (p.glaceT > 0 ? 0.9 : 1) * (p.grandT > 0 ? 0.85 : 1) * (p.ia ? p.ia.vitesse : 1);
   const cible = dir * vit + p.recul;
   p.recul *= Math.pow(0.02, dt);
-  p.vx += (cible - p.vx) * Math.min(1, dt * (p.sol ? 22 : 9));
+  // Sur la glace du Père Noël, on glisse : on accélère et on freine à peine.
+  p.vx += (cible - p.vx) * Math.min(1, dt * (p.glaceT > 0 && p.sol ? 1.4 : p.sol ? 22 : 9));
   if (peutAgir && e.saut && !av.saut && p.sol) {
     p.vy = R.saut * p.f.s * (p.grandT > 0 ? 0.92 : 1);
     p.sol = false;
@@ -598,6 +708,7 @@ function seisme(m: Match, p: Joueur) {
 
 function separer(m: Match) {
   const [a, b] = m.joueurs;
+  if (a.exclu > 0 || b.exclu > 0) return;
   for (const ca of cercles(a))
     for (const cb of cercles(b)) {
       const dx = cb.x - ca.x;
@@ -656,7 +767,7 @@ function pasBallon(m: Match, b: Ballon, dt: number): boolean {
     b.rot += 0.5;
     const o = m.joueurs[1 - b.auteur];
     const tete = cercles(o)[0];
-    if (Math.hypot(b.x - tete.x, b.y - tete.y) < b.r + tete.r) {
+    if (o.exclu <= 0 && Math.hypot(b.x - tete.x, b.y - tete.y) < b.r + tete.r) {
       b.mode = null;
       rebondCercle(m, o, b, tete, R.rebondTete);
       return true;
@@ -744,11 +855,25 @@ function pasBallon(m: Match, b: Ballon, dt: number): boolean {
       }
     }
   }
+  // Le sprint du Rat : le ballon reste collé à son pied tant qu'il en est plus près que l'adversaire.
+  for (const p of m.joueurs)
+    if (p.sprintT > 0 && !b.leurre && m.etat === "jeu") {
+      const o = adversaire(m, p);
+      const x = p.x + p.cote * 0.75 * p.echelle;
+      if (Math.abs(b.x - x) < 1.3 && b.y < 1.4 && Math.abs(b.x - p.x) < Math.abs(b.x - o.x)) {
+        const k = Math.min(1, dt * 16);
+        b.x += (x - b.x) * k;
+        b.y += (b.r - b.y) * k;
+        b.vx = p.vx;
+        b.vy = 0;
+      }
+    }
   // Les joueurs : tête, buste, pied.
   let touches = 0;
   b.libre = Math.max(0, b.libre - dt);
   for (const p of m.joueurs) {
     if (b.libre > 0) break;
+    if (p.exclu > 0) continue;
     const pd = pied(p);
     if (pd && !p.frappeTouche && Math.hypot(b.x - pd.x, b.y - pd.y) < b.r + pd.r) {
       if (b.leurre) b.vie = 0;
@@ -800,7 +925,9 @@ function but(m: Match, b: Ballon, buteur: Joueur): boolean {
   buteur.joie = 1;
   adversaire(m, buteur).tristesse = 1;
   const contre = b.dernier !== null && m.joueurs[b.dernier] !== buteur;
-  evt(m, { type: "but", cote: buteur.cote, csc: contre ? b.dernierType : null, x: b.x, y: b.y });
+  const tete = b.dernier !== null && !contre && b.dernierType === "tete";
+  if (tete) buteur.tetes++;
+  evt(m, { type: "but", cote: buteur.cote, csc: contre ? b.dernierType : null, tete, x: b.x, y: b.y });
   m.ballons = m.ballons.filter((x) => !x.leurre);
   return true;
 }
@@ -884,11 +1011,43 @@ export function pas(m: Match, dt: number) {
     m.fee.t += dt;
     if (m.fee.t > 0.6) m.fee = null;
   }
+  m.neige = Math.max(0, m.neige - dt);
+  if (m.colis) pasColis(m, m.colis, dt);
   for (const a of m.anneaux) a.t += dt;
   m.anneaux = m.anneaux.filter((a) => a.t < 0.8);
   for (const p of m.joueurs) {
     p.joie = Math.max(0, p.joie - dt * 0.3);
     p.tristesse = Math.max(0, p.tristesse - dt * 0.3);
+  }
+}
+
+/** Le colis du Livreur : il suit l'adversaire tant qu'il est haut, puis tombe droit ; sur la tête, sonné 2 secondes. */
+function pasColis(m: Match, c: Colis, dt: number) {
+  c.t += dt;
+  if (c.pose > 0) {
+    c.pose -= dt;
+    if (c.pose <= 0) m.colis = null;
+    return;
+  }
+  const o = m.joueurs[c.pour];
+  const h = cercles(o)[0];
+  if (o.exclu <= 0 && c.y > h.y + h.r + 1.6) c.x += (o.x - c.x) * Math.min(1, dt * 10);
+  c.vy -= 30 * dt;
+  c.y += c.vy * dt;
+  if (o.exclu <= 0 && c.vy < 0 && Math.abs(c.x - o.x) < 0.9 && c.y - 0.4 < h.y + h.r && c.y > h.y - h.r) {
+    o.sonne = 2;
+    o.ecraseT = 0.16;
+    o.flash = 1;
+    m.secousse = 0.25;
+    evt(m, { type: "livre", x: c.x, y: h.y + h.r });
+    c.y = h.y + h.r + 0.4;
+    c.vy = 6;
+    c.x += o.cote * 0.6;
+  }
+  if (c.y < 0.4) {
+    c.y = 0.4;
+    c.vy = 0;
+    c.pose = 0.8;
   }
 }
 
@@ -956,15 +1115,19 @@ export function creerIA(niveau: number): Cerveau {
         pouvoirDans -= 0.2;
         const proche = Math.hypot(b.x - p.x, b.y - 1) < 2.6 && dx > -0.3;
         const danger = b.vx * s < -3 && (b.x - mien) * s < 9;
-        const ok = p.f.tir
+        // La Figurine d'or joue le pouvoir qu'elle va copier.
+        const id = p.id === "dore" && o.id !== "dore" ? o.id : p.id;
+        const ok = PAR_ID[id].tir
           ? proche
-          : p.id === "gobelin"
+          : id === "gobelin" || id === "troll"
             ? danger
-            : p.id === "ours"
+            : id === "ours"
               ? (b.x - mien) * s < 9
-              : p.id === "coureur"
+              : id === "coureur"
                 ? (o.x - butDe(o)) * o.cote > 4
-                : true;
+                : id === "rat"
+                  ? proche
+                  : true;
         if (pouvoirDans <= 0 && ok) {
           e.pouvoir = true;
           pouvoirDans = hasard(0.8, 2.5) * (1.4 - niveau);

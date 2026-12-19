@@ -13,12 +13,19 @@ vi.mock("@/server/activite/service", async (original) => ({
   noterPartie: (p: PartieFinie) => notees.push(p),
 }));
 
+const duelsGagnes = vi.hoisted(() => [] as string[]);
+vi.mock("@/server/lucarne/service", async (original) => ({
+  ...(await original<typeof import("@/server/lucarne/service")>()),
+  noterDuelGagne: (compteId: string) => duelsGagnes.push(compteId),
+}));
+
 const qui = (nom: string, figurine = "nain", compteId: string | null = null) => ({ nom, figurine, compteId, admin: false });
 
 describe("moteur des duels de La lucarne", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     notees.length = 0;
+    duelsGagnes.length = 0;
   });
   afterEach(() => {
     m._toutFermer();
@@ -89,6 +96,8 @@ describe("moteur des duels de La lucarne", () => {
       ["Le Nain", true],
       ["Invité", false],
     ]);
+    // Objectif du Livreur : un duel gagné compte pour le compte du gagnant.
+    expect(duelsGagnes).toEqual(["compte-a"]);
     m.lancer(code, "jeton-a");
     expect(vues.get("a")).toMatchObject({ phase: "match", numero: 2 });
     expect(m._match(code)!.joueurs[0].buts).toBe(0);
@@ -157,5 +166,14 @@ describe.skipIf(!avecBase)("classement de La lucarne (base réelle)", async () =
     ]);
     expect(miens[0].rang).toBe(miens[1].rang);
     expect(c.connecte).toBe(true);
+  });
+
+  it("compte les objectifs de chacun : buts de la tête, matchs sans encaisser, victoires, duels, coupes", async () => {
+    expect(await service.lireCompteurs(ben)).toMatchObject({ tetes: 0, victoires: 0, duels: 0, coupes: 1 });
+    await service.compterMatch(ben, { gagne: true, encaisses: 0, tetes: 2 });
+    await service.compterMatch(ben, { gagne: false, encaisses: 3, tetes: 1 });
+    const c = await service.compterMatch(ben, null, true);
+    expect(c).toMatchObject({ tetes: 3, propres: 1, victoires: 1, duels: 1, coupes: 1 });
+    expect(await service.lireCompteurs(ana)).toMatchObject({ tetes: 0, duels: 0 });
   });
 });

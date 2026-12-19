@@ -3,9 +3,10 @@
  * arbitré par le serveur), la caméra, les sons. Il ne connaît pas React : la page lui dit quoi montrer, il la prévient
  * quand le tableau change (`surTableau`) et quand le match est fini (`surFin`).
  */
-import { creerIA, creerMatch, ENTREE_VIDE, PAS, pas, TERRAIN as T, type Entree, type Evenement, type IdFigurine, type Match } from "@/lib/lucarne/regles";
+import { creerIA, creerMatch, ENTREE_VIDE, IDS_DE_BASE, PAS, pas, TERRAIN as T, type Entree, type Evenement, type IdFigurine, type Match } from "@/lib/lucarne/regles";
 import corps from "@/components/accueil/corps.json";
 import { habitDeSaison } from "@/components/site/periode";
+import { sansHabit } from "@/lib/figurines";
 import { creerScene, type ModeScene, type Toiles } from "./scene";
 import { jouerSon } from "./sons";
 
@@ -19,8 +20,8 @@ export type Touche = "g" | "d" | "saut" | "frappe" | "pouvoir";
 export type Moteur = {
   /** Derrière les menus : deux figurines jouent seules, sans son. */
   menu: () => void;
-  /** Le choix de la figurine : elle tourne sur elle-même au milieu du terrain. */
-  vitrine: (id: IdFigurine) => void;
+  /** Le choix de la figurine : elle tourne sur elle-même au milieu du terrain (en ombre si elle n'est pas encore gagnée). */
+  vitrine: (id: IdFigurine, verrou?: boolean) => void;
   /** Un match contre l'ordinateur, de ce niveau (0 à 1). */
   lancer: (moi: IdFigurine, autre: IdFigurine, niveau: number) => void;
   /** Un duel : la source donne le match, `moi` dit quel joueur je suis, `envoyer` part au serveur à chaque appui. */
@@ -44,7 +45,8 @@ type Options = {
   surFin: (m: Match) => void;
 };
 
-const TOUTES = ["nain", "gobelin", "chat", "parrain", "randonneur", "coureur", "gorille", "ours", "durag"] as const;
+/** Les figurines chargées d'avance (celles de départ) ; les autres se chargent quand on les choisit ou qu'on les affronte. */
+const TOUTES = IDS_DE_BASE;
 
 export function demarrerMoteur(o: Options): Moteur | null {
   const scene = creerScene(o.toiles);
@@ -61,7 +63,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
   let entree: Entree = { ...ENTREE_VIDE };
   let enPause = false;
   let finSignalee = false;
-  let vitrine: { id: IdFigurine; x: number } | null = null;
+  let vitrine: { id: IdFigurine; x: number; verrou: boolean } | null = null;
   let tableauAvant = "";
   let pret = false;
   let image = 0;
@@ -69,7 +71,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
   let reste = 0;
 
   const habit = habitDeSaison();
-  const adresses = (id: IdFigurine) => [habit && `/bande/corps/${id}${habit}.corps?v=${corps.version}`, `/bande/corps/${id}.corps?v=${corps.version}`].filter(Boolean) as string[];
+  const adresses = (id: IdFigurine) => [habit && !sansHabit(id) && `/bande/corps/${id}${habit}.corps?v=${corps.version}`, `/bande/corps/${id}.corps?v=${corps.version}`].filter(Boolean) as string[];
 
   function mesurer() {
     const panneau = o.racine.querySelector(".lu-bas");
@@ -181,10 +183,10 @@ export function demarrerMoteur(o: Options): Moteur | null {
       demo();
       mesurer();
     },
-    vitrine(id) {
+    vitrine(id, verrou = false) {
       besoin([id]);
       mode = "vitrine";
-      vitrine = { id, x: T.L / 2 };
+      vitrine = { id, x: T.L / 2, verrou };
       mesurer();
     },
     lancer(a, b, niveau) {

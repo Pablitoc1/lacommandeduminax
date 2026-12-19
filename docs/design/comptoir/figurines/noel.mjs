@@ -32,6 +32,13 @@ export const BONNETS = {
   gorille: { c: [0, 1.95, 0.12], r: 0.4, ax: -0.25, az: 0.1, cote: 1 },
   ours: { c: [0, 1.85, -0.05], r: 0.44, ax: -0.25, az: -0.1, cote: -1 },
   durag: { c: [0, 1.7, -0.03], r: 0.48, ax: -0.3, az: 0.12, cote: 1 },
+  // Les personnages à débloquer de La lucarne (pas des membres). Le Père Noël a déjà le sien.
+  rat: { c: [0, 1.66, -0.04], r: 0.44, ax: -0.3, az: 0.12, cote: 1, sans: ["// casquette à l'envers"] },
+  controleur: { c: [0, 1.62, -0.03], r: 0.46, ax: -0.3, az: -0.12, cote: -1 },
+  troll: { c: [0, 1.62, -0.03], r: 0.47, ax: -0.28, az: 0.12, cote: 1, sans: ["// touffe sur le crâne"] },
+  livreur: { c: [0, 1.66, -0.03], r: 0.47, ax: -0.3, az: -0.12, cote: -1, sans: ["// casquette à visière"] },
+  arbitre: { c: [0, 1.66, -0.03], r: 0.47, ax: -0.3, az: 0.12, cote: 1 },
+  dore: { c: [0, 1.66, -0.03], r: 0.47, ax: -0.3, az: 0.12, cote: 1, sans: ["// couronne de laurier"] },
 };
 
 /** Le bonnet : un bord de fourrure, un cône de velours qui retombe sur le côté, un pompon. */

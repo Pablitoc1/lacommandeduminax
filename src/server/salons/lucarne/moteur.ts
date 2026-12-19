@@ -1,9 +1,10 @@
 import "server-only";
 import { randomInt } from "node:crypto";
 import { emballer, IMAGES_PAR_SECONDE, MAX_JOUEURS_LUCARNE, type EntreeEnvoyee, type JoueurLucarneVue, type PhaseLucarne, type VueSalonLucarne } from "@/lib/lucarne/duel";
-import { ENTREE_VIDE, IDS_FIGURINES, PAS, creerMatch, estIdFigurine, pas, type Entree, type Evenement, type IdFigurine, type Match } from "@/lib/lucarne/regles";
+import { ENTREE_VIDE, IDS_DE_BASE, PAS, creerMatch, estIdFigurine, pas, type Entree, type Evenement, type IdFigurine, type Match } from "@/lib/lucarne/regles";
 import type { CodeErreur } from "@/lib/types";
 import { noterPartie } from "../../activite/service";
+import { noterDuelGagne } from "../../lucarne/service";
 import { codeLibre, declarerCodes } from "../codes";
 import type { Identite } from "../moteur";
 
@@ -179,12 +180,12 @@ export function joueurPresent(code: string, jeton: string): boolean {
   return !!s && [...s.joueurs.values()].some((j) => j.jeton === jeton);
 }
 
-/** La figurine de jeu par défaut : celle du compte si elle joue à La lucarne, sinon une au hasard, différente de l'autre. */
+/** La figurine de jeu par défaut : celle du compte si elle joue à La lucarne, sinon une de départ au hasard, différente de l'autre. */
 function persoParDefaut(s: Salon, identite: Identite, voulu?: IdFigurine): IdFigurine {
   if (voulu) return voulu;
   if (estIdFigurine(identite.figurine)) return identite.figurine;
   const pris = new Set([...s.joueurs.values()].map((j) => j.perso));
-  const libres = IDS_FIGURINES.filter((i) => !pris.has(i));
+  const libres = IDS_DE_BASE.filter((i) => !pris.has(i));
   return libres[randomInt(libres.length)];
 }
 
@@ -387,6 +388,10 @@ function finir(s: Salon, parti?: Joueur) {
   if (gagnant) {
     const g = s.joueurs.get(gagnant);
     if (g) g.victoires++;
+    // Objectif du Livreur : un vrai match gagné (pas un abandon), contre un autre compte ou un joueur sans compte.
+    const k = p.ids.indexOf(gagnant);
+    const perdant = s.joueurs.get(p.ids[1 - k]);
+    if (g?.compteId && !parti && perdant && perdant.compteId !== g.compteId) noterDuelGagne(g.compteId, score[1 - k]);
   }
   s.score = score;
   s.abandon = parti?.id ?? null;

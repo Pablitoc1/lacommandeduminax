@@ -15,6 +15,7 @@ Maquette et règles : `docs/design/lucarne/`. Feu vert du PO le 19/12 : `docs/de
 - Classement du meilleur tournoi : table `score_lucarne` (migration 0020), `src/server/lucarne/`. Chaque match solo va dans l'historique des parties (jeu `lucarne`).
 - Duel en direct par les salons : `src/server/salons/lucarne/`, `src/app/api/lucarne/`, page `/jeux/lucarne/CODE` (le lien `/jouer/CODE` y mène). Le serveur fait tourner le match, l'écran n'envoie que ses touches.
 - Musique `lucarne` dans `src/components/son/musique.ts` (validée par le PO).
+- Sept personnages à gagner avec un objectif (19/12, `docs/decisions/validees/2026-12-19-lucarne-personnages-a-gagner.md`) : `src/lib/lucarne/objectifs.ts`, compteurs du compte dans `progres_lucarne` (migration 0021), sinon sur l'appareil (`src/components/lucarne/progres.ts`). Un duel gagné compte côté serveur.
 
 ## Fini quand
 Un match se joue au téléphone (390 px) et à l'ordinateur sans défilement ; tournoi, classement et duel marchent ; tests unitaires (`tests/unitaires/lucarne.test.ts`, `tests/unitaires/back/lucarne.test.ts`) et navigateur (`tests/navigateur/lucarne.spec.ts`) passent. Fait le 19/12.

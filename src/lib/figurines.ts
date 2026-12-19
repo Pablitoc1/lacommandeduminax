@@ -59,6 +59,9 @@ export function figurineDeLaBande(id: string): string {
   return lirePerso(id) ? FIGURINE_BASE : id;
 }
 
+/** Les figurines qui n'ont pas de version de saison : le Père Noël de La lucarne porte déjà son bonnet. */
+export const sansHabit = (id: string) => id === "pere-noel";
+
 /**
  * Le portrait rond d'une figurine, à une taille (128, 256 ou 512 px de côté). La tête peut dépasser du rond par le haut.
  * `habit` : la version de saison (« -noel », le bonnet), quand le serveur sait déjà que la page la montrera
@@ -67,7 +70,7 @@ export function figurineDeLaBande(id: string): string {
 export function portraitFigurine(id: string, taille: Taille = 256, habit: "" | "-noel" = ""): string {
   const p = lirePerso(id);
   if (p) return `/api/figurines/${p.compteId}/${p.empreinte}-${taille}.webp`;
-  return imageBande(`/bande/portraits/${id}${habit}-${taille}.webp`);
+  return imageBande(`/bande/portraits/${id}${sansHabit(id) ? "" : habit}-${taille}.webp`);
 }
 
 /** Les trois tailles du portrait, pour `srcSet` : le navigateur prend la plus petite qui reste nette. */
