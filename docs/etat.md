@@ -1,6 +1,6 @@
 # État du projet
 
-*Tenu par Claude (chef de projet), mis à jour à chaque fusion. Dernière mise à jour : 18/12/2026, 23 h 35 (heure de Paris).*
+*Tenu par Claude (chef de projet), mis à jour à chaque fusion. Dernière mise à jour : 19/12/2026, 12 h 15 (heure de Paris).*
 
 ## En bref
 **17/12 : nouveau dépôt public, sans aucun nom réel** : `kawnano/lacommandeduminax` (`docs/decisions/validees/2026-12-17-aucun-nom-dans-le-depot.md`). Le compte GitHub du PO s'appelle désormais `kawnano`. L'ancien dépôt, avec tout l'historique et les anciennes PR, est `kawnano/lacommandeduminax-archive` (privé). Ne jamais pousser depuis une copie de l'ancien : recloner, puis reprendre son travail en patch. Les figurines s'affichent par leur surnom (`src/lib/bande.ts`, le PO, 18/12) ; le réglage `BANDE_PRENOMS` du serveur ne sert plus qu'à reconnaître un pseudo. La vitesse ressentie sur téléphone est refaite ici (#2). Fusion dans `main` : garder des commits signés `Claude`, car une fusion « squash » par l'API prend le nom affiché du compte du PO.
@@ -41,6 +41,7 @@ Préproduction : https://preprod.lacommandeduminax.com (mise à jour à chaque f
 | L'atelier de la figurine (18/12, PR 67) : créer et modifier sa figurine pas à pas (silhouette, peau, cheveux, visage, tête, cou, haut, bas), dessinée en direct par le téléphone ; portrait vérifié par le serveur, rangé en base (table `figurine_perso`, migration 0019) et servi partout | `src/components/atelier/`, `src/lib/atelier.ts`, `src/server/figurine-perso.ts`, `docs/architecture/avatar-figurine.md` |
 | Dernier étage (18/12, PR 70) : quiz à paliers joué ensemble en direct, cabine d'ascenseur Art déco, 15 étages, vote à la majorité, capitaine, étages de sécurité, jokers Confiance, Palier et Service, « Descendre avec le gain », sans compte ; sur les salons de La balance ; musique de thé dansant validée par le PO | `src/server/salons/etage/`, `src/components/etage/`, `docs/design/quiz-paliers/`, `docs/taches/T-dernier-etage.md` |
 | La lucarne (19/12, PR 73) : foot à grosses têtes en un contre un avec les figurines 3D et leurs 9 pouvoirs, stade de quartier la nuit ; solo (tournoi de 8 matchs, match rapide), classement du meilleur tournoi (table `score_lucarne`, migration 0020), duel en direct par les salons (le serveur fait tourner le match) ; funk de tribune validé par le PO | `src/lib/lucarne/`, `src/components/lucarne/`, `src/server/salons/lucarne/`, `docs/design/lucarne/`, `docs/taches/T-lucarne.md` |
+| Accueil des jeux (19/12, PR 75 et suivante) : kit commun (« ? » et Comment jouer, gestes selon l'appareil, indices de première partie, accueil avec démo qui joue seule, Qui es-tu ? / salon / fin communs, démo à droite sur ordinateur) ; appliqué à La course du rat, La file et Dernier étage ; La balance, Le nain, Le contrat, la Tierlist et La lucarne en cours dans leurs fils | `src/components/jeux/`, `src/styles/jeux.css`, `docs/design/accueil-jeux/`, `docs/taches/T-accueil-jeux.md` |
 
 **Backend V1 : fini** (B0 à B8).
 

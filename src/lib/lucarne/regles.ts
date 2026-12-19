@@ -11,6 +11,8 @@ export const R = {
   duree: 60,
   gravite: -32,
   graviteBallon: -17,
+  /** Le toit des cages penche vers le terrain : un ballon posé dessus roule et retombe en jeu. */
+  toitPente: 9,
   vitesse: 6.3,
   saut: 11.6,
   frappe: 15.5,
@@ -142,6 +144,10 @@ export type Ballon = {
   p1: Point;
   p2: Point;
   auteur: 0 | 1;
+  /** Depuis combien de temps il est coincé entre les deux joueurs (il saute au-delà de BLOCAGE). */
+  coince: number;
+  /** Juste après avoir sauté, il passe à travers les joueurs un court instant. */
+  libre: number;
 };
 
 export type Tour = { cote: Cote; x: number; t: number; duree: number; l: number; h: number };
@@ -276,7 +282,7 @@ export function pied(p: Joueur) {
 
 const ORIGINE: Point = { x: 0, y: 0 };
 export function nouveauBallon(x: number, y: number, vx: number, vy: number): Ballon {
-  return { x, y, vx, vy, r: R.rayonBallon, rot: 0, mode: null, leurre: false, vie: 0, dernier: null, dernierType: null, cible: 0, t: 0, duree: 1, p0: ORIGINE, p1: ORIGINE, p2: ORIGINE, auteur: 0 };
+  return { x, y, vx, vy, r: R.rayonBallon, rot: 0, mode: null, leurre: false, vie: 0, dernier: null, dernierType: null, cible: 0, t: 0, duree: 1, p0: ORIGINE, p1: ORIGINE, p2: ORIGINE, auteur: 0, coince: 0, libre: 0 };
 }
 
 /** Un match : le premier joueur défend le but de gauche, le second celui de droite. */
@@ -618,6 +624,9 @@ function separer(m: Match) {
 }
 
 /** Avance un ballon ; false : il disparaît (un leurre éteint, ou un leurre entré dans le but). */
+/** Au-delà de ce temps coincé entre les deux joueurs (en secondes), le ballon saute. */
+export const BLOCAGE = 0.15;
+
 function pasBallon(m: Match, b: Ballon, dt: number): boolean {
   if (b.leurre) {
     b.vie -= dt;
@@ -709,6 +718,8 @@ function pasBallon(m: Match, b: Ballon, dt: number): boolean {
         b.vy -= 1.6 * vn * ny;
         if (-vn > 3) evt(m, { type: "barre" });
       }
+      // Posé sur le toit d'une cage, il roule vers le terrain : il n'y reste jamais (sinon personne ne peut l'atteindre).
+      if (ny > 0.6) b.vx += (a < 0 ? 1 : -1) * R.toitPente * dt;
     }
   }
   // La tour du Roi gobelin.
@@ -734,14 +745,34 @@ function pasBallon(m: Match, b: Ballon, dt: number): boolean {
     }
   }
   // Les joueurs : tête, buste, pied.
+  let touches = 0;
+  b.libre = Math.max(0, b.libre - dt);
   for (const p of m.joueurs) {
+    if (b.libre > 0) break;
     const pd = pied(p);
     if (pd && !p.frappeTouche && Math.hypot(b.x - pd.x, b.y - pd.y) < b.r + pd.r) {
       if (b.leurre) b.vie = 0;
       else frapper(m, p, b);
       continue;
     }
-    for (const c of cercles(p)) rebondCercle(m, p, b, c, c.tete ? R.rebondTete : R.rebondCorps);
+    let touche = false;
+    for (const c of cercles(p)) if (rebondCercle(m, p, b, c, c.tete ? R.rebondTete : R.rebondCorps)) touche = true;
+    if (touche) touches++;
+  }
+  // Coincé entre les deux joueurs : il ne reste jamais là, il saute par-dessus les têtes.
+  const [ja, jb] = m.joueurs;
+  if (touches === 2 && !b.leurre && (b.x - ja.x) * (b.x - jb.x) <= 0) b.coince += dt;
+  else b.coince = Math.max(0, b.coince - dt * 2);
+  if (b.coince > BLOCAGE) {
+    // Les deux joueurs reculent d'un pas, le ballon file en l'air entre eux.
+    b.coince = 0;
+    b.libre = 0.3;
+    b.y += 0.15;
+    b.vy = hasard(10.5, 11.5);
+    b.vx = hasard(-1.5, 1.5);
+    b.dernier = null;
+    for (const p of m.joueurs) p.recul = (signe(p.x - b.x) || -p.cote) * 6;
+    evt(m, { type: "rebond", force: 6, x: b.x, y: b.y });
   }
   const v = Math.hypot(b.vx, b.vy);
   if (v > R.vitesseMaxBallon) {
@@ -910,6 +941,9 @@ export function creerIA(niveau: number): Cerveau {
       // Sur un tir qui arrive, il recule entre le ballon et son but.
       if (b.vx * s < -6 && (b.x - mien) * s < 8 && (p.x - mien) * s > 2.6) cible = mien + s * 2.4;
       cible = borne(cible, 0.6, TERRAIN.L - 0.6);
+      // L'adversaire lui barre le chemin : il saute par-dessus au lieu de pousser sans fin.
+      const versO = o.x - p.x;
+      if (p.sol && !attendre && Math.abs(versO) < 1.8 && signe(versO) === signe(cible - p.x) && Math.abs(cible - p.x) > Math.abs(versO) && Math.random() < 0.5 + 0.4 * niveau) e.saut = true;
       e.d = !attendre && cible - p.x > 0.25;
       e.g = !attendre && cible - p.x < -0.25;
       const dx = (b.x - p.x) * s;

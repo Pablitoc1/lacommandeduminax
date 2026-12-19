@@ -66,7 +66,9 @@ export function creerScene(toiles: Toiles) {
     const bas = tactile && enMatch && enHauteur ? Math.min(230, h * 0.3) : 0;
     const haut = 66;
     const piedVue = enHauteur ? 0.55 : tactile && enMatch ? 2.6 : 1.25;
-    const largeur = enHauteur ? 8.8 : T.L + 2 * T.PROF + 1;
+    // Le terrain entier, cages comprises, même au téléphone debout : on voit toujours les deux buts et l'adversaire (le PO, 19/12).
+    // Debout, les cages sont un peu rognées (la caméra glisse vers elles quand le ballon approche) : les figurines restent plus grandes.
+    const largeur = enHauteur ? T.L + 1.6 : T.L + 2 * T.PROF + 1;
     let ppu = Math.min(l / largeur, (h - bas - haut) / (8.9 + piedVue));
     let sol = h - bas - piedVue * ppu;
     // Hors du match, au téléphone debout : la scène se place entre le titre et les boutons.
@@ -82,6 +84,11 @@ export function creerScene(toiles: Toiles) {
     const demi = l / ppu / 2;
     let xMin = demi - T.PROF - 0.7;
     let xMax = T.L - xMin;
+    // Debout, en match : les deux lignes de but restent toujours à l'écran.
+    if (enHauteur && enMatch) {
+      xMin = T.L + 0.3 - demi;
+      xMax = demi - 0.3;
+    }
     if (xMin > xMax) xMin = xMax = T.L / 2;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     vue = { l, h, ppu, sol, dpr, xMin, xMax, cx: Math.max(xMin, Math.min(xMax, vue.cx)), enHauteur };
