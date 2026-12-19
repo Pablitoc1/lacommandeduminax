@@ -129,7 +129,11 @@ export function demarrerMoteur(o: Options): Moteur | null {
   function boucle(ms: number) {
     image = requestAnimationFrame(boucle);
     const t = ms / 1000;
-    const dt = Math.min(0.05, t - (derniere || t));
+    const ecoule = t - (derniere || t);
+    // Les effets avancent d'au plus 1/20 s par image ; le match, lui, garde l'heure même quand les images se font rares
+    // (téléphone lent) : il rattrape jusqu'à 1/4 s d'un coup.
+    const dt = Math.min(0.05, ecoule);
+    const dtMatch = Math.min(0.25, ecoule);
     derniere = t;
     if (!pret) return;
     if (source) {
@@ -142,7 +146,7 @@ export function demarrerMoteur(o: Options): Moteur | null {
         signalerTableau(m);
       }
     } else if (match && solo && !enPause) {
-      reste += dt;
+      reste += dtMatch;
       while (reste >= PAS) {
         pas(match, PAS);
         reste -= PAS;

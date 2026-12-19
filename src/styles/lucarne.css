@@ -38,7 +38,7 @@ html:has(.lu-page),html:has(.lu-page) body{height:100%;overflow:hidden;overscrol
 .lu-moi{display:flex;align-items:center;gap:12px;text-align:left}
 .lu-moi .lu-portrait{width:56px;height:56px}
 .lu-moi b{display:block;font-size:1.125rem}.lu-moi span{font-size:.875rem;color:var(--lu-doux)}
-.lu-changer{margin-left:auto;font-size:.875rem;font-weight:700;color:var(--lu-jaune);padding:12px 4px}
+.lu-changer{margin-left:auto;font-size:.875rem;font-weight:700;color:var(--lu-jaune);padding:0 6px;min-height:44px;display:grid;place-items:center}
 .lu-rang{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .lu-rang .lu-bouton{font-size:.875rem;padding:10px 6px;min-height:48px}
 .lu-rang2{display:flex;gap:10px;align-items:center}

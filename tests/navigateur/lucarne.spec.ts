@@ -62,6 +62,8 @@ test("sans compte : la carte mène au jeu ; figurine, tournoi, match, pause, cla
 
 test("un match rapide va jusqu'au bout", async ({ page }) => {
   test.setTimeout(180_000);
+  // Un écran de téléphone : moins de pixels à dessiner sans carte graphique, le match garde son rythme.
+  await page.setViewportSize({ width: 390, height: 664 });
   await ouvrir(page);
   await page.getByRole("button", { name: "Match rapide" }).click();
   await expect(page.locator(".lu-score")).toBeVisible();
