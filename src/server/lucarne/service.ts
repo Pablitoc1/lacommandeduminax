@@ -109,7 +109,7 @@ export async function compterMatch(compteId: string, m: MatchCompte | null, duel
   return lireCompteurs(compteId);
 }
 
-/** Un duel gagné contre quelqu'un d'autre (objectif du Livreur), compté sans faire attendre le salon. */
+/** Un duel gagné contre quelqu'un d'autre (objectif de la Livreuse), compté sans faire attendre le salon. */
 export function noterDuelGagne(compteId: string, encaisses: number): void {
   if (modeSimulation()) return;
   compterMatch(compteId, { gagne: true, encaisses, tetes: 0 }, true).catch((e) => console.error("[lucarne] duel gagné non compté", e));

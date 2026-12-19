@@ -33,7 +33,7 @@ Demandés par le PO (« des personnages débloquables avec des objectifs », pui
 | Le Rat | Le sprint | Deux fois plus vite 3 s, le ballon collé au pied. | 5 buts de la tête |
 | Le Contrôleur | L'amende | L'adversaire figé 2 s, sa jauge vidée. | 3 matchs gagnés sans encaisser |
 | Le Troll | Les gros bras | Un bras sort du sol et bouche le but 4 s. | 10 matchs gagnés |
-| Le Livreur | La commande | Un colis tombe sur l'adversaire : sonné 2 s. | Un duel gagné contre un ami |
+| La Livreuse | La commande | Un colis tombe sur l'adversaire : sonné 2 s. | Un duel gagné contre un ami |
 | L'Arbitre | Carton rouge | L'adversaire sort du terrain 3 s. | Gagner le tournoi |
 | La Figurine d'or (secrète) | Le trophée | Copie le pouvoir de l'adversaire. | Les 5 autres gagnés |
 | Le Père Noël | La neige | L'adversaire glisse sur la glace 5 s. | 3 matchs gagnés pendant les fêtes (1er déc. - 2 janv., heure de Paris), gardé ensuite |

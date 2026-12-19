@@ -37,7 +37,7 @@ export const BONNETS = {
   controleur: { c: [0, 1.62, -0.03], r: 0.46, ax: -0.3, az: -0.12, cote: -1 },
   troll: { c: [0, 1.62, -0.03], r: 0.47, ax: -0.28, az: 0.12, cote: 1, sans: ["// touffe sur le crâne"] },
   livreur: { c: [0, 1.66, -0.03], r: 0.47, ax: -0.3, az: -0.12, cote: -1, sans: ["// casquette à visière"] },
-  arbitre: { c: [0, 1.66, -0.03], r: 0.47, ax: -0.3, az: 0.12, cote: 1 },
+  arbitre: { c: [0, 1.66, -0.03], r: 0.47, ax: -0.3, az: 0.12, cote: 1, sans: ["// chignon"] },
   dore: { c: [0, 1.66, -0.03], r: 0.47, ax: -0.3, az: 0.12, cote: 1, sans: ["// couronne de laurier"] },
 };
 

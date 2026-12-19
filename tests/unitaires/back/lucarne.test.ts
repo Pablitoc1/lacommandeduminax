@@ -96,7 +96,7 @@ describe("moteur des duels de La lucarne", () => {
       ["Le Nain", true],
       ["Invité", false],
     ]);
-    // Objectif du Livreur : un duel gagné compte pour le compte du gagnant.
+    // Objectif de la Livreuse : un duel gagné compte pour le compte du gagnant.
     expect(duelsGagnes).toEqual(["compte-a"]);
     m.lancer(code, "jeton-a");
     expect(vues.get("a")).toMatchObject({ phase: "match", numero: 2 });

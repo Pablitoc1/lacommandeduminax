@@ -78,7 +78,7 @@ export const FIGURINES: readonly Figurine[] = [
   { id: "rat", nom: "Le Rat", gabarit: 2.35, v: 1.15, s: 1.08, f: 0.9, pouvoir: "Le sprint", texte: "Deux fois plus vite pendant 3 secondes, le ballon collé au pied.", proportions: { hr: 0.52, cou: -0.31, hanche: -1.1, larg: 0.4, tete: 1.45, corps: 0.8, bas: -1.44 } },
   { id: "controleur", nom: "Le Contrôleur", gabarit: 2.5, v: 0.95, s: 0.95, f: 1.05, pouvoir: "L'amende", texte: "L'adversaire reste figé 2 secondes et perd sa jauge.", proportions: { hr: 0.55, cou: -0.26, hanche: -1.12, larg: 0.38, tete: 1.45, corps: 0.8, bas: -1.47 } },
   { id: "troll", nom: "Le Troll", gabarit: 2.75, v: 0.88, s: 0.9, f: 1.22, pouvoir: "Les gros bras", texte: "Un bras de troll sort du sol et bouche ton but 4 secondes.", proportions: { hr: 0.55, cou: -0.34, hanche: -1.1, larg: 0.42, tete: 1.4, corps: 0.82, bas: -1.43 } },
-  { id: "livreur", nom: "Le Livreur", gabarit: 2.5, v: 1.1, s: 1, f: 1, pouvoir: "La commande", texte: "Un colis tombe du ciel sur l'adversaire : sonné 2 secondes.", proportions: { hr: 0.55, cou: -0.27, hanche: -1.1, larg: 0.4, tete: 1.45, corps: 0.8, bas: -1.44 } },
+  { id: "livreur", nom: "La Livreuse", gabarit: 2.5, v: 1.1, s: 1, f: 1, pouvoir: "La commande", texte: "Un colis tombe du ciel sur l'adversaire : sonné 2 secondes.", proportions: { hr: 0.55, cou: -0.27, hanche: -1.1, larg: 0.4, tete: 1.45, corps: 0.8, bas: -1.44 } },
   { id: "arbitre", nom: "L'Arbitre", gabarit: 2.5, v: 1, s: 1, f: 1.05, pouvoir: "Carton rouge", texte: "L'adversaire sort du terrain pendant 3 secondes.", proportions: { hr: 0.55, cou: -0.27, hanche: -1.1, larg: 0.4, tete: 1.45, corps: 0.8, bas: -1.44 } },
   { id: "dore", nom: "La Figurine d'or", gabarit: 2.5, v: 1.05, s: 1.05, f: 1.05, pouvoir: "Le trophée", texte: "Elle copie le pouvoir de l'adversaire.", proportions: { hr: 0.55, cou: -0.27, hanche: -1.1, larg: 0.4, tete: 1.45, corps: 0.8, bas: -1.44 } },
   { id: "pere-noel", nom: "Le Père Noël", gabarit: 2.55, v: 0.94, s: 0.96, f: 1.1, pouvoir: "La neige", texte: "Il neige : l'adversaire glisse sur la glace 5 secondes.", proportions: { hr: 0.55, cou: -0.28, hanche: -1.1, larg: 0.44, tete: 1.45, corps: 0.8, bas: -1.44 } },
@@ -173,7 +173,7 @@ export type Ballon = {
 
 /** La tour du Roi gobelin, ou le bras du Troll (`troll`) : un mur devant le but. */
 export type Tour = { cote: Cote; x: number; t: number; duree: number; l: number; h: number; troll?: boolean };
-/** Le colis du Livreur : il suit l'adversaire en l'air, puis tombe droit. */
+/** Le colis de la Livreuse : il suit l'adversaire en l'air, puis tombe droit. */
 export type Colis = { x: number; y: number; vy: number; pour: 0 | 1; t: number; pose: number };
 export type Valise = { x: number; y: number; x0: number; y0: number; cible: number; t: number; duree: number; posee: boolean; pour: 0 | 1; ramasse: boolean };
 export type ChatVol = { de: 0 | 1; vers: 0 | 1; t: number; duree: number };
@@ -1021,7 +1021,7 @@ export function pas(m: Match, dt: number) {
   }
 }
 
-/** Le colis du Livreur : il suit l'adversaire tant qu'il est haut, puis tombe droit ; sur la tête, sonné 2 secondes. */
+/** Le colis de la Livreuse : il suit l'adversaire tant qu'il est haut, puis tombe droit ; sur la tête, sonné 2 secondes. */
 function pasColis(m: Match, c: Colis, dt: number) {
   c.t += dt;
   if (c.pose > 0) {

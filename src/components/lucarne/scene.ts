@@ -372,7 +372,7 @@ export function creerScene(toiles: Toiles) {
     }
   }
 
-  /** Le colis du Livreur. */
+  /** Le colis de la Livreuse. */
   function colis(c: CanvasRenderingContext2D, k: Colis, t: number) {
     c.save();
     c.translate(k.x, k.y);
