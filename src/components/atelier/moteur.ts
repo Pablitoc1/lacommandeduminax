@@ -10,7 +10,7 @@ const SOMMET = "#version 300 es\nvoid main(){gl_Position=vec4(vec2((gl_VertexID<
 const PIXEL = `#version 300 es
 precision highp float;precision highp int;
 uniform vec2 R;uniform float A,Z;uniform vec3 T,O;uniform vec2 J;
-uniform float uT,uC;uniform int uCh,uBa,uLu,uCo,uCou,uHs,uSol,uTete;
+uniform float uT,uC;uniform int uCh,uBa,uLu,uCo,uCou,uHs,uSol,uTete,uCorps,uCils,uLev,uOr,uBas,uSo;
 uniform vec3 cPeau,cPoils,cBarbe,cHaut,cBas,cChau,cCoiffe,cCou;
 out vec4 o;
 struct H{float d;int m;};
@@ -36,11 +36,19 @@ float boucles(vec3 p){vec3 c=p-vec3(0,1.4,-.03);float b=ell(c,vec3(.6,.6,.58));i
 H map(vec3 p){p/=uT;H h=H(1e3,0);vec3 q=vec3(abs(p.x),p.yz);float c=uC;
  // la tête seule (portrait) : pas de corps
  if(uTete==0){
- // jambes et chaussures
- vec3 f=vec3(.16*c+.02,.13,.08);U(h,basket(q,f),5);U(h,semelle(q,f),6);U(h,smin(cap(q,vec3(.16*c,.22,0),vec3(.14*c,.5,0),.12),ell(p-vec3(0,.52,0),vec3(.28*c,.14,.23*c)),.07),4);
+ // courbes : épaules plus étroites, taille marquée, hanches plus larges
+ bool cb=uCorps==1;float ep=cb?.87:1.,ha=cb?1.12:1.;
+ // jambes et chaussures ; la robe et la jupe laissent voir les jambes, le short les mollets
+ vec3 f=vec3(.16*c+.02,.13,.08);U(h,basket(q,f),5);U(h,semelle(q,f),6);
+ bool robe=uHs==2,jupe=robe||uBas==1;
+ if(jupe||uBas==2)U(h,cap(q,vec3(.15*c,.2,0),vec3(.14*c,jupe?.46:.4,0),.082),1);
+ if(jupe){float j=smax(rc(p,vec3(0,.62,0),vec3(0,robe?.3:.36,0),.25*c*ha,(robe?.38:.35)*c*ha),max(p.y-.66,(robe?.3:.36)-p.y),.02);j+=.004*sin(atan(p.x,p.z)*14.);U(h,j*.9,robe?3:4);}
+ else U(h,smin(uBas==2?cap(q,vec3(.16*c,.36,0),vec3(.14*c,.5,0),.125):cap(q,vec3(.16*c,.22,0),vec3(.14*c,.5,0),.12),ell(p-vec3(0,.52,0),vec3(.28*c*ha,.14,.23*c)),.07),4);
  // corps, bras et mains
- float tr=smax(rc(p,vec3(0,.62,0),vec3(0,.88,0),.29*c,.24*c),.48-p.y,.04);U(h,tr,3);U(h,length(vec2(length(p.xz)-.2*c,p.y-1.03))-.045,3);
- U(h,os(q,vec3(.26*c,.9,0),vec3(.3*c+.17,.7,.05),vec3(.3*c+.13,.52,.2),.1*c,.09*c,.075*c),3);U(h,ell(q-vec3(.3*c+.12,.47,.25),vec3(.09,.09,.09)),1);
+ float tr=smax(rc(p,vec3(0,.62,0),vec3(0,.88,0),.29*c*(cb?.94:1.),.24*c*ep),.48-p.y,.04);
+ if(cb)tr=smin(tr,ell(q-vec3(.095*c,.8,.15*c),vec3(.1,.09,.09)*c),.07);
+ U(h,tr,3);U(h,length(vec2(length(p.xz)-.2*c*ep,p.y-1.03))-.045,3);
+ U(h,os(q,vec3(.26*c*ep,.9,0),vec3(.3*c*ep+.17,.7,.05),vec3(.3*c*ep+.13,.52,.2),.1*c*ep,.09*c*ep,.075*c*ep),3);U(h,ell(q-vec3(.3*c*ep+.12,.47,.25),vec3(.09,.09,.09)),1);
  // le sweat à capuche : la capuche roulée dans le dos, les cordons, la poche
  if(uHs==1){U(h,ell(p-vec3(0,1.03,-.17*c-.05),vec3(.27*c,.14,.15)),3);U(h,cap(q,vec3(.07,1.,.2*c+.05),vec3(.08,.82,.26*c+.02),.014),16);
   U(h,max(max(tr-.014,abs(p.y-.66)-.07),max(abs(p.x)-.16*c,-p.z)),3);}
@@ -52,14 +60,22 @@ H map(vec3 p){p/=uT;H h=H(1e3,0);vec3 q=vec3(abs(p.x),p.yz);float c=uC;
  }
  // tête
  float te=ell(p-vec3(0,1.36,0),vec3(.48,.45,.44));te=smin(te,ell(p-vec3(0,1.18,.1),vec3(.32,.16,.27)),.12);U(h,te,1);U(h,ell(q-vec3(.485,1.32,-.01),vec3(.065,.1,.07)),1);
- yeux(h,p,.175,1.36,.405,1.,11,12);U(h,rc(q,vec3(.1,1.475,.415),vec3(.26,1.485,.355),.028,.018),2);U(h,ell(p-vec3(0,1.28,.46),vec3(.065,.055,.06)),1);U(h,sourire(p,te,vec2(0,1.23),.11,.014,.05),13);
+ yeux(h,p,.175,1.36,.405,1.,11,12);if(uSo==1){U(h,rc(q,vec3(.1,1.468,.418),vec3(.18,1.5,.405),.015,.013),2);U(h,rc(q,vec3(.18,1.5,.405),vec3(.27,1.477,.35),.013,.008),2);}else U(h,rc(q,vec3(.1,1.475,.415),vec3(.26,1.485,.355),.028,.018),2);U(h,ell(p-vec3(0,1.28,.46),vec3(.065,.055,.06)),1);U(h,sourire(p,te,vec2(0,1.23),.11,uLev>0?.021:.014,.05),13);
+ // cils : trois petits traits au coin extérieur de chaque œil
+ if(uCils==1){U(h,cap(q,vec3(.205,1.418,.43),vec3(.25,1.445,.415),.009),11);U(h,cap(q,vec3(.19,1.43,.437),vec3(.22,1.47,.43),.008),11);U(h,cap(q,vec3(.215,1.4,.425),vec3(.262,1.415,.4),.008),11);}
+ // aux oreilles : 1 anneaux, 2 perles
+ if(uOr==1){vec3 o=q-vec3(.5,1.165,0);U(h,length(vec2(length(o.yz)-.048,o.x))-.009,15);}
+ if(uOr==2)U(h,length(q-vec3(.5,1.205,.005))-.03,22);
  // ce qui coupe les cheveux sous un couvre-chef
  float sous=uCo==1?p.y-1.49-.07*p.z:uCo==2?p.y-1.47-.05*p.z:-1.;
- // cheveux : 1 ras, 2 courts, 3 bouclés, 4 longs, 5 chignon
+ // cheveux : 1 ras, 2 courts, 3 bouclés, 4 longs, 5 chignon, 6 queue de cheval, 7 couettes, 8 carré, 9 frange
  if(uCh==1){float ch=ell(p-vec3(0,1.385,-.02),vec3(.49,.462,.455));ch=smax(ch,1.6-.36*smoothstep(.15,-.3,p.z)-p.y,.03);ch=max(ch,sous);U(h,(ch+.003*sin(p.x*90.)*sin(p.y*80.))*.8,2);}
- if(uCh==2||uCh==4||uCh==5){float ch=ell(p-vec3(0,1.4,-.03),vec3(.505,.47,.475));ch=smax(ch,1.6-.36*smoothstep(.15,-.3,p.z)-p.y,.04);if(uCh==4)ch=smin(ch,smax(ell(p-vec3(0,1.15,-.2),vec3(.5,.5,.3)),p.z-.02,.05),.08);
-  if(uCh==5&&uCo==0)ch=smin(ch,ell(p-vec3(0,1.84,-.15),vec3(.18,.16,.17)),.06);ch=max(ch,sous);U(h,(ch+.007*sin(atan(p.x,p.z)*30.))*.8,2);}
+ if(uCh==2||uCh==4||uCh==5||uCh==6||uCh==7||uCh==9){float ch=ell(p-vec3(0,1.4,-.03),vec3(.505,.47,.475));ch=smax(ch,(uCh==9?1.5:1.6)-(uCh==9?.26:.36)*smoothstep(.15,-.3,p.z)-p.y,uCh==9?.012:.04);if(uCh==4||uCh==9)ch=smin(ch,smax(ell(p-vec3(0,1.15,-.2),vec3(.5,.5,.3)),p.z-.02,.05),.08);
+  if(uCh==6)ch=smin(ch,smin(rc(p,vec3(0,1.74,-.34),vec3(0,1.52,-.62),.12,.1),rc(p,vec3(0,1.52,-.62),vec3(0,1.06,-.6),.1,.045),.06),.05);
+  if(uCh==7)ch=smin(ch,rc(q,vec3(.43,1.46,-.2),vec3(.5,.98,-.17),.115,.06),.06);
+  if(uCh==5&&uCo==0)ch=smin(ch,ell(p-vec3(0,1.84,-.15),vec3(.18,.16,.17)),.06);ch=max(ch,sous);U(h,(ch+(uCh==9&&p.z>.25&&p.y<1.62?.002:.007)*sin(atan(p.x,p.z)*30.))*.8,2);}
  if(uCh==3)U(h,max(boucles(p),sous)*.8,2);
+ if(uCh==8){float ch=ell(p-vec3(0,1.38,-.02),vec3(.535,.5,.51));ch=smax(ch,-max(.1-p.z,p.y-1.57),.04);ch=smax(ch,1.1-p.y,.03);ch=max(ch,sous);U(h,(ch+.006*sin(atan(p.x,p.z)*34.))*.8,2);}
  // barbe : 1 moustache, 2 courte, 3 longue
  if(uBa>=2){float ba=te-.025;if(uBa==3)ba=smin(ba,rc(p,vec3(0,1.06,.22),vec3(0,.8,.34),.22,.09),.12);ba=smax(ba,-ell(p-vec3(0,1.4,.4),vec3(.34,.24,.4)),.04);ba=smax(ba,max(p.y-1.36,-p.z),.04);ba+=.006*sin(atan(p.x,p.z)*40.);U(h,ba*.75,7);}
  if(uBa>=1)U(h,rc(q,vec3(.02,1.215,.47),vec3(.15,1.185,.42),.03,.015),7);
@@ -67,17 +83,18 @@ H map(vec3 p){p/=uT;H h=H(1e3,0);vec3 q=vec3(abs(p.x),p.yz);float c=uC;
  if(uLu==1)U(h,anneau(q-vec3(.175,1.36,.475),.122,.016),11);
  if(uLu>=2){vec2 g=q.xy-vec2(.178,1.36);float e=uLu==3?.022:.015;U(h,max(abs(rb2(g,vec2(.128,.092),.04))-e,abs(q.z-.472)-.016),11);if(uLu==3)U(h,max(rb2(g,vec2(.12,.085),.035),abs(q.z-.468)-.008),14);}
  if(uLu>=1){U(h,cap(q,vec3(0,1.375,.5),vec3(.06,1.37,.49),.013),11);U(h,cap(q,vec3(.3,1.37,.455),vec3(.48,1.38,.04),.012),11);}
- // sur la tête : 1 casquette, 2 bonnet, 3 bandeau
+ // sur la tête : 1 casquette, 2 bonnet, 3 bandeau, 4 nœud
  if(uCo==1){float cq=smax(ell(p-vec3(0,1.4,-.025),vec3(.508,.478,.49)),1.49+.07*p.z-p.y,.012);U(h,cq+.002*sin(atan(p.x,p.z)*6.),20);
   vec3 v=p;v.y+=.16*(p.z-.42);U(h,smax(ell(v-vec3(0,1.53,.48),vec3(.34,.024,.25)),.3-p.z,.02),21);U(h,length(p-vec3(0,1.875,-.025))-.032,21);}
  if(uCo==2){float bo=smax(ell(p-vec3(0,1.41,-.02),vec3(.525,.535,.505)),1.47+.05*p.z-p.y,.02);U(h,(bo+.004*sin(atan(p.x,p.z)*40.))*.9,20);
   U(h,smax(ell(p-vec3(0,1.41,-.02),vec3(.56,.54,.54)),abs(p.y-1.52-.05*p.z)-.055,.02),21);U(h,length(p-vec3(0,1.97,-.04))-.105+.012*sin(p.x*60.)*sin(p.y*55.)*sin(p.z*50.),21);}
  if(uCo==3)U(h,max(abs(ell(p-vec3(0,1.38,-.01),vec3(.505,.472,.47)))-.016,abs(p.y-1.6-.04*p.z)-.05),20);
+ if(uCo==4){vec3 n=p-vec3(.24,1.8,.1);n.xy=rot(-.5)*n.xy;vec3 m=vec3(abs(n.x),n.yz);m.xy=rot(.25)*m.xy;U(h,ell(m-vec3(.095,0,0),vec3(.1,.07,.045)),20);U(h,ell(n,vec3(.045,.05,.05)),21);}
  h.d*=uT;return h;}
 
 vec3 mat(int m,vec3 p,out float g){g=.5;
  if(m==1)return cPeau;if(m==2){g=.35;return cPoils;}if(m==7){g=.35;return cBarbe;}if(m==3){g=.25;return cHaut;}if(m==4){g=.2;return cBas;}if(m==5)return cChau;if(m==6)return vec3(.68,.05,.035);
- if(m==13)return cPeau*vec3(.2,.1,.1);if(m==15){g=1.25;return vec3(.85,.55,.12);}if(m==16){g=.3;return vec3(.8,.78,.74);}if(m==17){g=.2;return mix(cCou,cCou*.4+.02,smoothstep(.35,.45,abs(fract(p.y*11.)-.5))*step(p.y,.97));}
+ if(m==13){if(uLev==1){g=.6;return vec3(.7,.16,.28);}if(uLev==2){g=.6;return vec3(.5,.02,.03);}if(uLev==3){g=.6;return vec3(.2,.025,.07);}return cPeau*vec3(.2,.1,.1);}if(m==22){g=1.3;return vec3(.86,.83,.78);}if(m==15){g=1.25;return vec3(.85,.55,.12);}if(m==16){g=.3;return vec3(.8,.78,.74);}if(m==17){g=.2;return mix(cCou,cCou*.4+.02,smoothstep(.35,.45,abs(fract(p.y*11.)-.5))*step(p.y,.97));}
  if(m==20){g=.3;return cCoiffe;}if(m==21){g=.3;return cCoiffe*.78;}if(m==14){g=1.;return vec3(.012,.014,.02);}
  g=1.;if(m==12)return vec3(.95);return vec3(.008);}
 
@@ -127,15 +144,20 @@ export const CADRAGES = {
 } as const satisfies Record<string, Cadrage>;
 export type NomCadrage = keyof typeof CADRAGES;
 
-const UNIFORMES = "R A Z T O J uT uC uCh uBa uLu uCo uCou uHs uSol uTete cPeau cPoils cBarbe cHaut cBas cChau cCoiffe cCou".split(" ");
+const UNIFORMES = "R A Z T O J uT uC uCh uBa uLu uCo uCou uHs uSol uTete uCorps uCils uLev uOr uBas uSo cPeau cPoils cBarbe cHaut cBas cChau cCoiffe cCou".split(" ");
 
 export type Moteur = NonNullable<ReturnType<typeof creerMoteur>>;
 
-/** Prépare le moteur sur une toile. `null` si l'appareil ne sait pas dessiner en 3D. */
+/**
+ * Prépare le moteur sur une toile. `null` si l'appareil ne sait pas dessiner en 3D.
+ * Le programme est compilé en arrière-plan quand l'appareil le permet (KHR_parallel_shader_compile) : la page ne se fige pas
+ * pendant ce temps (quelques secondes sur un téléphone lent). `etat()` dit quand on peut dessiner ; avant, rien n'est dessiné.
+ */
 export function creerMoteur(toile: HTMLCanvasElement) {
   const gl = toile.getContext("webgl2", { premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true });
   if (!gl) return null;
   const prog = gl.createProgram();
+  const shaders: WebGLShader[] = [];
   for (const [type, source] of [
     [gl.VERTEX_SHADER, SOMMET],
     [gl.FRAGMENT_SHADER, PIXEL],
@@ -144,16 +166,28 @@ export function creerMoteur(toile: HTMLCanvasElement) {
     if (!s) return null;
     gl.shaderSource(s, source);
     gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-      console.error(gl.getShaderInfoLog(s));
-      return null;
-    }
     gl.attachShader(prog, s);
+    shaders.push(s);
   }
   gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
-  gl.useProgram(prog);
-  const u = Object.fromEntries(UNIFORMES.map((k) => [k, gl.getUniformLocation(prog, k)]));
+  const parallele = gl.getExtension("KHR_parallel_shader_compile");
+  let pret: "attente" | "pret" | "echec" = "attente";
+  let u: Record<string, WebGLUniformLocation | null> = {};
+  /** Où en est la compilation (la demander ne fige rien tant que l'appareil compile en arrière-plan). */
+  function etat() {
+    if (pret !== "attente") return pret;
+    const g = gl!;
+    if (parallele && !g.getProgramParameter(prog, parallele.COMPLETION_STATUS_KHR)) return pret;
+    if (!g.getProgramParameter(prog, g.LINK_STATUS)) {
+      for (const sh of shaders) if (!g.getShaderParameter(sh, g.COMPILE_STATUS)) console.error(g.getShaderInfoLog(sh));
+      pret = "echec";
+      return pret;
+    }
+    g.useProgram(prog);
+    u = Object.fromEntries(UNIFORMES.map((k) => [k, g.getUniformLocation(prog, k)]));
+    pret = "pret";
+    return pret;
+  }
 
   function poser(r: Reglages, c: Cadrage, angle: number, w: number, h: number, decale = 0, sol = false, tete = false) {
     const g = gl!;
@@ -173,6 +207,12 @@ export function creerMoteur(toile: HTMLCanvasElement) {
     g.uniform1i(u.uCo, r.coiffe);
     g.uniform1i(u.uCou, r.cou);
     g.uniform1i(u.uHs, r.haut);
+    g.uniform1i(u.uCorps, r.corps);
+    g.uniform1i(u.uCils, r.cils);
+    g.uniform1i(u.uLev, r.levres);
+    g.uniform1i(u.uOr, r.oreilles);
+    g.uniform1i(u.uBas, r.bas);
+    g.uniform1i(u.uSo, r.sourcils);
     const k = r.couleurs;
     g.uniform3f(u.cPeau, ...k.peau);
     g.uniform3f(u.cPoils, ...k.couleurCheveux);
@@ -185,7 +225,8 @@ export function creerMoteur(toile: HTMLCanvasElement) {
   }
 
   /** Dessine sur la toile. `passe` 0 : une image nette ; 1 : une seconde image décalée d'un demi-point, mêlée à la première (bords lissés). */
-  function dessiner(r: Reglages, c: Cadrage, angle: number, passe: 0 | 1 = 0) {
+  function dessiner(r: Reglages, c: Cadrage, angle: number, passe: 0 | 1 = 0): boolean {
+    if (etat() !== "pret") return false;
     const g = gl!;
     g.bindFramebuffer(g.FRAMEBUFFER, null);
     g.viewport(0, 0, toile.width, toile.height);
@@ -201,6 +242,7 @@ export function creerMoteur(toile: HTMLCanvasElement) {
     poser(r, c, angle, toile.width, toile.height, passe ? 0.5 : 0, true);
     g.drawArrays(g.TRIANGLES, 0, 3);
     g.disable(g.BLEND);
+    return true;
   }
 
   // Hors écran : une cible par taille, gardée.
@@ -259,10 +301,12 @@ export function creerMoteur(toile: HTMLCanvasElement) {
   }
 
   /** Une petite image (tuile, avatar) recopiée dans une toile 2D. */
-  function vignette(r: Reglages, c: Cadrage, angle: number, sortie: HTMLCanvasElement, w: number, h = w) {
+  function vignette(r: Reglages, c: Cadrage, angle: number, sortie: HTMLCanvasElement, w: number, h = w): boolean {
+    if (etat() !== "pret") return false;
     sortie.width = w;
     sortie.height = h;
     sortie.getContext("2d")?.putImageData(image(r, c, angle, w, h), 0, 0);
+    return true;
   }
 
   /**
@@ -271,6 +315,7 @@ export function creerMoteur(toile: HTMLCanvasElement) {
    * Fond transparent, en PNG : le serveur le vérifie et le réduit.
    */
   function portrait(r: Reglages): Promise<Blob | null> {
+    if (etat() !== "pret") return Promise.resolve(null);
     const RENDU = 768;
     const im = image(r, CADRAGES.portrait, 0.28, RENDU, RENDU, true);
     let x0 = RENDU, y0 = RENDU, x1 = -1, y1 = -1;
@@ -302,5 +347,5 @@ export function creerMoteur(toile: HTMLCanvasElement) {
     gl!.deleteProgram(prog);
   }
 
-  return { dessiner, vignette, portrait, liberer };
+  return { etat, dessiner, vignette, portrait, liberer };
 }

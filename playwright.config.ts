@@ -17,11 +17,17 @@ const iphone = devices["iPhone 14"];
  *   par le projet « preparation » avant tous les tests ; téléphone (iPhone) et ordinateur ;
  * - `SUITE=edition` : une édition jouée de bout en bout (propositions, nommés, vote, cérémonie, palmarès)
  *   sur une base neuve. Guide : docs/qualite/tests-automatiques.md.
+ * L'atelier de la figurine passe dans la suite `edition`, après elle et seul : sans carte graphique, le processeur dessine
+ * chaque figurine et chaque tuile, et ralentissait les tests qui tournaient à côté (salons, vitesse des pages).
  */
+const atelier = /atelier\.spec\.ts$/;
 const suiteEdition = process.env.SUITE === "edition";
 
 const projets: Project[] = suiteEdition
-  ? [{ name: "edition", testDir: "tests/navigateur/edition", fullyParallel: false, use: ordinateur }]
+  ? [
+      { name: "edition", testDir: "tests/navigateur/edition", fullyParallel: false, use: ordinateur },
+      { name: "atelier", testMatch: atelier, use: ordinateur, dependencies: ["edition"] },
+    ]
   : [
       // Prépare la base (édition ouverte, compte administrateur) avec le navigateur du job.
       { name: "preparation", testMatch: /preparation\.setup\.ts/, use: process.env.NAVIGATEUR === "webkit" ? iphone : ordinateur },
@@ -32,7 +38,7 @@ const projets: Project[] = suiteEdition
 
 export default defineConfig({
   testDir: "tests/navigateur",
-  testIgnore: suiteEdition ? undefined : ["edition/**"],
+  testIgnore: suiteEdition ? undefined : ["edition/**", atelier],
   fullyParallel: true,
   forbidOnly: enCI,
   retries: enCI ? 2 : 0,
