@@ -10,7 +10,7 @@ import {
   CHOIX_TOURS,
   LONGUEUR_BOUT,
   LONGUEUR_INDICE,
-  LONGUEUR_PSEUDO,
+  MAX_JOUEURS,
   MIN_JOUEURS,
   texteSecondes,
   type Geste,
@@ -20,6 +20,8 @@ import {
   type VueSalon,
 } from "@/lib/balance";
 import { FIGURINE_BASE, FIGURINES, imageBande, portraitFigurine } from "@/lib/figurines";
+import { FeuilleAide } from "@/components/jeux/aide";
+import { Bilan, CadreSalon, CodeSalon, EcranQui, LancerOuAttendre, LigneReglages, Places, Rejouer } from "@/components/jeux/salon";
 import { TYPES_CHERCHABLES } from "@/lib/tierlist";
 import type { Resultat } from "@/lib/types";
 import { Icone } from "@/components/ui/Icone";
@@ -28,7 +30,7 @@ import { BoutonReglages } from "@/components/site/Reglages";
 import { Cadran, type TeteCadran } from "./Cadran";
 import { useSonsSalon, useTicFinal } from "./sons";
 import { useAmbiance } from "@/components/son/useAmbiance";
-import { useSaisieRattrapee } from "@/components/ui/useSaisieRattrapee";
+import { DemoBalance } from "./DemoBalance";
 
 type Compte = { nom: string; figurine: string } | null;
 type Reponse = Resultat<{ moi?: string }>;
@@ -41,8 +43,6 @@ async function envoyer(code: string, geste: Geste): Promise<Reponse> {
     return { ok: false, erreur: "INVALIDE", message: "Réseau coupé. Réessaie." };
   }
 }
-
-const MEMOIRE = "balance:visiteur";
 
 /**
  * Un salon de La balance (docs/briefs/la-balance.md). Rejoindre, puis tout arrive par le flux du serveur (SSE) :
@@ -143,7 +143,7 @@ function Quitter({ code, agir }: { code?: string; agir?: (g: Geste) => Promise<R
         aria-label="Quitter le salon"
         onClick={async () => {
           if (code && agir) await agir({ type: "quitter" });
-          router.push("/jouer");
+          router.push("/jeux");
         }}
       >
         <Icone nom="sortie" />
@@ -152,71 +152,24 @@ function Quitter({ code, agir }: { code?: string; agir?: (g: Geste) => Promise<R
   );
 }
 
-// --- Rejoindre (sans compte) -----------------------------------------------------------------
+// --- Qui es-tu ? (sans compte) ---------------------------------------------------------------
 
 function Rejoindre({ code, onRejoint, onFerme }: { code: string; onRejoint: () => void; onFerme: () => void }) {
-  const [pseudo, setPseudo] = useState("");
-  const champ = useSaisieRattrapee<HTMLInputElement>(pseudo, setPseudo);
-  const [figurine, setFigurine] = useState<string>(FIGURINE_BASE);
-  const [erreur, setErreur] = useState<string | null>(null);
-  const [enCours, setEnCours] = useState(false);
-  useEffect(() => {
-    try {
-      const m = JSON.parse(localStorage.getItem(MEMOIRE) ?? "null") as { pseudo?: string; figurine?: string } | null;
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- relu une fois après l'affichage (localStorage n'existe pas sur le serveur)
-      if (m?.pseudo && !champ.current?.value) setPseudo(m.pseudo);
-      if (m?.figurine) setFigurine(m.figurine);
-    } catch {
-      /* rien de gardé */
-    }
-  }, [champ]);
-  const choix = [...FIGURINES, FIGURINE_BASE];
   return (
-    <form
-      className="bl-rejoindre"
-      onSubmit={async (e) => {
-        e.preventDefault();
-        setEnCours(true);
-        const r = await envoyer(code, { type: "rejoindre", pseudo: pseudo.trim(), figurine });
-        setEnCours(false);
+    <EcranQui
+      jeu="La balance"
+      coin={<Quitter />}
+      demo={<DemoBalance />}
+      entrer={async (pseudo, figurine) => {
+        const r = await envoyer(code, { type: "rejoindre", pseudo, figurine });
         if (r.ok) {
-          localStorage.setItem(MEMOIRE, JSON.stringify({ pseudo: pseudo.trim(), figurine }));
           onRejoint();
-        } else if (r.erreur === "INTROUVABLE") onFerme();
-        else setErreur(r.message);
+          return { ok: true };
+        }
+        if (r.erreur === "INTROUVABLE") onFerme();
+        return { ok: false, message: r.message };
       }}
-    >
-      <div className="bl-haut">
-        <span className="bl-code-petit">{code}</span>
-        <Quitter />
-      </div>
-      <label className="bl-champ">
-        <span className="cache">Ton pseudo</span>
-        <input
-          ref={champ}
-          className="saisie"
-          value={pseudo}
-          onChange={(e) => setPseudo(e.target.value)}
-          maxLength={LONGUEUR_PSEUDO}
-          placeholder="Ton pseudo"
-          autoComplete="nickname"
-          required
-        />
-      </label>
-      <div className="bl-figurines" role="radiogroup" aria-label="Ta figurine">
-        {choix.map((f) => (
-          <button key={f} type="button" role="radio" aria-checked={figurine === f} aria-label={f} onClick={() => setFigurine(f)}>
-            <img src={portraitFigurine(f, 128)} alt="" />
-          </button>
-        ))}
-      </div>
-      <MessageErreur texte={erreur} />
-      <div className="bl-bas">
-        <button type="submit" className="bouton large" disabled={!pseudo.trim()} aria-busy={enCours}>
-          Rejoindre
-        </button>
-      </div>
-    </form>
+    />
   );
 }
 
@@ -257,98 +210,65 @@ function Lobby({ vue, agir }: { vue: VueSalon; agir: (g: Geste) => Promise<Repon
   const moi = vue.joueurs.find((j) => j.id === vue.moi);
   const hote = !!moi?.hote;
   const r = vue.reglages;
-  const regler = (p: Partial<Reglages>) => void agir({ type: "regler", reglages: p });
   const enLigne = vue.joueurs.filter((j) => j.enLigne).length;
-  const [copie, setCopie] = useState(false);
-  const [cartes, setCartes] = useState(false);
-  const [lance, setLance] = useState(false);
-
-  const partager = async () => {
-    const url = `${location.origin}/jouer/${vue.code}`;
-    try {
-      if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share({ url, title: "La balance" });
-      else {
-        await navigator.clipboard.writeText(url);
-        setCopie(true);
-        setTimeout(() => setCopie(false), 2000);
-      }
-    } catch {
-      /* partage annulé */
-    }
-  };
+  const [feuille, setFeuille] = useState<"reglages" | "cartes" | null>(null);
 
   return (
-    <div className="bl-ecran bl-lobby">
-      <div className="bl-haut">
-        <span className="bl-sur">La balance</span>
-        <Quitter code={vue.code} agir={agir} />
-      </div>
-      <div className="bl-code">
-        <h1 aria-label={`Code du salon : ${vue.code.split("").join(" ")}`}>{vue.code}</h1>
-        <button type="button" className="bouton second" onClick={partager}>
-          <Icone nom={copie ? "coche" : "plus"} />
-          {copie ? "Lien copié" : "Inviter"}
-        </button>
-      </div>
-      <ul className="bl-presents" aria-label="Joueurs">
-        {vue.joueurs.map((j) => (
-          <li key={j.id} data-hors={j.enLigne ? undefined : ""} data-hote={j.hote ? "" : undefined}>
-            <img src={portraitFigurine(j.figurine, 128)} alt="" />
-            <span>{j.nom}</span>
-          </li>
-        ))}
-      </ul>
-      <section className="bl-reglages" aria-label="Réglages de la partie">
-        <Choix nom="Tours" options={CHOIX_TOURS} valeur={r.tours} libelle={(v) => `${v}`} actif={hote} onChoisir={(v) => regler({ tours: v })} />
-        <Choix nom="Indice" options={CHOIX_INDICE} valeur={r.tempsIndice} libelle={SECONDES} actif={hote} onChoisir={(v) => regler({ tempsIndice: v })} />
-        <Choix nom="Poser" options={CHOIX_POSE} valeur={r.tempsPose} libelle={SECONDES} actif={hote} onChoisir={(v) => regler({ tempsPose: v })} />
-        <Choix
-          nom="Têtes"
-          options={["cachees", "visibles"] as const}
-          valeur={r.tetes}
-          libelle={(v) => (v === "cachees" ? "Cachées" : "Visibles")}
-          actif={hote}
-          onChoisir={(v) => regler({ tetes: v })}
-        />
-        <div className="bl-reglage">
-          <span>Cartes</span>
-          <div className="bl-paquets">
-            <button type="button" aria-pressed={r.classiques} disabled={!hote} onClick={() => regler({ classiques: !r.classiques })}>
-              Classiques <small>{vue.paquets.classiques}</small>
-            </button>
-            <button type="button" aria-pressed={r.nosCartes} disabled={!hote} onClick={() => regler({ nosCartes: !r.nosCartes })}>
-              Nos cartes <small>{vue.paquets.nosCartes}</small>
-            </button>
-            <button type="button" className="bl-ajouter" onClick={() => setCartes(true)} aria-label="Cartes perso">
-              <Icone nom="plus" />
-              {vue.ajoutees.length > 0 && <small>{vue.ajoutees.length}</small>}
-            </button>
-          </div>
-        </div>
-      </section>
-      <div className="bl-bas">
-        {hote ? (
-          <button
-            type="button"
-            className="bouton large"
-            disabled={enLigne < MIN_JOUEURS}
-            aria-busy={lance}
-            onClick={async () => {
-              setLance(true);
-              await agir({ type: "lancer" });
-              setLance(false);
-            }}
-          >
-            {enLigne < MIN_JOUEURS ? "En attente des joueurs" : "Lancer la partie"}
+    <CadreSalon
+      jeu="La balance"
+      etiquette="Salon"
+      className="bl-salon"
+      coin={<Quitter code={vue.code} agir={agir} />}
+      demo={<DemoBalance />}
+      bas={<LancerOuAttendre hote={hote} nomHote={vue.joueurs.find((j) => j.hote)?.nom} pret={enLigne >= MIN_JOUEURS} onLancer={() => agir({ type: "lancer" })} />}
+    >
+      <CodeSalon code={vue.code} jeu="La balance" />
+      <Places joueurs={vue.joueurs} max={MAX_JOUEURS} moi={vue.moi} />
+      <LigneReglages onOuvrir={() => setFeuille("reglages")}>
+        <span>
+          {r.tours} {r.tours > 1 ? "tours" : "tour"} · Poser {SECONDES(r.tempsPose)}
+        </span>
+      </LigneReglages>
+      <FeuilleAide ouverte={feuille === "reglages"} surFermer={() => setFeuille((f) => (f === "reglages" ? null : f))} titre="Réglages" className="bl-feuille-reglages">
+        <ReglagesBalance vue={vue} agir={agir} hote={hote} onCartes={() => setFeuille("cartes")} />
+      </FeuilleAide>
+      {feuille === "cartes" && <CartesPerso vue={vue} agir={agir} onFermer={() => setFeuille("reglages")} />}
+    </CadreSalon>
+  );
+}
+
+/** Les réglages, dans la feuille : seul l'hôte les change, tout le monde les voit. */
+function ReglagesBalance({ vue, agir, hote, onCartes }: { vue: VueSalon; agir: (g: Geste) => Promise<Reponse>; hote: boolean; onCartes: () => void }) {
+  const r = vue.reglages;
+  const regler = (p: Partial<Reglages>) => void agir({ type: "regler", reglages: p });
+  return (
+    <div className="bl-reglages">
+      <Choix nom="Tours" options={CHOIX_TOURS} valeur={r.tours} libelle={(v) => `${v}`} actif={hote} onChoisir={(v) => regler({ tours: v })} />
+      <Choix nom="Indice" options={CHOIX_INDICE} valeur={r.tempsIndice} libelle={SECONDES} actif={hote} onChoisir={(v) => regler({ tempsIndice: v })} />
+      <Choix nom="Poser" options={CHOIX_POSE} valeur={r.tempsPose} libelle={SECONDES} actif={hote} onChoisir={(v) => regler({ tempsPose: v })} />
+      <Choix
+        nom="Têtes"
+        options={["cachees", "visibles"] as const}
+        valeur={r.tetes}
+        libelle={(v) => (v === "cachees" ? "Cachées" : "Visibles")}
+        actif={hote}
+        onChoisir={(v) => regler({ tetes: v })}
+      />
+      <div className="bl-reglage">
+        <span>Cartes</span>
+        <div className="bl-paquets">
+          <button type="button" aria-pressed={r.classiques} disabled={!hote} onClick={() => regler({ classiques: !r.classiques })}>
+            Classiques <small>{vue.paquets.classiques}</small>
           </button>
-        ) : (
-          <p className="bl-statut">
-            <span className="bl-points-attente" />
-            {vue.joueurs.find((j) => j.hote)?.nom} lance
-          </p>
-        )}
+          <button type="button" aria-pressed={r.nosCartes} disabled={!hote} onClick={() => regler({ nosCartes: !r.nosCartes })}>
+            Nos cartes <small>{vue.paquets.nosCartes}</small>
+          </button>
+          <button type="button" className="bl-ajouter" onClick={onCartes} aria-label="Cartes perso">
+            <Icone nom="plus" />
+            {vue.ajoutees.length > 0 && <small>{vue.ajoutees.length}</small>}
+          </button>
+        </div>
       </div>
-      {cartes && <CartesPerso vue={vue} agir={agir} onFermer={() => setCartes(false)} />}
     </div>
   );
 }
@@ -840,11 +760,24 @@ function Fin({ vue, agir }: { vue: VueSalon; agir: (g: Geste) => Promise<Reponse
   const reste = classes.slice(3);
   const hote = !!vue.joueurs.find((j) => j.id === vue.moi)?.hote;
   return (
-    <div className="bl-ecran bl-fin">
-      <div className="bl-haut">
-        <span className="bl-sur">La balance</span>
-        <Quitter code={vue.code} agir={agir} />
-      </div>
+    <CadreSalon
+      jeu="La balance"
+      etiquette="Fin de partie"
+      className="bl-fin-salon"
+      coin={<Quitter code={vue.code} agir={agir} />}
+      bas={
+        <Rejouer
+          hote={hote}
+          nomHote={vue.joueurs.find((j) => j.hote)?.nom}
+          onRejouer={async () => {
+            const r = await agir({ type: "rejouer" });
+            if (r.ok) await agir({ type: "lancer" });
+          }}
+          onSalon={() => void agir({ type: "rejouer" })}
+        />
+      }
+    >
+      <Bilan tampon="Podium" />
       <ol className="bl-podium" aria-label="Podium">
         {podium.map((j) => {
           const rang = classes.indexOf(j) + 1;
@@ -873,18 +806,6 @@ function Fin({ vue, agir }: { vue: VueSalon; agir: (g: Geste) => Promise<Reponse
           ))}
         </ol>
       )}
-      <div className="bl-bas">
-        {hote ? (
-          <button type="button" className="bouton large" onClick={() => void agir({ type: "rejouer" })}>
-            Rejouer
-          </button>
-        ) : (
-          <p className="bl-statut">
-            <span className="bl-points-attente" />
-            {vue.joueurs.find((j) => j.hote)?.nom}
-          </p>
-        )}
-      </div>
-    </div>
+    </CadreSalon>
   );
 }

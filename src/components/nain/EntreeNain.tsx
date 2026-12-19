@@ -7,13 +7,14 @@ import { MessageErreur } from "@/components/ui/Erreur";
 import { portraitFigurine } from "@/lib/figurines";
 import { REGLAGES_NAIN_DEFAUT, type MembreEnLigne, type Presence } from "@/lib/nain";
 import type { Resultat } from "@/lib/types";
-import { Coin, Regles, TitreNain } from "./commun";
-import { ligne } from "./lignes";
-import { Nain } from "./Nain";
+import { AccueilJeu, JaiUnCode, SaisieCode } from "@/components/jeux/accueil";
+import { Etapes, Gestes } from "@/components/jeux/aide";
+import { TitreNain } from "./commun";
+import { DemoNain } from "./DemoNain";
 
 /**
- * L'accueil du nain : défier quelqu'un qui est en ligne maintenant (action principale), ou ouvrir un salon et envoyer
- * le lien. Les salons sont ceux de La balance (le PO, 18/12). Sans compte : on ouvre un salon, c'est tout.
+ * L'accueil du nain (docs/design/accueil-jeux/) : un duel se joue tout seul en fond ; défier quelqu'un qui est en ligne
+ * maintenant (action principale), ou ouvrir un salon et envoyer le lien. Sans compte : on ouvre un salon, c'est tout.
  */
 export function EntreeNain({ connecte }: { connecte: boolean }) {
   const router = useRouter();
@@ -59,26 +60,25 @@ export function EntreeNain({ connecte }: { connecte: boolean }) {
     setEnvoi(false);
   };
 
-  const texte = cible ? ligne("choisi", cible.id, cible.nom) : enLigne.length ? ligne("accueil", "accueil") : ligne("seul", "seul");
+  const creer = (
+    <button type="button" className={enLigne.length ? "bouton texte" : "bouton large"} disabled={envoi} aria-busy={envoi && !cible} onClick={() => void ouvrir()}>
+      Créer un salon
+    </button>
+  );
 
   return (
-    <div className="bl-plein nn">
-      <div className="nn-entree">
-        <div className="bl-haut">
-          <span />
-          <Coin />
-        </div>
-        <TitreNain />
-        <Nain texte={texte} cle={texte} />
-        <Regles temps={REGLAGES_NAIN_DEFAUT.temps} />
-        {enLigne.length > 0 && (
-          <div className="nn-carte nn-en-ligne">
-            <div className="nn-carte-tete">
-              <span id="nn-en-ligne-titre">En ligne maintenant</span>
-              <button type="button" className="nn-pastille" onClick={() => void ouvrir()} disabled={envoi}>
-                Créer un salon
-              </button>
-            </div>
+    <AccueilJeu
+      className="nn nn-accueil"
+      titre={<TitreNain balise="span" />}
+      phrase="Un duel. Le plus rapide gagne."
+      demo={<DemoNain />}
+      aide={<AideNain />}
+      action={
+        enLigne.length > 0 ? (
+          <div className="nn-defier">
+            <span id="nn-en-ligne-titre" className="nn-en-ligne-titre">
+              En ligne maintenant
+            </span>
             <div className="nn-membres" role="radiogroup" aria-labelledby="nn-en-ligne-titre">
               {enLigne.slice(0, 8).map((m) => (
                 <button key={m.id} type="button" role="radio" aria-checked={cible?.id === m.id} onClick={() => setChoisi(m)} data-son="toucher">
@@ -89,21 +89,41 @@ export function EntreeNain({ connecte }: { connecte: boolean }) {
                 </button>
               ))}
             </div>
-          </div>
-        )}
-        <MessageErreur texte={erreur} />
-        <div className="bl-bas">
-          {enLigne.length > 0 ? (
-            <button type="button" className="bouton large" disabled={!cible || envoi} aria-busy={envoi} onClick={() => cible && void ouvrir(cible.id)}>
+            <button type="button" className="bouton large" disabled={!cible || envoi} aria-busy={envoi && !!cible} onClick={() => cible && void ouvrir(cible.id)}>
               {cible ? `Défier ${cible.nom}` : "Choisis qui défier"}
             </button>
-          ) : (
-            <button type="button" className="bouton large" disabled={envoi} aria-busy={envoi} onClick={() => void ouvrir()}>
-              Créer un salon
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
+          </div>
+        ) : (
+          creer
+        )
+      }
+      second={
+        <>
+          <div className="nn-seconds">
+            {enLigne.length > 0 && creer}
+            <JaiUnCode>{() => <SaisieCode />}</JaiUnCode>
+          </div>
+          <MessageErreur texte={erreur} />
+        </>
+      }
+    />
+  );
+}
+
+/** L'aide du nain : les règles en étapes, la commande pour répondre. */
+export function AideNain() {
+  return (
+    <>
+      <Etapes
+        etapes={[
+          { titre: "5 questions", detail: "de culture générale, 4 choix chacune." },
+          { titre: `${REGLAGES_NAIN_DEFAUT.temps} secondes`, detail: "au plus pour répondre. L'autre ne voit pas ton choix." },
+          { titre: "Juste et vite", detail: "de 1 000 à 500 points. Faux : zéro." },
+          { titre: "La dernière", detail: "compte double." },
+        ]}
+      />
+      <Gestes commandes={[{ action: "Répondre", doigt: "toucher", touches: ["1", "2", "3", "4"], detail: "ou A, B, C, D" }]} />
+      <p>Un contre un, à distance. Défie quelqu&apos;un en ligne, ou envoie le lien.</p>
+    </>
   );
 }

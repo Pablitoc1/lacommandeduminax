@@ -305,6 +305,16 @@
     butEnOr: (t) => [76, 79, 83, 88].forEach((n, i) => note(hz(n), t + i * 0.1, 0.4, 0.06, { forme: "sawtooth", echo: 0.3 })),
     clic: (t) => note(1500, t, 0.035, 0.05, { forme: "triangle" }),
     gagne: (t) => [67, 72, 76, 79, 84].forEach((n, i) => note(hz(n), t + i * 0.1, 0.5, 0.07, { forme: "sawtooth", echo: 0.35 })),
+    sprint: (t) => { souffle(t, 0.35, 0.12, { f: 900, vers: 3400 }); note(520, t, 0.18, 0.07, { forme: "triangle", vers: 1300 }); },
+    amende: (t) => { note(1900, t, 0.06, 0.08, { forme: "square" }); note(80, t + 0.07, 0.12, 0.3, { vers: 45 }); souffle(t + 0.07, 0.12, 0.12, { f: 2500 }); },
+    grosbras: (t) => { souffle(t, 0.6, 0.28, { type: "lowpass", f: 220, q: 0.6, attaque: 0.06 }); note(62, t, 0.5, 0.3, { vers: 44 }); },
+    colis: (t) => souffle(t, 0.5, 0.08, { f: 1800, vers: 500 }),
+    livre: (t) => { note(120, t, 0.14, 0.32, { vers: 60 }); souffle(t, 0.12, 0.2, { type: "lowpass", f: 900 }); [79, 84].forEach((n, i) => note(hz(n), t + 0.12 + i * 0.08, 0.2, 0.05)); },
+    carton: (t) => { EFFETS.sifflet(t); EFFETS.sifflet(t + 0.45); },
+    retour: (t) => note(300, t, 0.15, 0.07, { forme: "triangle", vers: 700 }),
+    neige: (t) => { [96, 91, 88, 84, 91, 96].forEach((n, i) => note(hz(n), t + i * 0.07, 0.4, 0.04, { forme: "triangle", echo: 0.5 })); },
+    copie: (t) => [79, 86, 91].forEach((n, i) => note(hz(n), t + i * 0.05, 0.3, 0.05, { echo: 0.4 })),
+    debloque: (t) => [72, 76, 79, 84, 88, 91].forEach((n, i) => note(hz(n), t + i * 0.08, 0.6, 0.06, { forme: "triangle", echo: 0.4 })),
     perdu: (t) => [67, 63, 60].forEach((n, i) => note(hz(n), t + i * 0.18, 0.5, 0.06, { forme: "triangle", echo: 0.3 })),
   };
 

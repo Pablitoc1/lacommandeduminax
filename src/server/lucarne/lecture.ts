@@ -1,5 +1,6 @@
 import "server-only";
 import { connection } from "next/server";
+import type { Compteurs } from "@/lib/lucarne/objectifs";
 import type { ClassementLucarne } from "@/lib/lucarne/tournoi";
 import type { Resultat } from "@/lib/types";
 import { enResultat, ErreurAcces } from "@/server/acces";
@@ -21,5 +22,14 @@ export async function classementLucarne(): Promise<Resultat<ClassementLucarne>> 
   return enResultat(async () => {
     const moi = await compteOuVisiteur();
     return service.classement(moi?.id ?? null);
+  });
+}
+
+/** Les compteurs des objectifs du compte connecté ; null sans compte (ils restent sur l'appareil). */
+export async function compteursLucarne(): Promise<Resultat<Compteurs | null>> {
+  await connection();
+  return enResultat(async () => {
+    const moi = await compteOuVisiteur();
+    return moi ? service.lireCompteurs(moi.id) : null;
   });
 }

@@ -15,9 +15,37 @@
 
   // --- La progression, gardée sur l'appareil -----------------------------------------------------
   const ORDRE = ["ours", "parrain", "chat", "nain", "durag", "randonneur", "coureur", "gorille", "gobelin"];
-  let progres = { figurine: "nain", tour: 0, points: 0, meilleur: 0, coupes: 0 };
+  let progres = { figurine: "nain", tour: 0, points: 0, meilleur: 0, coupes: 0, compteurs: {}, debloques: [] };
   try { Object.assign(progres, JSON.parse(localStorage.getItem("lucarne:progres") || "{}")); } catch { /* rien */ }
   const sauver = () => { try { localStorage.setItem("lucarne:progres", JSON.stringify(progres)); } catch { /* rien */ } };
+
+  // --- Les personnages à débloquer ------------------------------------------------------------------
+  // Un objectif atteint débloque le personnage pour de bon. Le Père Noël ne se gagne que pendant les fêtes (1er décembre - 2 janvier).
+  const enFetes = (d = new Date()) => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 2);
+  const joursDeFetes = (d = new Date()) => { const fin = new Date(d.getMonth() === 0 ? d.getFullYear() : d.getFullYear() + 1, 0, 3); return Math.ceil((fin - d) / 864e5); };
+  const OBJECTIFS = {
+    rat: { texte: "Marque 5 buts de la tête", total: 5, valeur: (c) => c.tetes || 0 },
+    controleur: { texte: "Gagne 3 matchs sans encaisser", total: 3, valeur: (c) => c.propres || 0 },
+    troll: { texte: "Gagne 10 matchs", total: 10, valeur: (c) => c.victoires || 0 },
+    livreur: { texte: "Gagne un duel contre un ami", total: 1, valeur: (c) => c.duels || 0 },
+    arbitre: { texte: "Gagne le tournoi", total: 1, valeur: () => progres.coupes },
+    dore: { texte: "Débloque les 5 autres", total: 5, valeur: () => ["rat", "controleur", "troll", "livreur", "arbitre"].filter((i) => progres.debloques.includes(i)).length, secret: true },
+    "pere-noel": { texte: "Gagne 3 matchs pendant les fêtes", total: 3, valeur: (c) => c.noel || 0, fetes: true },
+  };
+  const debloque = (id) => !OBJECTIFS[id] || progres.debloques.includes(id);
+  const visible = (id) => !OBJECTIFS[id]?.fetes || debloque(id) || enFetes();
+  /** Débloque ce qui vient d'être atteint ; renvoie les nouveaux, dans l'ordre. */
+  function verifier() {
+    const nouveaux = [];
+    for (let tour = 0; tour < 2; tour++) // la Figurine d'or suit les autres
+      for (const [id, o] of Object.entries(OBJECTIFS)) {
+        if (progres.debloques.includes(id) || (o.fetes && !enFetes())) continue;
+        if (o.valeur(progres.compteurs) >= o.total) { progres.debloques.push(id); nouveaux.push(id); }
+      }
+    if (nouveaux.length) sauver();
+    return nouveaux;
+  }
+  if (new URLSearchParams(location.search).has("tout")) progres.debloques = Object.keys(OBJECTIFS);
   const adversaires = () => ORDRE.filter((i) => i !== progres.figurine).slice(0, 8);
   const niveauDuTour = (i) => 0.12 + i * 0.125;
 
@@ -32,13 +60,19 @@
     const bas = tactile && mode === "match" ? (enHauteur ? Math.min(230, h * 0.3) : 0) : 0;
     const haut = 66;
     const pied = enHauteur ? 0.55 : tactile && mode === "match" ? 2.6 : 1.25;
-    const largeur = enHauteur ? 8.8 : T.L + 2 * T.PROF + 1;
+    const largeur = enHauteur ? T.L + 1.6 : T.L + 2 * T.PROF + 1;
     let ppu = Math.min(l / largeur, (h - bas - haut) / (8.9 + pied));
     let sol = h - bas - pied * ppu;
     // Hors du match, au téléphone debout : la scène se place entre le titre et les boutons.
-    if (mode !== "match" && enHauteur) { ppu = l / 8.6; sol = h * 0.58; }
+    if (mode !== "match" && enHauteur) {
+      ppu = l / 8.6; sol = h * 0.58;
+      // La figurine reste au-dessus des panneaux du bas (fiche et grille au choix de la figurine).
+      const bas = document.querySelector(".ecran.actif .bas");
+      if (bas && mode === "vitrine") { sol = Math.min(sol, bas.getBoundingClientRect().top - 6); ppu = Math.min(ppu, Math.max(20, (sol - 60) / 4.4)); }
+    }
     const demi = l / ppu / 2;
     let xMin = demi - T.PROF - 0.7, xMax = T.L - xMin;
+    if (enHauteur && mode === "match") { xMin = T.L + 0.3 - demi; xMax = demi - 0.3; }
     if (xMin > xMax) xMin = xMax = T.L / 2;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     vue = { l, h, ppu, sol, dpr, xMin, xMax, cx: vue ? Math.max(xMin, Math.min(xMax, vue.cx)) : T.L / 2, enHauteur };
@@ -95,6 +129,7 @@
   }
 
   function tour(c, tr) {
+    if (tr.troll) return brasDeTroll(c, tr);
     const monte = Math.min(1, tr.t / 0.4) * (tr.t > tr.duree - 0.4 ? (tr.duree - tr.t) / 0.4 : 1);
     const h = tr.h * monte, x0 = tr.x - tr.l / 2;
     c.save();
@@ -111,6 +146,59 @@
     c.fillStyle = "#4b3a2a"; c.fillRect(tr.x - 0.02, h, 0.04, 0.9);
     c.fillStyle = "#3fa34d"; c.beginPath(); c.moveTo(tr.x + 0.02, h + 0.9); c.lineTo(tr.x + 0.02 - tr.cote * 0.5, h + 0.75 + Math.sin(tr.t * 8) * 0.05); c.lineTo(tr.x + 0.02, h + 0.58); c.fill();
     c.restore();
+  }
+
+  // Le bras du Troll : il sort du sol devant le but, poing serré, et y retourne.
+  function brasDeTroll(c, tr) {
+    const monte = Math.min(1, tr.t / 0.3) * (tr.t > tr.duree - 0.35 ? Math.max(0, (tr.duree - tr.t) / 0.35) : 1);
+    const h = tr.h * monte, l = tr.l;
+    c.save(); c.beginPath(); c.rect(tr.x - 1.5, 0, 3, h + 1.2); c.clip();
+    c.fillStyle = "#56704a"; c.beginPath(); c.moveTo(tr.x - l * 0.42, 0); c.lineTo(tr.x - l * 0.36, h - 0.35); c.lineTo(tr.x + l * 0.36, h - 0.35); c.lineTo(tr.x + l * 0.48, 0); c.fill();
+    c.fillStyle = "rgba(0,0,0,.18)"; c.fillRect(tr.x + l * 0.12, 0, l * 0.3, h - 0.4);
+    c.fillStyle = "#c9a227"; c.fillRect(tr.x - l * 0.4, h * 0.42, l * 0.84, 0.16);
+    c.fillStyle = "#5f7b52"; c.beginPath(); c.ellipse(tr.x, h - 0.05, l * 0.52, 0.42, 0, 0, 7); c.fill();
+    c.fillStyle = "#6f8c60"; for (let k = 0; k < 4; k++) { c.beginPath(); c.arc(tr.x - l * 0.36 + k * l * 0.24, h + 0.26, 0.15, 0, 7); c.fill(); }
+    c.strokeStyle = "#3d5233"; c.lineWidth = 0.035; for (let k = 1; k < 4; k++) { c.beginPath(); c.moveTo(tr.x - l * 0.48 + k * l * 0.24, h + 0.38); c.lineTo(tr.x - l * 0.48 + k * l * 0.24, h + 0.05); c.stroke(); }
+    c.restore();
+    if (monte > 0 && monte < 1) { c.fillStyle = "#7a5a3a"; for (let k = 0; k < 5; k++) { c.beginPath(); c.arc(tr.x - 0.6 + k * 0.3, 0.06 + Math.abs(Math.sin(k * 7 + tr.t * 20)) * 0.25, 0.08, 0, 7); c.fill(); } }
+  }
+
+  function colis(c, k, t) {
+    c.save(); c.translate(k.x, k.y);
+    if (!k.pose) c.rotate(Math.sin(t * 9) * 0.25);
+    c.fillStyle = "#b88a52"; c.fillRect(-0.4, -0.3, 0.8, 0.6);
+    c.fillStyle = "#e3cf9a"; c.fillRect(-0.4, -0.05, 0.8, 0.1); c.fillRect(-0.05, -0.3, 0.1, 0.6);
+    c.strokeStyle = "#7d5a30"; c.lineWidth = 0.04; c.strokeRect(-0.4, -0.3, 0.8, 0.6);
+    c.restore();
+  }
+
+  function ticket(c, x, y, a) {
+    c.save(); c.translate(x, y); c.rotate(a);
+    c.fillStyle = "#fbf6e8"; c.fillRect(-0.32, -0.2, 0.64, 0.4);
+    c.fillStyle = "#c22"; c.fillRect(-0.32, 0.12, 0.64, 0.08);
+    c.fillStyle = "#555"; for (let k = 0; k < 3; k++) c.fillRect(-0.24, 0.02 - k * 0.09, k === 2 ? 0.26 : 0.46, 0.035);
+    c.restore();
+  }
+
+  function carton(c, x, y, n) {
+    c.save(); c.translate(x, y); c.rotate(-0.12);
+    c.fillStyle = "#e02424"; c.fillRect(-0.28, -0.4, 0.56, 0.8);
+    c.restore();
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); texteEcran(c, String(n), ecranX(x), ecranY(y) + 2, Math.max(16, vue.ppu * 0.42), "#ffffff"); c.restore();
+  }
+
+  function glace(c, p, t) {
+    c.fillStyle = "rgba(190,230,255,.55)"; c.beginPath(); c.ellipse(p.x, 0.03, 1.4, 0.2, 0, 0, 7); c.fill();
+    c.strokeStyle = `rgba(255,255,255,${0.5 + 0.3 * Math.sin(t * 5)})`; c.lineWidth = 0.04; c.beginPath(); c.moveTo(p.x - 0.8, 0.05); c.lineTo(p.x - 0.2, 0.1); c.stroke();
+  }
+
+  function neige(c, m, t) {
+    const a = Math.min(1, m.neige * 1.5, (5 - m.neige) * 3) * (calme.matches ? 0.5 : 1);
+    c.fillStyle = `rgba(255,255,255,${0.85 * a})`;
+    for (let i = 0; i < 70; i++) {
+      const x = (i * 7.31) % (T.L + 4) - 2 + Math.sin(t * 1.3 + i) * 0.3, y = T.PLAFOND - ((t * (0.9 + (i % 5) * 0.15) + i * 0.37) % T.PLAFOND);
+      c.beginPath(); c.arc(x, y, 0.04 + (i % 3) * 0.025, 0, 7); c.fill();
+    }
   }
 
   function valise(c, v, t) {
@@ -228,14 +316,15 @@
       const r = window.REGLAGES[vitrine.id], md = modeles[vitrine.id];
       const haut = (r.cou - md.bas) * r.corps + 2 * r.hr * r.tete, taille = (fig(vitrine.id).gabarit / haut) * 1.25;
       ombre(cf, vitrine.x, 0, 1.0);
-      rendu.dessiner({ modele: md, reglage: r, x: vitrine.x, y: 0, angle: Math.sin(t * 0.7) * 0.9 + 0.2, jA: 0, jB: 0, taille, ecrase: Math.sin(t * 3) * 0.015 });
+      rendu.dessiner({ modele: md, reglage: r, x: vitrine.x, y: 0, angle: Math.sin(t * 0.7) * 0.9 + 0.2, jA: 0, jB: 0, taille, ecrase: Math.sin(t * 3) * 0.015, teinte: debloque(vitrine.id) ? null : [0.015, 0.02, 0.045] });
       monde(cd, sx, sy);
       Decor.devantCage(cd, -1); Decor.devantCage(cd, 1);
       return;
     }
     if (!m) return;
     // Le sol : ombres, tour, valise, galerie du nain, ondes du séisme, traînées de vitesse.
-    for (const p of m.joueurs) ombre(cf, p.x, p.y, 0.7 * p.echelle);
+    for (const p of m.joueurs) if (p.glaceT > 0) glace(cf, p, t);
+    for (const p of m.joueurs) if (p.exclu <= 0) ombre(cf, p.x, p.y, 0.7 * p.echelle);
     for (const b of m.ballons) if (b.mode !== "galerie") ombre(cf, b.x, b.y, b.r * 1.1);
     if (m.tour) tour(cf, m.tour);
     if (m.valise) valise(cf, m.valise, t);
@@ -255,7 +344,7 @@
     }
     // Les figurines.
     const b0 = m.ballons.find((b) => !b.leurre);
-    for (const p of m.joueurs) rendu.dessiner(poseFigurine(p, t, b0));
+    for (const p of m.joueurs) if (p.exclu <= 0) rendu.dessiner(poseFigurine(p, t, b0));
     // Le devant : ballons, cages, effets.
     monde(cd, sx, sy);
     for (const b of m.ballons) if (b.mode !== "galerie") ballon(cd, b, t);
@@ -281,6 +370,12 @@
         cd.beginPath(); cd.ellipse(p.x, 0.06, 0.9, 0.22, 0, 0, 7); cd.stroke();
       }
     }
+    if (m.colis) colis(cd, m.colis, t);
+    for (const p of m.joueurs) {
+      if (p.amende > 0 && p.exclu <= 0) { const h = J.cercles(p)[0]; ticket(cd, h.x, h.y + h.r * 0.85, Math.sin(t * 7) * 0.12); }
+      if (p.exclu > 0) carton(cd, p.cote > 0 ? 1.1 : T.L - 1.1, 6.4 + Math.sin(t * 3) * 0.1, Math.ceil(p.exclu));
+    }
+    if (m.neige > 0) neige(cd, m, t);
     if (m.fee) { const f = m.fee; petiteFee(cd, f.x, f.y + Math.sin(f.t * 20) * 0.05, 1.1, Math.min(1, f.t / 0.18), f.cote); }
     for (const p of m.joueurs) if (p.f.id === "randonneur" && p.arme > 0) { const h = J.cercles(p)[0]; petiteFee(cd, h.x - p.cote * (h.r + 0.3), h.y + 0.3 + Math.sin(t * 6) * 0.1, 0.8, 0, p.cote); }
     // Textes du monde (« Transfert », « Raté »), bulles, messages.
@@ -316,7 +411,7 @@
       const b = match.ballons.find((x) => !x.leurre) || match.ballons[0];
       const [a, c] = match.joueurs;
       const vise = Math.max(vue.xMin, Math.min(vue.xMax, b.x * 0.55 + ((a.x + c.x) / 2) * 0.45));
-      vue.cx += (vise - vue.cx) * Math.min(1, dt * 4);
+      if (mode !== "vitrine") vue.cx += (vise - vue.cx) * Math.min(1, dt * 4);
       if (mode === "match") hud();
       if (match.fini && mode === "match") finDeMatch();
       if (match.fini && mode === "demo") demo();
@@ -327,6 +422,7 @@
 
   function evenement(e) {
     if (mode === "demo") return;
+    if (e.type === "but" && e.tete && enCours && match && e.cote === match.joueurs[0].cote) enCours.tetes++;
     const nom = { elan: "elan", saut: "saut" }[e.type] || e.type;
     Son.effet(nom, e);
     if (e.type === "but") {
@@ -391,23 +487,35 @@
 
   function choix() {
     mode = "vitrine";
+    verifier();
     vitrine = { id: progres.figurine, x: T.L / 2, cible: T.L / 2, camera: T.L / 2 };
     mesurer();
     // La figurine se tient à droite de l'écran, à côté de la fiche (en bas au téléphone).
     const decale = vue.enHauteur ? 0 : (vue.l * 0.2) / vue.ppu;
     vitrine.cible = vitrine.x = T.L / 2 + decale * 0.5; vitrine.camera = T.L / 2 - decale * 0.5; vue.cx = vitrine.camera;
     const g = $("c-grille");
-    g.innerHTML = J.FIGURINES.map((f) => `<button type="button" data-id="${f.id}" aria-pressed="${f.id === progres.figurine}" aria-label="${f.nom}"><img src="${portrait(f.id)}" alt=""></button>`).join("");
+    g.innerHTML = J.FIGURINES.filter((f) => visible(f.id)).map((f) => {
+      const ok = debloque(f.id), nom = !ok && OBJECTIFS[f.id].secret ? "Personnage secret" : f.nom;
+      return `<button type="button" data-id="${f.id}" class="${ok ? "" : "verrou"}${OBJECTIFS[f.id] ? " bonus" : ""}" aria-pressed="${f.id === progres.figurine}" aria-label="${nom}${ok ? "" : ", verrouillé"}"><img src="${portrait(f.id)}" alt=""></button>`;
+    }).join("");
     fiche(progres.figurine);
     montrer("e-choix");
+    mesurer();
   }
 
   function fiche(id) {
-    const f = fig(id);
+    const f = fig(id), o = OBJECTIFS[id], ok = debloque(id);
     const barre = (v) => `<i style="--v:${Math.round(((v - 0.85) / 0.4) * 100)}%"></i>`;
-    $("c-fiche").innerHTML = `<b>${f.nom}</b><span class="pv">${f.pouvoir}</span><p>${f.texte}</p><div class="stats"><span>Vitesse</span>${barre(f.v)}<span>Saut</span>${barre(f.s)}<span>Frappe</span>${barre(f.f)}</div>`;
+    if (ok) $("c-fiche").innerHTML = `<b>${f.nom}</b><span class="pv">${f.pouvoir}</span><p>${f.texte}</p><div class="stats"><span>Vitesse</span>${barre(f.v)}<span>Saut</span>${barre(f.s)}<span>Frappe</span>${barre(f.f)}</div>`;
+    else {
+      const v = Math.min(o.total, o.valeur(progres.compteurs));
+      $("c-fiche").innerHTML = `<b>${o.secret ? "Personnage secret" : f.nom}</b>${o.secret ? "" : `<span class="pv">${f.pouvoir}</span><p>${f.texte}</p>`}
+        <div class="objectif"><span class="cadenas" aria-hidden="true"></span><div><strong>${o.texte}</strong>${o.fetes ? `<small>Seulement pendant les fêtes : encore ${joursDeFetes()} jours</small>` : ""}</div><em>${v}/${o.total}</em><i style="--v:${Math.round((v / o.total) * 100)}%"></i></div>`;
+    }
+    $("c-ok").disabled = !ok;
+    $("c-ok").textContent = ok ? "C'est parti" : "Verrouillé";
     document.querySelectorAll("#c-grille button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
-    if (vitrine) vitrine.id = id;
+    if (vitrine) { vitrine.id = id; if (mode === "vitrine" && vue && vue.enHauteur) mesurer(); }
   }
 
   function tournoi() {
@@ -421,7 +529,7 @@
 
   let enCours = null; // { type: "tournoi" | "rapide", adversaire, niveau }
   function lancer(adv, niveau, type) {
-    enCours = { type, adversaire: adv, niveau };
+    enCours = { type, adversaire: adv, niveau, tetes: 0 };
     mode = "match";
     match = J.creerMatch(progres.figurine, adv, outils);
     match.joueurs[1].ia = J.creerIA(niveau);
@@ -462,6 +570,22 @@
         sauver();
       } else suite = "Rejouer ce tour";
     }
+    // Les objectifs des personnages à débloquer.
+    const c = progres.compteurs;
+    c.tetes = (c.tetes || 0) + enCours.tetes;
+    if (gagne) { c.victoires = (c.victoires || 0) + 1; if (b.buts === 0) c.propres = (c.propres || 0) + 1; if (enFetes()) c.noel = (c.noel || 0) + 1; }
+    sauver();
+    const nouveaux = verifier();
+    const nv = $("f-nouveau");
+    nv.hidden = !nouveaux.length;
+    if (nouveaux.length) {
+      nv.innerHTML = `<span>${nouveaux.length > 1 ? "Nouveaux personnages" : "Nouveau personnage"}</span><div>${nouveaux.map((id) => `<figure><img class="portrait" src="${portrait(id)}" alt=""><figcaption>${fig(id).nom}</figcaption></figure>`).join("")}</div>`;
+      setTimeout(() => Son.effet("debloque"), 700);
+    }
+    // Le prochain objectif, le plus avancé.
+    const reste = Object.entries(OBJECTIFS).filter(([id, o]) => !debloque(id) && visible(id) && !o.secret && (!o.fetes || enFetes())).map(([id, o]) => ({ id, o, v: Math.min(o.total, o.valeur(c)) })).sort((x, y) => y.v / y.o.total - x.v / x.o.total);
+    const pr = reste[0];
+    $("f-objectif").innerHTML = !nouveaux.length && pr && pr.v > 0 ? `<img class="portrait" src="${portrait(pr.id)}" alt=""><span>${pr.o.texte}</span><em>${pr.v}/${pr.o.total}</em>` : "";
     $("f-points").textContent = pts;
     $("f-suite").textContent = suite;
     montrer("e-fin");
@@ -530,8 +654,10 @@
   clic("a-duel", duel);
   clic("a-classement", classement);
   $("c-grille").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; Son.deverrouiller(); Son.effet("clic"); fiche(b.dataset.id); });
+  clic("c-tout", () => { progres.debloques = Object.keys(OBJECTIFS); sauver(); choix(); });
   clic("c-ok", () => {
     const id = vitrine.id;
+    if (!debloque(id)) return;
     if (id !== progres.figurine) { progres.figurine = id; progres.tour = 0; progres.points = 0; sauver(); }
     mode = "demo-a-refaire"; accueil();
   });
@@ -560,7 +686,7 @@
     accueil();
     requestAnimationFrame(image);
     if (test) {
-      window.__lucarne = { get match() { return match; }, lancer, accueil, choix, tournoi, classement, duel, get vue() { return vue; }, progres, entree: () => entree, Son };
+      window.__lucarne = { get match() { return match; }, lancer, accueil, choix, tournoi, classement, duel, get vue() { return vue; }, progres, entree: () => entree, Son, verifier, OBJECTIFS };
       document.title = "pret";
     }
   })();

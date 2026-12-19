@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import type { Compteurs } from "@/lib/lucarne/objectifs";
 import { IDS_FIGURINES } from "@/lib/lucarne/regles";
 import { NB_TOURS, tourPlausible, type ClassementLucarne } from "@/lib/lucarne/tournoi";
 import type { Resultat } from "@/lib/types";
@@ -25,15 +26,18 @@ const schemaMatch = z
     /** Le tour joué (tournoi) et le total du tournoi en cours après ce match. */
     tour: z.number().int().min(0).max(NB_TOURS - 1).optional(),
     points: z.number().int().min(0).max(1_000_000).optional(),
+    /** Mes buts de la tête (objectif du Rat). */
+    tetes: petit.optional(),
   })
   .strict();
 export type MatchFini = z.infer<typeof schemaMatch>;
 
 /**
  * Un match solo fini : noté dans l'historique des parties (src/server/activite/), avec ou sans compte.
- * Un tour du tournoi gagné, avec un compte : les points vont au classement. Rend le classement à jour (null sans compte).
+ * Avec un compte : un tour du tournoi gagné va au classement, et le match compte pour les objectifs (personnages à gagner).
+ * Rend le classement et les compteurs à jour (null sans compte : les objectifs restent sur l'appareil).
  */
-export async function finirMatchLucarne(m: MatchFini): Promise<Resultat<{ record: boolean; classement: ClassementLucarne } | null>> {
+export async function finirMatchLucarne(m: MatchFini): Promise<Resultat<{ record: boolean; classement: ClassementLucarne; compteurs: Compteurs } | null>> {
   const e = verifier(schemaMatch, m);
   if (!e.ok) return e;
   return enResultat(async () => {
@@ -45,6 +49,8 @@ export async function finirMatchLucarne(m: MatchFini): Promise<Resultat<{ record
     const tour = d.mode === "tournoi" && gagne && d.tour !== undefined && d.points !== undefined ? { figurine: d.figurine, tour: d.tour, points: d.points, buts: d.buts, encaisses: d.encaisses, duree: d.duree } : null;
     if (tour && !tourPlausible(tour)) throw new ErreurAcces("INVALIDE", "Ce score n'a pas l'air possible.");
     const record = moi && tour ? await service.enregistrer(moi.id, tour) : false;
+    // Un match trop court pour être vrai ne compte pas pour les objectifs.
+    const compteurs = moi ? await service.compterMatch(moi.id, d.duree >= 20 ? { gagne, encaisses: d.encaisses, tetes: Math.min(d.tetes ?? 0, d.buts) } : null) : null;
     const fin = new Date();
     noterPartie({
       jeu: "lucarne",
@@ -54,6 +60,6 @@ export async function finirMatchLucarne(m: MatchFini): Promise<Resultat<{ record
       resultat: { adversaire: d.adversaire, buts: d.buts, encaisses: d.encaisses, ...(tour ? { points: tour.points } : {}) },
       joueurs: [{ compteId: moi?.id ?? null, nom: moi?.nomAffiche ?? "Sans compte", figurine: d.figurine, score: d.buts, rang: gagne ? 1 : 2, gagnant: gagne }],
     });
-    return moi ? { record, classement: await service.classement(moi.id) } : null;
+    return moi && compteurs ? { record, classement: await service.classement(moi.id), compteurs } : null;
   });
 }

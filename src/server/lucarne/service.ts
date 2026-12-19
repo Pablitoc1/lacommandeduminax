@@ -2,10 +2,12 @@ import "server-only";
 import { and, asc, count, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import { figurineActuelle, figurineDuNom } from "@/lib/bande";
 import { lirePerso } from "@/lib/figurines";
+import { compter, COMPTEURS_VIDES, type Compteurs, type MatchCompte } from "@/lib/lucarne/objectifs";
 import { NB_TOURS, TAILLE_CLASSEMENT, type ClassementLucarne, type LigneLucarne, type TourGagne } from "@/lib/lucarne/tournoi";
-import { compte, scoreLucarne } from "../../../db/schema";
+import { compte, progresLucarne, scoreLucarne } from "../../../db/schema";
 import { prenomsBande } from "../bande";
 import { db } from "../db";
+import { modeSimulation } from "../mode";
 
 /** La tête d'un compte : celle qu'il a choisie (ou faite dans l'atelier), sinon celle de son pseudo ; « base » et inconnu : pas de tête. */
 function tete(choisie: string | null, identifiant: string): string | null {
@@ -69,4 +71,46 @@ export async function classement(moiId: string | null): Promise<ClassementLucarn
     }
   }
   return { lignes, moi, connecte: moiId !== null };
+}
+
+// --- Les objectifs (personnages à gagner) -----------------------------------------------------------
+
+/** Les compteurs des objectifs d'un compte, coupes comprises (zéro avant le premier match). */
+export async function lireCompteurs(compteId: string): Promise<Compteurs> {
+  const [[p], [c]] = await Promise.all([
+    db()
+      .select({ tetes: progresLucarne.tetes, propres: progresLucarne.propres, victoires: progresLucarne.victoires, duels: progresLucarne.duels, noel: progresLucarne.noel })
+      .from(progresLucarne)
+      .where(eq(progresLucarne.compteId, compteId)),
+    db().select({ coupes: scoreLucarne.coupes }).from(scoreLucarne).where(eq(scoreLucarne.compteId, compteId)),
+  ]);
+  return { ...COMPTEURS_VIDES, ...p, coupes: c?.coupes ?? 0 };
+}
+
+/** Ajoute aux compteurs du compte ce que vaut ce match (`duel` : un duel gagné contre un ami). Rend les compteurs à jour. */
+export async function compterMatch(compteId: string, m: MatchCompte | null, duel = false): Promise<Compteurs> {
+  if (!m && !duel) return lireCompteurs(compteId);
+  const ajout = compter(COMPTEURS_VIDES, m ?? { gagne: false, encaisses: 0, tetes: 0 });
+  const d = duel ? 1 : 0;
+  await db()
+    .insert(progresLucarne)
+    .values({ compteId, tetes: ajout.tetes, propres: ajout.propres, victoires: ajout.victoires, duels: d, noel: ajout.noel })
+    .onConflictDoUpdate({
+      target: progresLucarne.compteId,
+      set: {
+        tetes: sql`${progresLucarne.tetes} + ${ajout.tetes}`,
+        propres: sql`${progresLucarne.propres} + ${ajout.propres}`,
+        victoires: sql`${progresLucarne.victoires} + ${ajout.victoires}`,
+        duels: sql`${progresLucarne.duels} + ${d}`,
+        noel: sql`${progresLucarne.noel} + ${ajout.noel}`,
+        changeLe: sql`now()`,
+      },
+    });
+  return lireCompteurs(compteId);
+}
+
+/** Un duel gagné contre quelqu'un d'autre (objectif du Livreur), compté sans faire attendre le salon. */
+export function noterDuelGagne(compteId: string, encaisses: number): void {
+  if (modeSimulation()) return;
+  compterMatch(compteId, { gagne: true, encaisses, tetes: 0 }, true).catch((e) => console.error("[lucarne] duel gagné non compté", e));
 }

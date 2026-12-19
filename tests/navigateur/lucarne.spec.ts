@@ -26,6 +26,14 @@ test("sans compte : la carte mène au jeu ; figurine, tournoi, match, pause, cla
   await sansDefiler(page, "accueil du jeu");
   await sansDefilementHorizontal(page, "/jeux/lucarne");
 
+  // Les commandes sont derrière le « ? » : rien n'est affiché pendant le match.
+  await page.getByRole("button", { name: "Comment jouer" }).click();
+  const aide = page.getByRole("dialog", { name: "Comment jouer" });
+  await expect(aide.getByText("Chaque figurine a son pouvoir.")).toBeVisible();
+  await expect(aide.getByText("Frapper")).toBeVisible();
+  await aide.getByRole("button", { name: "Fermer" }).click();
+  await expect(aide).toHaveCount(0);
+
   // Choisir sa figurine : elle reste sur l'appareil.
   await page.getByRole("button", { name: "Changer" }).click();
   await page.getByRole("radio", { name: "Le Gorille" }).click();
@@ -58,6 +66,26 @@ test("sans compte : la carte mène au jeu ; figurine, tournoi, match, pause, cla
 
   await page.reload();
   await expect(page.locator(".lu-moi")).toContainText("Le Gorille");
+});
+
+test("les personnages à gagner : en ombre avec leur objectif, puis jouables une fois l'objectif atteint", async ({ page }) => {
+  await ouvrir(page);
+  await page.getByRole("button", { name: "Changer" }).click();
+  await page.getByRole("radio", { name: "Le Rat, verrouillé" }).click();
+  await expect(page.getByText("Marque 5 buts de la tête")).toBeVisible();
+  await expect(page.getByText("0/5")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Verrouillé" })).toBeDisabled();
+  await expect(page.getByRole("radio", { name: "Personnage secret, verrouillé" })).toBeVisible();
+  await sansDefiler(page, "choix avec les personnages à gagner");
+
+  // Cinq buts de la tête comptés sur cet appareil : le Rat se prend.
+  await page.evaluate(() => localStorage.setItem("lucarne", JSON.stringify({ compteurs: { tetes: 5 } })));
+  await ouvrir(page);
+  await page.getByRole("button", { name: "Changer" }).click();
+  await page.getByRole("radio", { name: "Le Rat", exact: true }).click();
+  await expect(page.getByText("Le sprint")).toBeVisible();
+  await page.getByRole("button", { name: "C'est parti" }).click();
+  await expect(page.locator(".lu-moi")).toContainText("Le Rat");
 });
 
 test("un match rapide va jusqu'au bout", async ({ page }) => {
