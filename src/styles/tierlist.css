@@ -78,6 +78,7 @@ img.tl-tete{--disque:var(--surface);object-fit:contain;border-radius:0;backgroun
 .tl-d-l1{animation-name:tl-d-l1}.tl-d-l2{animation-name:tl-d-l2}
 .tl-d-carte-0{animation-name:tl-d-carte-0}.tl-d-nom-0{animation-name:tl-d-nom-0}.tl-d-carte-1{animation-name:tl-d-carte-1}.tl-d-nom-1{animation-name:tl-d-nom-1}.tl-d-carte-2{animation-name:tl-d-carte-2}.tl-d-nom-2{animation-name:tl-d-nom-2}.tl-d-carte-3{animation-name:tl-d-carte-3}.tl-d-nom-3{animation-name:tl-d-nom-3}
 .tl-d-rang-0{animation-name:tl-d-rang-0}.tl-d-rang-2{animation-name:tl-d-rang-2}.tl-d-rang-1{animation-name:tl-d-rang-1}.tl-d-rang-4{animation-name:tl-d-rang-4}
+.tl-d-noel,:root[data-periode=noel] .tl-d-hors-saison{display:none}:root[data-periode=noel] .tl-d-noel{display:block}
 /* Les cartes partent à .01 et non à 0 : peintes dès le premier affichage (invisibles), elles ne deviennent pas, en apparaissant pendant la démo, le « plus grand élément » mesuré tard (vitesse des pages). */
 @keyframes tl-d-carte-0{0%{opacity:.01;translate:83px -124px;scale:2.2}2%,10%{opacity:1;translate:83px -124px;scale:2.2}14%,95%{opacity:1;translate:0 0;scale:1}99%,100%{opacity:0;translate:0 0;scale:1}}
 @keyframes tl-d-nom-0{0%{opacity:0}2%,10%{opacity:1}12%,100%{opacity:0}}

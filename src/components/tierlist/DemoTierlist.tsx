@@ -32,7 +32,21 @@ export function DemoTierlist() {
       {CARTES.map((c, i) => (
         <div key={c.f}>
           <span className={`tl-d-an tl-d-nom tl-d-nom-${i}`}>{SURNOMS[c.f]}</span>
-          <img className={`tl-d-an tl-d-carte tl-d-carte-${i}`} src={portraitFigurine(c.f, 128)} alt="" width={128} height={128} fetchPriority="high" style={{ top: 156 + c.ligne * 58 }} />
+          {/* Les deux versions, choisies par la feuille de style selon la période posée avant l'affichage (data-periode) :
+              changée après coup par HabitsDeSaison, l'image chargée en retard devenait le « plus grand élément » de la page. */}
+          {(["", "-noel"] as const).map((habit) => (
+            <img
+              key={habit}
+              className={`tl-d-an tl-d-carte tl-d-carte-${i} ${habit ? "tl-d-noel" : "tl-d-hors-saison"}`}
+              src={portraitFigurine(c.f, 128, habit)}
+              alt=""
+              width={128}
+              height={128}
+              loading="lazy"
+              data-sans-habit=""
+              style={{ top: 156 + c.ligne * 58 }}
+            />
+          ))}
         </div>
       ))}
       <span className="tl-d-an tl-d-doigt" />
