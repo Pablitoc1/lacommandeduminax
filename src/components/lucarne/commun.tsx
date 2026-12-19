@@ -4,9 +4,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { FIGURINE_BASE, lirePerso, portraitFigurine } from "@/lib/figurines";
 import { estAGagner, estDebloque, estVisible, joursDeFetes, OBJECTIFS, type Compteurs } from "@/lib/lucarne/objectifs";
+import { Gestes, type Commande } from "@/components/jeux/aide";
 import { FIGURINES, PAR_ID, type IdFigurine } from "@/lib/lucarne/regles";
 import { habitDeSaison } from "@/components/site/periode";
-import { demarrerMoteur, type Moteur, type Tableau, type Touche } from "./moteur";
+import { demarrerMoteur, type GesteDemo, type GesteIndice, type Moteur, type Tableau, type Touche } from "./moteur";
 import type { Match } from "@/lib/lucarne/regles";
 
 /** Le portrait d'une figurine de La lucarne (habit de saison compris). */
@@ -27,7 +28,7 @@ const suivreToucher = (rappel: () => void) => {
 export const useTactile = () => useSyncExternalStore(suivreToucher, () => matchMedia("(pointer: coarse)").matches, () => false);
 
 /** Le moteur, démarré une fois avec ses trois toiles ; il prévient quand le tableau change et quand le match finit. */
-export function useScene(tactile: boolean, surFin: (m: Match) => void) {
+export function useScene(tactile: boolean, surFin: (m: Match) => void, rappels: { surDemo?: (g: GesteDemo) => void; surIndice?: (g: GesteIndice) => void } = {}) {
   const racine = useRef<HTMLDivElement>(null);
   const fond = useRef<HTMLCanvasElement>(null);
   const gl = useRef<HTMLCanvasElement>(null);
@@ -37,9 +38,11 @@ export function useScene(tactile: boolean, surFin: (m: Match) => void) {
   const [tableau, setTableau] = useState<Tableau | null>(null);
   const tactileRef = useRef(tactile);
   const finRef = useRef(surFin);
+  const rappelsRef = useRef(rappels);
   useEffect(() => {
     tactileRef.current = tactile;
     finRef.current = surFin;
+    rappelsRef.current = rappels;
   });
 
   useEffect(() => {
@@ -51,6 +54,8 @@ export function useScene(tactile: boolean, surFin: (m: Match) => void) {
       surEchec: () => setEtat("echec"),
       surTableau: setTableau,
       surFin: (x) => finRef.current(x),
+      surDemo: (g) => rappelsRef.current.surDemo?.(g),
+      surIndice: (g) => rappelsRef.current.surIndice?.(g),
     });
     if (!m) {
       setEtat("echec");
@@ -265,12 +270,23 @@ export function Commandes({ moteur, perso, jauge }: { moteur: React.RefObject<Mo
   );
 }
 
-/** L'aide du clavier, sous le terrain à l'ordinateur. */
-export function AideClavier() {
+/** Les commandes du match pour « Comment jouer » : touches à l'ordinateur, boutons au doigt. */
+export const COMMANDES: Commande[] = [
+  { action: "Bouger", doigt: "cote", touches: ["\u2190", "\u2192"] },
+  { action: "Sauter", doigt: "haut", touches: ["\u2191"], detail: "une tête" },
+  { action: "Frapper", doigt: "toucher", touches: ["Espace"] },
+  { action: "Pouvoir", doigt: "toucher", touches: ["Entrée"], detail: "jauge pleine" },
+  { action: "Pause", touches: ["P"] },
+];
+
+/** Le contenu de « Comment jouer » ; `jouer` : le bouton pour lancer depuis la feuille. */
+export function CommentJouer({ jouer }: { jouer?: ReactNode }) {
   return (
-    <p className="lu-aide">
-      <kbd>←</kbd> <kbd>→</kbd> bouger · <kbd>↑</kbd> sauter · <kbd>Espace</kbd> frapper · <kbd>Entrée</kbd> pouvoir
-    </p>
+    <>
+      <Gestes commandes={COMMANDES} />
+      <p>Chaque figurine a son pouvoir. La jauge se remplit en jouant.</p>
+      {jouer}
+    </>
   );
 }
 

@@ -13,7 +13,8 @@ import { creerManette, creerSuivi, type GesteLucarne, type JoueurLucarneVue, typ
 import { estDebloque, type Compteurs } from "@/lib/lucarne/objectifs";
 import { estIdFigurine, IDS_DE_BASE, PAR_ID, type IdFigurine } from "@/lib/lucarne/regles";
 import type { Resultat } from "@/lib/types";
-import { AideClavier, Chargement, Commandes, Fiche, Grille, Hud, portrait, teteJoueur, useClavier, useScene, useTactile } from "./commun";
+import { BoutonAide } from "@/components/jeux/aide";
+import { Chargement, CommentJouer, Commandes, Fiche, Grille, Hud, portrait, teteJoueur, useClavier, useScene, useTactile } from "./commun";
 import { progresActuel, useCompteurs } from "./progres";
 import { jouerSon } from "./sons";
 
@@ -167,7 +168,7 @@ export function DuelLucarne({ code, compte, present, ferme: dejaFerme, compteurs
               <Icone nom="sortie" />
             </button>
           </Hud>
-          {tactile ? <Commandes moteur={moteur} perso={moi?.perso ?? "nain"} jauge={tableau?.jauges[cote === 1 ? 1 : 0] ?? 0} /> : <AideClavier />}
+          {tactile && <Commandes moteur={moteur} perso={moi?.perso ?? "nain"} jauge={tableau?.jauges[cote === 1 ? 1 : 0] ?? 0} />}
           {autre && !autre.enLigne && <p className="lu-bandeau">{autre.nom} n&apos;est plus là</p>}
         </>
       )}
@@ -177,7 +178,12 @@ export function DuelLucarne({ code, compte, present, ferme: dejaFerme, compteurs
           <button type="button" className="lu-rond" aria-label="Quitter le duel" onClick={quitter}>
             <Icone nom="gauche" />
           </button>
-          <BoutonReglages className="lu-rond" />
+          <span className="lu-coin-d">
+            <BoutonAide className="lu-rond" classeFeuille="lu-feuille">
+              <CommentJouer />
+            </BoutonAide>
+            <BoutonReglages className="lu-rond" />
+          </span>
         </div>
       )}
 

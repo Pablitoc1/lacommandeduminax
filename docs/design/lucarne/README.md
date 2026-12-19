@@ -42,6 +42,9 @@ Demandés par le PO (« des personnages débloquables avec des objectifs », pui
 - Choix : les personnages pas encore gagnés sont en ombre avec un cadenas ; la fiche montre l'objectif et la progression. Le Père Noël n'apparaît que pendant les fêtes tant qu'on ne l'a pas. Fin de match : « Nouveau personnage », sinon l'objectif le plus proche.
 - Duel : seulement les personnages gagnés. Règles et objectifs : `src/lib/lucarne/regles.ts`, `src/lib/lucarne/objectifs.ts`.
 
+## L'accueil (19/12, modèle commun des jeux)
+Comme les autres jeux (`docs/design/accueil-jeux/README.md`) : deux figurines jouent derrière l'accueil et la démo dit ce qui se passe (« But ! », « Saute, fais une tête », « Frappe », « Jauge pleine : pouvoir ») ; les commandes sont derrière le « ? » (« Comment jouer ») et dans Pause, plus en bas de l'écran pendant le match ; à la première partie, « Frappe », « Saute, fais une tête » et « Pouvoir » s'affichent une fois sur l'appareil, juste quand ils servent.
+
 ## Solo, tournoi et classement
 - Tournoi de 8 matchs contre les autres figurines, de plus en plus fortes (niveau 0,12 à 1). Points par victoire : 100 + 40 par tour + 25 par but d'écart. Progrès gardés sur l'appareil (`lucarne:progres`).
 - L'ordinateur (`creerIA`) : vitesse, frappe, réflexes et absences dépendent du niveau ; il défend sur les tirs, se replace quand le ballon est derrière lui et utilise son pouvoir au bon moment. Simulé sur 80 matchs : 24 % de victoires au niveau 0,1 contre un niveau moyen, 59 % au niveau 1, environ 4 buts par match.
