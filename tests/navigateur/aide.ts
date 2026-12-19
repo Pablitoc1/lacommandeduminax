@@ -55,7 +55,7 @@ export async function seConnecter(page: Page, pseudo: string, motDePasse = MOT_D
   await page.getByRole("button", { name: "Se connecter" }).click();
 }
 
-export const PAGES_PUBLIQUES = ["/", "/connexion", "/inscription", "/reinitialiser", "/tierlist", "/tierlist/creer", "/jouer", "/jouer/file", "/jouer/nain", "/jouer/etage", "/jeux/course-du-rat", "/jeux/lucarne"] as const;
+export const PAGES_PUBLIQUES = ["/", "/connexion", "/inscription", "/reinitialiser", "/tierlist", "/tierlist/creer", "/jouer", "/jouer/file", "/jouer/nain", "/jouer/etage", "/jeux/course-du-rat", "/jeux/lucarne", "/jeux/classements"] as const;
 export const PAGES_CONNECTEES = ["/", "/jungles", "/jeux", "/historique", "/profil", "/contrat"] as const;
 
 export function npm(...args: string[]) {

@@ -88,11 +88,12 @@ test("visiteur : une seule action rouge, créer son compte ; se connecter en sec
   // Les trois temps des awards sont montrés avant même d'avoir un compte.
   await expect(page.getByRole("list", { name: "Les étapes" }).getByRole("listitem")).toHaveCount(3);
 
-  // Les deux sur une ligne : au téléphone, le bouton rouge prend la place qui reste à côté de « Se connecter ».
+  // Les deux sur une ligne : dans une colonne étroite (téléphone, affiche à gauche des jeux sur ordinateur),
+  // le bouton rouge prend la place qui reste à côté de « Se connecter » ; dans une large, il garde sa taille.
   const colonne = await page.locator(".affiche-actions").evaluate((m) => m.clientWidth);
   const [b, c] = [(await creer.boundingBox())!, (await connecter.boundingBox())!];
   expect(Math.abs(b.y + b.height / 2 - (c.y + c.height / 2))).toBeLessThan(4);
-  if (isMobile) expect(b.width + c.width).toBeGreaterThanOrEqual(colonne * 0.85);
+  if (isMobile || colonne < 480) expect(b.width + c.width).toBeGreaterThanOrEqual(colonne * 0.85);
   else expect(b.width).toBeLessThan(colonne / 2);
 
   await creer.click();
@@ -162,11 +163,16 @@ test("membre : l'accueil = l'affiche des Jungles et la rangée des jeux", async 
   // 2025 n'est plus sur l'affiche : il a sa carte dans l'onglet The Jungles.
   await expect(page.getByRole("link", { name: "Revoir 2025" })).toHaveCount(0);
 
-  // Les jeux : une carte par jeu au même format, le contrat (membres), La balance, la Tierlist, La file, La course du rat, puis « Tous les jeux ».
+  // Les jeux : une affiche par jeu (le PO, 19/12), qui dit à combien on joue ; le contrat pour les membres ; Inviter au bout.
   const rangee = page.getByRole("region", { name: "Jeux" });
   await expect(rangee).toBeVisible();
   const cartes = rangee.locator(".carte-jeu");
-  for (const nom of ["Le contrat", "La balance", "Tierlist", "La file", "La course du rat", "Tous les jeux"]) await expect(cartes.filter({ hasText: nom })).toHaveCount(1);
+  for (const nom of ["Le contrat", "La course du rat", "La lucarne", "La balance", "Dernier étage", "La file", "Le nain et les 5 questions", "Tierlist", "Inviter"])
+    await expect(cartes.filter({ hasText: nom })).toHaveCount(1);
+  await expect(cartes.filter({ hasText: "Tous les jeux" })).toHaveCount(0);
+  await expect(rangee.locator(".carte-jeu[data-jeu=course] .cj-joueurs")).toHaveText("Seul");
+  await expect(rangee.locator(".carte-jeu[data-jeu=file] .cj-joueurs")).toHaveText("2 à 12");
+  await expect(rangee.locator(".carte-jeu[data-jeu=file] .cj-direct")).toHaveText("En direct");
   await expect(rangee.getByRole("link", { name: "Tout voir" })).toHaveAttribute("href", "/jeux");
 
   // Le menu : 3 onglets, en icônes en bas au téléphone, en texte dans le haut sur ordinateur. Admin est dans le profil.
@@ -219,12 +225,16 @@ test("membre : la page The Jungles montre une carte par édition", async ({ page
   await expect(menu.getByRole("link", { name: "The Jungles" })).toHaveAttribute("aria-current", "page");
 });
 
-test("l'écran Jeux : toutes les cartes et un seul champ pour rejoindre une partie", async ({ page }) => {
+test("l'écran Jeux : le code d'une partie en haut, les classements, puis toutes les affiches", async ({ page }) => {
   await page.goto("/jeux");
   await expect(page.getByRole("heading", { level: 1, name: "Jeux" })).toHaveClass(/cache/);
   const grille = page.locator(".grille-jeux .carte-jeu");
-  // Sans compte : pas de contrat ; La balance, la Tierlist, La file et La course du rat ouvertes.
+  // Sans compte : pas de contrat ; tous les autres jeux, dans une seule grille, chacun avec à combien on joue.
+  await expect(grille).toHaveCount(7);
+  await expect(grille.locator(".cj-joueurs")).toHaveCount(7);
   await expect(grille.filter({ hasText: "Le contrat" })).toHaveCount(0);
+  await expect(grille.filter({ hasText: "Dernier étage" }).locator(".cj-joueurs")).toHaveText("1 à 8");
+  await sansDefilementHorizontal(page);
   await expect(grille.filter({ hasText: "La balance" })).toHaveAttribute("href", "/jouer");
   await expect(grille.filter({ hasText: "La file" })).toHaveAttribute("href", "/jouer/file");
   await expect(grille.filter({ hasText: "La course du rat" })).toHaveAttribute("href", "/jeux/course-du-rat");
@@ -234,4 +244,23 @@ test("l'écran Jeux : toutes les cartes et un seul champ pour rejoindre une part
   await expect(rejoindre).toBeEnabled();
   await rejoindre.click();
   await expect(page).toHaveURL(/\/jouer\/ABCD$/);
+});
+
+test("les classements, à un geste depuis Jeux : un tableau par jeu qui en a un", async ({ page }) => {
+  await page.goto("/jeux");
+  await page.getByRole("link", { name: "Classements" }).click();
+  await expect(page).toHaveURL(/\/jeux\/classements$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Classements" })).toBeVisible();
+  for (const [titre, lien] of [
+    ["La course du rat", "/jeux/course-du-rat"],
+    ["La lucarne", "/jeux/lucarne"],
+  ]) {
+    const tableau = page.getByRole("region", { name: titre });
+    await expect(tableau).toBeVisible();
+    await expect(tableau.getByRole("link", { name: "Jouer" })).toHaveAttribute("href", lien);
+    await expect(tableau.getByText("Classement indisponible")).toHaveCount(0);
+  }
+  await sansDefilementHorizontal(page);
+  await page.getByRole("link", { name: "Retour aux jeux" }).click();
+  await expect(page).toHaveURL(/\/jeux$/);
 });

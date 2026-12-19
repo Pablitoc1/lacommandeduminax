@@ -1,6 +1,6 @@
 # Affiches des jeux, carrousel de l'accueil et page Jeux
 
-*Proposition du 19/12/2026 (designer), en attente de l'avis du PO. Rien n'est construit.*
+*Proposition du 19/12/2026 (designer), validée par le PO le 19/12 (« c'est très bien ») et construite le jour même.*
 
 Maquette (téléphone 390 x 664 et ordinateur 1280 x 720) : canvas Claude `278bb036-b5fc-495b-994c-2e2afe8c2d72` (https://claude.ai/artifact/5tEJsYLo2hdgNWVik1Z3qj).
 
@@ -15,7 +15,12 @@ Revoir le carrousel de l'accueil et la page des jeux pour que les affiches donne
 ## Avis du PO (19/12, 10 h 29)
 Affiches : « top rien à dire c'est cool ». Pastille du nombre de joueurs : « top ». Titres des catégories : n'aime pas. Code de la partie : doit rester extrêmement facile d'accès. Classements : la liste des jeux reste la liste des jeux, classements accessibles facilement à côté.
 
-## À trancher avec le PO
-
 ## Deuxième avis du PO (19/12, 10 h 35)
 « J'aime pas la séparation entre les jeux » : une seule liste. Info des joueurs sur l'affiche un peu plus visible. Code de partie et classements à mieux placer.
+
+## Feu vert et construction (19/12)
+Le PO : « c'est très bien ». Construit tel que la maquette du deuxième avis :
+- `src/components/jeux/CarteJeu.tsx` (affiche et décor de chaque jeu), `cartes.ts` (pastille `joueurs`, `seul`, `direct`), `Carrousel.tsx` (avance seul toutes les 3,2 s, s'arrête au toucher, au survol, au clavier ou quand on fait glisser, repart 4 s après ; immobile avec « mouvements réduits », hors de l'écran ou onglet caché ; flèches sur ordinateur) ;
+- `src/app/(site)/jeux/page.tsx` (barre : champ du code avec « Rejoindre » dedans, bouton Classements ; une seule grille) et la nouvelle page `/jeux/classements` (La course du rat, La lucarne : les 10 premiers et ma ligne) ;
+- styles dans `src/styles/accueil.css` : tout se règle en largeur d'affiche (`cqi`). Au téléphone, l'accueil cache la consigne datée et l'avancement (ils restent sur la page The Jungles) pour tenir à 390 x 664 ; sur ordinateur, l'affiche des Jungles passe en colonne à gauche.
+- Écarts : affiches de l'accueil en 188 x 251 au téléphone (au lieu de 196 x 261) et 336 x 448 sur ordinateur, pour que la bulle de la figurine et le menu du bas tiennent ; la carte « Tous les jeux » disparaît (« Tout voir » suffit) ; la carte Inviter reste au bout du carrousel.
