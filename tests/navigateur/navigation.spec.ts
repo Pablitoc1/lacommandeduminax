@@ -7,6 +7,35 @@ import { adresseAuHasard, creerCompte } from "./aide";
 // Chaque page doit avoir exactement le même aspect qu'on y arrive directement ou après les questions et le récap.
 
 test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
+// DIAGNOSTIC TEMPORAIRE
+test.afterEach(async ({ page, browser }, info) => {
+  if (info.status === info.expectedStatus) return;
+  for (const p of browser.contexts().flatMap((c) => c.pages())) {
+    const r = await p
+      .evaluate(async () => {
+        const cibles = [...document.querySelectorAll<HTMLElement>('[data-ligne="4"], a[aria-label="La Commande du Minax"], .haut a[href="/"]')];
+        const out: string[] = [location.pathname];
+        for (const c of cibles) {
+          const boites: string[] = [];
+          for (let i = 0; i < 6; i++) {
+            const b = c.getBoundingClientRect();
+            boites.push(`${b.x.toFixed(2)},${b.y.toFixed(2)},${b.width.toFixed(2)}x${b.height.toFixed(2)}`);
+            await new Promise((f) => requestAnimationFrame(() => f(null)));
+          }
+          const b = c.getBoundingClientRect();
+          const dessus = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+          const anims: string[] = [];
+          for (let e: Element | null = c; e; e = e.parentElement)
+            for (const a of e.getAnimations()) anims.push(`${e.tagName}.${String(e.className).slice(0, 20)}:${(a as CSSAnimation).animationName ?? (a as CSSTransition).transitionProperty ?? "waapi"}:${a.playState}`);
+          out.push(`${c.tagName}.${String(c.className).slice(0, 30)} boites=${[...new Set(boites)].join(" | ")} dessus=${dessus?.tagName}.${String(dessus?.className).slice(0, 30)} anims=${anims.join(",")} scrollY=${scrollY} vv=${visualViewport?.offsetTop},${visualViewport?.height},${visualViewport?.scale}`);
+        }
+        return out.join("\n   ");
+      })
+      .catch((e) => String(e));
+    console.log("DIAGPAGE", r);
+  }
+  void page;
+});
 
 type Aspect = { fond: string; hautEnTete: number; menuDuBas: boolean; margeBas: string };
 
