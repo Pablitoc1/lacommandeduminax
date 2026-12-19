@@ -2,32 +2,14 @@
 
 /* eslint-disable @next/next/no-img-element -- figurines, petites images fixes */
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { AccueilJeu, JaiUnCode, SaisieCode } from "@/components/jeux/accueil";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { useAmbiance } from "@/components/son/useAmbiance";
-import { imageBande, portraitFigurine } from "@/lib/figurines";
+import { portraitFigurine } from "@/lib/figurines";
 import { NB_ETAGES, SECURITE } from "@/lib/etage";
 import type { Resultat } from "@/lib/types";
-import { Coin, TitreEtage } from "./commun";
-
-const DEVANT = ["chat", "gorille", "parrain", "ours", "randonneur"];
-
-/** L'arche de la cabine, en laiton : les portes s'ouvrent sur ceux qui montent. */
-export function Arche({ figurines, ouverte }: { figurines: readonly string[]; ouverte: boolean }) {
-  return (
-    <div className="de-scene">
-      <div className="de-arche" data-ouverte={ouverte ? "" : undefined}>
-        <div className="de-interieur" data-n={Math.min(5, figurines.length)}>
-          {figurines.slice(0, 5).map((f, i) => (
-            <img key={`${f}-${i}`} src={imageBande(`/bande/entiere/${f}.webp`)} alt="" width={480} height={640} />
-          ))}
-          <span className="de-battant" data-cote="g" />
-          <span className="de-battant" data-cote="d" />
-        </div>
-      </div>
-    </div>
-  );
-}
+import { DemoEtage } from "./DemoEtage";
 
 /** Les trois règles, en images : quinze étages, la majorité, deux étages de sécurité. */
 export function Regles() {
@@ -69,23 +51,16 @@ export function Regles() {
   );
 }
 
-/** L'accueil du jeu : ouvrir une cabine, puis envoyer le lien. Avec ou sans compte. */
+/** L'accueil du jeu : une montée se joue toute seule, puis « Ouvrir une cabine ». Avec ou sans compte. */
 export function EntreeEtage() {
   const router = useRouter();
-  const [ouverte, setOuverte] = useState(false);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   useAmbiance("etage");
 
-  useEffect(() => {
-    const t = setTimeout(() => setOuverte(true), 350);
-    return () => clearTimeout(t);
-  }, []);
-
   const ouvrir = async () => {
     setEnvoi(true);
     setErreur(null);
-    setOuverte(false);
     try {
       const r = (await (await fetch("/api/etage", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).json()) as Resultat<{ code: string }>;
       if (r.ok) return router.push(`/jouer/${r.donnees.code}`);
@@ -93,28 +68,35 @@ export function EntreeEtage() {
     } catch {
       setErreur("Réseau coupé. Réessaie.");
     }
-    setOuverte(true);
     setEnvoi(false);
   };
+  const bouton = (
+    <button type="button" className="bouton large" disabled={envoi} aria-busy={envoi} onClick={() => void ouvrir()}>
+      Ouvrir une cabine
+    </button>
+  );
 
   return (
-    <div className="bl-plein de">
-      <div className="de-ecran de-entree">
-        <div className="de-haut">
-          <span />
-          <span />
-          <Coin />
-        </div>
-        <TitreEtage sous />
-        <Arche figurines={DEVANT} ouverte={ouverte} />
-        <Regles />
-        <MessageErreur texte={erreur} />
-        <div className="bl-bas">
-          <button type="button" className="bouton large" disabled={envoi} aria-busy={envoi} onClick={() => void ouvrir()}>
-            Ouvrir une cabine
-          </button>
-        </div>
-      </div>
-    </div>
+    <AccueilJeu
+      className="de"
+      classeFeuille="de"
+      titre="Dernier étage"
+      phrase="Quinze étages. La majorité répond."
+      demo={<DemoEtage />}
+      aide={
+        <>
+          <Regles />
+          <p>Une erreur et la cabine tombe au dernier étage de sécurité. On peut aussi descendre avant, avec le gain.</p>
+          {bouton}
+        </>
+      }
+      action={bouton}
+      second={
+        <>
+          <JaiUnCode>{() => <SaisieCode />}</JaiUnCode>
+          <MessageErreur texte={erreur} />
+        </>
+      }
+    />
   );
 }
