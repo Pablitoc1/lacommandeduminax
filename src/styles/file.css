@@ -215,3 +215,55 @@ form.lf-feuille{grid-template-rows:auto auto minmax(0,1fr) auto}
 @keyframes lf-retourne{from{transform:rotateX(90deg)}}
 @keyframes lf-monte{from{opacity:0;transform:translateY(1.5rem)}}
 @keyframes lf-sonne{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}}
+
+/* La démo de l'accueil (docs/design/accueil-jeux/) : une manche en 10 s, trois temps */
+.lf-d{font-family:var(--police);color:var(--texte)}
+.lf-d-an{animation-duration:10s;animation-iteration-count:infinite;animation-timing-function:linear;animation-fill-mode:both}
+.lf-d-carte{padding:14px 16px 12px;border-radius:18px;background:var(--surface);box-shadow:0 2px 0 var(--creux);display:grid;gap:10px}
+.lf-d-carte>b{font:400 18px/1.1 Bungee,var(--police)}
+.lf-d-bouts{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--texte-doux)}
+.lf-d-bouts span{white-space:nowrap}.lf-d-bouts b{color:var(--texte)}
+.lf-d-bouts i{flex:1;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--creux),var(--texte))}
+.lf-d-temps{position:absolute;left:0;right:0;top:104px;display:grid;justify-items:center}
+.lf-d-temps>*{grid-area:1/1;display:flex;align-items:center;gap:8px;padding:9px 16px 7px 9px;border-radius:999px;background:var(--texte);color:var(--fond);font:400 15px/1 Bungee,var(--police)}
+.lf-d-temps span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--action);color:#fff;font-size:13px;padding-top:2px;box-sizing:border-box}
+.lf-d-k1{animation-name:lf-d-k1}.lf-d-k2{animation-name:lf-d-k2}.lf-d-k3{animation-name:lf-d-k3}
+.lf-d-comptoir{position:absolute;left:0;right:0;top:166px;display:flex;align-items:center;gap:8px;font:400 12px/1 Bungee,var(--police);letter-spacing:.06em}
+.lf-d-comptoir span{padding:6px 10px 4px;border-radius:6px;background:var(--texte);color:var(--fond)}
+.lf-d-comptoir i{flex:1;border-top:2px dashed var(--trait)}
+.lf-d-file{position:absolute;left:0;right:0;top:204px;height:280px}
+.lf-d-ligne{position:absolute;left:0;right:0;height:84px;display:flex;align-items:center;gap:10px}
+.lf-d-ligne img{width:56px;height:56px;border-radius:50%;background:var(--creux);flex:none}
+.lf-d-ligne img[data-moi]{box-shadow:0 0 0 3px var(--action)}
+.lf-d-rep{flex:1;padding:12px 14px;border-radius:14px;background:var(--surface);font-weight:var(--fort);font-size:16px;transform-origin:0 50%}
+.lf-d-tk{position:relative;width:66px;height:42px;flex:none}
+.lf-d-tk>span{position:absolute;inset:0;display:grid;place-items:center;border-radius:8px;font:400 20px/1 Bungee,var(--police);padding-top:3px;box-sizing:border-box;background:radial-gradient(circle at 0 50%,transparent 7px,var(--p) 7.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 7px,var(--p) 7.5px) right/51% 100% no-repeat}
+.lf-d-dos{--p:var(--texte);color:var(--fond)}
+.lf-d-face{--p:var(--surface);color:var(--texte);box-shadow:inset 0 0 0 2px var(--texte)}
+.lf-d-nul{position:absolute;right:58px;top:18px;padding:6px 10px 3px;border:3px solid var(--action);border-radius:8px;color:var(--action);font:400 22px/1 Bungee,var(--police);background:color-mix(in srgb,var(--surface) 85%,transparent);animation-name:lf-d-nul}
+.lf-d-dos-nain{animation-name:lf-d-dos-nain}.lf-d-face-nain{animation-name:lf-d-face-nain}
+.lf-d-dos-gob{animation-name:lf-d-dos-gob}.lf-d-face-gob{animation-name:lf-d-face-gob}
+.lf-d-dos-par{animation-name:lf-d-dos-par}.lf-d-face-par{animation-name:lf-d-face-par}
+.lf-d-bulle-1{animation-name:lf-d-bulle-2}.lf-d-bulle-2{animation-name:lf-d-bulle-1}.lf-d-bulle-3{animation-name:lf-d-bulle-3}
+.lf-d-rang-par{animation-name:lf-d-rang-par}.lf-d-rang-nain{animation-name:lf-d-rang-nain}.lf-d-rang-gob{animation-name:lf-d-rang-gob}
+@keyframes lf-d-k1{0%,2%{opacity:0;scale:.8}4%,29%{opacity:1;scale:1}31%,100%{opacity:0}}
+@keyframes lf-d-k2{0%,34%{opacity:0;scale:.8}36%,57%{opacity:1;scale:1}59%,100%{opacity:0}}
+@keyframes lf-d-k3{0%,61%{opacity:0;scale:.8}63%,95%{opacity:1;scale:1}97%,100%{opacity:0}}
+@keyframes lf-d-dos-nain{0%,10%{opacity:1;scale:1 1}11%,28%{opacity:0;scale:.2 1}29%,84%{opacity:1;scale:1 1}85%,100%{opacity:0;scale:.2 1}}
+@keyframes lf-d-face-nain{0%,10%{opacity:0;scale:.2 1}11%,28%{opacity:1;scale:1 1}29%,84%{opacity:0;scale:.2 1}85%,100%{opacity:1;scale:1 1}}
+@keyframes lf-d-dos-gob{0%,74%{opacity:1;scale:1 1}75%,100%{opacity:0;scale:.2 1}}
+@keyframes lf-d-face-gob{0%,74%{opacity:0;scale:.2 1}75%,100%{opacity:1;scale:1 1}}
+@keyframes lf-d-dos-par{0%,79%{opacity:1;scale:1 1}80%,100%{opacity:0;scale:.2 1}}
+@keyframes lf-d-face-par{0%,79%{opacity:0;scale:.2 1}80%,100%{opacity:1;scale:1 1}}
+@keyframes lf-d-bulle-1{0%,38%{opacity:0;scale:.6}39.5%,100%{opacity:1;scale:1}}
+@keyframes lf-d-bulle-2{0%,43%{opacity:0;scale:.6}44.5%,100%{opacity:1;scale:1}}
+@keyframes lf-d-bulle-3{0%,48%{opacity:0;scale:.6}49.5%,100%{opacity:1;scale:1}}
+@keyframes lf-d-rang-par{0%,63%{translate:0 0}69%,100%{translate:0 96px}}
+@keyframes lf-d-rang-nain{0%,65%{translate:0 0}70%,100%{translate:0 96px}}
+@keyframes lf-d-rang-gob{0%,62%{translate:0 0}68%,100%{translate:0 -192px}}
+@keyframes lf-d-nul{0%,88%{opacity:0;rotate:-12deg;scale:2.2}89.5%,100%{opacity:1;rotate:-12deg;scale:1}}
+@media (prefers-reduced-motion:reduce){
+  .lf-d-an{animation:none!important}
+  .lf-d-dos,.lf-d-k2,.lf-d-k3{opacity:0}
+  .lf-d-nul{rotate:-12deg}
+}

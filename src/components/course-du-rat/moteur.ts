@@ -25,6 +25,8 @@ export const R = {
 export type Ecran = "menu" | "jeu" | "pause" | "fin";
 export type Adversaire = { nom: string; tete: string | null; magot: number };
 export type FinDeCourse = { magot: number; billets: number; duree: number; titre: string };
+/** Les trois gestes du jeu : sauter les factures, glisser sous le péage, changer de couloir devant un guichet ou un fourgon. */
+export type GesteCourse = "saut" | "glisse" | "cote";
 
 export type OptionsMoteur = {
   /** La scène : elle contient la toile `canvas[data-jeu]` et le haut de l'écran de jeu (`[data-r=…]`). */
@@ -32,9 +34,13 @@ export type OptionsMoteur = {
   images: { rat: string; controleur: string; teteControleur: string };
   surEcran: (e: Ecran) => void;
   surFin: (f: FinDeCourse) => void;
-  /** Le premier départ montre les gestes un peu plus longtemps. */
+  /** À la première course, chaque geste s'affiche juste avant de servir (`surIndice`), puis plus jamais. */
   dejaVuTuto: boolean;
   surTutoVu: () => void;
+  /** L'indice de première course à montrer, ou `null` pour le cacher. */
+  surIndice?: (g: GesteCourse | null) => void;
+  /** À l'accueil, le rat court tout seul : le geste qu'il va faire, pour la légende, ou `null`. */
+  surDemo?: (g: GesteCourse | null) => void;
 };
 
 export type Moteur = {
@@ -44,7 +50,7 @@ export type Moteur = {
   menu: () => void;
   /** Les autres scores, pour « Prochain » et « Tu passes devant ». */
   adversaires: (l: Adversaire[]) => void;
-  /** Redessine les légendes (petites toiles `canvas[data-legende]`) de la scène. */
+  /** Redessine les légendes (petites toiles `canvas[data-legende]`) de la page, feuille « Comment jouer » comprise. */
   legendes: () => void;
   arreter: () => void;
 };
@@ -115,6 +121,8 @@ const TYPES: Record<TypeObstacle, { haut?: number; bas?: number; mur?: boolean; 
   guichet: { mur: true, fin: "Contre le guichet" },
   fourgon: { mur: true, long: 2.6, fin: "Contre le fourgon" },
 };
+const GESTE: Record<TypeObstacle, GesteCourse> = { factures: "saut", peage: "glisse", guichet: "cote", fourgon: "cote" };
+const estObstacle = (o: Objet): o is Objet & { type: TypeObstacle } => o.type in TYPES;
 const longueur = (o: Objet) => (o.type in TYPES ? (TYPES[o.type as TypeObstacle].long ?? 0) : 0);
 const ENSEIGNES = ["BANQUE", "TABAC", "IMPÔTS", "MERCATO", "PRESSING", "CAFÉ", "BOULANGERIE", "CHANGE", "PHARMACIE", "IMPÔTS"];
 const CAM_H = 3.2,
@@ -682,27 +690,127 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     libre = nlibre;
   }
 
-  function geste(g: "gauche" | "droite" | "haut" | "bas") {
+  type Mouvement = "gauche" | "droite" | "haut" | "bas";
+  function geste(g: Mouvement) {
     if (etat !== "jeu") return;
+    faire(g, false);
+    if (indice && indice.g === (g === "haut" ? "saut" : g === "bas" ? "glisse" : "cote")) finIndice();
+  }
+  /** Le mouvement du rat, au doigt ou au clavier ; la démo de l'accueil le fait sans bruit. */
+  function faire(g: Mouvement, muet: boolean) {
+    const bruit = (n: string) => !muet && son(n);
     if (g === "gauche" && rat.couloir > -1) {
       rat.avant = rat.couloir;
       rat.couloir--;
-      son("couloir");
+      bruit("couloir");
     }
     if (g === "droite" && rat.couloir < 1) {
       rat.avant = rat.couloir;
       rat.couloir++;
-      son("couloir");
+      bruit("couloir");
     }
     if (g === "haut" && rat.y <= 0) {
       rat.glisse = 0;
       rat.vy = 4 / R.saut;
-      son("saut");
+      bruit("saut");
     }
     if (g === "bas") {
       if (rat.y > 0) rat.vy = -14;
       rat.glisse = R.glisse;
-      son("glisse");
+      bruit("glisse");
+    }
+  }
+  /** Le rat suit son couloir, retombe de son saut et finit sa glissade. */
+  function bougerRat(dt: number) {
+    const avant = rat.x;
+    rat.x += (rat.couloir - rat.x) * Math.min(1, dt * 16);
+    rat.penche = (rat.x - avant) / Math.max(dt, 0.001) / 10;
+    const g = (2 * (4 / R.saut)) / R.saut;
+    if (rat.y > 0 || rat.vy > 0) {
+      rat.vy -= g * dt;
+      rat.y += rat.vy * dt;
+      if (rat.y <= 0) {
+        rat.y = 0;
+        rat.vy = 0;
+        if (etat === "jeu") son("atterrir");
+      }
+    }
+    if (rat.glisse > 0) rat.glisse -= dt;
+  }
+
+  /* ---------- La démo de l'accueil : le rat court tout seul et montre les trois gestes ---------- */
+  const SUITE_DEMO: TypeObstacle[] = ["factures", "peage", "fourgon"];
+  const demo = { n: 0, prochaine: 0.8, legende: null as GesteCourse | null };
+  function majDemo(dt: number) {
+    vit = 11;
+    const d = vit * dt;
+    dist += d;
+    rat.pas += dt * (8 + vit * 0.55);
+    bougerRat(dt);
+    ctrl.proche = 1;
+    majControleur(dt, vit);
+    demo.prochaine -= dt;
+    if (demo.prochaine <= 0) {
+      // Un obstacle dans son couloir, et des billets juste derrière, là où il finira.
+      const type = SUITE_DEMO[demo.n++ % SUITE_DEMO.length];
+      const z = 40;
+      const arrivee = type === "fourgon" ? (rat.couloir === 0 ? (Math.random() < 0.5 ? -1 : 1) : 0) : rat.couloir;
+      objets.push({ type, x: rat.couloir, z });
+      for (let i = 0; i < 4; i++) objets.push({ type: "billet", x: arrivee, z: z + longueur({ type, x: 0, z }) + 3 + i * 1.6, y: 0.45 });
+      demo.prochaine = 2.7;
+    }
+    for (const ob of objets) ob.z -= d;
+    // La légende : le geste de l'obstacle qui arrive, jusqu'à ce qu'il soit passé.
+    const vient = objets.find((ob) => estObstacle(ob) && ob.z < 13 && ob.z + longueur(ob) > -0.6);
+    const legende = vient && estObstacle(vient) ? GESTE[vient.type] : null;
+    if (legende !== demo.legende) {
+      demo.legende = legende;
+      o.surDemo?.(legende);
+    }
+    // Le pilote : le bon geste, au bon moment.
+    for (const ob of objets) {
+      if (!estObstacle(ob) || ob.touche || ob.x !== rat.couloir) continue;
+      const g = GESTE[ob.type];
+      if (g === "saut" && ob.z <= 3.4) faire("haut", true);
+      else if (g === "glisse" && ob.z <= 3) faire("bas", true);
+      else if (g === "cote" && ob.z <= 7) {
+        const vers = objets.find((b) => b.type === "billet" && b.z > ob.z)?.x ?? 0;
+        faire(vers < rat.couloir ? "gauche" : "droite", true);
+      } else continue;
+      ob.touche = true;
+    }
+    for (const ob of objets) if (ob.type === "billet" && Math.abs(ob.x - rat.x) < 0.55 && Math.abs(ob.z) < 0.45) ob.pris = true;
+    objets = objets.filter((ob) => ob.z + longueur(ob) > PRES + 0.3 && !ob.pris);
+  }
+
+  /* ---------- Les indices de la première course ---------- */
+  const indicesVus = new Set<GesteCourse>(vuTuto ? ["saut", "glisse", "cote"] : []);
+  let indice: { g: GesteCourse; reste: number } | null = null;
+  function majIndice(dt: number) {
+    if (indice) {
+      indice.reste -= dt;
+      if (indice.reste <= 0) finIndice();
+      return;
+    }
+    if (vuTuto) return;
+    for (const ob of objets) {
+      if (!estObstacle(ob) || ob.x !== rat.couloir || ob.z <= 0.5 || ob.z > vit * 1.15) continue;
+      const g = GESTE[ob.type];
+      if (indicesVus.has(g)) continue;
+      indicesVus.add(g);
+      indice = { g, reste: 1.5 };
+      o.surIndice?.(g);
+      return;
+    }
+  }
+  function finIndice() {
+    if (indice) {
+      indice = null;
+      o.surIndice?.(null);
+    }
+    if (!vuTuto && indicesVus.size === 3) {
+      vuTuto = true;
+      o.surTutoVu();
     }
   }
 
@@ -731,18 +839,12 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     bulleTete: el<HTMLImageElement>("bulle-tete"),
     bulleTexte: el("bulle-texte"),
     decompte: el("decompte"),
-    tuto: el("tuto"),
   };
 
   function maj(dt: number) {
     genererRue(dist);
     if (etat === "menu") {
-      vit = 7;
-      dist += vit * dt;
-      rat.pas += dt * 12;
-      rat.penche *= 0.9;
-      ctrl.proche = 1;
-      majControleur(dt, 7);
+      majDemo(dt);
       return;
     }
     if (etat === "decompte") {
@@ -759,7 +861,6 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
         champ.decompte.textContent = "";
         etat = "jeu";
         son("depart");
-        cacherTuto();
       }
       return;
     }
@@ -781,20 +882,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     dist += d;
     pts += d * (bonus > 0 ? 2 : 1);
     rat.pas += dt * (8 + vit * 0.55);
-    const avant = rat.x;
-    rat.x += (rat.couloir - rat.x) * Math.min(1, dt * 16);
-    rat.penche = (rat.x - avant) / Math.max(dt, 0.001) / 10;
-    const g = (2 * (4 / R.saut)) / R.saut;
-    if (rat.y > 0 || rat.vy > 0) {
-      rat.vy -= g * dt;
-      rat.y += rat.vy * dt;
-      if (rat.y <= 0) {
-        rat.y = 0;
-        rat.vy = 0;
-        son("atterrir");
-      }
-    }
-    if (rat.glisse > 0) rat.glisse -= dt;
+    bougerRat(dt);
     if (bonus > 0) {
       bonus -= dt;
       if (bonus <= 0) son("bonus-fin");
@@ -806,6 +894,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
       prochaine = vit * ecart() * (0.9 + Math.random() * 0.25);
     }
     for (const ob of objets) ob.z -= d;
+    majIndice(dt);
     const hRat = rat.glisse > 0 ? 0.62 : 1.25;
     for (const ob of objets) {
       if (ob.pris) continue;
@@ -854,6 +943,10 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
   }
   function perdre(par: string) {
     etat = "fin";
+    if (indice) {
+      indice = null;
+      o.surIndice?.(null);
+    }
     finPar = par;
     finT = 0;
     rat.tombe = 0.001;
@@ -951,24 +1044,14 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
     clearTimeout(tBulle);
     tBulle = setTimeout(() => champ.bulle.classList.remove("vu"), 1500);
   }
-  function cacherTuto() {
-    champ.tuto.style.opacity = "0";
-    setTimeout(() => {
-      champ.tuto.hidden = true;
-    }, 400);
-    if (!vuTuto) {
-      vuTuto = true;
-      o.surTutoVu();
-    }
-  }
 
   /* ---------- Les commandes ---------- */
   function lancer() {
     nouvellePartie();
     etat = "decompte";
-    decompte = vuTuto ? 2.4 : 4.2;
-    champ.tuto.hidden = vuTuto;
-    champ.tuto.style.opacity = "1";
+    decompte = 2.4;
+    demo.legende = null;
+    o.surDemo?.(null);
     champ.decompte.textContent = "";
     o.surEcran("jeu");
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -988,6 +1071,12 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
   function menu() {
     etat = "menu";
     objets = [];
+    Object.assign(demo, { n: 0, prochaine: 0.6, legende: null });
+    o.surDemo?.(null);
+    if (indice) {
+      indice = null;
+      o.surIndice?.(null);
+    }
     Object.assign(rat, { couloir: 0, x: 0, y: 0, glisse: 0, tombe: 0 });
     Object.assign(ctrl, { attrape: false, z: -1.1 });
     champ.decompte.textContent = "";
@@ -1061,7 +1150,7 @@ export function demarrerMoteur(o: OptionsMoteur): Moteur {
   }
   function legendes() {
     if (!actif) return;
-    for (const c of scene.querySelectorAll<HTMLCanvasElement>("canvas[data-legende]")) {
+    for (const c of document.querySelectorAll<HTMLCanvasElement>("canvas[data-legende]")) {
       const x = c.getContext("2d");
       if (!x) continue;
       x.setTransform(1, 0, 0, 1, 0, 0);
