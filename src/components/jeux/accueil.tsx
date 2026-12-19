@@ -24,8 +24,11 @@ export function AccueilJeu({
   action,
   second,
   retour = "/jeux",
+  classeFeuille,
 }: {
   className?: string;
+  /** La classe du jeu posée sur la feuille « Comment jouer » (elle s'ouvre hors de l'accueil, sur le document). */
+  classeFeuille?: string;
   titre: ReactNode;
   phrase: ReactNode;
   /** La démo qui joue toute seule (décorative : aria-hidden à l'intérieur). */
@@ -45,7 +48,9 @@ export function AccueilJeu({
           <Icone nom="gauche" />
         </Link>
         <span className="j-coin-d">
-          <BoutonAide className="rond j-rond">{aide}</BoutonAide>
+          <BoutonAide className="rond j-rond" classeFeuille={classeFeuille}>
+            {aide}
+          </BoutonAide>
           <BoutonReglages className="rond j-rond" />
         </span>
       </div>
