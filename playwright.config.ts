@@ -22,6 +22,15 @@ const iphone = devices["iPhone 14"];
  * - l'atelier de la figurine : sans carte graphique, le processeur dessine chaque figurine et chaque tuile,
  *   et ralentissait les tests qui tournaient à côté (salons, vitesse des pages).
  */
+/**
+ * Le décor de saison (Noël, Nouvel An : src/components/site/periode.ts) suit la vraie date. Dans la suite principale, il est
+ * coupé comme dans les réglages (« Décor de saison ») : les tests donnent le même résultat toute l'année, et la neige qui tombe,
+ * dessinée sans carte graphique par le Safari des tests, ne ralentit plus chaque page au point de ne plus finir de charger.
+ * Le décor a ses propres tests, qui le remettent : periodes.spec.ts.
+ */
+const sansDecor = {
+  storageState: { cookies: [], origins: [{ origin: `http://localhost:${Number(process.env.PORT ?? 3000)}`, localStorage: [{ name: "minax:decor", value: "non" }] }] },
+};
 const budgets = /budgets\.spec\.ts$/;
 const atelier = /atelier\.spec\.ts$/;
 const suiteEdition = process.env.SUITE === "edition";
@@ -34,10 +43,10 @@ const projets: Project[] = suiteEdition
     ]
   : [
       // Prépare la base (édition ouverte, compte administrateur) avec le navigateur du job.
-      { name: "preparation", testMatch: /preparation\.setup\.ts/, use: process.env.NAVIGATEUR === "webkit" ? iphone : ordinateur },
+      { name: "preparation", testMatch: /preparation\.setup\.ts/, use: { ...(process.env.NAVIGATEUR === "webkit" ? iphone : ordinateur), ...sansDecor } },
       // Téléphone d'abord : iPhone (Safari / WebKit), 390 px de large.
-      { name: "iphone", use: iphone, dependencies: ["preparation"], testMatch: /diagnostic-safari/ }, // DIAGNOSTIC TEMPORAIRE
-      { name: "ordinateur", use: ordinateur, dependencies: ["preparation"] },
+      { name: "iphone", use: { ...iphone, ...sansDecor }, dependencies: ["preparation"] },
+      { name: "ordinateur", use: { ...ordinateur, ...sansDecor }, dependencies: ["preparation"] },
     ];
 
 export default defineConfig({

@@ -105,7 +105,8 @@ test("au téléphone, le menu du bas reste en bas et ne cache pas la fin de la p
     const p = await page.evaluate(() => {
       const nav = document.querySelector("nav.barre.fixe")!.getBoundingClientRect();
       const main = document.querySelector("main")!;
-      const elements = [...main.querySelectorAll<HTMLElement>("*")].filter((e) => e.getBoundingClientRect().height > 0 && getComputedStyle(e).position !== "fixed" && getComputedStyle(e).position !== "sticky");
+      // L'accueil d'un jeu (ex. /contrat sans contrat en cours) couvre tout l'écran, menu compris, exprès (jeux.css) : il n'a pas de fin de page.
+      const elements = [...main.querySelectorAll<HTMLElement>("*")].filter((e) => e.getBoundingClientRect().height > 0 && getComputedStyle(e).position !== "fixed" && getComputedStyle(e).position !== "sticky" && !e.closest(".j-accueil,.j-salon"));
       const finContenu = Math.max(...elements.map((e) => e.getBoundingClientRect().bottom));
       return { hautMenu: nav.top, basMenu: nav.bottom, finContenu, ecran: window.innerHeight };
     });
