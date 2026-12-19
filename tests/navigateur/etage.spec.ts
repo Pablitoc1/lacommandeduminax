@@ -34,7 +34,9 @@ test("une montée à deux, sans compte, par le lien", async ({ browser, page }) 
   // Les règles ne sont plus à l'écran : elles sont derrière le « ? » (le PO, 19/12).
   await hote.getByRole("button", { name: "Comment jouer" }).click();
   await expect(hote.getByRole("dialog", { name: "Comment jouer" }).getByText("La majorité")).toBeVisible();
-  await hote.keyboard.press("Escape");
+  const aide = hote.getByRole("dialog", { name: "Comment jouer" });
+  await aide.getByRole("button", { name: "Fermer" }).click();
+  await expect(aide).toBeHidden();
   await hote.getByRole("button", { name: "Ouvrir une cabine" }).click();
   await expect(hote).toHaveURL(/\/jouer\/[A-HJ-NP-Z]{4}$/);
   const lien = new URL(hote.url()).pathname;
