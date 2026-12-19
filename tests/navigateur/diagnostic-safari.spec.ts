@@ -15,30 +15,25 @@ const SANS_3D = `(() => { const g = HTMLCanvasElement.prototype.getContext; HTML
 const SANS_LOGO = `(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return String(t).startsWith("webgl") && this.closest(".haut") ? null : g.call(this, t, ...a); }; })()`;
 
 type Variante = { depart?: string; css?: string; js?: string[]; reduit?: boolean };
-const CSS_TOUT = "*,*::before,*::after{animation:none!important;transition:none!important}";
+const NEIGE_FIXE = ".neige::before,.neige::after{animation:none!important}";
+const GUIRLANDE_FIXE = ".guirlande *{animation:none!important}";
 const VARIANTES: Record<string, Variante> = {
   aucune: { depart: "/?periode=aucune" },
   noel: {},
-  reduit: { reduit: true },
-  cssTout: { css: CSS_TOUT },
-  sans3DcssTout: { js: [SANS_3D], css: CSS_TOUT },
-  sans3DcssFixe: { js: [SANS_3D], css: CSS_FIXE },
-  sans3DcssFixeSansScene: { js: [SANS_3D], css: CSS_FIXE + ".scene-saison{display:none!important}" },
-  sans3DcssFixeSansNeige: { js: [SANS_3D], css: CSS_FIXE + ".neige{display:none!important}" },
-  sans3DcssFixeSansGuirlande: { js: [SANS_3D], css: CSS_FIXE + ".guirlande{display:none!important}" },
-  sans3DcssFixeSansFonds: { js: [SANS_3D], css: CSS_FIXE + ":root{--sapin:none!important;--cadeaux:none!important;--bonhomme:none!important;--pere-noel:none!important;--neige-cap:none!important}" },
+  sans3D: { js: [SANS_3D] },
+  neigeFixe: { css: NEIGE_FIXE },
+  sansNeige: { css: ".neige{display:none!important}" },
+  guirlandeFixe: { css: GUIRLANDE_FIXE },
+  sansGuirlande: { css: ".guirlande{display:none!important}" },
+  neigeEtGuirlandeFixes: { css: NEIGE_FIXE + GUIRLANDE_FIXE },
+  sans3DneigeEtGuirlandeFixes: { js: [SANS_3D], css: NEIGE_FIXE + GUIRLANDE_FIXE },
+  sans3DsansNeigeNiGuirlande: { js: [SANS_3D], css: ".neige,.guirlande{display:none!important}" },
   aucuneSans3D: { depart: "/?periode=aucune", js: [SANS_3D] },
 };
 
 async function mesurer(page: Page, etiquette: string, v: Variante) {
   if (v.reduit) await page.emulateMedia({ reducedMotion: "reduce" });
   for (const js of v.js ?? []) await page.addInitScript(js);
-  if (v.css)
-    await page.addInitScript((c) => {
-      const s = document.createElement("style");
-      s.textContent = c;
-      document.documentElement.appendChild(s);
-    }, v.css);
   await page.goto(v.depart ?? "/?periode=noel");
   const lignes: string[] = [];
   let bloques = 0;
@@ -53,6 +48,7 @@ async function mesurer(page: Page, etiquette: string, v: Variante) {
     } catch {
       bloques++;
     }
+    if (v.css) await page.addStyleTag({ content: v.css }).catch(() => {});
     await page.waitForTimeout(1500);
     const m = await page
       .evaluate(
@@ -78,7 +74,7 @@ async function mesurer(page: Page, etiquette: string, v: Variante) {
           }),
       )
       .catch(() => ({ raf: -1, retard: -1 }));
-    if (etiquette === "noel" || etiquette === "sans3DcssFixe" || etiquette === "aucune") {
+    if (etiquette === "neigeEtGuirlandeFixes" || etiquette === "sansGuirlande") {
       const anims = await page
         .evaluate(() =>
           document.getAnimations().map((a) => {
