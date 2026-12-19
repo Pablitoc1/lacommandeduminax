@@ -53,6 +53,13 @@ export function FigurinePerso({ id, apparence, saut }: { id: string; apparence: 
     let image = 0;
     function boucle() {
       image = requestAnimationFrame(boucle);
+      const compile = m!.etat();
+      if (compile === "echec") {
+        cancelAnimationFrame(image);
+        setSans3d(true);
+        return;
+      }
+      if (compile !== "pret") return;
       let bouge = false;
       if (!v.tenu && Math.abs(v.vitesse) > 0.0005) {
         v.angle += v.vitesse;

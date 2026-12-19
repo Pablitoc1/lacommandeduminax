@@ -148,11 +148,16 @@ const UNIFORMES = "R A Z T O J uT uC uCh uBa uLu uCo uCou uHs uSol uTete uCorps 
 
 export type Moteur = NonNullable<ReturnType<typeof creerMoteur>>;
 
-/** Prépare le moteur sur une toile. `null` si l'appareil ne sait pas dessiner en 3D. */
+/**
+ * Prépare le moteur sur une toile. `null` si l'appareil ne sait pas dessiner en 3D.
+ * Le programme est compilé en arrière-plan quand l'appareil le permet (KHR_parallel_shader_compile) : la page ne se fige pas
+ * pendant ce temps (quelques secondes sur un téléphone lent). `etat()` dit quand on peut dessiner ; avant, rien n'est dessiné.
+ */
 export function creerMoteur(toile: HTMLCanvasElement) {
   const gl = toile.getContext("webgl2", { premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true });
   if (!gl) return null;
   const prog = gl.createProgram();
+  const shaders: WebGLShader[] = [];
   for (const [type, source] of [
     [gl.VERTEX_SHADER, SOMMET],
     [gl.FRAGMENT_SHADER, PIXEL],
@@ -161,16 +166,28 @@ export function creerMoteur(toile: HTMLCanvasElement) {
     if (!s) return null;
     gl.shaderSource(s, source);
     gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-      console.error(gl.getShaderInfoLog(s));
-      return null;
-    }
     gl.attachShader(prog, s);
+    shaders.push(s);
   }
   gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
-  gl.useProgram(prog);
-  const u = Object.fromEntries(UNIFORMES.map((k) => [k, gl.getUniformLocation(prog, k)]));
+  const parallele = gl.getExtension("KHR_parallel_shader_compile");
+  let pret: "attente" | "pret" | "echec" = "attente";
+  let u: Record<string, WebGLUniformLocation | null> = {};
+  /** Où en est la compilation (la demander ne fige rien tant que l'appareil compile en arrière-plan). */
+  function etat() {
+    if (pret !== "attente") return pret;
+    const g = gl!;
+    if (parallele && !g.getProgramParameter(prog, parallele.COMPLETION_STATUS_KHR)) return pret;
+    if (!g.getProgramParameter(prog, g.LINK_STATUS)) {
+      for (const sh of shaders) if (!g.getShaderParameter(sh, g.COMPILE_STATUS)) console.error(g.getShaderInfoLog(sh));
+      pret = "echec";
+      return pret;
+    }
+    g.useProgram(prog);
+    u = Object.fromEntries(UNIFORMES.map((k) => [k, g.getUniformLocation(prog, k)]));
+    pret = "pret";
+    return pret;
+  }
 
   function poser(r: Reglages, c: Cadrage, angle: number, w: number, h: number, decale = 0, sol = false, tete = false) {
     const g = gl!;
@@ -208,7 +225,8 @@ export function creerMoteur(toile: HTMLCanvasElement) {
   }
 
   /** Dessine sur la toile. `passe` 0 : une image nette ; 1 : une seconde image décalée d'un demi-point, mêlée à la première (bords lissés). */
-  function dessiner(r: Reglages, c: Cadrage, angle: number, passe: 0 | 1 = 0) {
+  function dessiner(r: Reglages, c: Cadrage, angle: number, passe: 0 | 1 = 0): boolean {
+    if (etat() !== "pret") return false;
     const g = gl!;
     g.bindFramebuffer(g.FRAMEBUFFER, null);
     g.viewport(0, 0, toile.width, toile.height);
@@ -224,6 +242,7 @@ export function creerMoteur(toile: HTMLCanvasElement) {
     poser(r, c, angle, toile.width, toile.height, passe ? 0.5 : 0, true);
     g.drawArrays(g.TRIANGLES, 0, 3);
     g.disable(g.BLEND);
+    return true;
   }
 
   // Hors écran : une cible par taille, gardée.
@@ -282,10 +301,12 @@ export function creerMoteur(toile: HTMLCanvasElement) {
   }
 
   /** Une petite image (tuile, avatar) recopiée dans une toile 2D. */
-  function vignette(r: Reglages, c: Cadrage, angle: number, sortie: HTMLCanvasElement, w: number, h = w) {
+  function vignette(r: Reglages, c: Cadrage, angle: number, sortie: HTMLCanvasElement, w: number, h = w): boolean {
+    if (etat() !== "pret") return false;
     sortie.width = w;
     sortie.height = h;
     sortie.getContext("2d")?.putImageData(image(r, c, angle, w, h), 0, 0);
+    return true;
   }
 
   /**
@@ -294,6 +315,7 @@ export function creerMoteur(toile: HTMLCanvasElement) {
    * Fond transparent, en PNG : le serveur le vérifie et le réduit.
    */
   function portrait(r: Reglages): Promise<Blob | null> {
+    if (etat() !== "pret") return Promise.resolve(null);
     const RENDU = 768;
     const im = image(r, CADRAGES.portrait, 0.28, RENDU, RENDU, true);
     let x0 = RENDU, y0 = RENDU, x1 = -1, y1 = -1;
@@ -325,5 +347,5 @@ export function creerMoteur(toile: HTMLCanvasElement) {
     gl!.deleteProgram(prog);
   }
 
-  return { dessiner, vignette, portrait, liberer };
+  return { etat, dessiner, vignette, portrait, liberer };
 }

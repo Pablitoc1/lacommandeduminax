@@ -192,6 +192,13 @@ export function Atelier({ depart, portee, nom }: { depart: Apparence; /** Le com
     }
     function boucle() {
       image = requestAnimationFrame(boucle);
+      const compile = m!.etat();
+      if (compile === "echec") {
+        cancelAnimationFrame(image);
+        setSans3d(true);
+        return;
+      }
+      if (compile !== "pret") return;
       let bouge = approcher();
       if (!v.tenu && Math.abs(v.vitesse) > 0.0005) {
         v.angle += v.vitesse;
@@ -251,8 +258,12 @@ export function Atelier({ depart, portee, nom }: { depart: Apparence; /** Le com
     let k = 0;
     const suite = () => {
       const m = moteur.current;
+      if (m && m.etat() === "attente") {
+        image = requestAnimationFrame(suite);
+        return;
+      }
       const t = tuiles[k++];
-      if (!m || !t) return;
+      if (!m || !t || m.etat() !== "pret") return;
       const forme = t.dataset.forme as Forme;
       const vueTuile = t.dataset.vue as "tuileTete" | "tuileBuste" | "tuileCorps";
       const corps = vueTuile === "tuileCorps";
