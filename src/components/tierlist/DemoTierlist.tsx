@@ -32,7 +32,7 @@ export function DemoTierlist() {
       {CARTES.map((c, i) => (
         <div key={c.f}>
           <span className={`tl-d-an tl-d-nom tl-d-nom-${i}`}>{SURNOMS[c.f]}</span>
-          <img className={`tl-d-an tl-d-carte tl-d-carte-${i}`} src={portraitFigurine(c.f, 128)} alt="" width={128} height={128} style={{ top: 156 + c.ligne * 58 }} />
+          <img className={`tl-d-an tl-d-carte tl-d-carte-${i}`} src={portraitFigurine(c.f, 128)} alt="" width={128} height={128} fetchPriority="high" style={{ top: 156 + c.ligne * 58 }} />
         </div>
       ))}
       <span className="tl-d-an tl-d-doigt" />

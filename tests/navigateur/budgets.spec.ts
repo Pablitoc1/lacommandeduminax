@@ -20,7 +20,7 @@ test.use({
 });
 
 type Mesure = { total: number; parType: Record<string, number>; plusGros: string[] };
-type Vitesse = { fcp: number; lcp: number; cls: number; blocage: number; apres: number };
+type Vitesse = { fcp: number; lcp: number; cls: number; blocage: number; apres: number; quoi: string };
 
 const ko = (octets: number) => Math.round(octets / 1024);
 
@@ -62,9 +62,16 @@ async function mesurerVitesse(page: Page, chemin: string): Promise<Vitesse> {
   });
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
   await page.addInitScript(() => {
-    const m = { lcp: 0, cls: 0, blocage: 0, apres: 0 };
+    const m = { lcp: 0, cls: 0, blocage: 0, apres: 0, quoi: "" };
     (window as unknown as { __mesure: typeof m }).__mesure = m;
-    new PerformanceObserver((l) => l.getEntries().forEach((e) => (m.lcp = e.startTime))).observe({ type: "largest-contentful-paint", buffered: true });
+    // Le plus grand élément est nommé dans le compte rendu : sans lui, un dépassement ne dit pas quoi corriger.
+    new PerformanceObserver((l) =>
+      l.getEntries().forEach((e) => {
+        const p = e as PerformanceEntry & { element: Element | null; url: string };
+        m.lcp = e.startTime;
+        m.quoi = p.element ? `${p.element.tagName.toLowerCase()}${p.element.className ? "." + String(p.element.className).trim().split(/\s+/).join(".") : ""}${p.url ? " " + p.url.replace(/^.*\//, "") : ""}` : "";
+      }),
+    ).observe({ type: "largest-contentful-paint", buffered: true });
     new PerformanceObserver((l) =>
       l.getEntries().forEach((e) => {
         const decalage = e as PerformanceEntry & { value: number; hadRecentInput: boolean };
@@ -84,11 +91,11 @@ async function mesurerVitesse(page: Page, chemin: string): Promise<Vitesse> {
   await page.goto(chemin);
   await page.waitForLoadState("networkidle");
   const v = await page.evaluate(() => ({
-    ...(window as unknown as { __mesure: { lcp: number; cls: number; blocage: number; apres: number } }).__mesure,
+    ...(window as unknown as { __mesure: { lcp: number; cls: number; blocage: number; apres: number; quoi: string } }).__mesure,
     fcp: performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? 0,
   }));
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
-  return { fcp: Math.round(v.fcp), lcp: Math.round(v.lcp), cls: Number(v.cls.toFixed(3)), blocage: Math.round(v.blocage), apres: Math.round(v.apres) };
+  return { fcp: Math.round(v.fcp), lcp: Math.round(v.lcp), cls: Number(v.cls.toFixed(3)), blocage: Math.round(v.blocage), apres: Math.round(v.apres), quoi: v.quoi };
 }
 
 function verifierPoids(chemin: string, m: Mesure) {
@@ -119,11 +126,11 @@ async function mesurerVitesseDeuxFois(context: BrowserContext, chemin: string): 
     await onglet.close();
   }
   const [a, b] = mesures;
-  return { fcp: Math.min(a.fcp, b.fcp), lcp: Math.min(a.lcp, b.lcp), cls: Math.min(a.cls, b.cls), blocage: Math.min(a.blocage, b.blocage), apres: Math.min(a.apres, b.apres) };
+  return { fcp: Math.min(a.fcp, b.fcp), lcp: Math.min(a.lcp, b.lcp), cls: Math.min(a.cls, b.cls), blocage: Math.min(a.blocage, b.blocage), apres: Math.min(a.apres, b.apres), quoi: a.lcp <= b.lcp ? a.quoi : b.quoi };
 }
 
 function verifierVitesse(chemin: string, v: Vitesse) {
-  console.log(`[vitesse] ${chemin} : premier affichage ${v.fcp} ms, plus grand élément ${v.lcp} ms, décalages ${v.cls}, blocage ${v.blocage} ms (puis ${v.apres} ms pendant les animations 3D, pour information)`);
+  console.log(`[vitesse] ${chemin} : premier affichage ${v.fcp} ms, plus grand élément ${v.lcp} ms (${v.quoi || "?"}), décalages ${v.cls}, blocage ${v.blocage} ms (puis ${v.apres} ms pendant les animations 3D, pour information)`);
   expect.soft(v.lcp, `${chemin} : contenu principal affiché (ms)`).toBeLessThanOrEqual(VITESSE.lcp);
   expect.soft(v.cls, `${chemin} : la page saute à l'écran`).toBeLessThanOrEqual(VITESSE.cls);
   expect.soft(v.blocage, `${chemin} : la page tarde à réagir au toucher (ms)`).toBeLessThanOrEqual(VITESSE.blocage);
