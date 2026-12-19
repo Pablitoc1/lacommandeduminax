@@ -328,6 +328,79 @@ body:not(.joue) #carte,body:not(.joue) #nav,body:not(.joue) #roi,body:not(.joue)
   #carte.replie{transform:none}
 }
 @media (prefers-reduced-motion:reduce){.feuille,.puce.rentre,.annonce,.oeufc.pret canvas{animation:none}#carte{transition:none}#bulle{transition:none}.oeuf.pret,canvas.secoue{animation:none}}
+
+/* v4 : tout depuis la tour */
+#objectif{pointer-events:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;min-height:42px;padding:5px 6px;border-radius:16px;background:color-mix(in srgb,var(--surface) 94%,transparent);box-shadow:0 6px 18px -8px rgb(0 0 0/.35);width:min(100%,26rem);margin:0 auto}
+#objectif .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#1f2416;color:var(--or)}
+#objectif .t{display:grid;gap:4px}
+#objectif .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.82rem;line-height:1.1}
+#objectif b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#objectif .d{color:var(--doux);white-space:nowrap;font-size:.74rem;font-weight:600}
+#objectif .barre{height:7px}
+#objectif .barre i{background:var(--or)}
+#objectif .rec{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--or) 30%,var(--surface))}
+#objectif.gagne{animation:gagne .9s}
+@keyframes gagne{15%{transform:scale(1.05);box-shadow:0 0 0 4px var(--or),0 6px 18px -8px rgb(0 0 0/.35)}}
+#pOr.bump{animation:bump .28s}
+@keyframes bump{40%{transform:scale(1.1)}}
+#cotes{position:fixed;left:8px;top:calc(max(10px,env(safe-area-inset-top)) + 150px);display:grid;gap:12px;z-index:2;pointer-events:none}
+.cbtn{pointer-events:auto;position:relative;display:grid;justify-items:center;width:58px}
+.cbtn[hidden]{display:none}
+.cbtn .disque{width:56px;height:56px;border-radius:50%;padding:4px;background:conic-gradient(var(--anneau,#4f9a2e) calc(var(--p,0) * 360deg),rgb(20 14 6/.55) 0);box-shadow:0 6px 14px -6px rgb(0 0 0/.6)}
+.cbtn .in{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--texte);overflow:hidden}
+.cbtn .in svg{width:26px;height:26px}
+.cbtn .in canvas{width:48px;height:48px;margin-top:4px}
+.cbtn .gros{font:400 1rem var(--titre)}
+.cbtn .lab{position:relative;margin-top:-9px;padding:1px 8px;border-radius:999px;background:#1f2416;color:#fff;font:600 .7rem/1.55 var(--police);white-space:nowrap;box-shadow:0 0 0 1.5px var(--surface)}
+.cbtn .badge{top:-3px;right:-1px}
+.cbtn:active .disque{transform:scale(.94)}
+.cbtn[data-etat=pret] .disque{--anneau:#f2b632;animation:saute 1.1s infinite}
+.cbtn[data-etat=pret] .in{background:radial-gradient(circle at 40% 35%,#ffe38a,#f2b632 60%,#c98a12);color:#3a2604}
+.cbtn[data-etat=pret] .lab{background:#c98a12}
+.cbtn[data-etat=libre] .disque,.cbtn.appel .disque{animation:pouls 1.4s infinite}
+.cbtn[data-etat=libre] .lab,.cbtn.appel .lab{background:#3f8a22}
+.cbtn[data-etat=route] .lab{font-variant-numeric:tabular-nums}
+#bGong .disque{--anneau:#f2b632;animation:saute 1.1s infinite}
+#bGong .in{background:radial-gradient(circle at 38% 35%,#ffe9a0,#e8a52a 60%,#8a5a0c);color:#5a3a0a}
+#bGong .lab{background:#c98a12}
+@keyframes saute{0%,60%,100%{transform:none}25%{transform:translateY(-6px) scale(1.05)}}
+#couveuse{position:fixed;left:0;right:0;bottom:0;margin:0 auto;width:min(100%,26rem);padding:8px 10px max(10px,env(safe-area-inset-bottom));background:var(--surface);border-radius:20px 20px 0 0;box-shadow:0 -10px 30px -16px rgb(0 0 0/.45);z-index:2}
+#couveuse[hidden]{display:none}
+#couveuse .slots{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.nid{position:relative;display:grid;justify-items:center;align-content:end;height:80px;padding-bottom:7px;border-radius:14px;background:var(--creux);overflow:hidden}
+.nid canvas{width:44px;height:51px}
+.nid .lab{font:600 .8rem/1.2 var(--police);font-variant-numeric:tabular-nums}
+.nid .jauge{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--vert)}
+.nid.vide{background:none;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--texte) 14%,transparent);align-content:center;color:var(--doux);font-size:.74rem;padding:0}
+.nid.pret{background:linear-gradient(#ffdc72,#f2b632);color:#2a1d02;box-shadow:inset 0 0 0 2px rgb(255 255 255/.7),0 6px 16px -6px rgb(160 110 0/.7)}
+.nid.pret canvas{animation:tremble 1s infinite}
+.nid.pret .lab{font:400 .8rem/1.2 var(--titre)}
+#couveuse .plus{position:absolute;top:-14px;right:-4px;padding:0 8px;border-radius:999px;background:#1f2416;color:#fff;font:600 .7rem/20px var(--police)}
+#roi{top:auto;bottom:110px}
+#annonces{top:calc(max(10px,env(safe-area-inset-top)) + 140px);left:76px;right:10px;width:auto;margin:0}
+.bouton.vert{background:#3f8a22;color:#fff}
+.bouton.or{background:#f2b632;color:#2a1d02}
+.lieu2{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px 8px 8px;border-radius:16px;background:var(--creux)}
+.lieu2 .pic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#5d8a3a,#2f5a2a)}
+.lieu2.mine .pic{background:linear-gradient(135deg,#7a6650,#3a3028)}
+.lieu2.village .pic{background:linear-gradient(135deg,#d18f3c,#8a4a22)}
+.lieu2 .pic svg{width:24px;height:24px}
+.lieu2 .txt{display:grid;line-height:1.2}
+.lieu2 .txt b{font-size:.92rem}
+.lieu2 .txt small{font-size:.74rem;color:var(--doux)}
+.lieu2.ferme{opacity:.55}
+.lieu2 .bouton.petit{min-height:40px;padding:0 12px;font-size:.84rem}
+.lieu2 .route{display:grid;gap:3px;width:84px;text-align:right}
+.lieu2 .route small{font-weight:600;font-size:.8rem;color:var(--texte);font-variant-numeric:tabular-nums}
+.verrou{font-size:.76rem;font-weight:600;color:var(--doux);white-space:nowrap}
+.mini-eq{display:flex;gap:2px;margin-top:3px}
+.mini-eq canvas{width:24px;height:24px;border-radius:50%;background:var(--surface)}
+.carteg .etat.libre{background:#3f8a22;color:#fff}
+.carteg .etat.chef{background:var(--or);color:#2a1d02}
+.carteg .etat.exp{background:#2f7fc4;color:#fff}
+body:not(.joue) #cotes,body:not(.joue) #couveuse,body:not(.joue) #objectif{visibility:hidden}
+@media (min-width:900px){#couveuse{bottom:16px;border-radius:20px;padding-bottom:10px}#annonces{left:auto;right:16px;width:25rem}}
+@media (prefers-reduced-motion:reduce){.cbtn .disque,#bGong .disque,.nid.pret canvas,#objectif.gagne,#pOr.bump{animation:none}}
 </style>
 </head>
 <body>
@@ -335,15 +408,15 @@ body:not(.joue) #carte,body:not(.joue) #nav,body:not(.joue) #roi,body:not(.joue)
 
 <header id="hud">
   <div class="ligne">
-    <div class="pastille" title="Or du trésor"><span class="piece"></span><b id="vOr">0</b><small id="vPs">0/s</small></div>
+    <div class="pastille" id="pOr" title="Or du trésor"><span class="piece"></span><b id="vOr">0</b><small id="vPs">0/s</small></div>
     <span class="esp"></span>
     <button class="rond" id="son" aria-label="Son" title="Son"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><g class="ondes"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></g></svg></button>
     <button class="pastille" id="bclass" aria-label="Classement des plus hautes tours"><svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><rect x="3" y="12" width="5" height="9" rx="1"/><rect x="9.5" y="5" width="5" height="16" rx="1"/><rect x="16" y="9" width="5" height="12" rx="1"/></svg><b id="vRang">8e</b></button>
   </div>
+  <div id="objectif" aria-live="polite"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5" fill="currentColor"/></svg></span><span class="t"><span class="h"><b></b><span class="d"></span></span><span class="barre"><i></i></span></span><span class="rec"></span></div>
   <div class="ligne">
     <span class="puce chaud" id="pFren" hidden></span>
     <span class="puce vif" id="pTurbo" hidden></span>
-    <span id="pExps" style="display:contents"></span>
     <button class="puce lent" id="pMonte" hidden>Troll trop lent</button>
     <span class="esp"></span>
     <button class="puce" id="avancer">Maquette : 8 h plus tard</button>
@@ -355,19 +428,16 @@ body:not(.joue) #carte,body:not(.joue) #nav,body:not(.joue) #roi,body:not(.joue)
 
 
 
-<section id="carte" aria-live="polite"></section>
 <div id="annonces" aria-live="polite"></div>
 
-<section class="ecranJeu" id="eGobs" aria-label="Les gobelins"><div></div></section>
-<section class="ecranJeu" id="eOeufs" aria-label="Les œufs"><div></div></section>
-<section class="ecranJeu" id="eExps" aria-label="Les expéditions"><div></div></section>
+<div id="cotes">
+  <button class="cbtn" id="bGobs" hidden aria-label="Tes gobelins"><span class="disque"><span class="in"><canvas width="104" height="104"></canvas></span></span><b class="badge" hidden></b><span class="lab">Gobelins</span></button>
+  <button class="cbtn" id="bExps" hidden aria-label="Les expéditions"><span class="disque"><span class="in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20l6-10 4 5 3-4 7 9z" fill="currentColor" fill-opacity=".18"/><path d="M15 3v7"/><path d="M15 3h5l-1.5 1.8L20 6.6h-5"/></svg></span></span><b class="badge" hidden></b><span class="lab">Partir</span></button>
+  <button class="cbtn" id="bGong" hidden aria-label="Le gong du roi"><span class="disque"><span class="in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="6.5" fill="currentColor" fill-opacity=".25"/><circle cx="12" cy="13" r="3"/><path d="M3 4h18M7 4l2 3M17 4l-2 3"/></svg></span></span><span class="lab">Gong</span></button>
+  <button class="cbtn" id="bQte" hidden aria-label="Combien recruter à chaque toucher"><span class="disque"><span class="in"><span class="gros">×1</span></span></span><span class="lab">Achat</span></button>
+</div>
 
-<nav id="nav" aria-label="Écrans" hidden>
-  <button data-ecran="tour" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 21V9h12v12z" fill="currentColor" fill-opacity=".15"/><path d="M5 9l7-6 7 6"/><path d="M10 21v-4h4v4"/><path d="M9 12h1M14 12h1"/></svg><span>Tour</span></button>
-  <button data-ecran="gobs" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 11c0-3 2.2-5 5-5s5 2 5 5v2c0 3-2.2 5-5 5s-5-2-5-5z" fill="currentColor" fill-opacity=".15"/><path d="M7 11L2 8l4.5 5.5M17 11l5-3-4.5 5.5"/><circle cx="10" cy="11.5" r=".8" fill="currentColor"/><circle cx="14" cy="11.5" r=".8" fill="currentColor"/></svg><span>Gobelins</span><b class="badge" hidden></b></button>
-  <button data-ecran="oeufs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="13.5" rx="6.5" ry="8" fill="currentColor" fill-opacity=".15"/><path d="M8 13l2 1.5 2-2 2 2 2-1.5"/></svg><span>Œufs</span><b class="badge" hidden></b></button>
-  <button data-ecran="exps" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l5-9 4 5 3-4 6 8z" fill="currentColor" fill-opacity=".15"/><path d="M15 4v6"/><path d="M15 4h5l-1.5 1.5L20 7h-5"/></svg><span>Expéditions</span><b class="badge" hidden></b></button>
-</nav>
+<section id="couveuse" hidden aria-label="La couveuse"><div class="slots"></div></section>
 
 <div class="voile" id="vFeuille"><div class="feuille" role="dialog" aria-modal="true" id="feuille"></div></div>
 
@@ -460,12 +530,12 @@ const LIEUX=[
 const RECITS_TRAIT={Bagarreur:"{a} a provoqué un ours en duel. Match nul, selon lui.",Flemmard:"{a} a dormi pendant toute l'expédition et réclame quand même sa part.",Fouineur:"{a} a fouillé chaque poche, chaque trou, chaque nez.",Chanceux:"{a} a trébuché sur un coffre. Il dit qu'il l'a fait exprès.",Gourmand:"{a} a mangé une partie du butin. La meilleure.",Malin:"{a} a vendu une carte au trésor à un héros. La carte était fausse."};
 const AUTRES=[{r:"gobelin",nom:"Le Roi gobelin",rec:9},{r:"parrain",nom:"Le Parrain",rec:7},{r:"coureur",nom:"Le Roi du mercato",rec:6},{r:"ours",nom:"L'Ours",rec:5},
   {r:"gorille",nom:"Le Gorille",rec:5},{r:"chat",nom:"Le Chat",rec:4},{r:"randonneur",nom:"Le Randonneur",rec:3},{r:"durag",nom:"Le Dealer",rec:2}];
-const CLE="tour-gobelin-v3";
+const CLE="tour-gobelin-v4";
 
 /* ---------- État ---------- */
 const etageNeuf=()=>({n:0,outil:0,caisse:0,feu:0,rats:0,chef:null});
 function neuf(){return{or:10,orTotal:0,etages:[Object.assign(etageNeuf(),{n:1})],monte:1,gobs:[],oeufs:[],exps:[],sansLeg:0,prochainId:1,record:1,vu:Date.now(),sel:{t:"e",i:0},qte:1,astuces:{},
-  tIncident:300,tPepite:60,tGong:180,calme:0,cadeaux:{},premiereExp:true}}
+  tIncident:300,tPepite:60,tGong:180,calme:0,cadeaux:{},premiereExp:true,obj:0,nbExp:0}}
 let S;
 function charger(){try{const x=JSON.parse(localStorage.getItem(CLE)||"null");if(x&&x.etages){S=Object.assign(neuf(),x);return}}catch(e){}S=neuf()}
 function sauver(){S.vu=Date.now();try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}}
@@ -494,6 +564,9 @@ function combien(i){if(S.qte!=="max")return S.qte;const e=S.etages[i],b=METIERS[
 const prixOutil=i=>METIERS[i].gob*40*12**S.etages[i].outil;
 const prixEtage=()=>METIERS[S.etages.length]?.etage;
 const hauteur=()=>S.etages.length;
+const nomMin=k=>METIERS[k].nom.replace(/^L'/,"l'").replace(/^La /,"la ").replace(/^Le /,"le ");
+const aEtage=k=>{const n=nomMin(k);return n.startsWith("le ")?"au "+n.slice(3):"à "+n};
+const DE={marais:"du marais",mine:"de la mine",village:"du village"};
 
 /* ---------- Format ---------- */
 const SUF=[""," k"," M"," Md"," T"," Qa"];
@@ -545,17 +618,18 @@ let W=0,H=0,haut=110,bas=300,gauche=0,sol=0,defil=0,defilVise=0,vitesseDefil=0;
 function taille(){
   DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;
   const large=W>=900;const avant=TW;
-  TW=large?Math.max(380,Math.min(580,W-600)):Math.min(W+4,450);
+  TW=large?Math.max(380,Math.min(580,W-600)):Math.min(W-10,450);
   PPM=TW/(M.XD-M.XG);
   // le corps de la tour (sans le monte-charge, qui dépasse à droite) est centré
   gauche=(large?W/2-40:W/2)-(-.24-M.XG)*PPM;
   if(pret3d&&Math.abs(avant-TW)>2){cache.clear();file.length=0;enFile.clear()}
   placerPanneaux();
 }
-function placerPanneaux(){const c=$("carte"),n=$("nav");const nH=n.hidden?0:n.offsetHeight;const large=W>=900;document.documentElement.style.setProperty("--navH",(W>=900?0:nH)+"px");
-  c.style.bottom=large?"16px":nH+"px";const hC=c.offsetHeight||150;bas=large?60+nH:hC+nH+14;haut=large?120:150;sol=H-bas;$("annonces").style.bottom=(large?hC+28:hC+nH+10)+"px"}
+function placerPanneaux(){const c=$("couveuse");const hC=c.hidden?0:c.offsetHeight;const large=W>=900;
+  bas=hC+(large?24:12);haut=150;sol=H-bas;
+  $("cotes").style.left=(large?Math.max(16,gauche-80):6)+"px";$("roi").style.bottom=(hC+(large?28:10))+"px"}
 /* Le comptoir se replie quand on fait défiler la tour, et revient quand on touche un étage */
-function plier(oui){const c=$("carte");if(W>=900)oui=false;c.classList.toggle("replie",oui===undefined?!c.classList.contains("replie"):oui)}
+function plier(){}
 const yEtage=k=>1.3+k*M.HP; // dessus de la dalle de l'étage k (unités du monde)
 const ecranX=x=>gauche+(x-M.XG)*PPM;
 const ecranY=(y,z=0)=>sol-(y*M.CT-z*M.ST)*PPM+defil;
@@ -583,8 +657,14 @@ function majMonte(dt){
 }
 function chargerCaisse(k){const e=S.etages[k];if(!e||e.caisse<=0)return;const p=Math.min(e.caisse,capMonte()-monte.charge);if(p<=0)return;e.caisse-=p;monte.charge+=p;monte.arret=R.monte.arret}
 function vider(){const g=monte.charge;monte.charge=0;S.or+=g;S.orTotal+=g;effet("piece");
-  const x=ecranX(1.65),y=ecranY(yEtage(kTresor())+.4,-.55);for(let i=0;i<Math.min(8,2+Math.log10(g+1)*2);i++)pieces.push({x,y,vx:-40-Math.random()*120,vy:-120-Math.random()*80,t:0});
-  flottants.push({txt:"+"+fmt(g),x:ecranX(.6),y:ecranY(yEtage(kTresor())+.9,0),t:0,c:"#a8730c"})}
+  const x=ecranX(1.65),y=Math.max(haut-30,Math.min(H-bas,ecranY(yEtage(kTresor())+.4,-.55)));volerPieces(x,y,Math.min(8,2+Math.round(Math.log10(g+1))));
+  const fy=ecranY(yEtage(kTresor())+.9,0);if(fy>0&&fy<H)flottants.push({txt:"+"+fmt(g),x:ecranX(.6),y:fy,t:0,c:"#ffd23f"})}
+/* Les pièces volent jusqu'au compteur d'or, qui gonfle à leur arrivée */
+function volerPieces(x,y,n){const tg=$("vOr").getBoundingClientRect();
+  for(let i=0;i<n;i++)pieces.push({vol:1,x0:x+(Math.random()-.5)*26,y0:y+(Math.random()-.5)*16,x1:tg.left-16,y1:tg.top+tg.height/2,t:-i*.045,d:.5+Math.random()*.2,qx:x+(Math.random()-.5)*150,qy:Math.min(y,tg.top)-30-Math.random()*70})}
+let bumpT=0;
+function bump(){if(tps-bumpT<.12)return;bumpT=tps;const p=$("pOr");p.classList.remove("bump");void p.offsetWidth;p.classList.add("bump")}
+const flash={},tampons=[];
 
 /* ---------- Le temps qui passe ---------- */
 function avancer(dt){
@@ -610,16 +690,16 @@ function avancer(dt){
   if(pepite)majPepite(dt);
   // le gong du roi apparaît de lui-même
   if(gongEvt){gongEvt.t-=dt;if(gongEvt.t<=0){gongEvt=null;dire("Personne pour le gong ? Le Roi boude.",2.5)}}
-  else if(nb()>=2&&calme&&!$("gong").classList.contains("vu")){S.tGong-=dt;if(S.tGong<=0){S.tGong=R.gong[0]+Math.random()*(R.gong[1]-R.gong[0]);S.calme=R.calme;gongEvt={t:R.gongDuree};effet("gong");dire("Le gong est sorti ! Frappe-le en rythme.",3,"gong")}}
+  else if(nb()>=2&&calme&&!$("gong").classList.contains("vu")){S.tGong-=dt;if(S.tGong<=0){S.tGong=R.gong[0]+Math.random()*(R.gong[1]-R.gong[0]);S.calme=R.calme;gongEvt={t:R.gongDuree};effet("gong");dire("Le gong est sorti, à gauche ! Frappe-le en rythme.",3,"gong")}}
   // œufs, expéditions, blessés
-  for(const o of S.oeufs)if(!o.pret&&t>=o.fin){o.pret=true;dire("Un œuf bouge. Va voir les gobelins.",3,"oeuf")}
-  for(const x of S.exps)if(!x.retour&&t>=x.fin){x.retour=true;rentrent(x);dire(`De retour du ${LIEUX.find(l=>l.id===x.lieu).nom.replace(/^Le |^La /,"")}. Ils ont des choses à raconter.`,3.5,"exp")}
+  for(const o of S.oeufs)if(!o.pret&&t>=o.fin){o.pret=true;effet("pepite");dire("Un œuf est prêt, en bas. Touche-le !",3,"oeuf")}
+  for(const x of S.exps)if(!x.retour&&t>=x.fin){x.retour=true;rentrent(x);effet("pepite");dire(`Ils rentrent ${DE[x.lieu]}. Touche « Butin ! » à gauche.`,3.5,"exp")}
   // cadeaux du roi : un œuf à 2, 4 et 6 étages
   // cadeaux du roi : un œuf à 10 ouvriers dans la décharge, puis à 3 et 5 étages
-  if(!S.cadeaux.d&&S.etages[0].n>=10){S.cadeaux.d=1;donnerOeuf("roi",8);dire("Dix ouvriers ! Tiens, un œuf. Ne me demande pas d'où il vient.",4.5,"cad")}
   for(const k of[3,5])if(nb()>=k&&!S.cadeaux[k]){S.cadeaux[k]=1;donnerOeuf("roi",15);dire("Encore un œuf. Je les trouve sous mon trône.",4)}
   // particules
-  for(const p of pieces){p.t+=dt;p.vy+=500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}pieces=pieces.filter(p=>p.t<1.1);
+  for(const p of pieces){p.t+=dt;if(p.vol){if(p.t>=p.d){p.fini=1;bump()}continue}p.vy+=500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}pieces=pieces.filter(p=>p.vol?!p.fini:p.t<1.1);
+  for(const k in flash)flash[k]=Math.max(0,flash[k]-dt*2.2);for(const s_ of tampons)s_.t+=dt;while(tampons.length&&tampons[0].t>1.5)tampons.shift();
   for(const f of flottants){f.t+=dt;f.y-=28*dt}flottants=flottants.filter(f=>f.t<1.4);
   for(const e of eclats){e.t+=dt;e.vy+=e.g*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;e.vx*=.98}eclats=eclats.filter(e=>e.t<e.vie);
   if(secousse>0)secousse=Math.max(0,secousse-dt*30);
@@ -707,11 +787,12 @@ function dessinerEtageImg(img,k,met){if(!img)return false;const y0=img.y0,y1=img
   cx.drawImage(img,ecranX(M.XG),sol-(yk*M.CT+y1)*PPM+defil,TW,(y1-y0)*PPM);return true}
 const POSX=[-1.25,-.55,.2,-.9,-.15,.6,-1.4,.9];const POSZ=[-.05,.15,-.1,.32,.35,.12,.3,.3];
 function tour(){
-  const sk=secousse?Math.sin(tps*60)*secousse*.3:0;cx.save();cx.translate(sk,0);
+  zones=[];const sk=secousse?Math.sin(tps*60)*secousse*.3:0;cx.save();cx.translate(sk,0);
   dessinerEtageImg(imgEtage(-1,0),0,-1);dessinerMarcheurs();
   const vis=k=>{const yb=ecranY(yEtage(k)),yh=ecranY(yEtage(k+1)+2.3);return yh<H&&yb>0};
   for(let k=0;k<nb();k++){if(!vis(k))continue;const e=S.etages[k];const pal=palVisuel(e.n);
     if(!dessinerEtageImg(imgEtage(k,pal),k,k))dessinerEtageImg(imgEtage(k,0),k,k);
+    if(flash[k]>0){const yt=sol-(yEtage(k)*M.CT+M.Y0+M.HP*M.CT)*PPM+defil;cx.fillStyle=`rgba(255,236,160,${flash[k]*.32})`;cx.fillRect(ecranX(-1.75),yt,(3.08)*PPM,M.HP*M.CT*PPM)}
     const yk=yEtage(k);
     // ouvriers et chef, de l'arrière vers l'avant
     const liste=ouvriersAnim(k,Math.min(e.n,6)).map(o=>({...o,img:imgOuvrier(k,o.j%3,cadre(o))}));
@@ -737,48 +818,77 @@ function tour(){
   // monte-charge
   const ym=yEtage(0)+monte.y*M.HP;const fq=monte.charge<=0?0:monte.charge<capMonte()*.4?1:monte.charge<capMonte()*.95?2:3;
   poser(imgObj("cab"+fq,{obj:3,fill:fq/3*.8}),1.65,ym,-.55);
-  {const lent=debitMonte()<prodTotale()*.98,peut=S.or>=R.monte.prix(S.monte),t="Niv. "+S.monte;cx.font="600 11px Geologica,sans-serif";const w=cx.measureText(t).width+14;
-   const sx=Math.min(W-w/2-6,ecranX(1.65)),sy=ecranY(ym+.72,-.55);const sel=S.sel.t==="m";
-   cx.fillStyle=lent?"#c8321e":sel?"#8a5a2a":"#5a3a1c";rr(sx-w/2,sy-18,w,20,7);cx.fill();cx.lineWidth=sel?2.5:1.5;cx.strokeStyle=sel?"#f2b632":"#2e1d0e";cx.stroke();
-   cx.fillStyle="#f8ecd2";cx.textAlign="center";cx.fillText(t,sx,sy-4);if(peut)flecheVerte(sx-w/2-2,sy-18,8)}
+  {const lent=debitMonte()<prodTotale()*.98,pr=R.monte.prix(S.monte),peut=S.or>=pr,w=70,h=42;
+   const bx=Math.min(W-w-4,ecranX(1.65)-w/2),by=ecranY(ym+.72,-.55)-h;
+   boutonAchat({x:bx,y:by,w,h,ok:peut,fr:S.or/pr,rouge:lent&&!peut,l1:"Niv. "+S.monte,prix:fmt(pr),pad:9});
+   zone(bx,by,w,h,()=>{if(S.or>=R.monte.prix(S.monte))ameliorerMonte();else dire(`Il manque ${fmt(R.monte.prix(S.monte)-S.or)} or. Le troll monte ${fmt(debitMonte())}/s, la tour produit ${fmt(prodTotale())}/s.`,3.5)},true)}
   // pépite
   if(pepite){const p=pepite,y=yEtage(p.k)+(p.chute>0?-(1-p.chute)*M.HP:0);const im=imgObj("pep",{obj:5},.5);
     if(im){const sx=ecranX(p.x),sy=ecranY(y+.11,.35),w=im.width/DPR,h=im.height/DPR;cx.save();cx.translate(sx,sy);cx.rotate(p.rot);
       cx.shadowColor="rgba(255,200,40,.9)";cx.shadowBlur=18;cx.drawImage(im,-w/2,-h/2,w,h);cx.restore();p.sx=sx;p.sy=sy}}
   for(let k=0;k<nb();k++)if(vis(k))etiquette(k);
+  for(const s_ of tampons){const u=s_.t/1.5,sc=u<.12?2.4-11.7*u:1+.04*Math.sin(u*9),al=u>.7?(1-u)/.3:1,sx=ecranX(-.2),sy=ecranY(yEtage(s_.k)+.8,0);
+    cx.save();cx.globalAlpha=Math.max(0,al);cx.translate(sx,sy);cx.scale(sc,sc);cx.rotate(-.08);cx.textAlign="center";cx.font="400 46px Bungee,sans-serif";cx.lineWidth=7;cx.strokeStyle="#2e1d0e";cx.strokeText(s_.txt,0,0);cx.fillStyle="#ffd23f";cx.fillText(s_.txt,0,0);
+    if(s_.sous){cx.font="600 13px Geologica,sans-serif";cx.lineWidth=4;cx.strokeText(s_.sous,0,22);cx.fillStyle="#fff";cx.fillText(s_.sous,0,22)}cx.restore()}
   cx.restore();
   for(const e of eclats){cx.globalAlpha=Math.max(0,1-e.t/e.vie);cx.fillStyle=e.c;cx.beginPath();cx.arc(e.x,e.y+defil-e.d0,e.r,0,7);cx.fill()}cx.globalAlpha=1;
-  for(const p of pieces){const r=p.petit?4:6;cx.fillStyle="#f2b632";cx.strokeStyle="#a8730c";cx.lineWidth=1.5;cx.beginPath();cx.ellipse(p.x,p.y,r,r*Math.abs(Math.cos(p.t*12)),0,0,7);cx.fill();cx.stroke()}
+  for(const p of pieces){let x=p.x,y=p.y,r=p.petit?4:6;if(p.vol){if(p.t<0)continue;const u=Math.min(1,p.t/p.d),e=u*u*(3-2*u),v=1-e;x=v*v*p.x0+2*v*e*p.qx+e*e*p.x1;y=v*v*p.y0+2*v*e*p.qy+e*e*p.y1;r=7-2*e}
+    cx.fillStyle="#f2b632";cx.strokeStyle="#a8730c";cx.lineWidth=1.5;cx.beginPath();cx.ellipse(x,y,r,r*Math.max(.25,Math.abs(Math.cos(p.t*12))),0,0,7);cx.fill();cx.stroke()}
   cx.textAlign="center";cx.font="600 15px Geologica,sans-serif";
-  for(const f of flottants){cx.globalAlpha=Math.max(0,Math.min(1,(1.4-f.t)*2));if(f.fond){cx.font="600 12px Geologica,sans-serif";const w=cx.measureText(f.txt).width+16;cx.fillStyle="#1f2416";rr(f.x-w/2,f.y-15,w,22,11);cx.fill();cx.beginPath();cx.moveTo(f.x-4,f.y+6);cx.lineTo(f.x,f.y+12);cx.lineTo(f.x+4,f.y+6);cx.fill();cx.fillStyle="#fff";cx.fillText(f.txt,f.x,f.y);cx.font="600 15px Geologica,sans-serif"}else{cx.fillStyle=f.c;cx.fillText(f.txt,f.x,f.y)}}cx.globalAlpha=1;
+  for(const f of flottants){cx.globalAlpha=Math.max(0,Math.min(1,(1.4-f.t)*2));if(f.fond){cx.font="600 12px Geologica,sans-serif";const w=cx.measureText(f.txt).width+16;cx.fillStyle="#1f2416";rr(f.x-w/2,f.y-15,w,22,11);cx.fill();cx.beginPath();cx.moveTo(f.x-4,f.y+6);cx.lineTo(f.x,f.y+12);cx.lineTo(f.x+4,f.y+6);cx.fill();cx.fillStyle="#fff";cx.fillText(f.txt,f.x,f.y);cx.font="600 15px Geologica,sans-serif"}else{cx.lineWidth=3.5;cx.strokeStyle="rgba(30,18,6,.75)";cx.lineJoin="round";cx.strokeText(f.txt,f.x,f.y);cx.fillStyle=f.c;cx.fillText(f.txt,f.x,f.y)}}cx.globalAlpha=1;
 }
-function etiquette(k){const e=S.etages[k],sel=S.sel.t==="e"&&S.sel.i===k;
+function etiquette(k){const e=S.etages[k];
   // une enseigne en bois accrochée sous la poutre de l'étage du dessus
   const yk=yEtage(k),x=ecranX(-1.42),y=sol-(yk*M.CT+M.Y0+M.HP*M.CT)*PPM+defil+9;
   const alerte=e.feu||e.rats,c=chefDe(k);
   const t1=METIERS[k].nom,t2=e.feu?"Au feu !":e.rats?"Des rats !":fmt(prodEtage(k))+"/s";
   cx.font="600 12px Geologica,sans-serif";const w=Math.max(cx.measureText(t1).width,cx.measureText(t2).width)+20;
   cx.strokeStyle="#3a2412";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x+9,y-9);cx.lineTo(x+9,y+2);cx.moveTo(x+w-9,y-9);cx.lineTo(x+w-9,y+2);cx.stroke();
-  const g=cx.createLinearGradient(0,y,0,y+35);g.addColorStop(0,sel?"#8a5a2a":"#6e4824");g.addColorStop(1,sel?"#6a4018":"#4e3218");cx.fillStyle=g;rr(x,y,w,35,7);cx.fill();
-  cx.lineWidth=sel?2.5:1.5;cx.strokeStyle=sel?"#f2b632":"#2e1d0e";cx.stroke();
+  const g=cx.createLinearGradient(0,y,0,y+35);g.addColorStop(0,"#6e4824");g.addColorStop(1,"#4e3218");cx.fillStyle=g;rr(x,y,w,35,7);cx.fill();
+  cx.lineWidth=1.5;cx.strokeStyle="#2e1d0e";cx.stroke();
   cx.fillStyle="#2e1d0e";for(const dx of[5,w-5]){cx.beginPath();cx.arc(x+dx,y+5,1.6,0,7);cx.fill()}
-  if(S.or>=prixGob(k,1)||(e.outil<OUTILS.length-1&&S.or>=prixOutil(k)))flecheVerte(x-4,y-2);
   cx.textAlign="left";cx.fillStyle="#f8ecd2";cx.fillText(t1,x+10,y+15);cx.font="600 11px Geologica,sans-serif";cx.fillStyle=alerte?"#ff9a7a":"#e8c77a";cx.fillText(t2,x+10,y+29);
+  // le chef, sous l'enseigne : son portrait et son bonus, ou « + Chef » quand un gobelin attend
+  {const bx=x,by=y+41;cx.font="600 11px Geologica,sans-serif";
+   if(c){const t="+"+pctChef(c)+" %";const bw=cx.measureText(t).width+34;cx.fillStyle="#f2b632";rr(bx,by,bw,24,12);cx.fill();cx.strokeStyle="#2e1d0e";cx.lineWidth=1.2;cx.stroke();
+     cx.fillStyle="#2a1d02";cx.textAlign="left";cx.fillText(t,bx+27,by+16);
+     const im=portrait(c,40);cx.save();cx.beginPath();cx.arc(bx+12,by+12,10.5,0,7);cx.clip();cx.fillStyle="#fff6dc";cx.fill();if(im)cx.drawImage(im,bx+1.5,by+1.5,21,21*im.height/im.width);cx.restore();
+     zone(bx,by,bw,24,()=>{effet("clic");fiche(c.id)})}
+   else if(S.gobs.length){const dispo=S.gobs.some(g=>statut(g).c==="libre"),t=dispo?"+ Chef":"Sans chef",bw=cx.measureText(t).width+20,b=dispo&&!reduit?1+.06*Math.sin(tps*5):1;
+     cx.save();cx.translate(bx+bw/2,by+12);cx.scale(b,b);cx.fillStyle=dispo?"#3f8a22":"rgba(255,250,240,.85)";rr(-bw/2,-12,bw,24,12);cx.fill();if(dispo){cx.strokeStyle="#e9ffd0";cx.lineWidth=1.5;cx.stroke()}
+     cx.fillStyle=dispo?"#fff":"#5d634f";cx.textAlign="center";cx.fillText(t,0,4);cx.restore();zone(bx,by,bw,24,()=>nommerMeilleur(k))}}
+  // recruter : le gros bouton de l'étage ; la pastille dit combien d'ouvriers, la barre le prochain ×2
+  const q=combien(k),pg=prixGob(k,q),peut=S.or>=pg,pp=prochainPalier(e.n),avant=[0,...R.paliers].filter(v=>v<=e.n).pop(),av=pp?(e.n-avant)/(pp-avant):1;
+  const bw=Math.round(Math.min(120,Math.max(104,TW*.3))),bh=46,bx=ecranX(1.15)-bw,by=y-3;
+  boutonAchat({x:bx,y:by,w:bw,h:bh,ok:peut,fr:S.or/pg,l1:"+"+q,l1d:pp?"×2 à "+pp:"",prix:fmt(pg),pal:av,pad:19});
+  cx.fillStyle="#2e1d0e";cx.beginPath();cx.arc(bx,by+bh/2,14,0,7);cx.fill();cx.fillStyle="#f2b632";cx.beginPath();cx.arc(bx,by+bh/2,12,0,7);cx.fill();
+  cx.fillStyle="#2a1d02";cx.font=`600 ${e.n>=100?9:11}px Geologica,sans-serif`;cx.textAlign="center";cx.fillText(e.n,bx,by+bh/2+4);
+  zone(bx-14,by,bw+14,bh,()=>recruter(k),true);
+  // les outils, sous le bouton
+  if(e.outil<OUTILS.length-1){const po=prixOutil(k),ok=S.or>=po;cx.font="600 11px Geologica,sans-serif";const t="Outils ×2  "+fmt(po),tw=cx.measureText(t).width+30,tx=bx+bw-tw,ty=by+bh+5;
+    cx.fillStyle=ok?"#3f8a22":"rgba(255,250,240,.88)";rr(tx,ty,tw,23,11.5);cx.fill();cx.strokeStyle=ok?"#e9ffd0":"rgba(46,29,14,.4)";cx.lineWidth=1.3;cx.stroke();
+    cx.fillStyle=ok?"#fff":"#3a3020";cx.textAlign="left";const tl="Outils ×2";cx.fillText(tl,tx+8,ty+15.5);const wl=cx.measureText(tl+" ").width;pieceC(tx+8+wl+5,ty+11.5,4.5);cx.fillStyle=ok?"#fff":"#3a3020";cx.fillText(fmt(po),tx+8+wl+12,ty+15.5);
+    zone(tx,ty,tw,23,()=>outil(k),true)}
   // la caisse : une petite caisse en bois qui se remplit d'or
-  // le chef de l'étage, ou une place vide : visible d'un coup d'oeil
-  {const bx=x+w+6,by=y+6;cx.font="600 11px Geologica,sans-serif";const t=c?"+"+pctChef(c)+" %":"Sans chef";const bw=cx.measureText(t).width+(c?30:14);
-   cx.fillStyle=c?"#f2b632":"rgba(255,250,240,.82)";rr(bx,by,bw,22,11);cx.fill();cx.fillStyle=c?"#2a1d02":"#5d634f";cx.textAlign="left";cx.fillText(t,bx+(c?24:7),by+15);
-   if(c){const im=portrait(c,40);if(im){cx.save();cx.beginPath();cx.arc(bx+11,by+11,10,0,7);cx.clip();cx.fillStyle="#fff6dc";cx.fill();cx.drawImage(im,bx+1,by+1,20,20*im.height/im.width);cx.restore()}}}
   const fr=Math.min(1,e.caisse/Math.max(1,capMonte())),cxx=ecranX(1.1),cyy=ecranY(yk+.02,.42);
   cx.fillStyle="#5a3a1c";rr(cxx-15,cyy-30,30,30,5);cx.fill();cx.strokeStyle="#2e1d0e";cx.lineWidth=1.5;cx.stroke();
   cx.fillStyle="#f2b632";if(fr>0){rr(cxx-12,cyy-3-24*fr,24,24*fr,3);cx.fill()}
   cx.strokeStyle="rgba(46,29,14,.6)";cx.beginPath();cx.moveTo(cxx-15,cyy-15);cx.lineTo(cxx+15,cyy-15);cx.stroke();
 }
-function panneau(k){const yk=yEtage(k),x=ecranX(-.2),y=ecranY(yk+.75,0);const sel=S.sel.t==="b";const p=prixEtage();
-  const t1="Construire "+METIERS[nb()].nom.replace(/^L'/,"l'").replace(/^La /,"la ").replace(/^Le /,"le "),t2=fmt(p)+" or";
-  cx.font="600 13px Geologica,sans-serif";const w=Math.max(cx.measureText(t1).width,60)+24;
-  cx.fillStyle=S.or>=p?"#c8321e":sel?"#1f2416":"rgba(255,250,240,.95)";rr(x-w/2,y-20,w,40,12);cx.fill();
-  cx.textAlign="center";cx.fillStyle=S.or>=p||sel?"#fff":"#1f2416";cx.fillText(t1,x,y-3);cx.font="400 12px Geologica,sans-serif";cx.fillText(t2,x,y+12)}
+/* Un bouton d'achat dessiné sur la tour : vert quand on peut payer, sinon sombre avec la part déjà réunie en or */
+function boutonAchat(o){const {x,y,w,h,ok}=o,pad=o.pad||12;
+  const g=cx.createLinearGradient(0,y,0,y+h);if(ok){g.addColorStop(0,"#6cc23e");g.addColorStop(1,"#3f8a22")}else if(o.rouge){g.addColorStop(0,"#d8462e");g.addColorStop(1,"#a5281a")}else{g.addColorStop(0,"rgba(62,43,24,.94)");g.addColorStop(1,"rgba(40,27,14,.94)")}
+  cx.fillStyle=g;rr(x,y,w,h,12);cx.fill();
+  if(!ok&&o.fr>0){cx.save();rr(x,y,w,h,12);cx.clip();cx.fillStyle=o.rouge?"rgba(255,220,120,.25)":"rgba(242,182,50,.3)";cx.fillRect(x,y,w*Math.min(1,o.fr),h);cx.restore()}
+  cx.lineWidth=2;cx.strokeStyle=ok?"#e9ffd0":"#1e1309";rr(x,y,w,h,12);cx.stroke();
+  cx.textAlign="left";cx.fillStyle="#fff";cx.font="600 14px Geologica,sans-serif";cx.fillText(o.l1,x+pad,y+18);
+  if(o.l1d){cx.font="600 10px Geologica,sans-serif";cx.fillStyle=ok?"#eaffc8":"#e8c77a";cx.textAlign="right";cx.fillText(o.l1d,x+w-8,y+17)}
+  cx.textAlign="left";cx.font="600 13px Geologica,sans-serif";pieceC(x+pad+5,y+h-15,5.5);cx.fillStyle=ok?"#fff":"#f0dcb0";cx.fillText(o.prix,x+pad+15,y+h-10.5);
+  if(o.pal!=null){cx.fillStyle="rgba(0,0,0,.28)";rr(x+10,y+h-5,w-20,3,1.5);cx.fill();cx.fillStyle=ok?"#fff":"#f2b632";rr(x+10,y+h-5,(w-20)*Math.min(1,o.pal),3,1.5);cx.fill()}}
+function pieceC(x,y,r){cx.fillStyle="#f2b632";cx.strokeStyle="#a8730c";cx.lineWidth=1.2;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.stroke()}
+function panneau(k){const yk=yEtage(k),p=prixEtage(),ok=S.or>=p;const w=Math.round(Math.min(210,TW*.55)),h=46,x=ecranX(-.2)-w/2,y=ecranY(yk+.75,0)-h/2;
+  boutonAchat({x,y,w,h,ok,fr:S.or/p,l1:"Construire "+nomMin(nb()),prix:fmt(p),pad:12});
+  zone(x,y,w,h,()=>{if(S.or>=prixEtage())construire();else dire(`Il manque ${fmt(prixEtage()-S.or)} or pour ${nomMin(nb())}.`,2.5)})}
 // un petit rond vert avec une flèche : « tu peux améliorer ici »
 function flecheVerte(x,y,r=9){const b=1+.08*Math.sin(tps*5);cx.save();cx.translate(x,y);cx.scale(b,b);cx.fillStyle="#4f9a2e";cx.strokeStyle="#fff";cx.lineWidth=2;cx.beginPath();cx.arc(0,0,r,0,7);cx.fill();cx.stroke();
   cx.lineWidth=2.4;cx.lineCap="round";cx.lineJoin="round";cx.beginPath();cx.moveTo(0,r*.55);cx.lineTo(0,-r*.5);cx.moveTo(-r*.45,-r*.05);cx.lineTo(0,-r*.5);cx.lineTo(r*.45,-r*.05);cx.stroke();cx.restore()}
@@ -791,7 +901,7 @@ function flammes(k){const yk=yEtage(k),e=S.etages[k];e.flam=[];
 function rats(k){const e=S.etages[k],yk=yEtage(k);const im=imgObj("rat",{obj:6,angle:Math.PI/2},.5);
   for(const r of e.ratsPos.slice(0,e.rats)){r.x+=r.v*.016;if(r.x>1||r.x<-1.4)r.v*=-1;poser(im,r.x,yk,r.z,r.v<0);r.sx=ecranX(r.x);r.sy=ecranY(yk+.1,r.z)}}
 
-function gongFlottant(){if(!gongEvt)return;const x=W-52,y=haut+70,a=Math.sin(tps*3)*.15,r=26,fin=gongEvt.t<4?(Math.sin(tps*14)>0?1:.5):1;
+function gongFlottant(){return;if(!gongEvt)return;const x=W-52,y=haut+70,a=Math.sin(tps*3)*.15,r=26,fin=gongEvt.t<4?(Math.sin(tps*14)>0?1:.5):1;
   cx.save();cx.globalAlpha=fin;cx.translate(x,y-40);cx.rotate(a);cx.strokeStyle="#5a3a1a";cx.lineWidth=5;cx.beginPath();cx.moveTo(-r-6,0);cx.lineTo(r+6,0);cx.stroke();
   cx.lineWidth=2.5;cx.beginPath();cx.moveTo(-10,0);cx.lineTo(-6,40-r);cx.moveTo(10,0);cx.lineTo(6,40-r);cx.stroke();
   cx.shadowColor="rgba(255,200,40,.9)";cx.shadowBlur=18+8*Math.sin(tps*6);const g=cx.createRadialGradient(-8,32,3,0,40,r);g.addColorStop(0,"#ffe9a0");g.addColorStop(.55,"#e8a52a");g.addColorStop(1,"#8a5a0c");
@@ -805,36 +915,37 @@ function boucle(now){
   if(pret3d)travailler(14);
   // défilement doux
   if(!glisse){if(Math.abs(vitesseDefil)>5){defilVise=borneDefil(defilVise+vitesseDefil*dt);vitesseDefil*=.92}defil+=(defilVise-defil)*Math.min(1,dt*(reduit?60:9))}
-  cx.setTransform(DPR,0,0,DPR,0,0);if(ecran==="tour"||!enJeu){ciel();if(pret3d)tour();if(enJeu)gongFlottant()}
-  if(enJeu){hud();if((tps*4|0)!==hud.k){hud.k=tps*4|0;if(ecran==="tour")carte();else rafraichirEcran();majBadges()}}
+  cx.setTransform(DPR,0,0,DPR,0,0);ciel();if(pret3d)tour();
+  if(enJeu){hud();if((tps*4|0)!==hud.k){hud.k=tps*4|0;majCotes();if(feuilleOuverte==="exps"&&hud.k%4===0)ouvrirExps(true)}}
   if(feuilleOuverte==="fiche"&&(++vitrineN%2===0))vitrine();
   if(bulleT>0){bulleT-=dt;if(bulleT<=0)$("roi").classList.remove("vu")}
   requestAnimationFrame(boucle);
 }
 
-/* ---------- Toucher la tour ---------- */
-let glisse=false,depart=null,dernierY=0,dernierT=0,bouge=0;
-cv.addEventListener("pointerdown",e=>{depart={x:e.clientX,y:e.clientY};dernierY=e.clientY;dernierT=performance.now();bouge=0;glisse=true;vitesseDefil=0;cv.setPointerCapture(e.pointerId)});
-cv.addEventListener("pointermove",e=>{if(!depart)return;const dy=e.clientY-dernierY;bouge+=Math.abs(dy)+Math.abs(e.clientX-depart.x)*0;if(bouge>8){if(bouge-Math.abs(dy)<=8)plier(true);defil=defilVise=borneDefil(defil+dy);const t=performance.now();vitesseDefil=dy/Math.max(.008,(t-dernierT)/1000);dernierT=t}dernierY=e.clientY});
-cv.addEventListener("pointerup",e=>{glisse=false;if(bouge<=8)toucher(e.clientX,e.clientY);depart=null});
-cv.addEventListener("pointercancel",()=>{glisse=false;depart=null});
+/* ---------- Toucher la tour : les boutons dessinés sur la tour, puis le reste ---------- */
+let glisse=false,depart=null,dernierY=0,dernierT=0,bouge=0,zones=[],appui=null;
+function zone(x,y,w,h,f,rep){zones.push({x,y,w,h,f,rep})}
+function zoneA(x,y){for(let i=zones.length-1;i>=0;i--){const z=zones[i];if(x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h)return z}return null}
+function finAppui(){if(appui&&appui.t)clearTimeout(appui.t);appui=null}
+cv.addEventListener("pointerdown",e=>{depart={x:e.clientX,y:e.clientY};dernierY=e.clientY;dernierT=performance.now();bouge=0;glisse=true;vitesseDefil=0;cv.setPointerCapture(e.pointerId);
+  finAppui();const z=enJeu?zoneA(e.clientX,e.clientY):null;
+  // garder le doigt sur un bouton d'achat : on achète en rafale, de plus en plus vite
+  if(z){appui={z,n:0};if(z.rep)appui.t=setTimeout(function tic(d=150){if(!appui||bouge>8)return;appui.n++;appui.z.f();appui.t=setTimeout(()=>tic(Math.max(50,d*.86)),d)},380)}});
+cv.addEventListener("pointermove",e=>{if(!depart)return;const dy=e.clientY-dernierY;bouge+=Math.abs(dy);if(bouge>8){if(appui)finAppui();defil=defilVise=borneDefil(defil+dy);const t=performance.now();vitesseDefil=dy/Math.max(.008,(t-dernierT)/1000);dernierT=t}dernierY=e.clientY});
+cv.addEventListener("pointerup",e=>{glisse=false;if(bouge<=8){if(appui){if(!appui.n)appui.z.f()}else toucher(e.clientX,e.clientY)}finAppui();depart=null});
+cv.addEventListener("pointercancel",()=>{glisse=false;depart=null;finAppui()});
 cv.addEventListener("wheel",e=>{defilVise=borneDefil(defilVise-e.deltaY);e.preventDefault()},{passive:false});
 function toucher(x,y){
-  if(!enJeu||ecran!=="tour")return;
-  if(gongEvt&&gongEvt.x&&Math.hypot(x-gongEvt.x,y-gongEvt.y)<46){ouvrirGong();return}
+  if(!enJeu)return;
   if(pepite&&pepite.sx&&Math.hypot(x-pepite.sx,y-pepite.sy)<38){attraperPepite();return}
   for(let k=0;k<nb();k++){const e=S.etages[k];
-    if(e.rats>0&&e.ratsPos)for(const r of e.ratsPos.slice(0,e.rats))if(r.sx&&Math.hypot(x-r.sx,y-r.sy)<34){e.rats--;e.ratsPos.splice(e.ratsPos.indexOf(r),1);effet("pose");flottants.push({txt:"Ouste",x:r.sx,y:r.sy-10,t:0,c:"#5d634f"});if(!e.rats)dire("Plus de rats. Pour l'instant.",2);carte(true);return}
+    if(e.rats>0&&e.ratsPos)for(const r of e.ratsPos.slice(0,e.rats))if(r.sx&&Math.hypot(x-r.sx,y-r.sy)<34){e.rats--;e.ratsPos.splice(e.ratsPos.indexOf(r),1);effet("pose");flottants.push({txt:"Ouste",x:r.sx,y:r.sy-10,t:0,c:"#fff"});if(!e.rats)dire("Plus de rats. Pour l'instant.",2);return}
     if(e.feu>0&&e.flam)for(const f of e.flam)if(Math.hypot(x-f.x,y-f.y)<40){eteindre(k);return}}
-  // monte-charge et trésor
   const kt=kTresor();
-  if(x>ecranX(1.3)&&x<ecranX(2.2)&&y>ecranY(yEtage(kt)+1.6,-1)&&y<ecranY(yEtage(0)-.2,.6)){choisir({t:"m"});return}
-  if(y<ecranY(yEtage(kt)-.2,.6)&&y>ecranY(yEtage(kt)+4,-1)){choisir({t:"t"});return}
-  if(echafaudage()&&y<ecranY(yEtage(nb())-.2,.6)&&y>ecranY(yEtage(nb()+1)-.2,.6)){choisir({t:"b"});return}
-  for(let k=0;k<nb();k++)if(y<ecranY(yEtage(k)-.2,.6)&&y>ecranY(yEtage(k+1)-.2,.6)){choisir({t:"e",i:k});return}
+  if(y<ecranY(yEtage(kt)-.2,.6)&&y>ecranY(yEtage(kt)+4,-1)&&x<ecranX(1.3)){horizon();return}
 }
-function choisir(s){S.sel=s;effet("clic");plier(false);carte(true)}
-function eteindre(k){const e=S.etages[k];e.feu=Math.max(0,e.feu-1);effet("eau");flottants.push({txt:"Pschitt",x:ecranX(-.2),y:ecranY(yEtage(k)+.8,0),t:0,c:"#2f7fc4"});if(!e.feu)dire("Éteint. Qui a laissé traîner sa torche ?",2.5);carte(true)}
+function choisir(){}
+function eteindre(k){const e=S.etages[k];e.feu=Math.max(0,e.feu-1);effet("eau");flottants.push({txt:"Pschitt",x:ecranX(-.2),y:ecranY(yEtage(k)+.8,0),t:0,c:"#8fd0ff"});if(!e.feu)dire("Éteint. Qui a laissé traîner sa torche ?",2.5)}
 
 /* ---------- Les annonces : ce qui monte de niveau, avec l'avant et l'après ---------- */
 const FLECHE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
@@ -849,13 +960,12 @@ function dire(txt,duree=3,cle){if(cle&&bulleCle===cle&&bulleT>0)return;bulleCle=
 function astuce(cle,txt,cond){if(S.astuces[cle]||!cond)return false;S.astuces[cle]=1;dire(txt,4.5,cle);return true}
 function astuces(){
   if(bulleT>0)return;
-  astuce("a1","Touche la décharge, puis recrute des ouvriers.",S.etages[0].n<3)||
-  astuce("a2","Le troll monte l'or jusqu'à mon trésor. Touche le puits pour l'améliorer.",S.etages[0].n>=6)||
-  astuce("a3","Assez d'or pour un nouvel étage. Touche l'échafaudage.",echafaudage()&&S.or>=prixEtage()&&nb()===1)||
-  astuce("a4","Ton premier œuf ! Il t'attend dans « Œufs », en bas.",S.oeufs.length>0)||
-  astuce("a5","Nomme ce gobelin chef d'étage : il produira même quand tu n'es pas là.",S.gobs.length>0&&!S.gobs.some(g=>g.role))||
+  astuce("a1","Touche le bouton vert pour recruter. Garde le doigt dessus pour en recruter plein.",S.etages[0].n<3)||
+  astuce("a2","Le troll monte l'or jusqu'à mon trésor. Son panneau, à droite, l'améliore.",S.etages[0].n>=8&&S.monte<2)||
+  astuce("a4","Ton œuf couve en bas. Touche-le quand il brille.",S.oeufs.length>0&&!S.gobs.length)||
+  astuce("a5","Touche « + Chef » sur un étage : ton gobelin le fera tourner même sans toi.",S.gobs.length>0&&!S.gobs.some(g=>g.role))||
   astuce("a6","Le monte-charge est trop lent. Ma tour s'étouffe !",debitMonte()<prodTotale()*.9&&nb()>=2)||
-  astuce("a7","Le marais est ouvert : envoie un gobelin en expédition. Il reviendra avec un œuf. Ou sans chaussures.",S.gobs.length>=1&&S.gobs[0].role&&!S.exps.length);
+  astuce("a7","Les expéditions sont ouvertes, à gauche. Un geste et ils partent.",S.gobs.length>=1&&S.gobs.some(g=>g.role)&&!S.nbExp);
 }
 
 /* ---------- Haut de l'écran ---------- */
@@ -863,72 +973,70 @@ function hud(){$("vOr").textContent=fmt(S.or);const p=Math.min(prodTotale(),debi
   $("pFren").hidden=frenesie<=0;if(frenesie>0)$("pFren").textContent=`Frénésie ×${frenMult%1?frenMult.toFixed(2).replace(".",","):frenMult} · ${Math.ceil(frenesie)} s`;
   $("pTurbo").hidden=turbo<=0;if(turbo>0)$("pTurbo").textContent=`Monte-charge ×3 · ${Math.ceil(turbo)} s`;
   if(S.record<nb()){S.record=nb();liste()}}
-function majRaccourcis(){const n=$("nav"),avant=n.hidden;n.hidden=!(S.gobs.length||S.oeufs.length);
-  n.querySelector("[data-ecran=gobs]").hidden=!S.gobs.length;n.querySelector("[data-ecran=exps]").hidden=!S.gobs.length;if(avant!==n.hidden)placerPanneaux()}
-let expsSig="";
-function majBadges(){majRaccourcis();const bd=(k,n)=>{const b=$("nav").querySelector(`[data-ecran=${k}] .badge`);b.hidden=!n;b.textContent=n};
-  const libres=S.gobs.filter(g=>statut(g).c==="libre").length,sans=S.etages.filter((e,i)=>!chefDe(i)).length;
-  bd("oeufs",S.oeufs.filter(o=>o.pret).length);bd("exps",S.exps.filter(x=>x.retour).length);bd("gobs",sans&&libres?Math.min(sans,libres):0);
-  const h=S.exps.map(x=>{const l=LIEUX.find(l=>l.id===x.lieu),p=Math.min(1,1-(x.fin-maintenant())/(x.fin-x.debut));return x.retour?`<button class="puce exp rentre">${l.court} : rentrés</button>`:`<button class="puce exp">${l.court} ${dureeTxt(Math.max(0,x.fin-maintenant()))}<span class="mini"><i style="width:${p*100}%"></i></span></button>`}).join("");
-  if(h!==expsSig){expsSig=h;$("pExps").innerHTML=h}
-  $("pMonte").hidden=!(nb()>=2&&debitMonte()<prodTotale()*.9)}
-
-/* ---------- La carte du bas ---------- */
-let carteSig="";
-function carte(force){
-  const s=S.sel;let html="",sig="";
-  const tete=(titre,droite)=>`<div class="tete" title="Replier"><h2>${titre}</h2>${droite||""}</div>`;
-  if(s.t==="e"&&S.etages[s.i]){const i=s.i,e=S.etages[i],m=METIERS[i],q=combien(i),pg=prixGob(i,q),po=prixOutil(i),pp=prochainPalier(e.n),c=chefDe(i);
-    const pmax=e.outil>=OUTILS.length-1,jg=Math.min(1,S.or/pg),jo=pmax?1:Math.min(1,S.or/po);
-    sig=[i,Math.round(jg*20),Math.round(jo*20),e.n,e.outil,e.feu,e.rats,S.qte,c&&c.id,c&&c.niv,e.feu?Math.ceil(e.feuReste||0):0,fmt(prodEtage(i)),fmt(pg)].join();
-    if(!force&&sig===carteSig)return;
-    const alerte=e.feu?`<div class="alerte">Petit feu : production ÷2, il s'éteint dans ${Math.ceil(e.feuReste??R.passe)} s.<button class="bouton" data-a="eteindre">Éteindre</button></div>`:e.rats?`<div class="alerte">${e.rats} rat${e.rats>1?"s":""} dans la caisse. Touche-les.</div>`:"";
-    // le palier en cours : de l'ancien au prochain (×2 à 10, 25, 50, 100, 200)
-    const avant=[0,...R.paliers].filter(v=>v<=e.n).pop(),av=pp?(e.n-avant)/(pp-avant):1;
-    let chefH;
-    if(c){const pv=POUVOIRS[c.pouvoir];chefH=`<button class="achat chef r${c.rar}" data-a="chef" title="${esc(pv.n)} : ${esc(pv.d)}"><canvas data-portrait="${c.id}" width="92" height="92"></canvas><span class="nom">+${pctChef(c)} %</span><span class="det">${esc(c.nom)}</span></button>`}
-    else chefH=`<button class="achat vide" data-a="chef" ${S.gobs.length?"":"disabled"}><span class="place">?</span><span class="nom">Sans chef</span><span class="det">${S.gobs.length?"Nommer":"Bientôt"}</span></button>`;
-    html=`${tete(m.nom,`<span class="prod">${pieceHTML}${fmt(prodEtage(i))}/s</span><span class="esp"></span><div class="qte" role="group" aria-label="Combien recruter">${[1,10,"max"].map(v=>`<button data-q="${v}" aria-pressed="${S.qte===v}">${v==="max"?"Max":"×"+v}</button>`).join("")}</div>`)}
-    ${alerte}
-    <div class="achats">
-      <button class="achat fort" data-a="recruter" ${S.or<pg?"disabled":""}><canvas data-icone="${i}.${e.outil}" width="120" height="120"></canvas><span class="nom">+${q} ouvrier${q>1?"s":""}</span><span class="cout">${pieceHTML}${fmt(pg)}</span><span class="pal"><span>${e.n}${pp?` · ×2 à ${pp}`:""}</span><i><b style="width:${av*100}%"></b></i></span><i class="jauge" style="width:${jg*100}%"></i></button>
-      <button class="achat" data-a="outil" ${pmax||S.or<po?"disabled":""} title="Outils : production ×2">${pmax?`<canvas data-icone="${i}.${e.outil}" width="92" height="92"></canvas><span class="nom">Outils au max</span>`:`<canvas data-icone="${i}.${e.outil+1}" width="92" height="92"></canvas><span class="nom">${OUTILS[e.outil+1].n}</span><span class="cout">${pieceHTML}${fmt(po)}</span><span class="badge2">×2</span>`}<i class="jauge" style="width:${jo*100}%"></i></button>
-      ${chefH}
-    </div>`;
-  }else if(s.t==="b"&&echafaudage()){const p=prixEtage(),m=METIERS[nb()];sig="b"+Math.floor(S.or>=p);if(!force&&sig===carteSig)return;
-    html=`${tete("Nouvel étage")}<p class="quoi">${m.nom} : ${m.quoi.charAt(0).toLowerCase()+m.quoi.slice(1)}</p>
-    <button class="bouton" data-a="construire" ${S.or<p?"disabled":""}>Construire ${m.nom.replace(/^L'/,"l'").replace(/^La /,"la ").replace(/^Le /,"le ")}<span class="prix">${pieceHTML}${fmt(p)}</span></button>`;
-  }else if(s.t==="m"){const pr=R.monte.prix(S.monte),d=debitMonte(),p=prodTotale(),lent=d<p*.98;sig=["m",S.monte,Math.floor(S.or>=pr),fmt(d),fmt(p),turbo>0].join();if(!force&&sig===carteSig)return;
-    const mx=Math.max(d,p,1);
-    html=`${tete("Le monte-charge du troll",`<span class="esp"></span><span class="prod">Niveau ${S.monte}</span>`)}
-    <div class="compare"><div><span>La tour produit</span><span class="barre"><i style="width:${p/mx*100}%"></i></span><b>${fmt(p)}/s</b></div><div><span>Le troll monte</span><span class="barre"><i class="${lent?"lent":""}" style="width:${d/mx*100}%"></i></span><b>${fmt(d)}/s</b></div></div>
-    <button class="bouton" data-a="monte" ${S.or<pr?"disabled":""}>${lent?"Il est trop lent : l'agrandir":"Plus grand et plus rapide"}<span class="prix">${pieceHTML}${fmt(pr)}</span></button>`;
-  }else{sig="t"+nb();if(!force&&sig===carteSig)return;
-    html=`${tete("Le trésor du roi",`<span class="esp"></span><span class="prod">${hauteur()} étage${hauteur()>1?"s":""}</span>`)}<p class="quoi">Tout l'or monté par le troll finit ici.</p>
-    <button class="bouton second" data-a="classement">Voir les autres tours</button>`;
-  }
-  carteSig=sig;$("carte").innerHTML=html;
-  $("carte").querySelectorAll("[data-portrait]").forEach(peindrePortrait);$("carte").querySelectorAll("[data-icone]").forEach(peindreIcone);
-  placerPanneaux();
+const majBadges=()=>majCotes(true);
+const chrono=s=>{s=Math.max(0,Math.ceil(s));const m=Math.floor(s/60);return m?m+":"+String(s%60).padStart(2,"0"):s+" s"};
+function setBadge(b,n){const x=b.querySelector(".badge");if(!x)return;x.hidden=!n;x.textContent=n}
+/* Les boutons du côté : chacun montre son temps ou ce qui t'attend */
+function majCotes(force){
+  if(!S)return;const t=maintenant();
+  const bG=$("bGobs");bG.hidden=!S.gobs.length;
+  if(S.gobs.length){const libres=S.gobs.filter(g=>statut(g).c==="libre").length,sans=S.etages.filter((e,i)=>e.n&&!chefDe(i)).length,n=Math.min(libres,sans);
+    setBadge(bG,n);bG.classList.toggle("appel",n>0);bG.querySelector(".lab").textContent=n?"À placer":"Gobelins";
+    const best=[...S.gobs].sort((a,b)=>b.rar-a.rar||b.niv-a.niv)[0],c=bG.querySelector("canvas");if(c.dataset.portrait!==String(best.id)||force){c.dataset.portrait=best.id;peindrePortrait(c)}}
+  const bE=$("bExps");bE.hidden=!S.gobs.length;
+  if(S.gobs.length){const rentres=S.exps.filter(x=>x.retour),ouverts=LIEUX.filter(l=>hauteur()>=l.haut&&!S.exps.some(x=>x.lieu===l.id)),route=S.exps.filter(x=>!x.retour).sort((a,b)=>a.fin-b.fin);
+    let lab,p=0,etat;
+    if(rentres.length){lab="Butin !";p=1;etat="pret"}
+    else if(ouverts.length&&equipeAuto().length){lab="Partir";p=1;etat="libre"}
+    else if(route.length){const x=route[0];p=Math.max(0,Math.min(1,1-(x.fin-t)/(x.fin-x.debut)));lab=chrono(x.fin-t);etat="route"}
+    else{lab="Personne";etat="vide"}
+    bE.dataset.etat=etat;bE.style.setProperty("--p",p.toFixed(3));bE.querySelector(".lab").textContent=lab;setBadge(bE,rentres.length)}
+  const bg=$("bGong");bg.hidden=!gongEvt;if(gongEvt){bg.style.setProperty("--p",(gongEvt.t/R.gongDuree).toFixed(3));bg.querySelector(".lab").textContent=Math.ceil(gongEvt.t)+" s"}
+  const bq=$("bQte");bq.hidden=S.etages[0].n<5&&nb()<2;bq.querySelector(".gros").textContent=S.qte==="max"?"Max":"×"+S.qte;
+  majCouveuse(force);majObjectif();
+  $("pMonte").hidden=!(nb()>=2&&debitMonte()<prodTotale()*.9);
 }
+/* La couveuse : quatre places en bas, chaque œuf avec son temps */
+let sigCouv="";
+function majCouveuse(force){const c=$("couveuse"),t=maintenant();const avant=c.hidden;c.hidden=!(S.oeufs.length||S.gobs.length||S.obj>0);if(avant!==c.hidden)placerPanneaux();if(c.hidden)return;
+  const L=S.oeufs.slice(0,4),sig=L.map(o=>o.id+(o.pret?"p":"")).join()+"|"+S.oeufs.length;
+  if(force||sig!==sigCouv){sigCouv=sig;c.firstElementChild.innerHTML=[0,1,2,3].map(j=>{const o=L[j];if(!o)return`<div class="nid vide"><span>Vide</span></div>`;
+      return`<button class="nid ${o.pret?"pret":""}" data-oeuf-id="${o.id}" aria-label="${o.pret?"Faire éclore":"Œuf qui couve"}"><canvas data-oeuf="${o.pret?.6:0}" width="104" height="120"></canvas><span class="lab">${o.pret?"Éclore":""}</span><i class="jauge"></i></button>`}).join("")+(S.oeufs.length>4?`<span class="plus">+${S.oeufs.length-4} en attente</span>`:"");
+    c.querySelectorAll("[data-oeuf]").forEach(peindreOeuf)}
+  c.querySelectorAll(".nid[data-oeuf-id]").forEach(b=>{const o=S.oeufs.find(o=>o.id===+b.dataset.oeufId);if(!o||o.pret)return;const p=Math.max(0,Math.min(1,1-(o.fin-t)/Math.max(1,o.fin-(o.debut||o.fin-10))));b.querySelector(".lab").textContent=chrono(o.fin-t);b.querySelector(".jauge").style.width=p*100+"%"})}
+/* Un seul objectif à la fois, avec sa barre et sa récompense */
+const OC=(i,n,r)=>({t:`${n} ouvriers ${aEtage(i)}`,p:()=>(S.etages[i]?S.etages[i].n:0)/n,d:()=>`${Math.min(n,S.etages[i]?S.etages[i].n:0)} / ${n}`,r});
+const OB=(k,r)=>({t:`Construire ${nomMin(k)}`,p:()=>nb()>k?1:nb()<k?0:Math.min(.99,S.or/METIERS[k].etage),d:()=>nb()!==k?"":S.or>=METIERS[k].etage?"Prêt, touche-le":`${fmt(S.or)} / ${fmt(METIERS[k].etage)}`,r});
+const OM=n=>({t:`Monte-charge niveau ${n}`,p:()=>S.monte/n,d:()=>`${Math.min(n,S.monte)} / ${n}`});
+const OP=x=>({t:`Produire ${fmt(x)}/s`,p:()=>prodTotale()/x,d:()=>`${fmt(prodTotale())} / ${fmt(x)}`});
+const OBJ=[OC(0,10,"oeuf"),OB(1),OM(2),OC(1,10),{t:"Nommer un chef",p:()=>S.etages.some(e=>e.chef)?1:0,d:()=>""},{t:"Envoyer une expédition",p:()=>S.nbExp?1:0,d:()=>""},
+  OC(0,25),OB(2),{t:"Outils en fer rouillé",p:()=>Math.max(...S.etages.map(e=>e.outil))/2,d:()=>`${Math.max(...S.etages.map(e=>e.outil))} / 2`},OM(5),OC(1,25),OB(3),OP(5000),OC(2,25),OB(4),OM(10),OP(1e5),OB(5)];
+const objCourant=()=>{const i=S.obj||0;return i<OBJ.length?OBJ[i]:OP(1e6*10**(i-OBJ.length))};
+const OEUF_SVG='<svg viewBox="0 0 24 24" width="20" height="20"><ellipse cx="12" cy="13.5" rx="6.5" ry="8" fill="#f6f1e2" stroke="#6f9a32" stroke-width="2"/><path d="M7.5 13l2.2 1.6 2.3-2 2.3 2 2.2-1.6" fill="none" stroke="#6f9a32" stroke-width="1.8"/></svg>';
+let objFini=-9;
+function majObjectif(){const o=objCourant(),p=Math.max(0,Math.min(1,o.p())),el=$("objectif");
+  el.querySelector("b").textContent=o.t;el.querySelector(".d").textContent=o.d();el.querySelector(".barre i").style.width=p*100+"%";
+  const r=o.r==="oeuf"?"oeuf":"or";if(el.dataset.r!==r){el.dataset.r=r;el.querySelector(".rec").innerHTML=r==="oeuf"?OEUF_SVG:pieceHTML}
+  if(p>=1&&enJeu&&tps-objFini>1.3){objFini=tps;gagnerObjectif(o)}}
+function gagnerObjectif(o){S.obj=(S.obj||0)+1;const el=$("objectif"),r=el.getBoundingClientRect();
+  if(o.r==="oeuf"){donnerOeuf("roi",8);if(S.obj===1)dire("Dix ouvriers ! Tiens, un œuf. Ne me demande pas d'où il vient.",4.5,"cad")}
+  else{const g=Math.max(50,prodTotale()*40);S.or+=g;S.orTotal+=g;volerPieces(r.left+r.width/2,r.top+r.height/2,12);annonce("Objectif atteint",`${o.t} · +${fmt(g)} or`)}
+  effet("grand");el.classList.remove("gagne");void el.offsetWidth;el.classList.add("gagne");sauver()}
+
+/* ---------- Plus de comptoir : tout se fait sur la tour ---------- */
+function carte(){}
 function peindreIcone(c){const [i,o]=c.dataset.icone.split(".").map(Number);const im=iconeOuvrier(i,o);const x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);if(im){const k=Math.min(c.width/im.width,c.height/im.height);x.drawImage(im,(c.width-im.width*k)/2,c.height-im.height*k,im.width*k,im.height*k)}else setTimeout(()=>{if(c.isConnected)peindreIcone(c)},120)}
 function peindrePortrait(c){const g=gob(+c.dataset.portrait);if(!g)return;const im=portrait(g,c.width);const x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);if(im)x.drawImage(im,(c.width-im.width)/2,c.height-im.height);else setTimeout(()=>peindrePortrait(c),120)}
-$("carte").addEventListener("click",e=>{const b=e.target.closest("button");if(!b){if(e.target.closest(".tete")||$("carte").classList.contains("replie"))plier();return}
-  if($("carte").classList.contains("replie")){plier(false);return}
-  if(b.dataset.q){S.qte=b.dataset.q==="max"?"max":+b.dataset.q;carte(true);return}
-  const a=b.dataset.a,i=S.sel.i;
-  if(a==="recruter")recruter(i);if(a==="outil")outil(i);if(a==="chef")choisirChef(i);if(a==="pouvoir")pouvoir(i);
-  if(a==="eteindre")eteindre(i);if(a==="construire")construire();if(a==="monte")ameliorerMonte();if(a==="classement")horizon()});
-
 /* ---------- Actions ---------- */
 function recruter(i){const q=combien(i),p=prixGob(i,q);if(S.or<p)return;const e=S.etages[i],avant=e.n,p0=prodEtage(i);S.or-=p;e.n+=q;effet("piece");
-  const pal=R.paliers.filter(x=>avant<x&&e.n>=x).pop();if(pal)annonce(`${METIERS[i].nom} · ${pal} ouvriers`,`Production ×2 : ${fmt(p0)}/s → ${fmt(prodEtage(i))}/s${R.pal.includes(pal)?", nouveau décor":""}`);
+  const pal=R.paliers.filter(x=>avant<x&&e.n>=x).pop();if(pal){annonce(`${METIERS[i].nom} · ${pal} ouvriers`,`Production ×2 : ${fmt(p0)}/s → ${fmt(prodEtage(i))}/s${R.pal.includes(pal)?", nouveau décor":""}`);tampons.push({txt:"×2",sous:`${pal} ouvriers`,k:i,t:0});secousse=Math.max(secousse,3);effet("etage")}
+  flash[i]=Math.min(1,(flash[i]||0)+.7);const fy=ecranY(yEtage(i)+1.05,0);if(fy>0&&fy<H)flottants.push({txt:"+"+fmt(prodEtage(i)-p0)+"/s",x:ecranX(.15)+(Math.random()-.5)*30,y:fy,t:0,c:"#9be86a"});
   if(palVisuel(avant)!==palVisuel(e.n)){dire(palVisuel(e.n)===1?"L'étage se refait une beauté. Enfin.":"Des dorures ! C'est presque digne de moi.",3.5);secousse=4}
   carte(true);sauver()}
-function outil(i){const p=prixOutil(i);if(S.or<p)return;const p0=prodEtage(i);S.or-=p;S.etages[i].outil++;effet("pose");annonce(`Outils en ${OUTILS[S.etages[i].outil].n.toLowerCase()}`,`${METIERS[i].nom} : ${fmt(p0)}/s → ${fmt(prodEtage(i))}/s`);carte(true);sauver()}
+function outil(i){const p=prixOutil(i);if(S.or<p)return;const p0=prodEtage(i);S.or-=p;S.etages[i].outil++;effet("pose");flash[i]=1;tampons.push({txt:"×2",sous:OUTILS[S.etages[i].outil].n,k:i,t:0});annonce(`Outils en ${OUTILS[S.etages[i].outil].n.toLowerCase()}`,`${METIERS[i].nom} : ${fmt(p0)}/s → ${fmt(prodEtage(i))}/s`);carte(true);sauver()}
 function construire(){const p=prixEtage();if(!echafaudage()||S.or<p)return;S.or-=p;S.etages.push(etageNeuf());const k=nb()-1;S.etages[k].n=1;effet("etage");secousse=8;
-  S.sel={t:"e",i:k};viserEtage(k);annonce("Nouvel étage",METIERS[k].nom);dire(nb()===METIERS.length?"Six étages. La suite se construira dans le vrai jeu.":`${METIERS[k].nom} est ouverte. Est-ce que tu as une tour ? Moi oui.`,3.5);carte(true);sauver()}
-function ameliorerMonte(){const p=R.monte.prix(S.monte);if(S.or<p)return;const d0=debitMonte();S.or-=p;S.monte++;effet("pose");annonce(`Monte-charge · niveau ${S.monte}`,`Il monte ${fmt(d0)}/s → ${fmt(debitMonte())}/s`);carte(true);sauver()}
+  S.sel={t:"e",i:k};viserEtage(k);flash[k]=1;annonce("Nouvel étage",METIERS[k].nom);dire(nb()===METIERS.length?"Six étages. La suite se construira dans le vrai jeu.":`${METIERS[k].nom} est ouverte. Est-ce que tu as une tour ? Moi oui.`,3.5);carte(true);sauver()}
+function ameliorerMonte(){const p=R.monte.prix(S.monte);if(S.or<p)return;const d0=debitMonte();S.or-=p;S.monte++;effet("pose");{const y=ecranY(yEtage(0)+monte.y*M.HP+1,-.55);if(y>0&&y<H)flottants.push({txt:"Niv. "+S.monte,x:Math.min(W-40,ecranX(1.65)),y,t:0,c:"#9be86a"})}annonce(`Monte-charge · niveau ${S.monte}`,`Il monte ${fmt(d0)}/s → ${fmt(debitMonte())}/s`);carte(true);sauver()}
 /* Le pouvoir du chef se déclenche tout seul : le chef crie, on voit l'effet sur l'étage */
 function pouvoir(i){const c=chefDe(i);if(!c)return;const pv=POUVOIRS[c.pouvoir];c.pret=maintenant()+pv.rech*(aTrait(c,"Flemmard")?.5:1);
   const ch=chefs[i],x=ecranX(ch?ch.x:.6),y=ecranY(yEtage(i)+1.15,.33),cri=["Au travail !","Heures sup' !","Tous en choeur !"][c.pouvoir];
@@ -950,13 +1058,15 @@ function peindreOeuf(c){const im=imgObj("oeuf"+(c.dataset.oeuf||0),{obj:4,tenue:
   if(im){const s=Math.min(c.width/im.width,c.height/im.height)*DPR*.95;const w=im.width/DPR*s,h=im.height/DPR*s;x.drawImage(im,(c.width-w)/2,c.height-h,w,h)}else setTimeout(()=>peindreOeuf(c),120)}
 function rafraichirFeuille(){}
 function agir(e){const b=e.target.closest("[data-act]");if(!b||b.disabled)return;const a=b.dataset.act,v=b.dataset.v;
-  if(a==="eclore")eclore(+v);if(a==="fiche")fiche(+v);if(a==="chefde")choisirChef(+v,true);if(a==="nommer"){nommerChef(gob(+b.dataset.g),+v);fermer();S.sel={t:"e",i:+v};carte(true);dire(`${gob(+b.dataset.g).nom} est chef. Il va prendre la grosse tête.`,3);sauver()}
-  if(a==="retirer"){const g=gob(+v);retirerRole(g);fiche(g.id);carte(true);sauver()}
-  if(a==="envoyer")envoyer(+v);if(a==="lieu")composer(v);if(a==="equipe"){basculerEquipe(+v)}if(a==="partir")partir();if(a==="onglet"||a==="ecran")montrer(v);if(a==="filtre"){filtreGob=v;rafraichirEcran(true)}if(a==="chefetage")choisirChef(+v);if(a==="conseil")conseil(v);
+  if(a==="eclore")eclore(+v);if(a==="fiche")fiche(+v);if(a==="chefde")choisirChef(+v,true);
+  if(a==="nommer"){const g=gob(+b.dataset.g),i=+v,p0=prodEtage(i);nommerChef(g,i);fermer();flash[i]=1;effet("pouvoir");annonce(`${g.nom}, chef ${aEtage(i).replace(/^à /,"de ").replace(/^au /,"du ")}`,`${fmt(p0)}/s → ${fmt(prodEtage(i))}/s`,g);viserEtage(i);sauver();majCotes(true)}
+  if(a==="retirer"){const g=gob(+v);retirerRole(g);fiche(g.id);sauver()}
+  if(a==="auto"){const r=placementAuto(true);fermer();effet("pouvoir");annonce("Les meilleurs chefs sont en place",`+${fmt(r.gain)}/s`);for(const i of r.plan.keys())flash[i]=1;sauver();majCotes(true)}
+  if(a==="envoyer")envoyer(+v);if(a==="partir")partir(v);
   if(a==="recit")recit(+v);if(a==="retraite")retraite(+v);if(a==="donner")donner(+b.dataset.g,+v);if(a==="gobs")ouvrirGobs();if(a==="exps")ouvrirExps()}
-["feuille","eGobs","eOeufs","eExps"].forEach(id=>$(id).addEventListener("click",agir));
+$("feuille").addEventListener("click",agir);
 
-function eclore(id){const o=S.oeufs.find(o=>o.id===id);if(!o||!o.pret)return;S.oeufs=S.oeufs.filter(x=>x!==o);const g=nouveauGob(tirerRarete());S.gobs.push(g);majBadges();sauver();
+function eclore(id){const o=S.oeufs.find(o=>o.id===id);if(!o||!o.pret)return;S.oeufs=S.oeufs.filter(x=>x!==o);sigCouv="";const g=nouveauGob(tirerRarete());S.gobs.push(g);majBadges();sauver();
   feuille("eclot",`<div class="vitrine" style="height:260px"><canvas data-oeuf=".9" width="224" height="256" class="secoue" style="width:112px;height:128px"></canvas></div><h2 style="text-align:center">Ça bouge…</h2>`);effet("clic");
   setTimeout(()=>{effet(g.rar>=2?"grand":"eclot");secousse=g.rar*3;fiche(g.id,true);
   dire(["Un commun. Il fera l'affaire.","Un rare ! Pas mal, pour un œuf trouvé par terre.","Un épique ! Je le veux. Non, garde-le.","Un LÉGENDAIRE ! Je t'ai toujours aimé, tu sais."][g.rar],3.5)},reduit?200:1300)}
@@ -972,10 +1082,12 @@ function fiche(id,naissance){const g=gob(id);if(!g)return;const pv=POUVOIRS[g.po
   <h3>Caractère</h3><div class="traits">${g.traits.map(t=>`<span class="trait"><b>${t}</b>${TRAITS[t]}</span>`).join("")}</div>
   <h3>Son pouvoir, quand il est chef</h3><div class="traits"><span class="trait"><b>${pv.n}</b>${pv.d}</span></div>
   <h3>Que faire de lui</h3><div class="pile">
+   ${(()=>{if((g.role&&g.role.t==="exp")||g.blesse>maintenant())return"";const best=S.etages.map((e,i)=>({i,gain:gainChef(g,i)})).filter(x=>x.gain>0&&!(g.role&&g.role.e===x.i)).sort((a,b)=>b.gain-a.gain)[0];
+     return best?`<button class="bouton vert" data-act="nommer" data-v="${best.i}" data-g="${g.id}">Chef ${aEtage(best.i).replace(/^à /,"de ").replace(/^au /,"du ")}<span class="prix">+${fmt(best.gain)}/s</span></button>`:""})()}
    ${g.role&&g.role.t==="chef"?`<button class="bouton second" data-act="retirer" data-v="${g.id}">Lui retirer son étage</button>`:""}
-   ${!g.role||g.role.t!=="exp"?`<button class="bouton" data-act="chefde" data-v="${g.id}" ${g.blesse>maintenant()?"disabled":""}>Nommer chef d'un étage</button><button class="bouton second" data-act="envoyer" data-v="${g.id}" ${g.blesse>maintenant()||S.etages.length<LIEUX[0].haut?"disabled":""}>Envoyer en expédition</button>`:""}
+   ${!g.role||g.role.t!=="exp"?`<button class="bouton second" data-act="chefde" data-v="${g.id}" ${g.blesse>maintenant()?"disabled":""}>Choisir un étage</button><button class="bouton second" data-act="envoyer" data-v="${g.id}" ${g.blesse>maintenant()||S.etages.length<LIEUX[0].haut?"disabled":""}>Envoyer en expédition</button>`:""}
    ${S.gobs.length>1&&!g.role?`<button class="bouton second" data-act="retraite" data-v="${g.id}">Mettre à la retraite</button>`:""}
-   <button class="bouton second" data-act="gobs">Retour aux gobelins</button></div>`);
+   ${naissance?`<button class="bouton second" data-fermer>Plus tard</button>`:`<button class="bouton second" data-act="gobs">Tous les gobelins</button>`}</div>`);
 }
 function vitrine(){const c=$("cVit");if(!c||!vitrineG)return;vitrineA+=reduit?0:.04;const im=M.piece(Object.assign({},vitrineG.look,{pose:.5,out:0}),c.height/2.35/.42*.98,1,vitrineA);
   const x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);x.drawImage(im,(c.width-im.width)/2,c.height-im.height-6)}
@@ -1007,102 +1119,70 @@ const statut=g=>{const t=maintenant();if(g.role&&g.role.t==="exp"){const x=S.exp
   if(g.role&&g.role.t==="chef")return{c:"chef",t:`Chef de ${METIERS[g.role.e].nom.replace(/^L'/,"l'").replace(/^La /,"la ").replace(/^Le /,"le ")}`};return{c:"libre",t:"Ne fait rien"}};
 const xpPct=g=>g.niv>=R.rarete[g.rar].max?100:Math.min(100,g.xp/R.xp(g.niv)*100);
 const ordre={libre:0,chef:1,exp:2,repos:3};
-/* ---------- Les écrans : la tour, les gobelins, les œufs, les expéditions, chacun à sa place ---------- */
-let ecran="tour",filtreGob="tous";
+/* ---------- Les feuilles des boutons du côté ---------- */
 const SOURCES={roi:"Cadeau du Roi",pepite:"Trouvé dans la pépite",marais:"Rapporté du marais",mine:"Rapporté de la mine",village:"Rapporté du village"};
-function montrer(nom){fermer();ecran=nom;document.body.classList.toggle("surEcran",nom!=="tour");
-  for(const [k,id] of [["gobs","eGobs"],["oeufs","eOeufs"],["exps","eExps"]])$(id).classList.toggle("vu",k===nom);
-  document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.ecran===nom?"page":"false"));
-  if(nom!=="tour"){$( {gobs:"eGobs",oeufs:"eOeufs",exps:"eExps"}[nom] ).scrollTop=0;rafraichirEcran(true)}else{carte(true)}effet("clic")}
-function rafraichirEcran(force){if(ecran==="tour")return;const id={gobs:"eGobs",oeufs:"eOeufs",exps:"eExps"}[ecran],el=$(id);
-  const html=ecran==="gobs"?htmlGobs():ecran==="oeufs"?htmlOeufs():htmlExps();if(!force&&el.dataset.sig===html)return;el.dataset.sig=html;
-  const h0=el.scrollTop;el.firstElementChild.innerHTML=html;el.scrollTop=h0;
-  el.querySelectorAll("[data-portrait]").forEach(peindrePortrait);el.querySelectorAll("[data-oeuf]").forEach(peindreOeuf)}
-const ouvrirGobs=()=>montrer("gobs"),ouvrirExps=()=>montrer("exps"),ouvrirOeufs=()=>montrer("oeufs");
-const ouvrirTroupe=o=>montrer(o||"gobs");
-
-function htmlGobs(){
-  const L=[...S.gobs].sort((a,b)=>ordre[statut(a).c]-ordre[statut(b).c]||b.rar-a.rar||b.niv-a.niv);
-  const nb_=c=>L.filter(g=>statut(g).c===c).length,totChef=S.etages.reduce((a,e,i)=>{const c=chefDe(i);return a+(c?prodBase(i)*(1-1/multChef(c)):0)},0);
-  if(!L.length)return`<h1>Les gobelins</h1><p class="sous">Pas encore de gobelin. Fais éclore ton premier œuf.</p><button class="bouton" data-act="ecran" data-v="oeufs">Voir les œufs</button>`;
-  const libres=L.filter(g=>statut(g).c==="libre");
-  // les chefs, étage par étage, avec le conseil si un gobelin libre ferait mieux
-  const chefsH=S.etages.map((e,i)=>{const c=chefDe(i);let mieux=null;for(const g of libres){const d=gainChef(g,i);if(d>0&&(!mieux||d>mieux.d))mieux={g,d}}
-    return`<div class="etagechef"><div class="m"><b>${METIERS[i].nom}</b><small>${fmt(prodEtage(i))}/s</small></div>
-    ${c?`<button class="chefslot r${c.rar}" data-act="fiche" data-v="${c.id}"><canvas data-portrait="${c.id}" width="72" height="72"></canvas><span><b>${esc(c.nom)}</b><small>+${pctChef(c)} % · niv. ${c.niv}</small></span></button>`
-       :`<button class="bouton petit" data-act="chefetage" data-v="${i}" ${libres.length||S.gobs.some(g=>statut(g).c==="chef")?"":"disabled"}>Nommer un chef</button>`}
-    ${mieux?`<button class="mieux" data-act="chefetage" data-v="${i}"><span>${c?esc(mieux.g.nom)+" ferait mieux":esc(mieux.g.nom)+" est libre"}</span><b>+${fmt(mieux.d)}/s</b></button>`:""}</div>`}).join("");
-  const F=L.filter(g=>filtreGob==="tous"||statut(g).c===filtreGob||(filtreGob==="exp"&&statut(g).c==="repos"));
-  const puce=(k,t,n)=>`<button data-act="filtre" data-v="${k}" aria-pressed="${filtreGob===k}">${t}<span>${n}</span></button>`;
-  return`<h1>Les gobelins</h1>
-  <div class="resume"><span><b>${nb_("chef")}</b> chef${nb_("chef")>1?"s":""}</span><span><b>${nb_("exp")+nb_("repos")}</b> en route ou au repos</span><span><b>${nb_("libre")}</b> libre${nb_("libre")>1?"s":""}</span><span class="or">${pieceHTML}+${fmt(totChef)}/s grâce aux chefs</span></div>
-  <section class="bloc"><h2>Les chefs d'étage</h2><p class="aide">Un chef fait produire son étage plus vite et le fait tourner quand tu n'es pas là.</p>${chefsH}</section>
-  <section class="bloc"><h2>La troupe</h2><div class="filtres">${puce("tous","Tous",L.length)}${puce("libre","Libres",nb_("libre"))}${puce("chef","Chefs",nb_("chef"))}${puce("exp","En route",nb_("exp")+nb_("repos"))}</div>
-  <div class="rangees">${F.map(g=>{const st=statut(g),dispo=st.c==="libre"||st.c==="chef";
-    return`<div class="rangee r${g.rar}"><button class="qui" data-act="fiche" data-v="${g.id}"><canvas data-portrait="${g.id}" width="96" height="96"></canvas><span><b>${esc(g.nom)}</b><small>${R.rarete[g.rar].nom} · niv. ${g.niv}</small><em class="${st.c}">${esc(st.t)}</em><span class="xp" title="Expérience vers le niveau ${g.niv+1}"><i style="width:${xpPct(g)}%"></i></span></span><span class="pct" title="Bonus de chef">+${pctChef(g)} %</span></button>
-    <div class="actions">${st.c==="libre"?`<button class="bouton petit" data-act="chefde" data-v="${g.id}">Chef</button>`:""}${dispo&&hauteur()>=LIEUX[0].haut?`<button class="bouton petit second" data-act="envoyer" data-v="${g.id}">Partir</button>`:""}</div></div>`}).join("")||`<p class="sous">Personne ici.</p>`}</div></section>`;
-}
-function htmlOeufs(){
-  const t=maintenant(),reste=R.garantie-S.sansLeg;
-  const oe=S.oeufs.map(o=>{const p=o.pret?1:Math.max(0,Math.min(1,1-(o.fin-t)/Math.max(1,o.fin-(o.debut||o.fin-10))));
-    return`<div class="oeufc ${o.pret?"pret":""}"><canvas data-oeuf="${o.pret?.6:0}" width="112" height="128"></canvas><small>${SOURCES[o.src]||"Œuf"}</small>
-    ${o.pret?`<button class="bouton petit" data-act="eclore" data-v="${o.id}">Faire éclore</button>`:`<span class="barre"><i style="width:${p*100}%"></i></span><b>${dureeTxt(o.fin-t)}</b>`}</div>`}).join("");
-  return`<h1>La couveuse</h1>
-  ${S.oeufs.length?`<div class="couvee">${oe}</div>`:`<p class="sous">Pas d'œuf pour l'instant.</p>`}
-  <section class="bloc"><h2>Ce qui peut en sortir</h2><p class="aide">La rareté est tirée au moment de l'éclosion.</p>
-  <div class="chances">${R.rarete.map((r,i)=>`<div class="r${i}"><span>${r.nom}</span><span class="barre"><i style="width:${Math.max(3,r.p*100)}%"></i></span><b>${Math.round(r.p*100)} %</b><small>chef +${Math.round(.25*r.mult*100)} % au niveau 1, ${r.traits} trait${r.traits>1?"s":""}</small></div>`).join("")}</div>
-  <div class="garantie"><span>Légendaire garanti dans <b>${reste}</b> œuf${reste>1?"s":""} au plus</span><span class="barre"><i style="width:${S.sansLeg/R.garantie*100}%"></i></span></div></section>
-  <section class="bloc"><h2>D'où viennent les œufs</h2><ul class="sources"><li><b>Le Roi</b> en offre à 10 ouvriers dans la décharge, puis à 3 et 5 étages.</li><li><b>Les expéditions</b> en rapportent souvent : ${LIEUX.map(l=>`${l.court.toLowerCase()} ${Math.round(l.oeuf*100)} %`).join(", ")}.</li><li><b>La pépite</b> qui roule dans la tour en cache parfois un.</li></ul></section>`;
-}
-function htmlExps(){
-  const corps=LIEUX.map(l=>{const x=S.exps.find(x=>x.lieu===l.id),ok=hauteur()>=l.haut;let bas="";
-      if(!ok)bas=`<p class="etat-lieu">S'ouvre avec ${l.haut} étages.</p>`;
-      else if(x&&x.retour)bas=`<div class="equipe">${x.eq.map(id=>`<span class="slot"><canvas data-portrait="${id}" width="80" height="80"></canvas></span>`).join("")}</div><button class="bouton" data-act="recit" data-v="${x.id}">Ils sont rentrés : le récit</button>`;
-      else if(x){const p=1-(x.fin-maintenant())/(x.fin-x.debut);bas=`<div class="equipe">${x.eq.map(id=>`<span class="slot"><canvas data-portrait="${id}" width="80" height="80"></canvas></span>`).join("")}<span class="route"><span class="barre"><i style="width:${p*100}%"></i></span><small>Retour dans ${dureeTxt(x.fin-maintenant())}</small></span></div>`}
-      else if(compo&&compo.lieu===l.id){const es=estimer(l,compo.eq),cands=S.gobs.filter(g=>statut(g).c==="libre"||statut(g).c==="chef");
-        bas=`<div class="equipe">${[0,1,2].map(j=>{const id=compo.eq[j];return id?`<button class="slot" data-act="equipe" data-v="${id}" aria-label="Retirer ${esc(gob(id).nom)}"><canvas data-portrait="${id}" width="80" height="80"></canvas></button>`:`<span class="slot vide">+</span>`}).join("")}
-          <span class="estime"><b>${pieceHTML}~${fmt(es.or)}</b><small>Œuf ${Math.round(es.oe*100)} % · +${Math.round(l.dur*1.5)} xp</small></span></div>
-        <div class="cands">${cands.map(g=>{const pris=compo.eq.includes(g.id),st=statut(g);return`<button data-act="equipe" data-v="${g.id}" aria-pressed="${pris}" ${!pris&&compo.eq.length>=3?"disabled":""}><canvas data-portrait="${g.id}" width="64" height="64"></canvas><span><b>${esc(g.nom)}</b><small>${aTrait(g,"Fouineur")?"Fouineur : +50 % butin":st.c==="chef"?"laisse son étage":R.rarete[g.rar].nom}</small></span></button>`}).join("")||`<p class="sous">Aucun gobelin disponible.</p>`}</div>
-        <div class="duo"><button class="bouton petit second" data-act="conseil" data-v="${l.id}">Équipe conseillée</button><button class="bouton" data-act="partir" ${compo.eq.length?"":"disabled"}>Partir · ${dureeTxt(l.dur)}</button></div>`}
-      else bas=`<button class="bouton second" data-act="lieu" data-v="${l.id}" ${S.gobs.some(g=>statut(g).c!=="exp"&&statut(g).c!=="repos")?"":"disabled"}>Choisir l'équipe</button>`;
-      return`<div class="lieu ${l.id} ${ok?"":"ferme"}"><div class="bandeau"><b>${l.nom}</b><small>${dureeTxt(l.dur)} · ${l.vrai} dans le vrai jeu</small></div><div class="infos"><span>Œuf ${Math.round(l.oeuf*100)} %</span><span>Bosse ${Math.round(l.risque*100)} %</span><span>Butin ×${l.mul}</span></div>${bas}</div>`}).join("");
-  const rec=(S.recits||[]).slice(-3).reverse();
-  return`<h1>Les expéditions</h1><p class="sous">Jusqu'à trois gobelins par lieu. Ils reviennent avec de l'or, de l'expérience, souvent un œuf, et toujours une histoire.</p>
-  <div class="pile">${corps}</div>
-  ${rec.length?`<section class="bloc"><h2>Derniers retours</h2>${rec.map(r=>`<p class="recit"><b>${esc(r.lieu)}</b> · ${esc(r.txt)} <span class="gainr">+${fmt(r.or)}${r.oeuf?" et un œuf":""}</span></p>`).join("")}</section>`:""}`;
-}
-function estimer(l,eq){const g=eq.map(gob).filter(Boolean),f=g.some(x=>aTrait(x,"Fouineur")),n=Math.max(1,g.length);
-  return{or:Math.max(5,prodTotale())*l.mul*(1+.25*(n-1))*(f?1.5:1),oe:S.premiereExp?1:Math.min(1,l.oeuf*(f?1.2:1)+.05*(n-1))}}
-function versExps(){if(ecran!=="exps")montrer("exps");else rafraichirEcran(true)}
-function composer(id,eq){compo={lieu:id,eq:eq||[]};versExps()}
-function envoyer(id){const l=LIEUX.filter(l=>hauteur()>=l.haut&&!S.exps.some(x=>x.lieu===l.id)).pop();if(!l){versExps();return}composer(l.id,[id])}
-function basculerEquipe(id){const i=compo.eq.indexOf(id);if(i>=0)compo.eq.splice(i,1);else if(compo.eq.length<3)compo.eq.push(id);versExps()}
-function conseil(id){const c=S.gobs.filter(g=>statut(g).c==="libre"||statut(g).c==="chef");const sansChef=c.filter(g=>statut(g).c==="libre");
-  const pool=sansChef.length?sansChef:c;compo={lieu:id,eq:pool.sort((a,b)=>(aTrait(b,"Fouineur")-aTrait(a,"Fouineur"))*3+(b.rar-a.rar)).slice(0,3).map(g=>g.id)};versExps()}
-function partir(){const l=LIEUX.find(l=>l.id===compo.lieu);if(!compo.eq.length)return;const t=maintenant();
-  const x={id:S.prochainId++,lieu:l.id,eq:[...compo.eq],debut:t,fin:t+l.dur,prod:Math.max(5,prodTotale()),retour:false};
-  x.eq.forEach((id,j)=>{const g=gob(id);retirerRole(g);g.role={t:"exp",x:x.id};marcheurs.push({g,x:-.25,cible:-3.4,j,attente:j*.55,ph:0})});S.exps.push(x);effet("depart");
-  dire(`${x.eq.map(id=>gob(id).nom).join(", ")} ${x.eq.length>1?"partent":"part"}. Ne revenez pas les mains vides.`,3);compo=null;carte(true);sauver();versExps()}
+const ICONES={marais:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 19c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/><path d="M7 16V7M12 15V4M17 16V9"/><path d="M7 7l-2.5-1.5M12 4l2.5-1.5M17 9l2.5-1.5"/></svg>',
+  mine:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20L15 10"/><path d="M6 6.5C10 3.5 15.5 3.8 19 7c-3-.8-6-.4-8.5 1.5M17.5 18c3-4 2.7-9.5-.5-13 .8 3 .4 6-1.5 8.5"/></svg>',
+  village:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10" fill="currentColor" fill-opacity=".2"/><path d="M10 20v-5h4v5"/></svg>'};
+function ouvrirGobs(){
+  const L=[...S.gobs].sort((a,b)=>ordre[statut(a).c]-ordre[statut(b).c]||b.rar-a.rar||b.niv-a.niv),au=placementAuto(false);
+  const etat=g=>{const c=statut(g).c;return c==="libre"?"Libre":c==="chef"?"+"+pctChef(g)+" %":c==="exp"?"En route":"Repos"};
+  feuille("gobs",`<h2>Tes gobelins</h2><p class="sous">Un chef fait produire son étage plus vite, même quand tu n'es pas là.</p>
+  ${au.gain>.5?`<button class="bouton vert" data-act="auto">Placer les meilleurs chefs<span class="prix">+${fmt(au.gain)}/s</span></button>`:S.gobs.length?`<p class="conseil">Tes chefs sont déjà les meilleurs possibles.</p>`:""}
+  <div class="grille" style="margin-top:10px">${L.map(g=>`<button class="carteg r${g.rar}" data-act="fiche" data-v="${g.id}"><span class="etat ${statut(g).c}">${etat(g)}</span><canvas data-portrait="${g.id}" width="128" height="128"></canvas><b>${esc(g.nom)}</b><small>${R.rarete[g.rar].nom} · niv. ${g.niv}</small></button>`).join("")}</div>
+  <button class="bouton second" data-fermer style="margin-top:12px">Fermer</button>`)}
+/* Les meilleurs chefs : les gobelins les plus forts sur les étages qui rapportent le plus */
+function placementAuto(app){
+  const dispo=S.gobs.filter(g=>!(g.role&&g.role.t==="exp")&&g.blesse<=maintenant());
+  const base=i=>{const e=S.etages[i];return e&&e.n?e.n*METIERS[i].prod*2**e.outil*multPalier(e.n):0};
+  const et=S.etages.map((e,i)=>i).filter(i=>base(i)>0).sort((a,b)=>base(b)-base(a)),gs=[...dispo].sort((a,b)=>multChef(b)-multChef(a));
+  const plan=new Map();et.forEach((i,j)=>{if(gs[j])plan.set(i,gs[j])});
+  const avant=S.etages.reduce((a,e,i)=>a+prodBase(i),0);let apres=0;S.etages.forEach((e,i)=>{apres+=base(i)*multChef(plan.get(i))});
+  if(app){for(const g of dispo)if(g.role&&g.role.t==="chef")retirerRole(g);for(const [i,g] of plan)nommerChef(g,i)}
+  return{gain:apres-avant,plan}}
+function nommerMeilleur(k){const L=S.gobs.filter(g=>statut(g).c==="libre").sort((a,b)=>multChef(b)-multChef(a));if(!L.length){choisirChef(k);return}
+  const g=L[0],p0=prodEtage(k);nommerChef(g,k);flash[k]=1;effet("pouvoir");annonce(`${g.nom}, chef ${aEtage(k).replace(/^à /,"de ").replace(/^au /,"du ")}`,`${fmt(p0)}/s → ${fmt(prodEtage(k))}/s`,g);sauver();majCotes(true)}
+/* Les expéditions : les meilleurs gobelins libres partent d'un geste ; s'il n'y en a pas, le chef qui manquera le moins */
+function equipeAuto(){const libres=S.gobs.filter(g=>statut(g).c==="libre").sort((a,b)=>(aTrait(b,"Fouineur")-aTrait(a,"Fouineur"))*3+(b.rar-a.rar)||b.niv-a.niv);
+  if(libres.length)return libres.slice(0,3);
+  return S.gobs.filter(g=>statut(g).c==="chef").sort((a,b)=>prodBase(a.role.e)*(1-1/multChef(a))-prodBase(b.role.e)*(1-1/multChef(b))).slice(0,1)}
+let sigExps="";
+function ouvrirExps(maj){const t=maintenant();
+  const html=`<h2>Les expéditions</h2><p class="sous">Un geste et ils partent. Un chef qui part retrouve son étage au retour.</p>
+  <div class="pile">${LIEUX.map(l=>{const x=S.exps.find(x=>x.lieu===l.id),ok=hauteur()>=l.haut;let droite;
+    if(!ok)droite=`<span class="verrou">${l.haut} étages</span>`;
+    else if(x&&x.retour)droite=`<button class="bouton petit or" data-act="recit" data-v="${x.id}">Ouvrir le butin</button>`;
+    else if(x){const p=1-(x.fin-t)/(x.fin-x.debut);droite=`<span class="route"><span class="barre"><i style="width:${p*100}%"></i></span><small>${chrono(x.fin-t)}</small></span>`}
+    else droite=`<button class="bouton petit vert" data-act="partir" data-v="${l.id}" ${equipeAuto().length?"":"disabled"}>Partir · ${dureeTxt(l.dur)}</button>`;
+    return`<div class="lieu2 ${l.id} ${ok?"":"ferme"}"><span class="pic">${ICONES[l.id]}</span><span class="txt"><b>${l.nom}</b><small>${l.vrai} dans le vrai jeu · œuf ${Math.round(l.oeuf*100)} %</small>${x?`<span class="mini-eq">${x.eq.map(id=>`<canvas data-portrait="${id}" width="56" height="56"></canvas>`).join("")}</span>`:""}</span>${droite}</div>`}).join("")}</div>
+  ${(S.recits||[]).length?`<h3>Dernier retour</h3><p class="recit">${esc(S.recits[S.recits.length-1].txt)}</p>`:""}
+  <button class="bouton second" data-fermer style="margin-top:12px">Fermer</button>`;
+  if(maj&&html===sigExps)return;sigExps=html;feuille("exps",html)}
+function partir(id,force){const l=LIEUX.find(l=>l.id===id);if(!l||S.exps.some(x=>x.lieu===id)||hauteur()<l.haut)return;const eq=force||equipeAuto();if(!eq.length){dire("Personne de libre pour partir.",2.5);return}
+  const t=maintenant(),x={id:S.prochainId++,lieu:l.id,eq:eq.map(g=>g.id),debut:t,fin:t+l.dur,prod:Math.max(5,prodTotale()),retour:false};
+  eq.forEach((g,j)=>{g.etage0=g.role&&g.role.t==="chef"?g.role.e:null;retirerRole(g);g.role={t:"exp",x:x.id};marcheurs.push({g,x:-.25,cible:-3.4,j,attente:j*.55,ph:0})});
+  S.exps.push(x);S.nbExp=(S.nbExp||0)+1;effet("depart");
+  dire(`${eq.map(g=>g.nom).join(", ")} ${eq.length>1?"partent":"part"} ${DE[l.id].replace(/^du /,"au ").replace(/^de la /,"à la ")}. Retour dans ${dureeTxt(l.dur)}.`,3.5);
+  if(feuilleOuverte==="exps")ouvrirExps();majCotes(true);sauver()}
+function envoyer(id){const g=gob(id),l=LIEUX.filter(l=>hauteur()>=l.haut&&!S.exps.some(x=>x.lieu===l.id)).pop();if(!l||!g){ouvrirExps();return}fermer();partir(l.id,[g])}
+const versExps=()=>ouvrirExps();
 /* Ceux qui partent sortent par la porte du pied de la tour, ceux qui rentrent reviennent avec un sac */
 let marcheurs=[];
 function rentrent(x){x.eq.forEach((id,j)=>{const g=gob(id);if(g)marcheurs.push({g,x:-3.4,cible:-.25,j,attente:j*.6,ph:0,sac:1})})}
 function majMarcheurs(dt){for(const m of marcheurs){if(m.attente>0){m.attente-=dt;continue}const d=m.cible-m.x;m.dir=Math.sign(d);m.x+=m.dir*Math.min(Math.abs(d),.55*dt);m.ph+=dt*2.4;if(Math.abs(m.cible-m.x)<.01)m.fini=1}marcheurs=marcheurs.filter(m=>!m.fini)}
 function dessinerMarcheurs(){for(const m of marcheurs){if(m.attente>0)continue;const f=(m.sac?"p":"m")+((m.ph*2|0)%2);const z=.82+m.j*.1;
   ombrePied(m.x,0,z,.2);poser(imgGob(m.g,f,0,m.sac?1:0),m.x,Math.abs(Math.sin(m.ph*Math.PI*2))*.02,z,m.dir<0)}}
-function recit(id){const x=S.exps.find(x=>x.id===id);if(!x)return;const l=LIEUX.find(y=>y.id===x.lieu);const eq=x.eq.map(gob).filter(Boolean);
-  const fouineur=eq.some(g=>aTrait(g,"Fouineur"));let orG=x.prod*l.mul*(1+.25*(eq.length-1))*(fouineur?1.5:1);
-  const oeuf=S.premiereExp||Math.random()<l.oeuf*(fouineur?1.2:1)+.05*(eq.length-1);S.premiereExp=false;const lignes=[];
-  const a=eq[Math.floor(Math.random()*eq.length)];lignes.push(l.recits[Math.floor(Math.random()*l.recits.length)].replace("{a}",a.nom));
-  const avecTrait=eq.find(g=>g.traits.some(t=>RECITS_TRAIT[t])&&g!==a)||eq.find(g=>g.traits.some(t=>RECITS_TRAIT[t]));
-  if(avecTrait&&Math.random()<.8){const t=avecTrait.traits.find(t=>RECITS_TRAIT[t]);lignes.push(RECITS_TRAIT[t].replace("{a}",avecTrait.nom))}
-  if(oeuf)lignes.push("Et quelqu'un a trouvé un œuf. Personne ne sait à qui il était.");
-  const blesses=[];for(const g of eq){g.role=null;const p0=pctChef(g),n0=g.niv;if(gagnerXp(g,l.dur*1.5))setTimeout(()=>annonce(`${g.nom} · niveau ${g.niv}`,`Bonus de chef +${p0} % → +${pctChef(g)} %`,g),400);if(Math.random()<l.risque){g.blesse=maintenant()+40;blesses.push(g)}}
-  for(const b of blesses)lignes.push(`${b.nom} revient avec une bosse. Il dit que c'est la bosse des affaires. Repos : 40 s.`);
-  S.or+=orG;S.orTotal+=orG;if(oeuf)donnerOeuf(l.id,l.dur/2);(S.recits=S.recits||[]).push({lieu:l.court,txt:lignes[0],or:orG,oeuf:!!oeuf});if(S.recits.length>6)S.recits.shift();S.exps=S.exps.filter(y=>y!==x);majBadges();effet("piece");sauver();
-  feuille("recit",`<h2>${l.nom}</h2><p class="sous">${eq.map(g=>esc(g.nom)).join(", ")} ${eq.length>1?"sont rentrés":"est rentré"}.</p>
-  ${lignes.map(t=>`<p class="recit">${esc(t)}</p>`).join("")}
-  <div class="butin"><span>${pieceHTML}+${fmt(orG)}</span>${oeuf?"<span>Un œuf</span>":""}<span>+${Math.round(l.dur*1.5)} d'expérience chacun</span></div>
-  <div class="pile"><button class="bouton" data-act="exps">Repartir</button><button class="bouton second" data-fermer>Fermer</button></div>`)}
+function recit(id){const x=S.exps.find(x=>x.id===id);if(!x||!x.retour)return;const l=LIEUX.find(y=>y.id===x.lieu),eq=x.eq.map(gob).filter(Boolean);
+  const fouineur=eq.some(g=>aTrait(g,"Fouineur")),orG=x.prod*l.mul*(1+.25*(eq.length-1))*(fouineur?1.5:1);
+  const oeuf=S.premiereExp||Math.random()<l.oeuf*(fouineur?1.2:1)+.05*(eq.length-1);S.premiereExp=false;
+  const a=eq[Math.floor(Math.random()*eq.length)]||{nom:"Quelqu'un"};let ligne=l.recits[Math.floor(Math.random()*l.recits.length)].replace("{a}",a.nom);
+  const avecTrait=eq.find(g=>g.traits.some(t=>RECITS_TRAIT[t]));if(avecTrait&&Math.random()<.4)ligne=RECITS_TRAIT[avecTrait.traits.find(t=>RECITS_TRAIT[t])].replace("{a}",avecTrait.nom);
+  for(const g of eq){g.role=null;const p0=pctChef(g);if(gagnerXp(g,l.dur*1.5))setTimeout(()=>annonce(`${g.nom} · niveau ${g.niv}`,`Bonus de chef +${p0} % → +${pctChef(g)} %`,g),1200);
+    if(Math.random()<l.risque)g.blesse=maintenant()+40;else if(g.etage0!=null&&S.etages[g.etage0]&&!S.etages[g.etage0].chef)nommerChef(g,g.etage0);g.etage0=null}
+  S.or+=orG;S.orTotal+=orG;S.exps=S.exps.filter(y=>y!==x);(S.recits=S.recits||[]).push({lieu:l.court,txt:ligne,or:orG,oeuf:!!oeuf});if(S.recits.length>6)S.recits.shift();
+  fermer();const r=$("bExps").getBoundingClientRect();volerPieces(r.left+r.width/2,r.top+r.height/2,16);effet("grand");
+  annonce(`Retour ${DE[l.id]}`,`+${fmt(orG)} or${oeuf?" et un œuf":""} · +${Math.round(l.dur*1.5)} xp chacun`);
+  if(oeuf)setTimeout(()=>donnerOeuf(l.id,l.dur/2),700);dire(ligne,5);majCotes(true);sauver()}
 
 /* ---------- Le gong du roi ---------- */
 const gong={actif:false,t:0,coups:[],touche:0,rate:0,secoue:0};
@@ -1127,9 +1207,12 @@ function finGong(){gong.fini=true;const m=1+.25*gong.touche;if(gong.touche>0){fr
   $("scG").textContent=gong.touche?`Tout produit ×${m.toFixed(2).replace(".",",")} pendant 20 s`:"Rien cette fois";
   setTimeout(()=>{gong.actif=false;$("gong").classList.remove("vu")},1600);sauver()}
 $("cGong").addEventListener("pointerdown",frapperGong);
-$("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)montrer(b.dataset.ecran)});
-$("pMonte").addEventListener("click",()=>{choisir({t:"m"})});
-$("pExps").addEventListener("click",e=>{if(e.target.closest("button"))montrer("exps")});
+$("pMonte").addEventListener("click",()=>{if(S.or>=R.monte.prix(S.monte))ameliorerMonte();else dire(`Le troll monte ${fmt(debitMonte())}/s, la tour produit ${fmt(prodTotale())}/s. Son panneau, à droite de la tour, l'améliore.`,4)});
+$("bGobs").addEventListener("click",()=>{effet("clic");ouvrirGobs()});
+$("bExps").addEventListener("click",()=>{effet("clic");const x=S.exps.find(x=>x.retour);if(x)recit(x.id);else ouvrirExps()});
+$("bGong").addEventListener("click",()=>{if(gongEvt)ouvrirGong()});
+$("bQte").addEventListener("click",()=>{S.qte=S.qte===1?10:S.qte===10?"max":1;effet("clic");majCotes()});
+$("couveuse").addEventListener("click",e=>{const b=e.target.closest("[data-oeuf-id]");if(!b)return;const o=S.oeufs.find(o=>o.id===+b.dataset.oeufId);if(!o)return;if(o.pret)eclore(o.id);else{effet("clic");dire(`Cet œuf éclot dans ${dureeTxt(o.fin-maintenant())}.`,2.5)}});
 
 /* ---------- Classement ---------- */
 function rangs(){return[...AUTRES.map(a=>({...a})),{r:"nain",nom:"Toi",rec:Math.max(S.record,nb()),toi:1}].sort((a,b)=>b.rec-a.rec)}
@@ -1229,7 +1312,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden){sauver();i
   imgEtage(-1,0);for(let k=0;k<S.etages.length;k++)imgEtage(k,palVisuel(S.etages[k].n));imgEtage(9,0);imgEtage(10,2,0);
   travailler(1e9);$("chargement").hidden=true;$("jouer").disabled=false;
   carte(true);liste();
-  if(TEST){window.__tour={montrer,annonce,ecran:()=>ecran,S:()=>S,R,set:o=>Object.assign(S,o),demarrer,avancer,absence,construire,recruter,donnerOeuf,eclore,choisir,ouvrirGobs,ouvrirExps,incident,lancerPepite,attraperPepite,ouvrirGong,fermer,carte,fiche,nommerChef,gob,file:()=>file.length,travailler,anim:()=>anim,monte:()=>monte,debitMonte,prodTotale,eteindre,viserEtage,etat:()=>({W,H,TW,haut,bas,sol,defil})}}
+  if(TEST){window.__tour={annonce,ouvrirExps,partir,recit,majCotes,placementAuto,zones:()=>zones,objectif:()=>S.obj,S:()=>S,R,set:o=>Object.assign(S,o),demarrer,avancer,absence,construire,recruter,donnerOeuf,eclore,choisir,ouvrirGobs,ouvrirExps,incident,lancerPepite,attraperPepite,ouvrirGong,fermer,carte,fiche,nommerChef,gob,file:()=>file.length,travailler,anim:()=>anim,monte:()=>monte,debitMonte,prodTotale,eteindre,viserEtage,etat:()=>({W,H,TW,haut,bas,sol,defil})}}
   if(new URLSearchParams(location.search).has("jouer"))demarrer();else $("debut").classList.add("vu");
 })();
 requestAnimationFrame(boucle);
