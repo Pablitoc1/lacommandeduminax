@@ -236,7 +236,7 @@ a.carte-jeu:active{transform:scale(.97)}
 .cj-etage-face{fill:#26060d;stroke:#d6ad57;stroke-width:4;stroke-linejoin:round}
 .cj-etage-traits{stroke:#f2d690;stroke-width:2.4;stroke-linecap:round}
 .cj-etage-aiguille{stroke:#f2d690;stroke-width:4;stroke-linecap:round}
-.cj-aiguille-etage{rotate:-80deg;transform-origin:50% 87.5%;animation:cj-monte 6s var(--courbe) .6s infinite}
+.cj-aiguille-etage{transform-origin:50% 87.5%;animation:cj-monte 6s var(--courbe) .6s infinite}
 .cj-etage-pivot{fill:#d6ad57}
 @keyframes cj-monte{0%,100%{rotate:-80deg}30%{rotate:-30deg}55%{rotate:14deg}80%,90%{rotate:80deg}}
 .cj-portes{position:absolute;left:18%;right:18%;top:42%;bottom:30%;display:flex;gap:1cqi;padding:2cqi 2cqi 0;border:1cqi solid #d6ad57;border-bottom:0;border-radius:3cqi 3cqi 0 0}
