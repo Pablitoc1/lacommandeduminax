@@ -15,19 +15,19 @@ const SANS_3D = `(() => { const g = HTMLCanvasElement.prototype.getContext; HTML
 const SANS_LOGO = `(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return String(t).startsWith("webgl") && this.closest(".haut") ? null : g.call(this, t, ...a); }; })()`;
 
 type Variante = { depart?: string; css?: string; js?: string[]; reduit?: boolean };
-const NEIGE_FIXE = ".neige::before,.neige::after{animation:none!important}";
-const GUIRLANDE_FIXE = ".guirlande *{animation:none!important}";
+const NEIGE_IMAGE = `.neige::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3CradialGradient id='f'%3E%3Cstop offset='.6' stop-color='white' stop-opacity='.95'/%3E%3Cstop offset='1' stop-color='white' stop-opacity='0'/%3E%3C/radialGradient%3E%3Ccircle cx='20' cy='30' r='2.2' fill='url(%23f)'/%3E%3Ccircle cx='110' cy='70' r='2' fill='url(%23f)'/%3E%3Ccircle cx='60' cy='120' r='2.4' fill='url(%23f)'/%3E%3Ccircle cx='150' cy='150' r='1.9' fill='url(%23f)'/%3E%3Ccircle cx='165' cy='15' r='2.1' fill='url(%23f)'/%3E%3C/svg%3E")!important}.neige::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3CradialGradient id='f'%3E%3Cstop offset='.6' stop-color='white' stop-opacity='.95'/%3E%3Cstop offset='1' stop-color='white' stop-opacity='0'/%3E%3C/radialGradient%3E%3Ccircle cx='40' cy='50' r='3.2' fill='url(%23f)'/%3E%3Ccircle cx='190' cy='140' r='3' fill='url(%23f)'/%3E%3Ccircle cx='120' cy='220' r='3.6' fill='url(%23f)'/%3E%3C/svg%3E")!important}`;
+const NEIGE_PAS = ".neige::before{animation-timing-function:steps(180)!important}.neige::after{animation-timing-function:steps(260)!important}";
 const VARIANTES: Record<string, Variante> = {
   aucune: { depart: "/?periode=aucune" },
   noel: {},
-  sans3D: { js: [SANS_3D] },
-  neigeFixe: { css: NEIGE_FIXE },
   sansNeige: { css: ".neige{display:none!important}" },
-  guirlandeFixe: { css: GUIRLANDE_FIXE },
-  sansGuirlande: { css: ".guirlande{display:none!important}" },
-  neigeEtGuirlandeFixes: { css: NEIGE_FIXE + GUIRLANDE_FIXE },
-  sans3DneigeEtGuirlandeFixes: { js: [SANS_3D], css: NEIGE_FIXE + GUIRLANDE_FIXE },
-  sans3DsansNeigeNiGuirlande: { js: [SANS_3D], css: ".neige,.guirlande{display:none!important}" },
+  neigeImage: { css: NEIGE_IMAGE },
+  neigePas: { css: NEIGE_PAS },
+  neigeImagePas: { css: NEIGE_IMAGE + NEIGE_PAS },
+  neigeSansWillChange: { css: ".neige::before,.neige::after{will-change:auto!important}" },
+  neigeDemiHauteur: { css: ".neige{bottom:50%!important}" },
+  sans3DneigePas: { js: [SANS_3D], css: NEIGE_PAS },
+  sans3DneigeImage: { js: [SANS_3D], css: NEIGE_IMAGE },
   aucuneSans3D: { depart: "/?periode=aucune", js: [SANS_3D] },
 };
 
@@ -74,7 +74,7 @@ async function mesurer(page: Page, etiquette: string, v: Variante) {
           }),
       )
       .catch(() => ({ raf: -1, retard: -1 }));
-    if (etiquette === "neigeEtGuirlandeFixes" || etiquette === "sansGuirlande") {
+    if (etiquette === "neigeImage" && chemin === "/jungles") {
       const anims = await page
         .evaluate(() =>
           document.getAnimations().map((a) => {
