@@ -44,6 +44,19 @@ test("après les questions et le récap, chaque page retrouve son aspect (menu, 
   for (const chemin of [...Object.keys(pages), "/profil"]) {
     await page.goto(chemin);
     attendus[chemin] = await aspect(page);
+    // DIAGNOSTIC TEMPORAIRE
+    for (const attente of [0, 2000]) {
+      await page.waitForTimeout(attente);
+      console.log("NAV", chemin, attente, await page.evaluate(() => {
+        const n = document.querySelector<HTMLElement>("nav.barre.fixe");
+        if (!n) return "absente";
+        const r = n.getBoundingClientRect();
+        const enfants = [...n.children].map((c) => { const b = c.getBoundingClientRect(); return `${c.tagName}:${getComputedStyle(c).display}:${b.height.toFixed(1)}`; }).join(",");
+        const chaine: string[] = [];
+        for (let e: HTMLElement | null = n; e; e = e.parentElement) { const st = getComputedStyle(e); chaine.push(`${e.tagName}.${String(e.className).slice(0, 25)}[${st.display}|${st.position}|tr=${st.transform}|ct=${st.contain}|ov=${st.overflow}|h=${e.getBoundingClientRect().height.toFixed(0)}|st=${e.getAttribute("style") ?? ""}]`); }
+        return `r=${r.x},${r.y},${r.width}x${r.height} rects=${n.getClientRects().length} oh=${n.offsetHeight} enfants=${enfants} chaine=${chaine.join(" < ")}`;
+      }));
+    }
   }
 
   for (const [chemin, lien] of Object.entries(pages)) {
