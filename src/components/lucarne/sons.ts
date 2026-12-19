@@ -190,6 +190,10 @@ const EFFETS: Partial<Record<SonLucarne, (v: Voies, t: number, e?: Evenement) =>
     note(v, 80, t + 0.07, 0.12, 0.3, { vers: 45 });
     souffle(v, t + 0.07, 0.12, 0.12, { f: 2500 });
   },
+  bug: (v, t) => {
+    for (let i = 0; i < 5; i++) note(v, 300 + ((i * 7) % 5) * 260, t + i * 0.045, 0.04, 0.06, { forme: "square" });
+    souffle(v, t, 0.25, 0.08, { type: "highpass", f: 4000 });
+  },
   grosbras: (v, t) => {
     souffle(v, t, 0.6, 0.28, { type: "lowpass", f: 220, q: 0.6, attaque: 0.06 });
     note(v, 62, t, 0.5, 0.3, { vers: 44 });

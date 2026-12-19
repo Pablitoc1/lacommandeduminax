@@ -27,7 +27,7 @@ describe("le match", () => {
 
   it("neuf figurines de départ et sept à gagner, chacune avec un surnom, un pouvoir et des mesures", () => {
     expect(FIGURINES.map((f) => f.id)).toEqual([...IDS_FIGURINES]);
-    expect([IDS_DE_BASE.length, IDS_A_GAGNER.length]).toEqual([9, 7]);
+    expect([IDS_DE_BASE.length, IDS_A_GAGNER.length]).toEqual([9, 8]);
     for (const f of FIGURINES) {
       expect(f.nom).toMatch(/^(Le |La |L')/);
       expect(f.pouvoir.length).toBeGreaterThan(0);
@@ -86,8 +86,8 @@ describe("le match", () => {
     }
   });
 
-  it("les sept personnages à gagner jouent un match jusqu'au bout, pouvoirs compris", () => {
-    const paires: [IdFigurine, IdFigurine][] = [["rat", "controleur"], ["troll", "livreur"], ["arbitre", "dore"], ["pere-noel", "rat"], ["dore", "arbitre"], ["dore", "dore"]];
+  it("les huit personnages à gagner jouent un match jusqu'au bout, pouvoirs compris", () => {
+    const paires: [IdFigurine, IdFigurine][] = [["rat", "controleur"], ["fee", "troll"], ["troll", "livreur"], ["arbitre", "dore"], ["pere-noel", "rat"], ["dore", "arbitre"], ["dore", "dore"]];
     for (const [a, b] of paires) {
       const m = creerMatch(a, b);
       m.joueurs[0].ia = creerIA(0.7);
@@ -128,6 +128,14 @@ describe("le match", () => {
     m = lancer("pere-noel");
     expect(m.joueurs[1].glaceT).toBeGreaterThan(4.9);
     expect(m.neige).toBeGreaterThan(4.9);
+
+    // La Fée : l'adversaire qui pousse à droite part à gauche.
+    m = lancer("fee");
+    expect(m.joueurs[1].bugT).toBeGreaterThan(3.9);
+    const bug = m.joueurs[1], x0 = bug.x;
+    bug.entree.d = true;
+    for (let t = 0; t < 0.5; t += PAS) pas(m, PAS);
+    expect(bug.x).toBeLessThan(x0);
 
     m = lancer("rat");
     expect(m.joueurs[0].sprintT).toBeGreaterThan(2.9);

@@ -154,6 +154,10 @@ export function creerScene(toiles: Toiles) {
       case "amende":
         texte(x, y, "Amende");
         break;
+      case "bug":
+        poussiere(x, y - 0.6, 14, "#5ef2ff", 3);
+        texte(x, y, "Bug", "#5ef2ff");
+        break;
       case "carton":
         poussiere(x, 1.5, 20, "#ff3b3b", 4);
         texte(x, y, "Carton rouge", "#ff4a4a");
@@ -385,6 +389,26 @@ export function creerScene(toiles: Toiles) {
     c.strokeStyle = "#7d5a30";
     c.lineWidth = 0.04;
     c.strokeRect(-0.4, -0.3, 0.8, 0.6);
+    c.restore();
+  }
+
+  /** Le bug de la Fée : un petit écran qui grésille au-dessus de la tête. */
+  function ecranBug(c: CanvasRenderingContext2D, x: number, y: number, t: number, calme: boolean) {
+    c.save();
+    c.translate(x + (calme ? 0 : Math.round(Math.sin(t * 37)) * 0.04), y);
+    c.scale(1.4, 1.4);
+    c.fillStyle = "#d1cfc5";
+    c.beginPath();
+    c.roundRect(-0.36, -0.28, 0.72, 0.56, 0.1);
+    c.fill();
+    c.fillStyle = "#04060b";
+    c.fillRect(-0.28, -0.2, 0.56, 0.4);
+    const k = calme ? 0 : Math.floor(t * 12);
+    for (let i = 0; i < 4; i++) {
+      c.fillStyle = (i + k) % 3 === 0 ? "#ff4fd8" : "#5ef2ff";
+      const l = 0.18 + (((i * 7 + k * 3) % 5) / 5) * 0.34;
+      c.fillRect(-0.26 + (((i * 5 + k) % 4) / 4) * (0.5 - l), -0.17 + i * 0.09, l, 0.05);
+    }
     c.restore();
   }
 
@@ -790,6 +814,7 @@ export function creerScene(toiles: Toiles) {
       }
       const h = cercles(p)[0];
       if (p.amende > 0) ticket(cd, h.x, h.y + h.r * 0.85, o.calme ? 0 : Math.sin(t * 7) * 0.12);
+      if (p.bugT > 0) ecranBug(cd, h.x, h.y + h.r + 0.45, t, !!o.calme);
       if (p.chatSurTete > 0) petitChat(cd, h.x, h.y + h.r * 0.95, Math.sin(t * 10) * 0.15, 0.85);
       if (p.sonne > 0) etoiles(cd, h.x, h.y + h.r + (p.chatSurTete > 0 ? 0.5 : 0.15), t);
       if (p.arme > 0) {
