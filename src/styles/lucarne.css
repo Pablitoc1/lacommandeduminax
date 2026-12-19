@@ -60,6 +60,7 @@ html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *))
 .lu-grille img{width:100%;height:100%;display:block}
 .lu-grille [aria-checked=true]{box-shadow:0 0 0 3px var(--lu-jaune);transform:scale(1.08)}
 .lu-grille[data-nombre=beaucoup]{grid-template-columns:repeat(8,minmax(0,1fr))}
+.lu-grille[data-nombre=tres]{grid-template-columns:repeat(9,minmax(0,1fr))}
 /* Les personnages à gagner : en ombre, avec un cadenas, tant que leur objectif n'est pas atteint. */
 .lu-grille button[data-verrou]{position:relative;background:#1b2050;overflow:visible}
 .lu-grille [data-verrou] img{filter:brightness(0) opacity(.55);border-radius:50%}

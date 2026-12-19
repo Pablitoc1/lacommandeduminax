@@ -35,6 +35,7 @@ export const BONNETS = {
   // Les personnages à débloquer de La lucarne (pas des membres). Le Père Noël a déjà le sien.
   rat: { c: [0, 1.66, -0.04], r: 0.44, ax: -0.3, az: 0.12, cote: 1, sans: ["// casquette à l'envers"] },
   controleur: { c: [0, 1.62, -0.03], r: 0.46, ax: -0.3, az: -0.12, cote: -1 },
+  fee: { c: [0, 1.78, -0.03], r: 0.5, ax: -0.25, az: 0.1, cote: 1, sans: ["// antenne"] },
   troll: { c: [0, 1.62, -0.03], r: 0.47, ax: -0.28, az: 0.12, cote: 1, sans: ["// touffe sur le crâne"] },
   livreur: { c: [0, 1.66, -0.03], r: 0.47, ax: -0.3, az: -0.12, cote: -1, sans: ["// casquette à visière"] },
   arbitre: { c: [0, 1.66, -0.03], r: 0.47, ax: -0.3, az: 0.12, cote: 1, sans: ["// chignon"] },

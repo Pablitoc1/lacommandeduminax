@@ -34,7 +34,7 @@ export const PAS = 1 / 120;
 
 /** Les neuf figurines de départ, puis celles qu'on gagne avec un objectif (src/lib/lucarne/objectifs.ts). */
 export const IDS_DE_BASE = ["nain", "gobelin", "chat", "parrain", "randonneur", "coureur", "gorille", "ours", "durag"] as const;
-export const IDS_A_GAGNER = ["rat", "controleur", "troll", "livreur", "arbitre", "dore", "pere-noel"] as const;
+export const IDS_A_GAGNER = ["rat", "controleur", "fee", "troll", "livreur", "arbitre", "dore", "pere-noel"] as const;
 export const IDS_FIGURINES = [...IDS_DE_BASE, ...IDS_A_GAGNER] as const;
 export type IdFigurine = (typeof IDS_FIGURINES)[number];
 export const estIdFigurine = (x: unknown): x is IdFigurine => typeof x === "string" && (IDS_FIGURINES as readonly string[]).includes(x);
@@ -77,6 +77,7 @@ export const FIGURINES: readonly Figurine[] = [
   // Les personnages à gagner (le PO, 19/12) : ce ne sont pas des membres, ils portent leur rôle.
   { id: "rat", nom: "Le Rat", gabarit: 2.35, v: 1.15, s: 1.08, f: 0.9, pouvoir: "Le sprint", texte: "Deux fois plus vite pendant 3 secondes, le ballon collé au pied.", proportions: { hr: 0.52, cou: -0.31, hanche: -1.1, larg: 0.4, tete: 1.45, corps: 0.8, bas: -1.44 } },
   { id: "controleur", nom: "Le Contrôleur", gabarit: 2.5, v: 0.95, s: 0.95, f: 1.05, pouvoir: "L'amende", texte: "L'adversaire reste figé 2 secondes et perd sa jauge.", proportions: { hr: 0.55, cou: -0.26, hanche: -1.12, larg: 0.38, tete: 1.45, corps: 0.8, bas: -1.47 } },
+  { id: "fee", nom: "La Fée", gabarit: 2.4, v: 1.08, s: 1.1, f: 0.92, pouvoir: "Le bug", texte: "L'écran bugue : l'adversaire a les commandes à l'envers 4 secondes.", proportions: { hr: 0.62, cou: -0.48, hanche: -1.04, larg: 0.36, tete: 1.12, corps: 0.9, bas: -1.44 } },
   { id: "troll", nom: "Le Troll", gabarit: 2.75, v: 0.88, s: 0.9, f: 1.22, pouvoir: "Les gros bras", texte: "Un bras de troll sort du sol et bouche ton but 4 secondes.", proportions: { hr: 0.55, cou: -0.34, hanche: -1.1, larg: 0.42, tete: 1.4, corps: 0.82, bas: -1.43 } },
   { id: "livreur", nom: "La Livreuse", gabarit: 2.5, v: 1.1, s: 1, f: 1, pouvoir: "La commande", texte: "Un colis tombe du ciel sur l'adversaire : sonné 2 secondes.", proportions: { hr: 0.55, cou: -0.27, hanche: -1.1, larg: 0.4, tete: 1.45, corps: 0.8, bas: -1.44 } },
   { id: "arbitre", nom: "L'Arbitre", gabarit: 2.5, v: 1, s: 1, f: 1.05, pouvoir: "Carton rouge", texte: "L'adversaire sort du terrain pendant 3 secondes.", proportions: { hr: 0.55, cou: -0.27, hanche: -1.1, larg: 0.4, tete: 1.45, corps: 0.8, bas: -1.44 } },
@@ -123,6 +124,8 @@ export type Joueur = {
   amende: number;
   exclu: number;
   glaceT: number;
+  /** Le bug de la Fée : gauche et droite inversées. */
+  bugT: number;
   /** Le tir armé : celui de la figurine, ou celui que la Figurine d'or a copié. */
   armeId: IdFigurine | null;
   grandT: number;
@@ -211,6 +214,7 @@ export type TypeEvenement =
   | "atterrit"
   | "sprint"
   | "amende"
+  | "bug"
   | "grosbras"
   | "colis"
   | "livre"
@@ -286,6 +290,7 @@ function creerJoueur(id: IdFigurine, cote: Cote): Joueur {
     amende: 0,
     exclu: 0,
     glaceT: 0,
+    bugT: 0,
     armeId: null,
     grandT: 0,
     echelle: 1,
@@ -363,6 +368,7 @@ export function engagement(m: Match, vers: number) {
     p.amende = 0;
     p.sprintT = 0;
     p.glaceT = 0;
+    p.bugT = 0;
     p.exclu = 0;
     p.chatSurTete = 0;
     p.attire = 0;
@@ -477,6 +483,11 @@ function pouvoir(m: Match, p: Joueur): boolean {
       o.vx = o.vy = 0;
       o.frappeT = 0;
       o.arme = 0;
+      break;
+    case "fee":
+      o.bugT = 4;
+      o.flash = 1;
+      evt(m, { type: "bug", x: o.x, y: o.cou * 2 + 1.8 });
       break;
     case "pere-noel":
       o.glaceT = 5;
@@ -605,6 +616,7 @@ function pasJoueur(m: Match, p: Joueur, dt: number) {
   p.sprintT = Math.max(0, p.sprintT - dt);
   p.amende = Math.max(0, p.amende - dt);
   p.glaceT = Math.max(0, p.glaceT - dt);
+  p.bugT = Math.max(0, p.bugT - dt);
   // Carton rouge : hors du terrain, puis retour devant son but.
   if (p.exclu > 0) {
     p.exclu -= dt;
@@ -628,6 +640,7 @@ function pasJoueur(m: Match, p: Joueur, dt: number) {
   if (m.etat === "jeu") p.jauge = Math.min(1, p.jauge + dt * R.jaugeParSeconde);
 
   let dir = (e.d ? 1 : 0) - (e.g ? 1 : 0);
+  if (p.bugT > 0) dir = -dir;
   let peutAgir = m.etat === "jeu";
   if (p.sonne > 0) {
     p.sonne -= dt;
