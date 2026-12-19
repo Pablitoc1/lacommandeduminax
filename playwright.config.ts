@@ -45,7 +45,7 @@ const projets: Project[] = suiteEdition
       // Prépare la base (édition ouverte, compte administrateur) avec le navigateur du job.
       { name: "preparation", testMatch: /preparation\.setup\.ts/, use: { ...(process.env.NAVIGATEUR === "webkit" ? iphone : ordinateur), ...sansDecor } },
       // Téléphone d'abord : iPhone (Safari / WebKit), 390 px de large.
-      { name: "iphone", use: { ...iphone, ...sansDecor }, dependencies: ["preparation"], testMatch: /navigation\.spec|profil\.spec|tierlist\.spec/ }, // DIAGNOSTIC TEMPORAIRE
+      { name: "iphone", use: { ...iphone, ...sansDecor }, dependencies: ["preparation"] },
       { name: "ordinateur", use: { ...ordinateur, ...sansDecor }, dependencies: ["preparation"] },
     ];
 
