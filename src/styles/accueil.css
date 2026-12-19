@@ -199,6 +199,11 @@ a.carte-jeu:active{transform:scale(.96)}
 .cj-etage-pivot{fill:#d6ad57}
 @keyframes cj-monte{0%,100%{rotate:-84deg}30%{rotate:-36deg}55%{rotate:12deg}80%{rotate:84deg}90%{rotate:84deg}}
 /* La dernière carte : tous les jeux. */
+.carte-jeu[data-jeu=lucarne]{background:#0b1030;color:#f6f4ff;background-image:radial-gradient(ellipse 80% 55% at 50% 118%,rgb(46 125 79 / .9),transparent 70%),radial-gradient(circle at 85% 12%,rgb(255 210 63 / .25),transparent 30%)}
+.cj-ballon{width:3.5rem;overflow:visible;animation:cj-rebond 2.4s var(--courbe) .4s infinite}
+.cj-ballon-cuir{fill:#f6f4ff;stroke:#1c2150;stroke-width:2}
+.cj-ballon-pan{fill:#1c2150;stroke:#1c2150;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@keyframes cj-rebond{0%,60%,100%{translate:0 0}30%{translate:0 -10px}}
 .carte-jeu[data-jeu=tous]{background:none;box-shadow:none;border:var(--filet) solid var(--trait)}
 .carte-jeu[data-jeu=tous] .carte-jeu-nom{font-family:var(--police);font-weight:var(--fort);letter-spacing:var(--ajuste)}
 .carte-jeu[data-jeu=tous] .ic{width:2.25rem;height:2.25rem;stroke-width:1.6}
@@ -312,6 +317,6 @@ a.carte-jeu:active{transform:scale(.96)}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .perso canvas,.perso img,.phrase>span,.cj-cadran-aiguille{animation:none;transition:none}
+  .perso canvas,.perso img,.phrase>span,.cj-cadran-aiguille,.cj-ballon{animation:none;transition:none}
   .carte-jeu{transition:none}
 }

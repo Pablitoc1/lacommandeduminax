@@ -141,6 +141,13 @@
       "when": 1797628966684,
       "tag": "0019_figurine_perso",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797639944469,
+      "tag": "0020_lucarne",
+      "breakpoints": true
     }
   ]
 }

@@ -5,7 +5,7 @@ import { FIGURINES_BANDE, teteFigurine } from "@/lib/tierlist";
 import { Icone } from "@/components/ui/Icone";
 import type { CarteJeu as Carte, IdJeu } from "./cartes";
 
-/** Le dessin de chaque jeu, dans sa matière : le parrain dans l'ombre, la balance de comptoir, l'ardoise, le ticket de la file, le nain du quiz, le cadran de l'ascenseur, le rat qui court. */
+/** Le dessin de chaque jeu, dans sa matière : le parrain dans l'ombre, la balance de comptoir, l'ardoise, le ticket de la file, le nain du quiz, le cadran de l'ascenseur, le rat qui court, le ballon de La lucarne. */
 function Dessin({ id }: { id: IdJeu }) {
   switch (id) {
     case "contrat":
@@ -49,6 +49,14 @@ function Dessin({ id }: { id: IdJeu }) {
       );
     case "course":
       return <img className="cj-parrain cj-coureur" src={portraitFigurine("coureur", 256)} alt="" width={256} height={256} loading="lazy" />;
+    case "lucarne":
+      return (
+        <svg className="cj-ballon" viewBox="0 0 64 64">
+          <circle className="cj-ballon-cuir" cx="32" cy="32" r="28" />
+          <path className="cj-ballon-pan" d="M32 21l10.5 7.6-4 12.4h-13l-4-12.4z" />
+          <path className="cj-ballon-pan" d="M32 4.5V12M8 23l6 4.5M56 23l-6 4.5M17 54l4-7M47 54l-4-7" />
+        </svg>
+      );
   }
 }
 

@@ -1,0 +1,319 @@
+"use client";
+
+/* eslint-disable @next/next/no-img-element -- portraits déjà à la bonne taille */
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { FIGURINE_BASE, lirePerso, portraitFigurine } from "@/lib/figurines";
+import { FIGURINES, PAR_ID, type IdFigurine } from "@/lib/lucarne/regles";
+import { habitDeSaison } from "@/components/site/periode";
+import { demarrerMoteur, type Moteur, type Tableau, type Touche } from "./moteur";
+import type { Match } from "@/lib/lucarne/regles";
+
+/** Le portrait d'une figurine de La lucarne (habit de saison compris). */
+export const portrait = (id: string) => portraitFigurine(id, 128, habitDeSaison());
+
+/** Le portrait d'un joueur du classement ou d'un salon : figurine de l'atelier, de la bande, ou la base. */
+export function teteJoueur(f: string | null): string {
+  if (!f) return portraitFigurine(FIGURINE_BASE, 128);
+  return lirePerso(f) ? portraitFigurine(f, 128) : portrait(f);
+}
+
+const suivreToucher = (rappel: () => void) => {
+  const m = matchMedia("(pointer: coarse)");
+  m.addEventListener("change", rappel);
+  return () => m.removeEventListener("change", rappel);
+};
+/** Vrai au téléphone et à la tablette : les boutons du match apparaissent. */
+export const useTactile = () => useSyncExternalStore(suivreToucher, () => matchMedia("(pointer: coarse)").matches, () => false);
+
+/** Le moteur, démarré une fois avec ses trois toiles ; il prévient quand le tableau change et quand le match finit. */
+export function useScene(tactile: boolean, surFin: (m: Match) => void) {
+  const racine = useRef<HTMLDivElement>(null);
+  const fond = useRef<HTMLCanvasElement>(null);
+  const gl = useRef<HTMLCanvasElement>(null);
+  const devant = useRef<HTMLCanvasElement>(null);
+  const moteur = useRef<Moteur | null>(null);
+  const [etat, setEtat] = useState<"chargement" | "pret" | "echec">("chargement");
+  const [tableau, setTableau] = useState<Tableau | null>(null);
+  const tactileRef = useRef(tactile);
+  const finRef = useRef(surFin);
+  useEffect(() => {
+    tactileRef.current = tactile;
+    finRef.current = surFin;
+  });
+
+  useEffect(() => {
+    const m = demarrerMoteur({
+      toiles: { fond: fond.current!, gl: gl.current!, devant: devant.current! },
+      racine: racine.current!,
+      tactile: () => tactileRef.current,
+      surPret: () => setEtat("pret"),
+      surEchec: () => setEtat("echec"),
+      surTableau: setTableau,
+      surFin: (x) => finRef.current(x),
+    });
+    if (!m) {
+      setEtat("echec");
+      return;
+    }
+    moteur.current = m;
+    const observateur = new ResizeObserver(() => m.mesurer());
+    observateur.observe(racine.current!);
+    return () => {
+      observateur.disconnect();
+      m.arreter();
+      moteur.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    moteur.current?.mesurer();
+  }, [tactile]);
+
+  const toiles = (
+    <>
+      <canvas ref={fond} className="lu-toile" aria-hidden="true" />
+      <canvas ref={gl} className="lu-toile" aria-hidden="true" />
+      <canvas ref={devant} className="lu-toile" aria-hidden="true" />
+    </>
+  );
+  return { racine, moteur, etat, tableau, toiles };
+}
+
+const TOUCHES: Record<string, Touche> = {
+  ArrowLeft: "g",
+  KeyA: "g",
+  KeyQ: "g",
+  ArrowRight: "d",
+  KeyD: "d",
+  ArrowUp: "saut",
+  KeyW: "saut",
+  KeyZ: "saut",
+  Space: "frappe",
+  KeyK: "frappe",
+  Enter: "pouvoir",
+  KeyE: "pouvoir",
+  ShiftLeft: "pouvoir",
+};
+
+/** Le clavier pendant le match. `pause` : Échap ou P (rien si une feuille est ouverte). */
+export function useClavier(actif: boolean, moteur: React.RefObject<Moteur | null>, pause?: () => void) {
+  const pauseRef = useRef(pause);
+  useEffect(() => {
+    pauseRef.current = pause;
+  });
+  useEffect(() => {
+    if (!actif) return;
+    const bas = (e: KeyboardEvent) => {
+      if (document.querySelector("dialog[open]")) return;
+      if (e.code === "Escape" || e.code === "KeyP") {
+        if (pauseRef.current) {
+          e.preventDefault();
+          pauseRef.current();
+        }
+        return;
+      }
+      const t = TOUCHES[e.code];
+      if (!t) return;
+      e.preventDefault();
+      moteur.current?.appuyer(t, true);
+    };
+    const haut = (e: KeyboardEvent) => {
+      const t = TOUCHES[e.code];
+      if (t) moteur.current?.appuyer(t, false);
+    };
+    const tout = () => (["g", "d", "saut", "frappe", "pouvoir"] as const).forEach((t) => moteur.current?.appuyer(t, false));
+    addEventListener("keydown", bas);
+    addEventListener("keyup", haut);
+    addEventListener("blur", tout);
+    return () => {
+      removeEventListener("keydown", bas);
+      removeEventListener("keyup", haut);
+      removeEventListener("blur", tout);
+      tout();
+    };
+  }, [actif, moteur]);
+}
+
+const minutes = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+/** Le haut du match : les deux joueurs, leur jauge de pouvoir, le score et le temps. */
+export function Hud({ tableau, gauche, droite, children }: { tableau: Tableau | null; gauche: { perso: IdFigurine; nom: string }; droite: { perso: IdFigurine; nom: string }; children?: ReactNode }) {
+  const t = tableau ?? { buts: [0, 0], secondes: 60, butEnOr: false, jauges: [0, 0] };
+  return (
+    <div className="lu-hud">
+      {[gauche, droite].map((j, k) => (
+        <div key={k} className="lu-joueur" data-cote={k ? "droite" : "gauche"}>
+          <img className="lu-portrait" src={portrait(j.perso)} alt="" />
+          <div>
+            <div className="lu-nom">{j.nom}</div>
+            <div className="lu-jauge" data-pleine={t.jauges[k] >= 1}>
+              <i style={{ width: `${t.jauges[k] * 100}%` }} />
+            </div>
+          </div>
+        </div>
+      ))}
+      <div className="lu-tableau" aria-live="polite">
+        <div className="lu-score">
+          <span className="cache">Score </span>
+          {t.buts[0]} - {t.buts[1]}
+        </div>
+        <div className="lu-temps" data-or={t.butEnOr}>
+          {t.butEnOr ? "But en or" : minutes(t.secondes)}
+        </div>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+const ICONES: Record<Touche, ReactNode> = {
+  g: <path d="M15 5l-7 7 7 7" />,
+  d: <path d="M9 5l7 7-7 7" />,
+  saut: <path d="M12 19V5M6 11l6-6 6 6" />,
+  frappe: (
+    <>
+      <path d="M6 4v9l-2 4h9l4-2h3" />
+      <circle cx="19" cy="9" r="2.6" />
+    </>
+  ),
+  pouvoir: null,
+};
+const NOMS: Record<Touche, string> = { g: "Gauche", d: "Droite", saut: "Sauter", frappe: "Frapper", pouvoir: "Pouvoir" };
+
+/** Les boutons du match au toucher : chaque doigt garde sa touche, plusieurs à la fois ; on glisse d'une flèche à l'autre. */
+export function Commandes({ moteur, perso, jauge }: { moteur: React.RefObject<Moteur | null>; perso: IdFigurine; jauge: number }) {
+  const zone = useRef<HTMLDivElement>(null);
+  const doigts = useRef(new Map<number, HTMLElement>());
+
+  useEffect(() => {
+    const z = zone.current!;
+    const doigtsPris = doigts.current;
+    const sous = (x: number, y: number) => (document.elementFromPoint(x, y)?.closest("[data-t]") as HTMLElement | null) ?? null;
+    const appuyer = (id: number, el: HTMLElement) => {
+      doigtsPris.set(id, el);
+      el.dataset.appui = "";
+      moteur.current?.appuyer(el.dataset.t as Touche, true);
+    };
+    const relacher = (id: number) => {
+      const el = doigtsPris.get(id);
+      if (!el) return;
+      delete el.dataset.appui;
+      doigtsPris.delete(id);
+      moteur.current?.appuyer(el.dataset.t as Touche, false);
+    };
+    const bas = (e: PointerEvent) => {
+      const el = sous(e.clientX, e.clientY);
+      if (!el) return;
+      e.preventDefault();
+      appuyer(e.pointerId, el);
+      try {
+        z.setPointerCapture(e.pointerId);
+      } catch {
+        /* rien */
+      }
+    };
+    const bouge = (e: PointerEvent) => {
+      const avant = doigtsPris.get(e.pointerId);
+      if (!avant) return;
+      const el = sous(e.clientX, e.clientY);
+      if (!el || el === avant) return;
+      const fleche = (x: HTMLElement) => x.dataset.t === "g" || x.dataset.t === "d";
+      if (fleche(avant) && fleche(el)) {
+        relacher(e.pointerId);
+        appuyer(e.pointerId, el);
+      }
+    };
+    const fin = (e: PointerEvent) => relacher(e.pointerId);
+    const menu = (e: Event) => e.preventDefault();
+    z.addEventListener("pointerdown", bas);
+    z.addEventListener("pointermove", bouge);
+    for (const ev of ["pointerup", "pointercancel", "lostpointercapture"] as const) z.addEventListener(ev, fin);
+    z.addEventListener("contextmenu", menu);
+    return () => {
+      for (const id of [...doigtsPris.keys()]) relacher(id);
+      z.removeEventListener("pointerdown", bas);
+      z.removeEventListener("pointermove", bouge);
+      for (const ev of ["pointerup", "pointercancel", "lostpointercapture"] as const) z.removeEventListener(ev, fin);
+      z.removeEventListener("contextmenu", menu);
+    };
+  }, [moteur]);
+
+  const bouton = (t: Touche) => (
+    <button key={t} type="button" className="lu-touche" data-t={t} aria-label={NOMS[t]} data-son="aucun" tabIndex={-1}>
+      {t === "pouvoir" ? (
+        <>
+          <img src={portrait(perso)} alt="" />
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="18" cy="18" r="15" strokeDasharray="94.2" strokeDashoffset={94.2 * (1 - jauge)} />
+          </svg>
+        </>
+      ) : (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          {ICONES[t]}
+        </svg>
+      )}
+    </button>
+  );
+  return (
+    <div className="lu-commandes" ref={zone}>
+      <div className="lu-pave">{(["g", "d"] as const).map(bouton)}</div>
+      <div className="lu-pave lu-pave-droit" data-pret={jauge >= 1}>
+        {(["pouvoir", "frappe", "saut"] as const).map(bouton)}
+      </div>
+    </div>
+  );
+}
+
+/** L'aide du clavier, sous le terrain à l'ordinateur. */
+export function AideClavier() {
+  return (
+    <p className="lu-aide">
+      <kbd>←</kbd> <kbd>→</kbd> bouger · <kbd>↑</kbd> sauter · <kbd>Espace</kbd> frapper · <kbd>Entrée</kbd> pouvoir
+    </p>
+  );
+}
+
+/** La fiche d'une figurine : nom, pouvoir, phrase, trois jauges. */
+export function Fiche({ id }: { id: IdFigurine }) {
+  const f = PAR_ID[id];
+  const barre = (v: number) => <i style={{ "--v": `${Math.round(((v - 0.85) / 0.4) * 100)}%` } as React.CSSProperties} />;
+  return (
+    <div className="lu-carte lu-fiche">
+      <b>{f.nom}</b>
+      <span className="lu-pv">{f.pouvoir}</span>
+      <p>{f.texte}</p>
+      <div className="lu-stats">
+        <span>Vitesse</span>
+        {barre(f.v)}
+        <span>Saut</span>
+        {barre(f.s)}
+        <span>Frappe</span>
+        {barre(f.f)}
+      </div>
+    </div>
+  );
+}
+
+/** Les neuf figurines, en ronds. */
+export function Grille({ choisie, choisir }: { choisie: IdFigurine; choisir: (id: IdFigurine) => void }) {
+  return (
+    <div className="lu-grille" role="radiogroup" aria-label="Figurine">
+      {FIGURINES.map((f) => (
+        <button key={f.id} type="button" role="radio" aria-checked={f.id === choisie} aria-label={f.nom} onClick={() => choisir(f.id)}>
+          <img src={portrait(f.id)} alt="" />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** L'écran de chargement, et ce qu'on dit si la 3D ne marche pas. */
+export function Chargement({ etat }: { etat: "chargement" | "pret" | "echec" }) {
+  if (etat === "pret") return null;
+  return (
+    <div className="lu-chargement" aria-busy={etat === "chargement"}>
+      <span>La lucarne</span>
+      {etat === "echec" && <p>Ce navigateur ne sait pas afficher la 3D.</p>}
+    </div>
+  );
+}

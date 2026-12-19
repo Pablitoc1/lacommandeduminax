@@ -18,6 +18,8 @@ describe("ambiance de chaque page", () => {
     expect(ambiancePour("/jouer/nain")).toBe("nain");
     expect(ambiancePour("/jouer/etage")).toBe("etage");
     expect(ambiancePour("/jeux/course-du-rat")).toBe("course");
+    expect(ambiancePour("/jeux/lucarne")).toBe("lucarne");
+    expect(ambiancePour("/jeux/lucarne/ABCD")).toBe("lucarne");
     expect(ambiancePour("/jungles")).toBe("jungles");
     expect(ambiancePour("/historique/2025")).toBe("jungles");
   });

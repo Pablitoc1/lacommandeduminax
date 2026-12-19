@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { lireCode } from "@/lib/balance";
 import { nomsFigurines } from "@/lib/bande";
@@ -11,16 +12,30 @@ import { Chargement } from "@/components/ui/Chargement";
 import { modeSimulation } from "@/server/mode";
 import * as etage from "@/server/salons/etage/service";
 import * as file from "@/server/salons/file/service";
+import * as lucarne from "@/server/salons/lucarne/service";
 import * as nain from "@/server/salons/nain/service";
 import { identiteDuCompte, jetonAppareil } from "@/server/salons/joueur";
 import { existe, joueurPresent } from "@/server/salons/service";
 
-/** Un code mène au salon de n'importe quel jeu en direct : La balance, La file, Le nain et les 5 questions ou Dernier étage. */
+/** Un code mène au salon de n'importe quel jeu en direct : La balance, La file, Le nain et les 5 questions, Dernier étage ou La lucarne (son écran plein écran). */
 export async function generateMetadata({ params }: PageProps<"/jouer/[code]">): Promise<Metadata> {
   const code = lireCode((await params).code) ?? "";
-  const jeu = code && file.existe(code) ? "La file" : code && nain.existe(code) ? "Le nain et les 5 questions" : code && etage.existe(code) ? "Dernier étage" : "La balance";
+  const jeu =
+    code && file.existe(code)
+      ? "La file"
+      : code && nain.existe(code)
+        ? "Le nain et les 5 questions"
+        : code && etage.existe(code)
+          ? "Dernier étage"
+          : code && lucarne.existe(code)
+            ? "La lucarne"
+            : "La balance";
   const titre =
-    jeu === "Le nain et les 5 questions" ? "Le nain et les 5 questions : je te défie" : jeu === "Dernier étage" ? "Dernier étage : monte avec nous" : `Rejoins ma partie de ${jeu}`;
+    jeu === "Le nain et les 5 questions" || jeu === "La lucarne"
+      ? `${jeu} : je te défie`
+      : jeu === "Dernier étage"
+        ? "Dernier étage : monte avec nous"
+        : `Rejoins ma partie de ${jeu}`;
   const apercu = { title: titre, description: code ? `Code ${code}, sans compte.` : "Sans compte." };
   return {
     title: jeu,
@@ -41,6 +56,7 @@ export default function PageSalon({ params }: PageProps<"/jouer/[code]">) {
 async function Contenu({ params }: { params: PageProps<"/jouer/[code]">["params"] }) {
   await connection();
   const code = lireCode((await params).code) ?? "";
+  if (code && lucarne.existe(code)) redirect(`/jeux/lucarne/${code}`);
   const [compte, jeton] = await Promise.all([modeSimulation() ? null : identiteDuCompte(), jetonAppareil()]);
   const identite = compte ? { nom: compte.nom, figurine: compte.figurine } : null;
   const noms = nomsFigurines();
