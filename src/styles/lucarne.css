@@ -1,7 +1,8 @@
 /* La lucarne (docs/design/lucarne/) : plein écran, la nuit sur le city, rien ne défile. Classes lu-. */
 @font-face{font-family:Bungee;src:url(/polices/bungee.woff2) format("woff2");font-display:swap}
 
-html:has(.lu-page),html:has(.lu-page) body{height:100%;overflow:hidden;overscroll-behavior:none}
+/* Next garde la page quittée dans le document (display: none) : sans ce filtre, plus rien ne défile ensuite sur le site. */
+html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *)),html:has(.lu-page:not([style*="display: none"]):not([style*="display: none"] *)) body{height:100%;overflow:hidden;overscroll-behavior:none}
 .lu-page{--lu-nuit:#0b1030;--lu-jaune:#ffd23f;--lu-rose:#ff5fa2;--lu-bleu:#1fb5a8;--lu-blanc:#f6f4ff;--lu-doux:#b9bde0;--lu-panneau:rgb(13 17 48/.86);--lu-titre:Bungee,var(--police);color-scheme:dark;-webkit-tap-highlight-color:transparent}
 .lu-jeu{position:fixed;inset:0;overflow:hidden;background:var(--lu-nuit);color:var(--lu-blanc);font:500 1rem/1.35 var(--police);-webkit-user-select:none;user-select:none;touch-action:none}
 .lu-toile{position:absolute;inset:0;width:100%;height:100%;display:block}
