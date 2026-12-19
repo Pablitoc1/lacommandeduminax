@@ -196,7 +196,8 @@ a.carte-jeu:active{transform:scale(.97)}
 .cj-cadran-face{fill:#fff;stroke:#16191b;stroke-width:5;stroke-linejoin:round}
 .cj-cadran-zone{fill:#e2c36c}
 .cj-cadran-traits{stroke:#16191b;stroke-width:3;stroke-linecap:round}
-.cj-cadran-aiguille{stroke:#16191b;stroke-width:5;stroke-linecap:round;transform-origin:60px 64px;animation:cj-hesite 5s var(--courbe) .6s infinite}
+.cj-cadran-aiguille{stroke:#16191b;stroke-width:5;stroke-linecap:round}
+.cj-aiguille-balance{transform-origin:50% 80%;animation:cj-hesite 5s var(--courbe) .6s infinite}
 .cj-cadran-pivot{fill:#16191b}
 @keyframes cj-hesite{0%,100%{rotate:0deg}22%{rotate:-58deg}34%{rotate:-30deg}48%{rotate:6deg}62%{rotate:-12deg}}
 .cj-bout{top:48%;width:19%;height:auto;filter:drop-shadow(0 4px 4px rgb(0 0 0 / .3))}
@@ -234,7 +235,8 @@ a.carte-jeu:active{transform:scale(.97)}
 .cj-etage{position:absolute;left:16%;top:16%;width:68%;overflow:visible}
 .cj-etage-face{fill:#26060d;stroke:#d6ad57;stroke-width:4;stroke-linejoin:round}
 .cj-etage-traits{stroke:#f2d690;stroke-width:2.4;stroke-linecap:round}
-.cj-etage-aiguille{stroke:#f2d690;stroke-width:4;stroke-linecap:round;transform-origin:56px 56px;animation:cj-monte 6s var(--courbe) .6s infinite}
+.cj-etage-aiguille{stroke:#f2d690;stroke-width:4;stroke-linecap:round}
+.cj-aiguille-etage{rotate:-80deg;transform-origin:50% 87.5%;animation:cj-monte 6s var(--courbe) .6s infinite}
 .cj-etage-pivot{fill:#d6ad57}
 @keyframes cj-monte{0%,100%{rotate:-80deg}30%{rotate:-30deg}55%{rotate:14deg}80%,90%{rotate:80deg}}
 .cj-portes{position:absolute;left:18%;right:18%;top:42%;bottom:30%;display:flex;gap:1cqi;padding:2cqi 2cqi 0;border:1cqi solid #d6ad57;border-bottom:0;border-radius:3cqi 3cqi 0 0}
@@ -424,6 +426,6 @@ a.carte-jeu:active{transform:scale(.97)}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .perso canvas,.perso img,.phrase>span,.cj-cadran-aiguille,.cj-etage-aiguille,.cj-ballon,.cj-coureur,.cj-direct::before,.cj-lampes i{animation:none;transition:none}
+  .perso canvas,.perso img,.phrase>span,.cj-aiguille-balance,.cj-aiguille-etage,.cj-ballon,.cj-coureur,.cj-direct::before,.cj-lampes i{animation:none;transition:none}
   .carte-jeu,.carrousel-points i{transition:none}
 }

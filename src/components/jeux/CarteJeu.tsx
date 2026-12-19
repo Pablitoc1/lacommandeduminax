@@ -13,12 +13,12 @@ type Chargement = "eager" | "lazy";
 
 /** Une figurine entière, posée dans le décor. */
 function Perso({ f, className, ch }: { f: string; className: string; ch: Chargement }) {
-  return <img className={className} src={entiere(f)} alt="" width={480} height={640} loading={ch} draggable={false} />;
+  return <img className={className} src={entiere(f)} alt="" width={480} height={640} loading={ch} decoding="async" draggable={false} />;
 }
 
 /** Une tête de la bande. */
 function Tete({ f, className, ch }: { f: string; className?: string; ch: Chargement }) {
-  return <img className={className} src={teteFigurine(f)} alt="" width={96} height={96} loading={ch} draggable={false} />;
+  return <img className={className} src={teteFigurine(f)} alt="" width={96} height={96} loading={ch} decoding="async" draggable={false} />;
 }
 
 /**
@@ -47,6 +47,9 @@ function Decor({ id, ch }: { id: IdJeu; ch: Chargement }) {
             <path className="cj-cadran-face" d="M6 66a54 54 0 0 1 108 0z" />
             <path className="cj-cadran-zone" d="M60 66 L86 19 A54 54 0 0 1 103 34 Z" />
             <path className="cj-cadran-traits" d="M18 52l6 3M30 30l5 5M60 18v7M90 30l-5 5M102 52l-6 3" />
+          </svg>
+          {/* L'aiguille sur sa propre couche : elle tourne sans redessiner le cadran (téléphones lents). */}
+          <svg className="cj-cadran cj-aiguille-balance" viewBox="0 0 120 80">
             <path className="cj-cadran-aiguille" d="M60 64 L88 26" />
             <circle className="cj-cadran-pivot" cx="60" cy="64" r="6" />
           </svg>
@@ -115,6 +118,8 @@ function Decor({ id, ch }: { id: IdJeu; ch: Chargement }) {
           <svg className="cj-etage" viewBox="0 0 112 64">
             <path className="cj-etage-face" d="M4 56a52 52 0 0 1 104 0z" />
             <path className="cj-etage-traits" d="M14 50l5 2M22 30l4 4M38 15l2 5M56 10v6M74 15l-2 5M90 30l-4 4M98 50l-5 2" />
+          </svg>
+          <svg className="cj-etage cj-aiguille-etage" viewBox="0 0 112 64">
             <path className="cj-etage-aiguille" d="M56 56 L56 18" />
             <circle className="cj-etage-pivot" cx="56" cy="56" r="5" />
           </svg>
