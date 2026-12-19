@@ -7,29 +7,42 @@ test.use({ extraHTTPHeaders: { "x-forwarded-for": adresseAuHasard() } });
 test.setTimeout(300_000);
 test.describe.configure({ mode: "serial" });
 
-const PAGES = ["/", "/tierlist/toutes", "/jouer/etage", "/jouer/file", "/historique", "/jeux", "/connexion", "/jungles"];
+const PAGES = ["/tierlist/toutes", "/jouer/etage", "/historique", "/jeux", "/jungles", "/"];
 
-const VARIANTES: Record<string, string> = {
-  noel: "",
-  sansNeige: ".neige{display:none!important}",
-  neigeFixe: ".neige::before,.neige::after{animation:none!important}",
-  sansGuirlande: ".guirlande{display:none!important}",
-  guirlandeFixe: ".guirlande *{animation:none!important}",
-  sansScene: ".scene-saison{display:none!important}",
-  sansFondsDeNoel: ":root{--sapin:none!important;--cadeaux:none!important;--bonhomme:none!important;--pere-noel:none!important}",
-  toutFixe: "*,*::before,*::after{animation:none!important}",
+const CSS_FIXE = "*,*::before,*::after{animation:none!important}";
+const JS_CALME = `(() => { const m = window.matchMedia.bind(window); window.matchMedia = (q) => q.includes("reduced-motion") ? Object.assign(m("all"), { matches: q.includes("reduce") }) : m(q); })()`;
+const SANS_3D = `(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return String(t).startsWith("webgl") ? null : g.call(this, t, ...a); }; window.WebGL2RenderingContext = undefined; })()`;
+const SANS_LOGO = `(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return String(t).startsWith("webgl") && this.closest(".haut") ? null : g.call(this, t, ...a); }; })()`;
+
+type Variante = { depart?: string; css?: string; js?: string[]; reduit?: boolean };
+const VARIANTES: Record<string, Variante> = {
+  aucune: { depart: "/?periode=aucune" },
+  noel: {},
+  reduit: { reduit: true },
+  cssFixe: { css: CSS_FIXE },
+  jsCalme: { js: [JS_CALME] },
+  sans3D: { js: [SANS_3D] },
+  sansLogo: { js: [SANS_LOGO] },
+  sans3DcssFixe: { js: [SANS_3D], css: CSS_FIXE },
+  sansNeigeNiGuirlande: { css: ".neige,.guirlande{display:none!important}" },
+  aucuneSans3D: { depart: "/?periode=aucune", js: [SANS_3D] },
+  noel2: {},
 };
 
-async function mesurer(page: Page, etiquette: string, css: string, depart = "/?periode=noel") {
-  if (css) await page.addInitScript((c) => {
-    const s = document.createElement("style");
-    s.textContent = c;
-    document.documentElement.appendChild(s);
-  }, css);
-  await page.goto(depart);
+async function mesurer(page: Page, etiquette: string, v: Variante) {
+  if (v.reduit) await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const js of v.js ?? []) await page.addInitScript(js);
+  if (v.css)
+    await page.addInitScript((c) => {
+      const s = document.createElement("style");
+      s.textContent = c;
+      document.documentElement.appendChild(s);
+    }, v.css);
+  await page.goto(v.depart ?? "/?periode=noel");
   const lignes: string[] = [];
   let bloques = 0;
-  let totalRaf = 0;
+  let raf = 0;
+  let retard = 0;
   for (const chemin of PAGES) {
     const t0 = Date.now();
     let charge = -1;
@@ -39,38 +52,40 @@ async function mesurer(page: Page, etiquette: string, css: string, depart = "/?p
     } catch {
       bloques++;
     }
-    const raf = await page
+    await page.waitForTimeout(1500);
+    const m = await page
       .evaluate(
         () =>
-          new Promise<number>((fin) => {
+          new Promise<{ raf: number; retard: number }>((fin) => {
             let n = 0;
+            let pire = 0;
             const debut = performance.now();
             const tour = () => {
               n++;
-              if (performance.now() - debut < 1000) requestAnimationFrame(tour);
-              else fin(n);
+              if (performance.now() - debut < 2000) requestAnimationFrame(tour);
             };
             requestAnimationFrame(tour);
+            let avant = performance.now();
+            const tic = () => {
+              const t = performance.now();
+              pire = Math.max(pire, t - avant);
+              avant = t;
+              if (t - debut < 2000) setTimeout(tic, 0);
+              else fin({ raf: n / 2, retard: Math.round(pire) });
+            };
+            setTimeout(tic, 0);
           }),
       )
-      .catch(() => -1);
-    totalRaf += raf;
-    lignes.push(`${chemin}:${charge}/${raf}`);
+      .catch(() => ({ raf: -1, retard: -1 }));
+    raf += m.raf;
+    retard += m.retard;
+    lignes.push(`${chemin}:${charge}/${m.raf}/${m.retard}`);
   }
-  console.log(`DIAG2 ${etiquette} bloques=${bloques} rafMoyen=${Math.round(totalRaf / PAGES.length)} ${lignes.join(" ")}`);
+  console.log(`DIAG3 ${etiquette.padEnd(22)} bloques=${bloques} raf=${Math.round(raf / PAGES.length)} retardMax=${Math.round(retard / PAGES.length)} ${lignes.join(" ")}`);
 }
 
-for (const [nom, css] of Object.entries(VARIANTES)) {
+for (const [nom, v] of Object.entries(VARIANTES)) {
   test(`diagnostic : ${nom}`, async ({ page }) => {
-    await mesurer(page, nom, css);
+    await mesurer(page, nom, v);
   });
 }
-
-test("diagnostic : mouvements réduits", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await mesurer(page, "mouvementsReduits", "");
-});
-
-test("diagnostic : sans décor", async ({ page }) => {
-  await mesurer(page, "aucune", "", "/?periode=aucune");
-});
