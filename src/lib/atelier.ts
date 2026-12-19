@@ -55,12 +55,18 @@ export const TISSUS: readonly Pot[] = [
 export const FORMES = {
   taille: ["petit", "moyen", "grand"],
   carrure: ["mince", "normale", "costaud"],
-  cheveux: ["aucun", "ras", "courts", "boucles", "longs", "chignon"],
+  corps: ["droit", "courbes"],
+  cheveux: ["aucun", "ras", "courts", "boucles", "longs", "chignon", "queue", "couettes", "carre", "frange"],
   barbe: ["aucune", "moustache", "courte", "longue"],
   lunettes: ["aucune", "rondes", "carrees", "soleil"],
-  coiffe: ["rien", "casquette", "bonnet", "bandeau"],
+  sourcils: ["epais", "fins"],
+  cils: ["sans", "avec"],
+  levres: ["naturelles", "rose", "rouge", "prune"],
+  coiffe: ["rien", "casquette", "bonnet", "bandeau", "noeud"],
   cou: ["rien", "chaine", "echarpe"],
-  haut: ["tshirt", "capuche"],
+  oreilles: ["rien", "anneaux", "perles"],
+  haut: ["tshirt", "capuche", "robe"],
+  bas: ["pantalon", "jupe", "short"],
 } as const;
 export type Forme = keyof typeof FORMES;
 
@@ -68,12 +74,18 @@ export type Forme = keyof typeof FORMES;
 export const NOMS_FORMES: Record<Forme, readonly string[]> = {
   taille: ["Petit", "Moyen", "Grand"],
   carrure: ["Mince", "Normale", "Costaud"],
-  cheveux: ["Aucun", "Ras", "Courts", "Bouclés", "Longs", "Chignon"],
+  corps: ["Droit", "Courbes"],
+  cheveux: ["Aucun", "Ras", "Courts", "Bouclés", "Longs", "Chignon", "Queue de cheval", "Couettes", "Carré", "Frange"],
   barbe: ["Aucune", "Moustache", "Courte", "Longue"],
   lunettes: ["Aucune", "Rondes", "Carrées", "Soleil"],
-  coiffe: ["Rien", "Casquette", "Bonnet", "Bandeau"],
+  sourcils: ["Épais", "Fins"],
+  cils: ["Sans", "Avec"],
+  levres: ["Naturelles", "Rose", "Rouge", "Prune"],
+  coiffe: ["Rien", "Casquette", "Bonnet", "Bandeau", "Nœud"],
   cou: ["Rien", "Chaîne", "Écharpe"],
-  haut: ["T-shirt", "Sweat à capuche"],
+  oreilles: ["Rien", "Anneaux", "Perles"],
+  haut: ["T-shirt", "Sweat à capuche", "Robe"],
+  bas: ["Pantalon", "Jupe", "Short"],
 };
 
 /** Les couleurs, et la liste de pots de chacune. */
@@ -95,12 +107,18 @@ export type Apparence = { [K in Forme]: (typeof FORMES)[K][number] } & { [K in C
 export const APPARENCE_NEUTRE: Apparence = {
   taille: "moyen",
   carrure: "normale",
+  corps: "droit",
   cheveux: "courts",
   barbe: "aucune",
   lunettes: "aucune",
+  sourcils: "epais",
+  cils: "sans",
+  levres: "naturelles",
   coiffe: "rien",
   cou: "rien",
+  oreilles: "rien",
   haut: "tshirt",
+  bas: "pantalon",
   peau: NEUTRE,
   couleurCheveux: NEUTRE,
   couleurBarbe: NEUTRE,
@@ -115,8 +133,13 @@ const formes = Object.fromEntries(Object.entries(FORMES).map(([k, v]) => [k, z.e
 const couleurs = Object.fromEntries(
   Object.entries(COULEURS).map(([k, pots]) => [k, z.string().refine((id) => id === NEUTRE || pots.some((p) => p.id === id))]),
 );
+/** Les choix ajoutés le 19/12 (figurines féminines) : une figurine enregistrée avant les reçoit à leur valeur de départ. */
+const AJOUTS_19_12 = { corps: "droit", sourcils: "epais", cils: "sans", levres: "naturelles", oreilles: "rien", bas: "pantalon" } as const;
 /** Ce que le serveur accepte : toutes les clés, rien d'autre, chaque valeur dans sa liste. */
-export const schemaApparence = z.object({ ...formes, ...couleurs }).strict() as unknown as z.ZodType<Apparence>;
+export const schemaApparence = z.preprocess(
+  (v) => (v && typeof v === "object" && !Array.isArray(v) ? { ...AJOUTS_19_12, ...v } : v),
+  z.object({ ...formes, ...couleurs }).strict(),
+) as unknown as z.ZodType<Apparence>;
 
 /** Un objet dans un ordre fixe : deux apparences identiques s'écrivent pareil (pour l'empreinte). */
 export function canonique(a: Apparence): string {
@@ -157,24 +180,36 @@ const rang = <K extends Forme>(k: K, a: Apparence) => Math.max(0, (FORMES[k] as 
 export type Reglages = {
   taille: number;
   carrure: number;
+  corps: number;
   cheveux: number;
   barbe: number;
   lunettes: number;
+  sourcils: number;
+  cils: number;
+  levres: number;
   coiffe: number;
   cou: number;
+  oreilles: number;
   haut: number;
+  bas: number;
   couleurs: Record<Couleur, readonly [number, number, number]>;
 };
 export function reglages(a: Apparence): Reglages {
   return {
     taille: VALEURS_TAILLE[rang("taille", a)],
     carrure: VALEURS_CARRURE[rang("carrure", a)],
+    corps: rang("corps", a),
     cheveux: rang("cheveux", a),
     barbe: rang("barbe", a),
     lunettes: rang("lunettes", a),
+    sourcils: rang("sourcils", a),
+    cils: rang("cils", a),
+    levres: rang("levres", a),
     coiffe: rang("coiffe", a),
     cou: rang("cou", a),
+    oreilles: rang("oreilles", a),
     haut: rang("haut", a),
+    bas: rang("bas", a),
     couleurs: Object.fromEntries((Object.keys(COULEURS) as Couleur[]).map((k) => [k, couleurDe(k, a[k])])) as Reglages["couleurs"],
   };
 }
