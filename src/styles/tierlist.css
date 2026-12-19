@@ -78,16 +78,18 @@ img.tl-tete{--disque:var(--surface);object-fit:contain;border-radius:0;backgroun
 .tl-d-l1{animation-name:tl-d-l1}.tl-d-l2{animation-name:tl-d-l2}
 .tl-d-carte-0{animation-name:tl-d-carte-0}.tl-d-nom-0{animation-name:tl-d-nom-0}.tl-d-carte-1{animation-name:tl-d-carte-1}.tl-d-nom-1{animation-name:tl-d-nom-1}.tl-d-carte-2{animation-name:tl-d-carte-2}.tl-d-nom-2{animation-name:tl-d-nom-2}.tl-d-carte-3{animation-name:tl-d-carte-3}.tl-d-nom-3{animation-name:tl-d-nom-3}
 .tl-d-rang-0{animation-name:tl-d-rang-0}.tl-d-rang-2{animation-name:tl-d-rang-2}.tl-d-rang-1{animation-name:tl-d-rang-1}.tl-d-rang-4{animation-name:tl-d-rang-4}
-@keyframes tl-d-carte-0{0%{opacity:0;translate:83px -124px;scale:2.2}2%,10%{opacity:1;translate:83px -124px;scale:2.2}14%,95%{opacity:1;translate:0 0;scale:1}99%,100%{opacity:0;translate:0 0;scale:1}}
+.tl-d-noel,:root[data-periode=noel] .tl-d-hors-saison{display:none}:root[data-periode=noel] .tl-d-noel{display:block}
+/* Les cartes partent à .01 et non à 0 : peintes dès le premier affichage (invisibles), elles ne deviennent pas, en apparaissant pendant la démo, le « plus grand élément » mesuré tard (vitesse des pages). */
+@keyframes tl-d-carte-0{0%{opacity:.01;translate:83px -124px;scale:2.2}2%,10%{opacity:1;translate:83px -124px;scale:2.2}14%,95%{opacity:1;translate:0 0;scale:1}99%,100%{opacity:0;translate:0 0;scale:1}}
 @keyframes tl-d-nom-0{0%{opacity:0}2%,10%{opacity:1}12%,100%{opacity:0}}
 @keyframes tl-d-rang-0{0%,10%{background:transparent}11%{background:rgb(243 241 231/.16)}16%,100%{background:transparent}}
-@keyframes tl-d-carte-1{0%,20%{opacity:0;translate:83px -240px;scale:2.2}22%,30%{opacity:1;translate:83px -240px;scale:2.2}34%,95%{opacity:1;translate:0 0;scale:1}99%,100%{opacity:0;translate:0 0;scale:1}}
+@keyframes tl-d-carte-1{0%,20%{opacity:.01;translate:83px -240px;scale:2.2}22%,30%{opacity:1;translate:83px -240px;scale:2.2}34%,95%{opacity:1;translate:0 0;scale:1}99%,100%{opacity:0;translate:0 0;scale:1}}
 @keyframes tl-d-nom-1{0%,20%{opacity:0}22%,30%{opacity:1}32%,100%{opacity:0}}
 @keyframes tl-d-rang-2{0%,30%{background:transparent}31%{background:rgb(243 241 231/.16)}36%,100%{background:transparent}}
-@keyframes tl-d-carte-2{0%,40%{opacity:0;translate:83px -182px;scale:2.2}42%,50%{opacity:1;translate:83px -182px;scale:2.2}54%,95%{opacity:1;translate:0 0;scale:1}99%,100%{opacity:0;translate:0 0;scale:1}}
+@keyframes tl-d-carte-2{0%,40%{opacity:.01;translate:83px -182px;scale:2.2}42%,50%{opacity:1;translate:83px -182px;scale:2.2}54%,95%{opacity:1;translate:0 0;scale:1}99%,100%{opacity:0;translate:0 0;scale:1}}
 @keyframes tl-d-nom-2{0%,40%{opacity:0}42%,50%{opacity:1}52%,100%{opacity:0}}
 @keyframes tl-d-rang-1{0%,50%{background:transparent}51%{background:rgb(243 241 231/.16)}56%,100%{background:transparent}}
-@keyframes tl-d-carte-3{0%,60%{opacity:0;translate:83px -356px;scale:2.2}62%,70%{opacity:1;translate:83px -356px;scale:2.2}74%,95%{opacity:1;translate:0 0;scale:1}99%,100%{opacity:0;translate:0 0;scale:1}}
+@keyframes tl-d-carte-3{0%,60%{opacity:.01;translate:83px -356px;scale:2.2}62%,70%{opacity:1;translate:83px -356px;scale:2.2}74%,95%{opacity:1;translate:0 0;scale:1}99%,100%{opacity:0;translate:0 0;scale:1}}
 @keyframes tl-d-nom-3{0%,60%{opacity:0}62%,70%{opacity:1}72%,100%{opacity:0}}
 @keyframes tl-d-rang-4{0%,70%{background:transparent}71%{background:rgb(243 241 231/.16)}76%,100%{background:transparent}}
 @keyframes tl-d-doigt{0%{opacity:0;translate:0 179px}5%{opacity:0;translate:0 179px;scale:1}7%{opacity:1;translate:0 179px;scale:1}10%{opacity:1;translate:0 179px;scale:.75}12%{opacity:0;translate:0 179px;scale:1}25%{opacity:0;translate:0 295px;scale:1}27%{opacity:1;translate:0 295px;scale:1}30%{opacity:1;translate:0 295px;scale:.75}32%{opacity:0;translate:0 295px;scale:1}45%{opacity:0;translate:0 237px;scale:1}47%{opacity:1;translate:0 237px;scale:1}50%{opacity:1;translate:0 237px;scale:.75}52%{opacity:0;translate:0 237px;scale:1}65%{opacity:0;translate:0 411px;scale:1}67%{opacity:1;translate:0 411px;scale:1}70%{opacity:1;translate:0 411px;scale:.75}72%{opacity:0;translate:0 411px;scale:1}100%{opacity:0;translate:0 411px}}
