@@ -28,7 +28,8 @@ test("un compte envoie son temps une fois par minute, rien au chargement", async
   await page.waitForLoadState("networkidle");
   expect(liste, "rien au chargement").toHaveLength(0);
 
-  await page.mouse.wheel(0, 100);
+  // Un geste (Safari sur téléphone ne connaît pas la molette) : la page compte le temps.
+  await page.keyboard.press("Shift");
   const reponse = page.waitForResponse((r) => r.url().endsWith("/api/temps"));
   await page.clock.fastForward(61_000);
   expect(await (await reponse).json()).toEqual({ suivre: true });
