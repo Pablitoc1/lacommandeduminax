@@ -16,6 +16,7 @@ export function ambiancePour(chemin: string): Ambiance | null {
   if (/^\/jouer\/etage(\/|$)/.test(chemin)) return "etage";
   if (/^\/jouer(\/|$)/.test(chemin)) return "balance";
   if (/^\/jeux\/course-du-rat(\/|$)/.test(chemin)) return "course";
+  if (/^\/jeux\/lucarne(\/|$)/.test(chemin)) return "lucarne";
   if (/^\/(jungles|historique)(\/|$)/.test(chemin)) return "jungles";
   // Le reste du site suit la période : à Noël, le comptoir joue sa version de Noël.
   return periodeAffichee() === "noel" ? "noel" : "comptoir";

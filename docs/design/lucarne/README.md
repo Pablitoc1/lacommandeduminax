@@ -29,10 +29,11 @@ Jeu de foot en un contre un, vu de côté, avec nos figurines 3D à grosse tête
 - Tournoi de 8 matchs contre les autres figurines, de plus en plus fortes (niveau 0,12 à 1). Points par victoire : 100 + 40 par tour + 25 par but d'écart. Progrès gardés sur l'appareil (`lucarne:progres`).
 - L'ordinateur (`creerIA`) : vitesse, frappe, réflexes et absences dépendent du niveau ; il défend sur les tirs, se replace quand le ballon est derrière lui et utilise son pouvoir au bon moment. Simulé sur 80 matchs : 24 % de victoires au niveau 0,1 contre un niveau moyen, 59 % au niveau 1, environ 4 buts par match.
 - Classement de la maquette = exemple. Sur le site : meilleur tournoi de chacun, parties enregistrées dans l'historique (`docs/taches/T-activite.md`).
-- Duel en direct : écran d'exemple seulement. Sur le site, il passera par les salons (`src/server/salons/`), comme tous les jeux à plusieurs.
+- Duel en direct : écran d'exemple dans la maquette. Sur le site, il passe par les salons (`src/server/salons/lucarne/`).
+- Construit sur le site le 19/12 (`docs/taches/T-lucarne.md`) : les règles de `jeu.js` sont dans `src/lib/lucarne/regles.ts`, partagées par le solo et le serveur du duel.
 
 ## Son
-- Musique `lucarne` : funk de tribune à 112, cuivres brefs, basse slappée, claps et grand tambour de supporters. Moteur du site (`src/components/son/musique.ts`) avec deux timbres et deux pistes en plus (clavier `cuivre`, basse `slap`, `claps`, `tambour`), à ajouter au moteur si elle est gardée. Volume mesuré hors ligne : -43 dB RMS, sous les musiques du site (-41 dB).
+- Musique `lucarne` : funk de tribune à 112, cuivres brefs, basse slappée, claps et grand tambour de supporters. Moteur du site (`src/components/son/musique.ts`) avec deux timbres et deux pistes en plus (clavier `cuivre`, basse `slap`, `claps`, `tambour`), validée par le PO et ajoutée au moteur le 19/12. Volume mesuré hors ligne : -43 dB RMS, sous les musiques du site (-41 dB).
 - Effets synthétisés (frappe, tête, poteau, sifflet, but, un son par pouvoir), aucun fichier son.
 
 ## Fichiers

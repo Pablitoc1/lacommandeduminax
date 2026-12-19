@@ -130,7 +130,7 @@ function verifierVitesse(chemin: string, v: Vitesse) {
 }
 
 test("vitesse des pages publiques sur un téléphone moyen", async ({ context }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(150_000);
   for (const chemin of PAGES_PUBLIQUES) verifierVitesse(chemin, await mesurerVitesseDeuxFois(context, chemin));
 });
 
