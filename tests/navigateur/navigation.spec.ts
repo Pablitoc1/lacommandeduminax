@@ -53,7 +53,9 @@ async function aspect(page: Page): Promise<Aspect> {
       hautEnTete: Math.round(haut?.getBoundingClientRect().height ?? 0),
       menuDuBas: Boolean(barre && barre.getBoundingClientRect().height > 0 && getComputedStyle(barre).display !== "none"),
       margeBas: getComputedStyle(main).paddingBottom,
-    };
+      // DIAGNOSTIC TEMPORAIRE
+      diag: `${location.pathname} w=${innerWidth} barre=${barre ? `${getComputedStyle(barre).display} h=${barre.getBoundingClientRect().height}` : "absente"} q=${document.querySelectorAll(".questionnaire").length} qvis=${[...document.querySelectorAll(".questionnaire")].map((q) => (q as HTMLElement).offsetParent !== null).join("/")} mains=${document.querySelectorAll("main").length}`,
+    } as Aspect & { diag?: string };
   });
 }
 
@@ -73,6 +75,8 @@ test("après les questions et le récap, chaque page retrouve son aspect (menu, 
   for (const chemin of [...Object.keys(pages), "/profil"]) {
     await page.goto(chemin);
     attendus[chemin] = await aspect(page);
+    console.log("ASPECT direct", JSON.stringify(attendus[chemin]));
+    delete (attendus[chemin] as Aspect & { diag?: string }).diag;
   }
 
   for (const [chemin, lien] of Object.entries(pages)) {
@@ -88,7 +92,10 @@ test("après les questions et le récap, chaque page retrouve son aspect (menu, 
       if (chemin !== "/") await menu(page).getByRole("link", { name: lien }).click();
     } else await menu(page).getByRole("link", { name: lien }).click();
     await expect(page).toHaveURL(new RegExp(`${chemin === "/" ? "/$" : chemin}`));
-    expect(await aspect(page), `${chemin} après les questions`).toEqual(attendus[chemin]);
+    const apres = await aspect(page);
+    console.log("ASPECT apres", JSON.stringify(apres));
+    delete (apres as Aspect & { diag?: string }).diag;
+    expect(apres, `${chemin} après les questions`).toEqual(attendus[chemin]);
   }
 
   // Le récap en cartes, sans le haut du site, puis retour au profil.
