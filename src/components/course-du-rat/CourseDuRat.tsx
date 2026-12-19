@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { LienEntree } from "@/components/comptes/LienEntree";
+import { FeuilleAide, Gestes, Indice, LegendeDemo, type Commande, type Doigt } from "@/components/jeux/aide";
 import { BoutonReglages } from "@/components/site/Reglages";
 import { attenuer } from "@/components/son/moteur";
 import { Icone } from "@/components/ui/Icone";
@@ -11,7 +12,7 @@ import { enEuros, type ClassementCourse } from "@/lib/course-du-rat";
 import { FIGURINE_BASE, lirePerso, portraitFigurine } from "@/lib/figurines";
 import { teteFigurine } from "@/lib/tierlist";
 import { enregistrerCourse, noterCourseSansCompte } from "@/server/course-du-rat/actions";
-import { demarrerMoteur, type Ecran, type FinDeCourse, type Moteur } from "./moteur";
+import { demarrerMoteur, type Ecran, type FinDeCourse, type GesteCourse, type Moteur } from "./moteur";
 
 const IMAGES = { rat: "/jeux/course-du-rat/rat.webp", controleur: "/jeux/course-du-rat/controleur.webp", teteControleur: "/jeux/course-du-rat/controleur-tete.webp" };
 const MEMOIRE = "course-du-rat";
@@ -71,11 +72,11 @@ function rangs(c: ClassementCourse, monScore: number): Rang[] {
 }
 const rangEcrit = (n: number) => (n === 1 ? "1er" : `${n}e`);
 
-/** Les écrans courts de téléphone montrent un rang de moins. */
-const ecranCourt = (rappel: () => void) => {
-  const m = matchMedia("(max-height: 699px) and (max-width: 899px)");
-  m.addEventListener("change", rappel);
-  return () => m.removeEventListener("change", rappel);
+/* Les trois gestes : le dessin du doigt, la touche, les mots de la démo et de l'indice. */
+const GESTES: Record<GesteCourse, { doigt: Doigt; touche: string; demo: string; indice: string }> = {
+  saut: { doigt: "haut", touche: "\u2191", demo: "Saute les factures", indice: "Saute" },
+  glisse: { doigt: "bas", touche: "\u2193", demo: "Glisse sous le péage", indice: "Glisse" },
+  cote: { doigt: "cote", touche: "\u2190 \u2192", demo: "Évite le fourgon", indice: "Change de couloir" },
 };
 
 export function CourseDuRat({ classementInitial }: { classementInitial: ClassementCourse }) {
@@ -90,7 +91,10 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
   const [classement, setClassement] = useState(classementInitial);
   const memo = useSyncExternalStore(suivreMemo, memoActuel, () => MEMO_VIDE);
   const [fin, setFin] = useState<Fin | null>(null);
-  const court = useSyncExternalStore(ecranCourt, () => matchMedia("(max-height: 699px) and (max-width: 899px)").matches, () => false);
+  const [demo, setDemo] = useState<GesteCourse | null>(null);
+  const [indice, setIndice] = useState<GesteCourse | null>(null);
+  const [aide, setAide] = useState(false);
+  const [vueClassement, setVueClassement] = useState(false);
   const connecte = classement.connecte;
 
   // Sans compte, le record vit sur l'appareil ; avec un compte, c'est le classement qui le garde.
@@ -123,6 +127,8 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
       images: IMAGES,
       dejaVuTuto: memoActuel().vuTuto,
       surTutoVu: () => changerMemo({ vuTuto: true }),
+      surIndice: setIndice,
+      surDemo: setDemo,
       surEcran: setEcran,
       surFin: (f) => quandFin(f),
     });
@@ -135,10 +141,10 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
     moteur.current?.adversaires(rangs(classement, 0).filter((r) => !r.toi).map((r) => ({ nom: r.nom, tete: r.tete, magot: r.magot })));
   }, [classement]);
 
-  // Les légendes se redessinent quand le menu revient.
+  // Les petits dessins d'obstacles de « Comment jouer » se dessinent à l'ouverture.
   useEffect(() => {
-    if (ecran === "menu") moteur.current?.legendes();
-  }, [ecran]);
+    if (aide) requestAnimationFrame(() => moteur.current?.legendes());
+  }, [aide]);
 
   // Au clavier, le focus va sur l'action principale de chaque écran (au doigt, pas de cadre inutile).
   const premier = useRef<HTMLButtonElement>(null);
@@ -157,11 +163,12 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
     if (ecran !== "jeu" && auClavier.current) premier.current?.focus({ preventScroll: true });
   }, [ecran]);
 
-  // Le menu : les premiers, et moi en dernier si je suis plus loin.
-  const n = court ? 4 : 5;
-  let vue = liste.slice(0, n);
+  // Le classement complet, derrière « À battre » : les dix premiers, et moi en dernier si je suis plus loin.
+  let vue = liste.slice(0, 10);
   const iMoi = liste.findIndex((r) => r.toi);
-  if (iMoi >= n) vue = [...vue.slice(0, n - 1), liste[iMoi]];
+  if (iMoi >= 10) vue = [...vue.slice(0, 9), liste[iMoi]];
+  // À l'accueil, une seule ligne : celui qui est juste devant moi (ou le premier), sinon mon record.
+  const aBattre = iMoi > 0 ? liste[iMoi - 1] : iMoi === -1 ? liste.find((r) => !r.toi && r.magot > monRecord) : undefined;
 
   // La fin : ma ligne et ses voisines, avec le score de la course qui vient de finir.
   const listeFin = fin ? rangs(classement, fin.magot) : [];
@@ -179,75 +186,45 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
             <Link href="/jeux" className="rond cr-rond" aria-label="Retour aux jeux">
               <Icone nom="gauche" />
             </Link>
-            <BoutonReglages className="rond cr-rond" />
-          </div>
-          <div className="cr-col cr-col-g">
-            <div className="cr-panneau cr-carte">
-              <h2>Meilleurs magots</h2>
-              {vue.length ? (
-                <ol className="cr-rangs">
-                  {vue.map((r) => (
-                    <LigneRang key={`${r.rang}-${r.nom}-${r.toi}`} r={r} />
-                  ))}
-                </ol>
-              ) : (
-                <p className="cr-vide">Personne n&apos;a encore couru.</p>
-              )}
-            </div>
-          </div>
-          <div className="cr-centre">
-            <div className="cr-haut">
-              <h1 className="cr-titre">
-                La course
-                <br />
-                du rat
-              </h1>
-              <p className="cr-sous">Ton record : {monRecord ? enEuros(monRecord) : "aucun"}</p>
-            </div>
-            <div className="cr-bas">
-              <button ref={premier} className="bouton" type="button" onClick={() => moteur.current?.lancer()}>
-                Courir
+            <div className="cr-coin-d">
+              <button type="button" className="rond cr-rond j-bouton-aide" aria-label="Comment jouer" aria-haspopup="dialog" data-son="toucher" onClick={() => setAide(true)}>
+                <span aria-hidden="true">?</span>
               </button>
-              {!connecte && <p className="cr-note">Sans compte, ton score reste sur cet appareil</p>}
+              <BoutonReglages className="rond cr-rond" />
             </div>
           </div>
-          <div className="cr-col cr-lecons">
-            <div className="cr-panneau cr-carte">
-              <h2>Ce qui t&apos;attend</h2>
-              <Legende items={[...OBSTACLES, ...BONUS]} />
-            </div>
-            <div className="cr-panneau cr-carte">
-              <h2>Commandes</h2>
-              <ul className="cr-touches">
-                <li>
+          <div className="cr-accueil">
+            <h1 className="cr-titre">
+              La course
+              <br />
+              du rat
+            </h1>
+            <p className="cr-phrase">Fuis le fisc.</p>
+            <button ref={premier} className="bouton cr-courir" type="button" onClick={() => moteur.current?.lancer()}>
+              Courir
+            </button>
+            <button type="button" className="cr-abattre" aria-haspopup="dialog" onClick={() => setVueClassement(true)}>
+              {aBattre ? (
+                <>
+                  {aBattre.tete ? <img alt="" src={aBattre.tete} /> : <i className="cr-initiale">{aBattre.nom.slice(0, 1).toUpperCase()}</i>}
                   <span>
-                    <i className="cr-touche">&larr;</i>
-                    <i className="cr-touche">&rarr;</i>
+                    À battre : <b>{aBattre.nom}</b> · {enEuros(aBattre.magot)}
                   </span>
-                  <b>Changer de couloir</b>
-                </li>
-                <li>
-                  <span>
-                    <i className="cr-touche">&uarr;</i>
-                    <i className="cr-touche">Espace</i>
-                  </span>
-                  <b>Sauter</b>
-                </li>
-                <li>
-                  <span>
-                    <i className="cr-touche">&darr;</i>
-                  </span>
-                  <b>Glisser</b>
-                </li>
-                <li>
-                  <span>
-                    <i className="cr-touche">P</i>
-                  </span>
-                  <b>Pause</b>
-                </li>
-              </ul>
-            </div>
+                </>
+              ) : (
+                <span>
+                  {monRecord ? (
+                    <>
+                      Ton record : <b>{enEuros(monRecord)}</b>
+                    </>
+                  ) : (
+                    "Meilleurs magots"
+                  )}
+                </span>
+              )}
+            </button>
           </div>
+          <div className="cr-demo">{demo && <LegendeDemo key={demo} doigt={GESTES[demo].doigt} texte={GESTES[demo].demo} />}</div>
         </section>
       )}
 
@@ -291,23 +268,9 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
           <span data-r="bulle-texte" />
         </div>
         <div className="cr-decompte" data-r="decompte" aria-live="assertive" />
-        <div className="cr-tuto cr-carte" data-r="tuto" hidden>
-          <ul className="cr-gestes">
-            <li>
-              <Geste d="M12 22h20M16 17l-5 5 5 5M28 17l5 5-5 5" />
-              <b>Couloir</b>glisse sur le côté
-            </li>
-            <li>
-              <Geste d="M22 32V12M17 17l5-5 5 5" />
-              <b>Sauter</b>vers le haut
-            </li>
-            <li>
-              <Geste d="M22 12v20M17 27l5 5 5-5" />
-              <b>Glisser</b>vers le bas
-            </li>
-          </ul>
-          <Legende items={OBSTACLES} />
-        </div>
+        {ecran === "jeu" && indice && (
+          <Indice key={indice} className="cr-indice" doigt={GESTES[indice].doigt === "cote" ? "gauche" : GESTES[indice].doigt} touche={GESTES[indice].touche} texte={GESTES[indice].indice} />
+        )}
       </section>
 
       {ecran === "pause" && (
@@ -320,6 +283,9 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
               </button>
               <button className="bouton second" type="button" onClick={() => moteur.current?.menu()}>
                 Quitter
+              </button>
+              <button className="bouton texte" type="button" aria-haspopup="dialog" onClick={() => setAide(true)}>
+                Comment jouer
               </button>
             </div>
           </div>
@@ -360,12 +326,46 @@ export function CourseDuRat({ classementInitial }: { classementInitial: Classeme
                 Rejouer
               </button>
               <button className="bouton second" type="button" onClick={() => moteur.current?.menu()}>
-                Classement
+                Quitter
               </button>
             </div>
           </div>
         </section>
       )}
+      <FeuilleAide ouverte={aide} surFermer={() => setAide(false)} className="cr-feuille">
+        <Gestes commandes={COMMANDES} />
+        <Legende items={BONUS} />
+        <p>Un faux pas, le fisc te colle. Deux, il t&apos;attrape.</p>
+        {ecran === "menu" && (
+          <button
+            className="bouton"
+            type="button"
+            onClick={() => {
+              setAide(false);
+              moteur.current?.lancer();
+            }}
+          >
+            Courir
+          </button>
+        )}
+      </FeuilleAide>
+
+      <FeuilleAide ouverte={vueClassement} surFermer={() => setVueClassement(false)} titre="Meilleurs magots" className="cr-feuille">
+        {vue.length ? (
+          <ol className="cr-rangs">
+            {vue.map((r) => (
+              <LigneRang key={`${r.rang}-${r.nom}-${r.toi}`} r={r} />
+            ))}
+          </ol>
+        ) : (
+          <p>Personne n&apos;a encore couru.</p>
+        )}
+        {!connecte && (
+          <p className="cr-compte">
+            Sans compte, ton score reste sur cet appareil. <LienEntree vers="/connexion">Se connecter</LienEntree>
+          </p>
+        )}
+      </FeuilleAide>
     </div>
   );
 }
@@ -382,10 +382,13 @@ function LigneRang({ r }: { r: Rang }) {
 }
 
 type ItemLegende = { d: string; b: string; t: string };
-const OBSTACLES: ItemLegende[] = [
-  { d: "factures", b: "Sauter", t: "factures" },
-  { d: "peage", b: "Glisser", t: "péage" },
-  { d: "guichet", b: "Éviter", t: "guichet, fourgon" },
+const dessin = (d: string) => <canvas width={128} height={112} data-legende={d} aria-hidden="true" />;
+/* Chaque geste avec l'obstacle qu'il évite ; la pause n'existe qu'au clavier (au doigt, il y a le bouton). */
+const COMMANDES: Commande[] = [
+  { action: "Sauter", doigt: "haut", touches: ["\u2191", "Espace"], detail: "les factures", visuel: dessin("factures") },
+  { action: "Glisser", doigt: "bas", touches: ["\u2193"], detail: "sous le péage", visuel: dessin("peage") },
+  { action: "Changer de couloir", doigt: "cote", touches: ["\u2190", "\u2192"], detail: "guichet, fourgon", visuel: dessin("guichet") },
+  { action: "Pause", touches: ["P"] },
 ];
 const BONUS: ItemLegende[] = [
   { d: "billet", b: "+10 €", t: "billet" },
@@ -403,14 +406,5 @@ function Legende({ items }: { items: ItemLegende[] }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-function Geste({ d }: { d: string }) {
-  return (
-    <svg viewBox="0 0 44 44" aria-hidden="true">
-      <circle cx="22" cy="22" r="21" fill="var(--fond)" />
-      <path d={d} fill="none" stroke="var(--texte)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }

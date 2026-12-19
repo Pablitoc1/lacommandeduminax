@@ -7,6 +7,7 @@ import { ReposerApparence } from "@/components/site/ReposerApparence";
 import { COULEUR_BARRE, SCRIPT_APPARENCE } from "@/components/site/apparence";
 import { SCRIPT_PERIODE } from "@/components/site/periode";
 import { HabitsDeSaison } from "@/components/site/HabitsDeSaison";
+import { FermerFeuillesCachees } from "@/components/site/FermerFeuillesCachees";
 
 const DESCRIPTION = "The Jungles 2026, tierlists et jeux entre nous.";
 
@@ -51,6 +52,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Temps passé sur le site, pour les comptes : un petit envoi par minute, page visible seulement. */}
         <Suspense fallback={null}>
           <TempsPasse />
+        </Suspense>
+        {/* Une feuille restée ouverte sur la page quittée ne bloque pas la suivante. */}
+        <Suspense fallback={null}>
+          <FermerFeuillesCachees />
         </Suspense>
         {children}
       </body>

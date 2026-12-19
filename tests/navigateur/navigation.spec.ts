@@ -92,3 +92,56 @@ test("au téléphone, le menu du bas disparaît pendant les questions et revient
   await expect(page).toHaveURL(/\/jungles$/);
   await expect(barre).toBeVisible();
 });
+
+/** Le site défile encore : rien ne bloque <html> ni <body>, et la molette fait descendre une page plus haute que l'écran. */
+async function defileEncore(page: Page, etape: string) {
+  const bloque = await page.evaluate(() =>
+    [document.documentElement, document.body].some((e) => getComputedStyle(e).overflowY === "hidden"),
+  );
+  expect(bloque, `${etape} : le défilement est bloqué`).toBe(false);
+  await page.evaluate(() => scrollTo(0, 0));
+  const reste = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  if (reste > 40) {
+    await page.mouse.move(100, 200);
+    await page.mouse.wheel(0, 400);
+    await expect.poll(() => page.evaluate(() => scrollY), { message: `${etape} : la molette ne fait pas défiler` }).toBeGreaterThan(0);
+  }
+}
+
+// Les jeux en plein écran (course du rat, lucarne) bloquaient le défilement de <html> ; la règle restait vraie
+// sur toutes les pages suivantes, jusqu'à ce qu'on recharge.
+for (const [jeu, attente] of [
+  ["course", "La course du rat"],
+  ["lucarne", "La lucarne"],
+] as const) {
+  test(`après ${attente}, les autres pages défilent encore`, async ({ page }) => {
+    await page.goto("/jeux");
+    await defileEncore(page, "/jeux avant le jeu");
+    await page.locator(`.carte-jeu[data-jeu=${jeu}]`).click();
+    await expect(page.getByRole("heading", { name: attente })).toBeVisible({ timeout: 30_000 });
+    await page.getByRole("link", { name: "Retour aux jeux" }).click();
+    await expect(page).toHaveURL(/\/jeux$/);
+    await defileEncore(page, `/jeux après ${attente}`);
+    await menu(page).getByRole("link", { name: "Accueil" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await defileEncore(page, `/ après ${attente}`);
+  });
+}
+
+test("une feuille restée ouverte sur la page quittée ne bloque pas la suivante", async ({ page }) => {
+  await page.goto("/");
+  await menu(page).getByRole("link", { name: "Jeux" }).click();
+  await expect(page).toHaveURL(/\/jeux$/);
+  // Une feuille ouverte (comme celles des jeux), puis retour arrière du téléphone.
+  await page.evaluate(() => {
+    const d = document.createElement("dialog");
+    d.textContent = "Feuille";
+    document.querySelector(".carte-jeu")!.parentElement!.append(d);
+    d.showModal();
+  });
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await menu(page).getByRole("link", { name: "Jeux" }).click();
+  await expect(page).toHaveURL(/\/jeux$/);
+});
