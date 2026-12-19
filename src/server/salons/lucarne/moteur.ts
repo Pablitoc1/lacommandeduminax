@@ -388,7 +388,7 @@ function finir(s: Salon, parti?: Joueur) {
   if (gagnant) {
     const g = s.joueurs.get(gagnant);
     if (g) g.victoires++;
-    // Objectif du Livreur : un vrai match gagné (pas un abandon), contre un autre compte ou un joueur sans compte.
+    // Objectif de la Livreuse : un vrai match gagné (pas un abandon), contre un autre compte ou un joueur sans compte.
     const k = p.ids.indexOf(gagnant);
     const perdant = s.joueurs.get(p.ids[1 - k]);
     if (g?.compteId && !parti && perdant && perdant.compteId !== g.compteId) noterDuelGagne(g.compteId, score[1 - k]);

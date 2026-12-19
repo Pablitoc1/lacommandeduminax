@@ -38,10 +38,11 @@ const SANS_OR = IDS_A_GAGNER.filter((i) => i !== "dore" && i !== "pere-noel");
 export const OBJECTIFS: Record<IdAGagner, Objectif> = {
   rat: { texte: "Marque 5 buts de la tête", total: 5, valeur: (c) => c.tetes },
   controleur: { texte: "Gagne 3 matchs sans encaisser", total: 3, valeur: (c) => c.propres },
+  fee: { texte: "Gagne 5 matchs", total: 5, valeur: (c) => c.victoires },
   troll: { texte: "Gagne 10 matchs", total: 10, valeur: (c) => c.victoires },
   livreur: { texte: "Gagne un duel contre un ami", total: 1, valeur: (c) => c.duels },
   arbitre: { texte: "Gagne le tournoi", total: 1, valeur: (c) => c.coupes },
-  dore: { texte: "Débloque les 5 autres", total: 5, valeur: (c) => SANS_OR.filter((i) => atteint(i, c)).length, secret: true },
+  dore: { texte: `Débloque les ${SANS_OR.length} autres`, total: SANS_OR.length, valeur: (c) => SANS_OR.filter((i) => atteint(i, c)).length, secret: true },
   "pere-noel": { texte: "Gagne 3 matchs pendant les fêtes", total: 3, valeur: (c) => c.noel, fetes: true },
 };
 

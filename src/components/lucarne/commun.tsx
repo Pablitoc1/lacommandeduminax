@@ -347,7 +347,7 @@ export function Fiche({ id, compteurs }: { id: IdFigurine; compteurs: Compteurs 
 export function Grille({ choisie, choisir, compteurs, verrous = true }: { choisie: IdFigurine; choisir: (id: IdFigurine) => void; compteurs: Compteurs; verrous?: boolean }) {
   const liste = FIGURINES.filter((f) => (verrous ? estVisible(f.id, compteurs) : estDebloque(f.id, compteurs)));
   return (
-    <div className="lu-grille" role="radiogroup" aria-label="Figurine" data-nombre={liste.length > 9 ? "beaucoup" : undefined}>
+    <div className="lu-grille" role="radiogroup" aria-label="Figurine" data-nombre={liste.length > 16 ? "tres" : liste.length > 9 ? "beaucoup" : undefined}>
       {liste.map((f) => {
         const ok = estDebloque(f.id, compteurs);
         return (
