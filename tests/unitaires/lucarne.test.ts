@@ -58,6 +58,18 @@ describe("le match", () => {
     }
   });
 
+  it("un ballon posé sur le toit d'une cage roule et retombe en jeu", () => {
+    for (const [x, cote] of [[-0.9, 1], [TERRAIN.L + 0.9, -1]] as const) {
+      const m = creerMatch("nain", "ours");
+      m.etat = "jeu";
+      m.joueurs[0].x = 6; m.joueurs[1].x = 12;
+      const b = m.ballons[0];
+      b.x = x; b.y = TERRAIN.BUT + b.r + 0.07; b.vx = 0; b.vy = 0;
+      for (let t = 0; t < 2.5; t += PAS) pas(m, PAS);
+      expect((m.ballons[0].x - (cote > 0 ? 0 : TERRAIN.L)) * cote, `toit ${cote > 0 ? "gauche" : "droit"}`).toBeGreaterThan(0.3);
+    }
+  });
+
   it("le pouvoir se recharge, et part quand on appuie", () => {
     const m = creerMatch("gorille", "ours");
     for (let t = 0; t < 40; t += PAS) pas(m, PAS);
