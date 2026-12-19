@@ -1,9 +1,20 @@
 /** La lucarne (docs/design/lucarne/README.md) : les règles du match, le tournoi, les images du duel. */
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { creerManette, creerSuivi, emballer, type ImageMatch } from "@/lib/lucarne/duel";
 import { compter, COMPTEURS_VIDES, enFetes, estDebloque, estVisible, joursDeFetes, lireCompteurs, nouveaux, plusProche } from "@/lib/lucarne/objectifs";
 import { creerIA, creerMatch, FIGURINES, IDS_A_GAGNER, IDS_DE_BASE, IDS_FIGURINES, PAS, pas, TERRAIN, type IdFigurine, type Match } from "@/lib/lucarne/regles";
 import { adversairesDe, NB_TOURS, niveauDuTour, pointsMax, pointsVictoire, tourPlausible } from "@/lib/lucarne/tournoi";
+
+/** Un hasard rejouable : les ordinateurs tirent au sort leurs gestes, et un match peut sinon durer plus que `max` (but en or). */
+function hasardFixe(graine: number) {
+  let a = graine >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 /** Joue un match entre deux ordinateurs jusqu'au bout (but en or compris), au plus `max` secondes. */
 function jouer(m: Match, max = 240) {
@@ -12,6 +23,8 @@ function jouer(m: Match, max = 240) {
 }
 
 describe("le match", () => {
+  afterEach(() => vi.restoreAllMocks());
+
   it("neuf figurines de départ et sept à gagner, chacune avec un surnom, un pouvoir et des mesures", () => {
     expect(FIGURINES.map((f) => f.id)).toEqual([...IDS_FIGURINES]);
     expect([IDS_DE_BASE.length, IDS_A_GAGNER.length]).toEqual([9, 7]);
@@ -22,6 +35,7 @@ describe("le match", () => {
   });
 
   it("deux ordinateurs jouent un match jusqu'au bout, sans sortir du terrain ni casser les nombres", () => {
+    vi.spyOn(Math, "random").mockImplementation(hasardFixe(2026));
     for (const [a, b] of [["nain", "gorille"], ["chat", "parrain"], ["randonneur", "durag"], ["ours", "coureur"], ["gobelin", "nain"]] as const) {
       const m = creerMatch(a, b);
       m.joueurs[0].ia = creerIA(0.6);

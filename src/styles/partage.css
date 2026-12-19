@@ -1,10 +1,9 @@
 /* Inviter des amis : la carte de l'accueil et la fenêtre du partage (src/components/partage/). */
-/* La carte Inviter du carrousel de l'accueil : au format des cartes de jeux (accueil.css), les figurines qui débordent un peu. */
+/* La carte Inviter, au bout du carrousel de l'accueil : au format des affiches de jeux (accueil.css), les figurines au milieu. */
 .carte-jeu[data-jeu=inviter]{cursor:pointer;font:inherit}
 @media (hover:hover){.carte-jeu[data-jeu=inviter]:hover{transform:translateY(-3px) rotate(-.5deg)}}
 .carte-jeu[data-jeu=inviter]:active{transform:scale(.96)}
-.cj-potes{width:5.25rem;height:auto;margin:-.5rem 0 0 -.25rem;filter:drop-shadow(0 6px 6px rgb(0 0 0 / .18))}
-@media (min-width:48rem){.carte-jeu[data-jeu=inviter] .cj-potes{width:7rem}}
+.carte-jeu[data-jeu=inviter] .cj-potes{left:6%;top:14%;width:88%;height:auto;filter:drop-shadow(0 8px 8px rgb(0 0 0 / .18))}
 .feuille-inviter .inviter-corps{display:grid;gap:var(--e4)}
 .inviter-apercu{display:block;width:100%;height:auto;aspect-ratio:1200/630;border-radius:var(--r-champ);background:var(--creux)}
 .inviter-lien{display:grid;grid-template-columns:1fr auto;gap:var(--e4);align-items:center}
