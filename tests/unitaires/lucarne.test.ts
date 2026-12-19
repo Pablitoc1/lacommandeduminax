@@ -35,6 +35,29 @@ describe("le match", () => {
     }
   });
 
+  it("le ballon ne reste jamais coincé entre deux joueurs qui poussent", () => {
+    for (const [a, b] of [["nain", "ours"], ["gorille", "chat"], ["gobelin", "parrain"]] as const) {
+      const m = creerMatch(a, b);
+      m.etat = "jeu";
+      const [ja, jb] = m.joueurs;
+      ja.x = 8; jb.x = 10;
+      m.ballons[0].x = 9; m.ballons[0].y = 0.4; m.ballons[0].vx = 0; m.ballons[0].vy = 0;
+      let coince = 0, pire = 0, sorti = false;
+      for (let t = 0; t < 3; t += PAS) {
+        // Chacun pousse vers l'autre, sans sauter ni frapper.
+        ja.entree.d = true; jb.entree.g = true;
+        pas(m, PAS);
+        const bl = m.ballons[0];
+        const entre = (bl.x - ja.x) * (bl.x - jb.x) < 0 && bl.y < 1.5;
+        coince = entre ? coince + PAS : 0;
+        pire = Math.max(pire, coince);
+        if (bl.y > 2.5) sorti = true;
+      }
+      expect(sorti, `${a} contre ${b}`).toBe(true);
+      expect(pire, `${a} contre ${b}`).toBeLessThan(0.6);
+    }
+  });
+
   it("le pouvoir se recharge, et part quand on appuie", () => {
     const m = creerMatch("gorille", "ours");
     for (let t = 0; t < 40; t += PAS) pas(m, PAS);
