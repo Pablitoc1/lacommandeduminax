@@ -212,7 +212,7 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
     return (
       <div className="pile">
         <div className="pile-serree">
-          <Link href="/tierlist" className="rond -ml-2" aria-label="Toutes les tierlists">
+          <Link href="/tierlist/toutes" className="rond -ml-2" aria-label="Toutes les tierlists">
             <Icone nom="gauche" />
           </Link>
           <p className="doux petit">
@@ -321,7 +321,7 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
     return (
       <div className="pile tl-large tl-deux">
         <div className="pile-serree">
-          <Link href="/tierlist" className="rond -ml-2" aria-label="Toutes les tierlists">
+          <Link href="/tierlist/toutes" className="rond -ml-2" aria-label="Toutes les tierlists">
             <Icone nom="gauche" />
           </Link>
           <h1 className="titre">Ta tierlist</h1>
@@ -365,7 +365,7 @@ export function Jeu({ page }: { page: PageTierlistDTO }) {
             </button>
           )}
           {modif && <Modifier id={t.id} cartes={cartes} cle={cle} fermer={() => setModif(false)} quandModifiee={quandModifiee} />}
-          {page.peutRetirer && <Retirer id={t.id} quand={() => router.push("/tierlist")} />}
+          {page.peutRetirer && <Retirer id={t.id} quand={() => router.push("/tierlist/toutes")} />}
         </div>
       </div>
     );

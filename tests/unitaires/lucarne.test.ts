@@ -49,6 +49,41 @@ describe("le match", () => {
     }
   });
 
+  it("le ballon ne reste jamais coincé entre deux joueurs qui poussent", () => {
+    for (const [a, b] of [["nain", "ours"], ["gorille", "chat"], ["gobelin", "parrain"]] as const) {
+      const m = creerMatch(a, b);
+      m.etat = "jeu";
+      const [ja, jb] = m.joueurs;
+      ja.x = 8; jb.x = 10;
+      m.ballons[0].x = 9; m.ballons[0].y = 0.4; m.ballons[0].vx = 0; m.ballons[0].vy = 0;
+      let coince = 0, pire = 0, sorti = false;
+      for (let t = 0; t < 3; t += PAS) {
+        // Chacun pousse vers l'autre, sans sauter ni frapper.
+        ja.entree.d = true; jb.entree.g = true;
+        pas(m, PAS);
+        const bl = m.ballons[0];
+        const entre = (bl.x - ja.x) * (bl.x - jb.x) < 0 && bl.y < 1.5;
+        coince = entre ? coince + PAS : 0;
+        pire = Math.max(pire, coince);
+        if (bl.y > 2.5) sorti = true;
+      }
+      expect(sorti, `${a} contre ${b}`).toBe(true);
+      expect(pire, `${a} contre ${b}`).toBeLessThan(0.6);
+    }
+  });
+
+  it("un ballon posé sur le toit d'une cage roule et retombe en jeu", () => {
+    for (const [x, cote] of [[-0.9, 1], [TERRAIN.L + 0.9, -1]] as const) {
+      const m = creerMatch("nain", "ours");
+      m.etat = "jeu";
+      m.joueurs[0].x = 6; m.joueurs[1].x = 12;
+      const b = m.ballons[0];
+      b.x = x; b.y = TERRAIN.BUT + b.r + 0.07; b.vx = 0; b.vy = 0;
+      for (let t = 0; t < 2.5; t += PAS) pas(m, PAS);
+      expect((m.ballons[0].x - (cote > 0 ? 0 : TERRAIN.L)) * cote, `toit ${cote > 0 ? "gauche" : "droit"}`).toBeGreaterThan(0.3);
+    }
+  });
+
   it("le pouvoir se recharge, et part quand on appuie", () => {
     const m = creerMatch("gorille", "ours");
     for (let t = 0; t < 40; t += PAS) pas(m, PAS);

@@ -7,13 +7,17 @@ import { nouvelAppareil } from "./aide";
  */
 
 async function sansDefiler(page: Page, etape: string) {
-  const debord = await page.locator(".bl-plein").filter({ visible: true }).evaluate((e) => e.scrollHeight - e.clientHeight);
+  // L'écran du jeu, l'accueil commun ou le milieu du salon commun : rien ne doit déborder.
+  await expect(page.locator(".bl-plein, .j-accueil").filter({ visible: true }).first()).toBeVisible();
+  const debord = await page.evaluate(() =>
+    Math.max(...[...document.querySelectorAll<HTMLElement>(".bl-plein, .j-accueil, .j-salon-milieu")].filter((e) => e.checkVisibility()).map((e) => e.scrollHeight - e.clientHeight)),
+  );
   expect(debord, `${etape} : l'écran de jeu défile`).toBeLessThanOrEqual(0);
 }
 
 async function monter(page: Page, pseudo: string) {
   await page.getByPlaceholder("Ton pseudo").fill(pseudo);
-  await page.getByRole("button", { name: "Monter" }).click();
+  await page.getByRole("button", { name: "Entrer dans le salon" }).click();
 }
 
 const reponses = (p: Page) => p.getByRole("group", { name: "Réponses" }).getByRole("button");
@@ -27,6 +31,10 @@ test("une montée à deux, sans compte, par le lien", async ({ browser, page }) 
   await expect(hote).toHaveURL(/\/jouer\/etage$/);
   await expect(hote.getByRole("heading", { name: "Dernier étage" })).toBeVisible();
   await sansDefiler(hote, "accueil");
+  // Les règles ne sont plus à l'écran : elles sont derrière le « ? » (le PO, 19/12).
+  await hote.getByRole("button", { name: "Comment jouer" }).click();
+  await expect(hote.getByRole("dialog", { name: "Comment jouer" }).getByText("La majorité")).toBeVisible();
+  await hote.keyboard.press("Escape");
   await hote.getByRole("button", { name: "Ouvrir une cabine" }).click();
   await expect(hote).toHaveURL(/\/jouer\/[A-HJ-NP-Z]{4}$/);
   const lien = new URL(hote.url()).pathname;
@@ -38,13 +46,18 @@ test("une montée à deux, sans compte, par le lien", async ({ browser, page }) 
   await invite.setViewportSize(page.viewportSize()!);
   await invite.goto(lien);
   await monter(invite, "Invité");
-  await expect(invite.getByText("Hôte du test lance la cabine")).toBeVisible();
-  await expect(hote.getByRole("list", { name: "Dans la cabine" }).getByRole("listitem")).toHaveCount(2);
+  await expect(invite.getByText("Hôte du test lance")).toBeVisible();
+  await expect(hote.getByRole("list", { name: "Joueurs" }).getByRole("listitem")).toHaveCount(2);
 
   // Les réglages de l'hôte arrivent chez l'invité, qui ne peut pas les changer.
+  await hote.getByRole("button", { name: "Réglages de la partie" }).click();
   await hote.getByRole("radiogroup", { name: "Temps" }).getByRole("radio", { name: "Long" }).click();
+  await hote.getByRole("button", { name: "OK" }).click();
+  await expect(invite.getByRole("button", { name: "Réglages de la partie" })).toContainText("Temps long");
+  await invite.getByRole("button", { name: "Réglages de la partie" }).click();
   await expect(invite.getByRole("radiogroup", { name: "Temps" }).getByRole("radio", { name: "Long" })).toHaveAttribute("aria-checked", "true");
   await expect(invite.getByRole("radiogroup", { name: "Temps" }).getByRole("radio", { name: "Court" })).toBeDisabled();
+  await invite.getByRole("button", { name: "OK" }).click();
   await hote.getByRole("button", { name: "Monter" }).click();
 
   // Premier étage : les portes s'ouvrent ; l'hôte est capitaine et joue Confiance sur l'invité.
@@ -88,7 +101,7 @@ test("une montée à deux, sans compte, par le lien", async ({ browser, page }) 
     await expect(p.getByRole("list", { name: "Bonnes réponses" })).toBeVisible({ timeout: 8000 });
     await sansDefiler(p, "fin");
   }
-  await expect(invite.getByText("Hôte du test relance la cabine")).toBeVisible();
-  await hote.getByRole("button", { name: "Remonter" }).click();
+  await expect(invite.getByText("Hôte du test relance")).toBeVisible();
+  await hote.getByRole("button", { name: "Rejouer" }).click();
   await expect(reponses(invite).first()).toBeEnabled({ timeout: 6000 });
 });

@@ -141,7 +141,7 @@ export function FeuilleAide({ ouverte, surFermer, titre = "Comment jouer", class
 }
 
 /** Le « ? » rond qui ouvre « Comment jouer ». `avantOuvrir` sert par exemple à mettre la partie en pause. */
-export function BoutonAide({ className = "rond", avantOuvrir, titre, children }: { className?: string; avantOuvrir?: () => void; titre?: string; children: ReactNode | ((fermer: () => void) => ReactNode) }) {
+export function BoutonAide({ className = "rond", classeFeuille, avantOuvrir, titre, children }: { className?: string; /** La classe du jeu, pour ses couleurs sur la feuille. */ classeFeuille?: string; avantOuvrir?: () => void; titre?: string; children: ReactNode | ((fermer: () => void) => ReactNode) }) {
   const [ouverte, setOuverte] = useState(false);
   const fermer = () => setOuverte(false);
   return (
@@ -159,7 +159,7 @@ export function BoutonAide({ className = "rond", avantOuvrir, titre, children }:
       >
         <span aria-hidden="true">?</span>
       </button>
-      <FeuilleAide ouverte={ouverte} surFermer={fermer} titre={titre}>
+      <FeuilleAide ouverte={ouverte} surFermer={fermer} titre={titre} className={classeFeuille}>
         {typeof children === "function" ? children(fermer) : children}
       </FeuilleAide>
     </>

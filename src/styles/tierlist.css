@@ -53,3 +53,48 @@ img.tl-tete{--disque:var(--surface);object-fit:contain;border-radius:0;backgroun
   .tl-large .tl-du-jour>*{grid-column:1}
   .tl-large .tl-du-jour>.bouton{grid-column:2;grid-row:1/span 3;width:auto;min-width:14rem}
 }
+
+/* L'accueil (docs/design/accueil-jeux/) : la démo joue une tierlist, une carte à la fois. */
+.tl-accueil .j-accueil-actions{gap:var(--e2)}
+.tl-accueil-quoi{margin:0;font-size:var(--t-petit);color:var(--texte-doux);text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-accueil-liens{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--e2)}
+.tl-accueil-attente{visibility:hidden}
+@media (min-width:900px) and (min-height:560px){.tl-accueil-quoi{text-align:left}.tl-accueil-liens{justify-content:flex-start}}
+
+/* La démo : 8 s, quatre cartes (à 0, 20, 40 et 60 %), l'image à partager à la fin. */
+.tl-d{font-family:var(--police)}
+.tl-d-an{animation-duration:8s;animation-iteration-count:infinite;animation-timing-function:linear;animation-fill-mode:both}
+.tl-d-ardoise{position:absolute;left:0;right:0;top:140px;height:310px;padding:10px 12px 10px 6px;border-radius:18px;background:#243034;background-image:radial-gradient(ellipse at 20% 15%,rgb(255 255 255/.06),transparent 55%);box-shadow:var(--ombre-objet),inset 0 0 0 6px #5b4a36,inset 0 0 0 8px #3e3224}
+.tl-d-rang{display:grid;grid-template-columns:48px 1fr;align-items:center;height:58px;border-top:2px dashed rgb(243 241 231/.16);border-radius:4px}
+.tl-d-rang:first-child{border-top:0}
+.tl-d-rang b{text-align:center;font-size:30px;font-weight:var(--fort);line-height:1}
+.tl-d-rang[data-n="0"] b{color:#f5d67a}.tl-d-rang[data-n="1"] b{color:#f2b9a6}.tl-d-rang[data-n="2"] b{color:#bfe0c2}.tl-d-rang[data-n="3"] b{color:#b8d1ea}.tl-d-rang[data-n="4"] b{color:#a9b2af}
+.tl-d-carte{position:absolute;left:64px;width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 3px 3px rgb(0 0 0/.35));background:radial-gradient(40% 40% at 50% 50%,#3a4a51 calc(100% - 1px),#0000 100%)}
+.tl-d-nom{position:absolute;left:0;right:0;top:112px;text-align:center;font-weight:var(--fort);font-size:17px;color:var(--texte)}
+.tl-d-doigt{position:absolute;left:236px;top:-22px;width:44px;height:44px;border-radius:50%;background:rgb(255 255 255/.72);border:3px solid #fff;box-shadow:0 0 0 8px rgb(255 255 255/.25),0 6px 16px rgb(0 0 0/.3);animation-name:tl-d-doigt}
+.tl-d-legendes{position:absolute;left:0;right:0;top:460px;display:grid;justify-items:center}
+.tl-d-legendes>span{grid-area:1/1;display:inline-flex;align-items:center;gap:8px;padding:6px 16px 6px 8px;border-radius:999px;background:var(--surface);color:var(--texte);box-shadow:0 10px 24px -10px rgb(26 38 44/.5);font:400 15px/1 Bungee,var(--police);white-space:nowrap}
+.tl-d-legendes .j-geste{width:26px;height:26px}
+.tl-d-l1{animation-name:tl-d-l1}.tl-d-l2{animation-name:tl-d-l2}
+.tl-d-carte-0{animation-name:tl-d-carte-0}.tl-d-nom-0{animation-name:tl-d-nom-0}.tl-d-carte-1{animation-name:tl-d-carte-1}.tl-d-nom-1{animation-name:tl-d-nom-1}.tl-d-carte-2{animation-name:tl-d-carte-2}.tl-d-nom-2{animation-name:tl-d-nom-2}.tl-d-carte-3{animation-name:tl-d-carte-3}.tl-d-nom-3{animation-name:tl-d-nom-3}
+.tl-d-rang-0{animation-name:tl-d-rang-0}.tl-d-rang-2{animation-name:tl-d-rang-2}.tl-d-rang-1{animation-name:tl-d-rang-1}.tl-d-rang-4{animation-name:tl-d-rang-4}
+@keyframes tl-d-carte-0{0%{opacity:0;translate:83px -124px;scale:2.2}2%,10%{opacity:1;translate:83px -124px;scale:2.2}14%,95%{opacity:1;translate:0 0;scale:1}99%,100%{opacity:0;translate:0 0;scale:1}}
+@keyframes tl-d-nom-0{0%{opacity:0}2%,10%{opacity:1}12%,100%{opacity:0}}
+@keyframes tl-d-rang-0{0%,10%{background:transparent}11%{background:rgb(243 241 231/.16)}16%,100%{background:transparent}}
+@keyframes tl-d-carte-1{0%,20%{opacity:0;translate:83px -240px;scale:2.2}22%,30%{opacity:1;translate:83px -240px;scale:2.2}34%,95%{opacity:1;translate:0 0;scale:1}99%,100%{opacity:0;translate:0 0;scale:1}}
+@keyframes tl-d-nom-1{0%,20%{opacity:0}22%,30%{opacity:1}32%,100%{opacity:0}}
+@keyframes tl-d-rang-2{0%,30%{background:transparent}31%{background:rgb(243 241 231/.16)}36%,100%{background:transparent}}
+@keyframes tl-d-carte-2{0%,40%{opacity:0;translate:83px -182px;scale:2.2}42%,50%{opacity:1;translate:83px -182px;scale:2.2}54%,95%{opacity:1;translate:0 0;scale:1}99%,100%{opacity:0;translate:0 0;scale:1}}
+@keyframes tl-d-nom-2{0%,40%{opacity:0}42%,50%{opacity:1}52%,100%{opacity:0}}
+@keyframes tl-d-rang-1{0%,50%{background:transparent}51%{background:rgb(243 241 231/.16)}56%,100%{background:transparent}}
+@keyframes tl-d-carte-3{0%,60%{opacity:0;translate:83px -356px;scale:2.2}62%,70%{opacity:1;translate:83px -356px;scale:2.2}74%,95%{opacity:1;translate:0 0;scale:1}99%,100%{opacity:0;translate:0 0;scale:1}}
+@keyframes tl-d-nom-3{0%,60%{opacity:0}62%,70%{opacity:1}72%,100%{opacity:0}}
+@keyframes tl-d-rang-4{0%,70%{background:transparent}71%{background:rgb(243 241 231/.16)}76%,100%{background:transparent}}
+@keyframes tl-d-doigt{0%{opacity:0;translate:0 179px}5%{opacity:0;translate:0 179px;scale:1}7%{opacity:1;translate:0 179px;scale:1}10%{opacity:1;translate:0 179px;scale:.75}12%{opacity:0;translate:0 179px;scale:1}25%{opacity:0;translate:0 295px;scale:1}27%{opacity:1;translate:0 295px;scale:1}30%{opacity:1;translate:0 295px;scale:.75}32%{opacity:0;translate:0 295px;scale:1}45%{opacity:0;translate:0 237px;scale:1}47%{opacity:1;translate:0 237px;scale:1}50%{opacity:1;translate:0 237px;scale:.75}52%{opacity:0;translate:0 237px;scale:1}65%{opacity:0;translate:0 411px;scale:1}67%{opacity:1;translate:0 411px;scale:1}70%{opacity:1;translate:0 411px;scale:.75}72%{opacity:0;translate:0 411px;scale:1}100%{opacity:0;translate:0 411px}}
+@keyframes tl-d-l1{0%,2%{opacity:0;translate:0 8px}5%,72%{opacity:1;translate:0 0}75%,100%{opacity:0}}
+@keyframes tl-d-l2{0%,76%{opacity:0;translate:0 8px}79%,95%{opacity:1;translate:0 0}98%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  /* La démo s'arrête sur la fin : la tierlist faite, prête à partager. */
+  .tl-d-an{animation:none!important}
+  .tl-d-doigt,.tl-d-nom,.tl-d-l1{opacity:0}
+}

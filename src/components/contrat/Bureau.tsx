@@ -16,10 +16,12 @@ import {
   envoyerPreuve,
 } from "@/server/contrat/actions";
 import { envoyerFichier } from "@/components/envoiFichier";
+import { BoutonAide } from "@/components/jeux/aide";
 import { MessageErreur } from "@/components/ui/Erreur";
 import { Icone } from "@/components/ui/Icone";
 import { Carte, type Delai, type Tampon } from "./Carte";
 import { useAgir } from "./agir";
+import { AideContrat } from "./Entree";
 
 const TAMPONS: Partial<Record<MonContratDTO["etat"], Tampon>> = {
   rempli: "rempli",
@@ -156,6 +158,9 @@ export function Bureau({
         <h1 id="ct-titre" className="ct-titre">
           Le contrat
         </h1>
+        <BoutonAide className="rond ct-aide">
+          <AideContrat nbMissions={nbMissions} />
+        </BoutonAide>
       </div>
       <div className="ct-table">
         {contrat ? (
