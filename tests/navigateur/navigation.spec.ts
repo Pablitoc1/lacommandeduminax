@@ -82,7 +82,8 @@ test("après les questions et le récap, chaque page retrouve son aspect (menu, 
 test("au téléphone, le menu du bas disparaît pendant les questions et revient après", async ({ page, isMobile }) => {
   test.skip(!isMobile, "menu du bas : téléphone seulement");
   await creerCompte(page, "menubas");
-  const barre = page.locator("nav.barre.fixe");
+  // Le premier menu de la page : un second exemplaire, encore caché, peut attendre un instant sa place (le menu arrive en différé).
+  const barre = page.locator("nav.barre.fixe").first();
   await expect(barre).toBeVisible();
   await barre.getByRole("link", { name: "The Jungles" }).click();
   await expect(page).toHaveURL(/\/jungles$/);

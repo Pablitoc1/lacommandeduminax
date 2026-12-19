@@ -98,7 +98,8 @@ test("au téléphone, le menu du bas reste en bas et ne cache pas la fin de la p
   // Pendant les questions (/jungles?q=…), le menu du bas laisse la place à la barre des questions : voir navigation.spec.ts.
   for (const chemin of PAGES_CONNECTEES) {
     await page.goto(chemin);
-    const menu = page.locator("nav.barre.fixe");
+    // Le premier menu de la page : un second exemplaire, encore caché, peut attendre un instant sa place (le menu arrive en différé).
+    const menu = page.locator("nav.barre.fixe").first();
     await expect(menu, chemin).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await page.waitForFunction(() => Math.abs(window.scrollY + window.innerHeight - document.documentElement.scrollHeight) < 2);
