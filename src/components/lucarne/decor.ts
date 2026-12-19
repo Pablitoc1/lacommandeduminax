@@ -146,9 +146,45 @@ function grillage(g: G, x0: number, x1: number, bas: number, haut: number) {
   g.stroke();
 }
 
+/**
+ * Le toit du city : un filet tendu au-dessus du terrain, vu par en dessous, et son tube.
+ * C'est là que le ballon rebondit (TERRAIN.PLAFOND) : on le voit, au lieu d'un rebond « en plein ciel » (le PO, 19/12).
+ */
+function toit(g: G, x0: number, x1: number) {
+  const y = T.PLAFOND;
+  const ep = 0.75;
+  g.save();
+  g.beginPath();
+  g.rect(x0, y, x1 - x0, ep);
+  g.clip();
+  g.fillStyle = "rgba(14,18,48,.6)";
+  g.fillRect(x0, y, x1 - x0, ep);
+  g.strokeStyle = "rgba(190,205,245,.34)";
+  g.lineWidth = 0.03;
+  g.beginPath();
+  for (let x = x0 - ep * 3; x < x1; x += 0.3) {
+    g.moveTo(x, y);
+    g.lineTo(x + ep * 1.4, y + ep);
+    g.moveTo(x + ep * 1.4, y);
+    g.lineTo(x, y + ep);
+  }
+  g.stroke();
+  g.restore();
+  // Le tube du toit, et un reflet dessus.
+  g.fillStyle = "#59609a";
+  g.fillRect(x0, y - 0.07, x1 - x0, 0.14);
+  g.fillStyle = "rgba(255,255,255,.28)";
+  g.fillRect(x0, y + 0.02, x1 - x0, 0.03);
+  g.fillStyle = "#59609a";
+  g.fillRect(x0, y + ep - 0.04, x1 - x0, 0.06);
+}
+
 /** Gazon synthétique : bandes de tonte, lignes blanches, rond central et surfaces en perspective. */
-function gazon(g: G, x0: number, x1: number, yBas: number) {
+function gazon(g: G, x0: number, x1: number, yBasVue: number) {
   const fond = 0.95;
+  // Le terrain s'arrête à sa ligne de touche avant ; dessous (le bas d'un téléphone debout, sous les commandes), un sol sombre et calme.
+  const yBas = Math.max(yBasVue, AVANT - 0.35);
+  if (yBasVue < yBas) bordAvant(g, x0, x1, yBasVue, yBas);
   g.fillStyle = COULEURS.gazon;
   g.fillRect(x0, yBas, x1 - x0, fond - yBas);
   g.fillStyle = COULEURS.gazonSombre;
@@ -158,12 +194,17 @@ function gazon(g: G, x0: number, x1: number, yBas: number) {
   g.beginPath();
   g.moveTo(0, 0.75);
   g.lineTo(T.L, 0.75);
+  const bout = Math.max(yBas, AVANT);
   g.moveTo(T.L / 2, 0.75);
-  g.lineTo(T.L / 2, yBas);
+  g.lineTo(T.L / 2, bout);
   g.moveTo(0, 0.75);
-  g.lineTo(0, yBas);
+  g.lineTo(0, bout);
   g.moveTo(T.L, 0.75);
-  g.lineTo(T.L, yBas);
+  g.lineTo(T.L, bout);
+  if (bout === AVANT) {
+    g.moveTo(0, AVANT);
+    g.lineTo(T.L, AVANT);
+  }
   g.stroke();
   g.beginPath();
   g.ellipse(T.L / 2, -0.6, 2.4, 1.2, 0, 0, 7);
@@ -190,6 +231,22 @@ function gazon(g: G, x0: number, x1: number, yBas: number) {
   gr.addColorStop(1, "rgba(10,20,40,.5)");
   g.fillStyle = gr;
   g.fillRect(x0, yBas, x1 - x0, fond - yBas);
+}
+
+/** La ligne de touche avant du terrain (en unités, sous le sol de jeu). */
+const AVANT = -3;
+
+/** Sous le terrain : une bordure basse puis un sol sombre, sans détail qui attire l'œil. */
+function bordAvant(g: G, x0: number, x1: number, yBas: number, yHaut: number) {
+  const gr = g.createLinearGradient(0, yHaut, 0, yBas);
+  gr.addColorStop(0, "#151b3f");
+  gr.addColorStop(1, "#0b1030");
+  g.fillStyle = gr;
+  g.fillRect(x0, yBas, x1 - x0, yHaut - yBas);
+  g.fillStyle = "#232a5a";
+  g.fillRect(x0, yHaut - 0.32, x1 - x0, 0.32);
+  g.fillStyle = "rgba(255,255,255,.12)";
+  g.fillRect(x0, yHaut - 0.04, x1 - x0, 0.04);
 }
 
 /** Le filet du fond d'une cage (derrière les joueurs). */
@@ -289,7 +346,8 @@ export function preparer(vue: Vue): Caches {
     terrain: plan(t0, t1, bas, Math.max(haut, 12), vue.ppu * vue.dpr, (g) => {
       mat(g, -3.2, 10.5);
       mat(g, T.L + 3.2, 10.5);
-      grillage(g, t0, t1, 0.95, 7.2);
+      grillage(g, t0, t1, 0.95, T.PLAFOND);
+      toit(g, t0, t1);
       palissade(g, t0, t1);
       gazon(g, t0, t1, bas);
       filet(g, -1);
@@ -357,4 +415,15 @@ export function fond(ctx: G, caches: Caches, vue: Vue, t: number) {
     ctx.fill();
   }
   ctx.restore();
+  // Téléphone debout : au-dessus du toit, le ciel s'assombrit, l'œil reste sur le terrain.
+  if (vue.enHauteur) {
+    const y = vue.sol - (T.PLAFOND + 0.75) * vue.ppu;
+    if (y > 0) {
+      const gr = ctx.createLinearGradient(0, 0, 0, y);
+      gr.addColorStop(0, "rgba(11,16,48,.75)");
+      gr.addColorStop(1, "rgba(11,16,48,.35)");
+      ctx.fillStyle = gr;
+      ctx.fillRect(0, 0, vue.l, y);
+    }
+  }
 }
