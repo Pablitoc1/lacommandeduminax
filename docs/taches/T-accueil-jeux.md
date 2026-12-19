@@ -9,10 +9,11 @@ branche: claude/project-thread-jmrv97
 Appliquer le modèle de `docs/design/accueil-jeux/` aux 8 jeux.
 
 ## Étapes
-- [ ] Communs : bouton « ? » et feuille « Comment jouer », geste de la première partie, légende de la démo.
-- [ ] La course du rat : démo en pilote automatique, panneaux « Ce qui t'attend » et « Commandes » retirés, classement en une ligne, gestes à la première course.
+- [x] Communs : bouton « ? » et feuille « Comment jouer », geste de la première partie, légende de la démo, cadre d'accueil, écrans communs du salon (kit décrit dans `docs/design/accueil-jeux/README.md`).
+- [x] La course du rat : démo en pilote automatique, panneaux « Ce qui t'attend » et « Commandes » retirés, classement en une ligne (« À battre »), gestes à la première course, « Comment jouer » dans Pause, panneau à gauche sur ordinateur.
+- [x] La file : manche jouée en démo, code replié, « ? », parcours salon standard, démo à droite sur ordinateur.
 - [ ] La lucarne : démo en pilote automatique, aide clavier fixe retirée du match, commandes dans « ? » et Pause.
-- [ ] La file, La balance, Le nain et les 5 questions, Dernier étage : une manche jouée en démo, code replié, « ? ».
+- [ ] La balance, Le nain et les 5 questions, Dernier étage : une manche jouée en démo, code replié, « ? », parcours salon standard.
 - [ ] Le contrat, Tierlist : « ? » et démo courte.
 
 ## Fini quand
