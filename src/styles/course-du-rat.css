@@ -1,7 +1,8 @@
 /* La course du rat (docs/design/course-du-rat/) : plein écran, rien ne défile. Classes cr-. */
 @font-face{font-family:Bungee;src:url(/polices/bungee.woff2) format("woff2");font-display:swap}
 
-html:has(.cr-page),html:has(.cr-page) body{height:100%;overflow:hidden;overscroll-behavior:none}
+/* Next garde la page quittée dans le document (display: none) : sans ce filtre, plus rien ne défile ensuite sur le site. */
+html:has(.cr-page:not([style*="display: none"]):not([style*="display: none"] *)),html:has(.cr-page:not([style*="display: none"]):not([style*="display: none"] *)) body{height:100%;overflow:hidden;overscroll-behavior:none}
 .cr-page{--titre:Bungee,var(--police);-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 .cr-scene{position:fixed;inset:0;touch-action:none;background:var(--fond);color:var(--texte);overflow:hidden}
 .cr-scene [hidden]{display:none!important}
